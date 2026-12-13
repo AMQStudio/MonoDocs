@@ -17,3 +17,27 @@ docs.amqs.net {
 		header_up X-Forwarded-Proto {scheme}
 	}
 }
+
+mono.amqs.net {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	@installer path /install.sh /install.ps1
+	handle @installer {
+		header Content-Type "text/plain; charset=utf-8"
+		reverse_proxy 127.0.0.1:3030 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		redir https://docs.amqs.net{uri} 302
+	}
+}

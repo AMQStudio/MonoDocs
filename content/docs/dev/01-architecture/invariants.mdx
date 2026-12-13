@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/hooks.rs
   - crates/gateway/src/runtime.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "05aaec4ddb4ba48bb5742523a2915b0ce3c15c75c0292ca939c2173d4e24b59e"
+content_hash: "88a23a2c5d27e7002438ac3db6165241bba3a235e343d3d441f75dbe7e717889"
 ---
 
 Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) are the hard lines the design holds on to. Only the repository owner changes `ARCHITECTURE.md`; everything else may be redesigned only if all 12 invariants continue to hold.
@@ -53,7 +53,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 > *Translation happens only at the edge. Everything specific to a platform, a device or a feature is translated by its plugin into the six facts. Nothing else crosses.*
 
 - **Code Path:** `DomainFactKind` in `crates/protocol/src/facts.rs` defines the six canonical domain facts: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
-- **Boundary:** Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), ROS 2, MCP, and A2A bridges run out-of-process across Waist-2 and translate platform payloads into `Percept`s and `Receipt`s before Gateway or Core ever see them.
+- **Boundary:** Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), `mcp-bridge`, `workspace`, `web-search`, and custom Waist-2 bodies run out-of-process across Waist-2 and translate external payloads into `Percept`s and `Receipt`s before Gateway or Core ever see them.
 
 ### 3. Content-Blind Core & Capability-Based Speech
 > *The core knows only opaque ids, numbers and descriptions. It never reads an event's raw content or its labels, and has no notion of person, owner, group, role, platform, plugin or model provider. Speaking is a capability like any other, never hard-coded.*

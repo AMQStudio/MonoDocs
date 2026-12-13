@@ -94,6 +94,8 @@ for (const idm of idMetas) {
 }
 
 // 4. Validate meta.json JSON syntax + page references + Mermaid + links
+const PRIVATE_BODY_RE =
+  /\b(mono-home-guard-prototype|guard:door|a2a-bridge|ros2-bridge|sim-actuator|experimental-bodies)\b/;
 const STATIC_PREFIXES = [
   "/manifest.json",
   "/architecture.json",
@@ -109,6 +111,13 @@ const STATIC_PREFIXES = [
 function checkMdxFile(full, isId) {
   const rel = path.relative(DOCS_ROOT, full).replaceAll(path.sep, "/");
   const raw = fs.readFileSync(full, "utf-8");
+
+  if (!rel.startsWith("content/docs/dev/file-atlas/")) {
+    const privMatch = raw.match(PRIVATE_BODY_RE);
+    if (privMatch) {
+      errors.push(`${rel}: contains private/unpublished experimental body reference '${privMatch[1]}'`);
+    }
+  }
 
   // Mermaid fences check
   const fenceMatches = raw.match(/```mermaid[\s\S]*?```/g) || [];

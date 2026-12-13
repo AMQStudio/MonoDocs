@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "2e1c386e5249f7ce1589ab627bd04e7c89d3b4f2844872e4e7a539b02246b7a2"
+content_hash: "d61fc37f0c99e89b13da35bea4c7eab48720e38d3bf55edf1dea1dbe23a1ad4d"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -23,7 +23,7 @@ The architecture organizes the system into **four runtime layers** stacked like 
 
 ```mermaid
 flowchart TD
-    Plugins["Plugins and Bodies (Sibling repos, MCP/A2A/ROS2/Chat adapters)"]
+    Plugins["Plugins and Bodies (Chat adapters, MCP, workspace, web-search, custom Waist-2 bodies)"]
     Waist2["Waist-2: monoharness.body.v1 (NDJSON JSON-RPC 2.0, 12 methods)"]
     Gateway["Gateway and Valve (crates/gateway, crates/valve, crates/reason, crates/store)"]
     Waist1["Waist-1: Six Domain Facts + Store/Doors Ports (crates/protocol)"]

@@ -17,7 +17,7 @@ source_files:
   - crates/tui/src/views/promises.rs
   - openspec/changes/archive/2026-12-13-multi-soul-per-process/design.md
   - openspec/changes/archive/2026-12-13-multi-soul-per-process/tasks.md
-content_hash: "2285ac9141dfe0701e8eaf8e7b836a6af4714bccab10a5560a13726c73e0ecd9"
+content_hash: "8fdc5a5835060d465029d9560f734342e85c3f93682ab791f356ea02b37aff13"
 ---
 
 MonoHarness mendukung eksekusi **beberapa soul terisolasi di dalam satu proses Gateway penyewa tunggal** (sudah diimplementasikan dan diarsipkan di `openspec/changes/archive/2026-12-13-multi-soul-per-process/`). Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `SoulBundle` pemiliknya (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, dan `PluginSupervisor` per-soul).
@@ -116,7 +116,7 @@ Saat `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) mewujudkan soul non-
 
 - **Plugin Stdio Per-Soul:** `ensure_soul_bundle` menyaring `GatewayConfig::plugins` terhadap allowlist `plugins` soul tersebut dan menjalankan `PluginSupervisor::new_for_soul_with_router` khusus per soul. Body anak mendaftar sebagai `{plugin}@{soul}`, menyimpan status di `souls/{soul_id}/plugins/{plugin}/`, dan *hanya* menerima nama rahasia environment yang tercantum di `plugin_secrets` (nol siaran rahasia global).
 - **Pengikatan Place-ke-Soul & Penjaga Spoof:** Allowlist `places` statis pada konfigurasi registri soul memetakan percept Waist-2 masuk ke soul pemiliknya melalui `place_bound_soul`. Place yang diklaim oleh dua soul dianggap ambigu dan dihilangkan secara fail-closed. `spoofed_addressee` menolak percept yang ditujukan ke soul terdaftar selain target yang dirutekan.
-- **Perutean Place Keluar Dinamis Multi-Plugin:** `BodyRouter::body_of_place_or_prefix` (`crates/gateway/src/waist2.rs`) memungkinkan soul yang bangun pada satu adapter (misalnya `guard:door`) mengirim pesan keluar ke adapter *place* dinamis (misalnya `wa:dm:<jid>` atau `tg:dm:<chat_id>`) bahkan pada `hot.db` baru dengan nol pesan masuk sebelumnya dari place target tersebut, dirutekan berdasarkan awalan `<scheme>:` yang tidak ambigu di antara body yang diizinkan dalam `soul_capability_view` soul itu.
+- **Perutean Place Keluar Dinamis Multi-Plugin:** `BodyRouter::body_of_place_or_prefix` (`crates/gateway/src/waist2.rs`) memungkinkan soul yang bangun pada satu adapter (misalnya `tg:dm:<chat_id>` atau body Waist-2 kustom) mengirim pesan keluar ke adapter *place* dinamis lain (misalnya `wa:dm:<jid>`) bahkan pada `hot.db` baru dengan nol pesan masuk sebelumnya dari place target tersebut, dirutekan berdasarkan awalan `<scheme>:` yang tidak ambigu di antara body yang diizinkan dalam `soul_capability_view` soul itu.
 
 ---
 

@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "7972a3a7e247debb5a853e5dbd45022a9cf0ecfcf42bd30f43342fe30667d1e0"
+content_hash: "6bbd2f61cb80c855b2773ad8a4c524fe330ca9fe5a455f579c493e583c1091e8"
 ---
 
 MonoHarness separates **reasoning and memory** from **platform I/O**. Every chat platform, web search tool, sandboxed workspace, and external integration runs as an isolated **Waist-2 (`monoharness.body.v1`)** plugin process managed by the Gateway (`monoharness serve` or the TUI with `--with-plugins`).
@@ -22,8 +22,8 @@ Each `[plugins.<id>]` entry in `monoharness.toml` declares a `kind`:
 
 | Kind | Purpose | Built-in Presets |
 |---|---|---|
-| `adapter` | External chat or hardware/sensor channels that emit inbound percepts and render outbound replies | `telegram`, `whatsapp`, `ros2-bridge`, `voice`, `sim-actuator` |
-| `capability` | Tool and integration plugins invoked on demand by the agent | `web-search`, `workspace`, `mcp-bridge`, `a2a-bridge` |
+| `adapter` | External chat channels that emit inbound percepts and render outbound replies | `telegram`, `whatsapp` |
+| `capability` | Tool and integration plugins invoked on demand by the agent | `web-search`, `workspace`, `mcp-bridge` |
 
 <Callout type="info">
 Legacy `[[bodies]]` entries in `monoharness.toml` remain supported and are treated as `kind = "adapter"` plugins.
@@ -31,9 +31,9 @@ Legacy `[[bodies]]` entries in `monoharness.toml` remain supported and are treat
 
 ## Built-in Plugin Presets
 
-MonoHarness ships a built-in registry of **9 presets** (5 production and 4 experimental). Their binaries live in sibling repositories (for example `../mono-telegram`, `../mono-whatsapp`, `../mono-web-search`) rather than inside the main `MonoHarness` repository.
+MonoHarness ships a built-in registry of published plugin presets for messaging channels and tool capabilities. Their binaries live in sibling repositories (for example `../mono-telegram`, `../mono-whatsapp`, `../mono-web-search`, `../mono-workspace`, `../mono-mcp-bridge`) rather than inside the main `MonoHarness` repository.
 
-### Production Presets
+### Published Presets
 
 | Preset ID | Kind | Binary | Default Args | Secret Hints / Pairing |
 |---|---|---|---|---|
@@ -42,8 +42,6 @@ MonoHarness ships a built-in registry of **9 presets** (5 production and 4 exper
 | `web-search` | `capability` | `plugin-web-search` | `[]` | `TAVILY_API_KEY`, `BRAVE_API_KEY` (optional) |
 | `workspace` | `capability` | `plugin-workspace` | `[]` | Optional dep: `rbac` |
 | `mcp-bridge` | `capability` | `body-mcp-bridge` | `[]` | Configured per MCP server |
-
-For experimental presets (`a2a-bridge`, `ros2-bridge`, `voice`, `sim-actuator`), see [Experimental Bodies](/docs/user/04-channels-and-plugins/experimental-bodies).
 
 ## Shared Channel Rules
 

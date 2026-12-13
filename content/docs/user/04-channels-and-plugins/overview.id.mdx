@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "a57006b4fd36e0d9728eea28e0ca44311c27a46c196ba8b3c38c01d26da56130"
+content_hash: "25c7ce07953eda19a3558e39d467bb599914920511062a0b12f32a01a22af9d0"
 ---
 
 MonoHarness memisahkan **penalaran dan memori** dari **I/O platform**. Setiap platform chat, alat pencarian web, ruang kerja ter-sandbox, dan integrasi eksternal berjalan sebagai proses plugin **Waist-2 (`monoharness.body.v1`)** terisolasi yang dikelola oleh Gateway (`monoharness serve` atau TUI dengan `--with-plugins`).
@@ -22,8 +22,8 @@ Setiap entri `[plugins.<id>]` di `monoharness.toml` mendeklarasikan `kind`:
 
 | Kind | Fungsi | Preset Bawaan |
 |---|---|---|
-| `adapter` | Kanal chat atau perangkat keras/sensor eksternal yang mengirim persept masuk dan merender balasan keluar | `telegram`, `whatsapp`, `ros2-bridge`, `voice`, `sim-actuator` |
-| `capability` | Plugin alat dan integrasi yang dipanggil sesuai kebutuhan oleh agen | `web-search`, `workspace`, `mcp-bridge`, `a2a-bridge` |
+| `adapter` | Kanal chat eksternal yang mengirim persept masuk dan merender balasan keluar | `telegram`, `whatsapp` |
+| `capability` | Plugin alat dan integrasi yang dipanggil sesuai kebutuhan oleh agen | `web-search`, `workspace`, `mcp-bridge` |
 
 <Callout type="info">
 Entri lama `[[bodies]]` di `monoharness.toml` tetap didukung dan otomatis diperlakukan sebagai plugin `kind = "adapter"`.
@@ -31,9 +31,9 @@ Entri lama `[[bodies]]` di `monoharness.toml` tetap didukung dan otomatis diperl
 
 ## Preset Plugin Bawaan
 
-MonoHarness menyediakan registri bawaan berisi **9 preset** (5 produksi dan 4 eksperimental). Biner plugin berada di repositori saudara (misalnya `../mono-telegram`, `../mono-whatsapp`, `../mono-web-search`), bukan di dalam repositori utama `MonoHarness`.
+MonoHarness menyediakan registri preset plugin terpublikasi untuk kanal pesan dan kapabilitas alat. Biner plugin berada di repositori saudara (misalnya `../mono-telegram`, `../mono-whatsapp`, `../mono-web-search`, `../mono-workspace`, `../mono-mcp-bridge`), bukan di dalam repositori utama `MonoHarness`.
 
-### Preset Produksi
+### Preset Terpublikasi
 
 | ID Preset | Kind | Biner | Argumen Bawaan | Petunjuk Rahasia / Pairing |
 |---|---|---|---|---|
@@ -42,8 +42,6 @@ MonoHarness menyediakan registri bawaan berisi **9 preset** (5 produksi dan 4 ek
 | `web-search` | `capability` | `plugin-web-search` | `[]` | `TAVILY_API_KEY`, `BRAVE_API_KEY` (opsional) |
 | `workspace` | `capability` | `plugin-workspace` | `[]` | Dependensi opsional: `rbac` |
 | `mcp-bridge` | `capability` | `body-mcp-bridge` | `[]` | Dikonfigurasi per server MCP |
-
-Untuk preset eksperimental (`a2a-bridge`, `ros2-bridge`, `voice`, `sim-actuator`), lihat [Body Eksperimental](/id/docs/user/04-channels-and-plugins/experimental-bodies).
 
 ## Aturan Bersama Kanal
 

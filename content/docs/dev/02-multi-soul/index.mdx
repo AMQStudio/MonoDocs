@@ -17,7 +17,7 @@ source_files:
   - crates/tui/src/views/promises.rs
   - openspec/changes/archive/2026-12-13-multi-soul-per-process/design.md
   - openspec/changes/archive/2026-12-13-multi-soul-per-process/tasks.md
-content_hash: "3c56dc20f8acc0030924101e76344bbd619ff9bcdd5244d1cf8163a64a92e35e"
+content_hash: "02f549e49bd1672e776f6ee8aa7372792a77cf9938eda9122d58aa51c0bb5479"
 ---
 
 MonoHarness supports running **multiple isolated souls inside one single-tenant Gateway process** (implemented and archived under `openspec/changes/archive/2026-12-13-multi-soul-per-process/`). Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `SoulBundle` (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, and per-soul `PluginSupervisor`).
@@ -116,7 +116,7 @@ When `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) materializes a non-d
 
 - **Per-Soul Stdio Plugins:** `ensure_soul_bundle` filters `GatewayConfig::plugins` against the soul's `plugins` allowlist and starts a dedicated `PluginSupervisor::new_for_soul_with_router` per soul. Child bodies register as `{plugin}@{soul}`, store state under `souls/{soul_id}/plugins/{plugin}/`, and receive *only* the environment secret names listed in `plugin_secrets` (zero global secret broadcast).
 - **Place-to-Soul Binding & Spoof Guard:** Static `places` allowlists in a soul's registry config map inbound Waist-2 percepts to their owning soul via `place_bound_soul`. Any place claimed by two souls is treated as ambiguous and omitted fail-closed. `spoofed_addressee` refuses any percept addressed to a registered soul other than the routed target.
-- **Multi-Plugin Dynamic Outbound Place Routing:** `BodyRouter::body_of_place_or_prefix` (`crates/gateway/src/waist2.rs`) lets a soul waking on one adapter (for example, `guard:door`) dispatch outbound messages to a dynamic-place adapter (for example, `wa:dm:<jid>` or `tg:dm:<chat_id>`) even on a fresh `hot.db` with zero prior inbound messages from that target place, resolving by unambiguous `<scheme>:` prefix among bodies permitted in that soul's `soul_capability_view`.
+- **Multi-Plugin Dynamic Outbound Place Routing:** `BodyRouter::body_of_place_or_prefix` (`crates/gateway/src/waist2.rs`) lets a soul waking on one adapter (for example, `tg:dm:<chat_id>` or a custom Waist-2 body) dispatch outbound messages to another dynamic-place adapter (for example, `wa:dm:<jid>`) even on a fresh `hot.db` with zero prior inbound messages from that target place, resolving by unambiguous `<scheme>:` prefix among bodies permitted in that soul's `soul_capability_view`.
 
 ---
 

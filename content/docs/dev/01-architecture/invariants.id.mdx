@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/hooks.rs
   - crates/gateway/src/runtime.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "f1ac23b3c61fa35ceef54e4a795a9a93783485876b15828cb71cc036ccee5a18"
+content_hash: "3fe7289a0874b35c5dce2a52d8f41fa1189f9d8e8452effd995831dacfdd77fa"
 ---
 
 Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) adalah garis keras yang dipertahankan oleh desain. Hanya pemilik repositori yang boleh mengubah `ARCHITECTURE.md`; segala hal lain dapat didesain ulang hanya selama seluruh 12 invarian tetap terjaga.
@@ -53,7 +53,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 > *Translasi terjadi hanya di tepi. Semua hal yang spesifik terhadap platform, perangkat, atau fitur diterjemahkan oleh plugin-nya menjadi enam fakta. Tidak ada hal lain yang melintas.*
 
 - **Jalur Kode:** `DomainFactKind` di `crates/protocol/src/facts.rs` mendefinisikan enam fakta domain kanonik: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
-- **Batas:** Bridge Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), ROS 2, MCP, dan A2A berjalan di luar proses melalui Waist-2 dan menerjemahkan payload platform menjadi `Percept` dan `Receipt` sebelum Gateway atau Core melihatnya.
+- **Batas:** Adapter Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), `mcp-bridge`, `workspace`, `web-search`, dan body Waist-2 kustom berjalan di luar proses melalui Waist-2 serta menerjemahkan payload eksternal menjadi `Percept` dan `Receipt` sebelum Gateway atau Core melihatnya.
 
 ### 3. Core Buta Konten & Bicara sebagai Kapabilitas
 > *Core hanya mengenal ID buram, angka, dan deskripsi. Ia tidak pernah membaca konten mentah event atau labelnya, dan tidak memiliki konsep orang, pemilik, grup, peran, platform, plugin, atau penyedia model. Berbicara adalah kapabilitas seperti yang lain, tidak pernah di-hardcode.*

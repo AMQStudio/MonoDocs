@@ -69,6 +69,6 @@ export default proxy;
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|llms\\.txt|llms-full\\.txt|llms\\.mdx|mcp|brand|manifest\\.json|architecture\\.json|file-map\\.json).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|llms\\.txt|llms-full\\.txt|llms\\.mdx|mcp|brand|manifest\\.json|architecture\\.json|file-map\\.json|install\\.sh|install\\.ps1).*)",
   ],
 };

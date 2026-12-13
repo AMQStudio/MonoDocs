@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "370f51294d133fbfb76065ed9405177b1fa18649ebab5b78ef4496f3371a730a"
+content_hash: "f2ea0dc0edfbf9866aff9bb0c17a7fa991eaa8a1339fb5e22044c58bb1e3bd39"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah adaptor multi-perangkat Waist-2 berbahasa Rust murni untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Adaptor ini tidak membutuhkan token API—cukup satu kali proses pairing perangkat dan sesinya tersimpan di disk.
@@ -33,7 +33,7 @@ content_hash: "370f51294d133fbfb76065ed9405177b1fa18649ebab5b78ef4496f3371a730a"
 
 ## 1. Kompilasi & Pasang Preset
 
-Jika mengompilasi dari repositori saudara `../mono-whatsapp`:
+Pada skema katalog v1, unduhan biner daring saat `mono plugin install` sengaja dinonaktifkan hingga metadata katalog bertanda tangan dan verifikasi keaslian artefak tersedia (nantinya akan mengunduh biner prabangun bertanda tangan langsung dari GitHub Releases tanpa crates.io). Saat ini, kompilasi `body-whatsapp` secara lokal dari repositori saudara `../mono-whatsapp`:
 
 ```sh
 source "$HOME/.cargo/env"

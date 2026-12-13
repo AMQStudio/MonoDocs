@@ -1,0 +1,59 @@
+---
+title: "Mode Multi-Soul & Multi-Bot"
+description: "Jalankan hingga 8 soul AI terisolasi dalam satu proses MonoHarness, kelola lewat /souls, delegasikan tugas, dan bagikan fakta pengguna terverifikasi secara aman."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/souls.rs
+  - crates/gateway/src/user_memory.rs
+  - crates/gateway/src/runtime.rs
+  - crates/tui/src/views/souls.rs
+  - crates/tui/src/views/status.rs
+content_hash: "345c7d2db9bfc1aab73ef45d636396868d6cf739d91d823567cdc1b86ec3bb55"
+---
+
+MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu proses Gateway** (`crates/gateway/src/souls.rs`). Setiap soul bertindak sebagai persona/agen independen dengan penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, janji, keyakinan, instans plugin, dan kuota token harian masing-masing — sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
+
+## Kemampuan & Batas Utama
+
+- **Hingga 8 soul aktif per tenant (`MAX_SOULS_PER_TENANT = 8`):** Buat bot spesialis atau persona tambahan di samping agen utama Anda (dibatasi hingga `CREATE_RATE_PER_HOUR = 6` soul baru per jam).
+- **Soul bawaan terlindungi (`Mono` / `soul`):** Soul default (`DEFAULT_SOUL_ID = "soul"`) selalu ada dan tidak dapat dihapus (`ERR_DEFAULT_UNDELETABLE`).
+- **State & instans plugin terisolasi:** Setiap soul sekunder memiliki `SegmentedStore` tersendiri di bawah `<data_dir>/souls/<soul_id>/`, seed deterministik sendiri, bahasa/zona waktu/nama tampilan sendiri, serta proses anak plugin terpisah yang disaring berdasarkan daftar izin `plugins` dan `plugin_secrets`.
+
+## Mengelola Soul dengan `/souls` di TUI
+
+Jalankan `/souls` di Terminal UI untuk membuka panel manajemen Multi-Soul (`crates/tui/src/views/souls.rs`):
+
+- **Ganti soul aktif (`Enter`):** Memilih soul mana yang menerima giliran chat TUI saat ini (`/chats` mengelompokkan utas lokal per soul).
+- **Buat soul baru (`n`):** Masukkan nama tampilan untuk mendaftarkan soul baru.
+- **Konfigurasi soul (`c`):** Membuka `/settings` -> **Soul & Brain** khusus untuk soul yang disorot.
+- **Hapus soul non-default (`d`):** Menghapus soul sekunder (dengan konfirmasi; ditolak untuk soul default).
+- **Terbitkan hibah pemilik (`g`):** Memberikan izin bercakupan (seperti `create`, `configure`, `delete`) kepada soul aktif, atau mencabut hibah yang ada (`x` pada bagian **Grants**).
+- **Kirim & batalkan delegasi (`t` / `x`):** Mendelegasikan tugas dari soul yang sedang dipilih ke soul lain (`Tab` berpindah antar bagian **Souls**, **Tasks**, dan **Grants**; `x` membatalkan tugas yang masih berjalan/antre).
+
+Anda juga dapat memeriksa status, epoch, kedalaman antrean, dan pemakaian anggaran tiap soul di `/status`.
+
+## Delegasi & Hibah Pemilik (`MAX_DELEGATION_DEPTH = 3`)
+
+Antar-soul dapat saling mendelegasikan tugas melalui buku besar delegasi Gateway:
+- Rantai delegasi dibatasi maksimal **`MAX_DELEGATION_DEPTH = 3`** lompatan transitif untuk mencegah loop bot-ke-bot tanpa henti.
+- Delegasi membawa asal-usul pengirim terotentikasi (`delegations_submit_as`); prinsipal non-pemilik hanya dapat mengirim delegasi atas namanya sendiri.
+- Operasi siklus hidup soul yang sensitif (membuat, mengonfigurasi, atau menghapus soul) memerlukan **hibah pemilik** (*owner grants*) eksplisit (`souls.grant_list`).
+
+## Memori Pengguna Bersama vs. Memori Privat Soul
+
+MonoHarness memisahkan secara tegas **siapa penggunanya** dari **pengalaman pribadi masing-masing soul** (`crates/gateway/src/user_memory.rs`):
+
+- **Memori Pengguna Bersama (`[SHARED USER MEMORY]`):** Disimpan di `<data_dir>/user_memory/` dan diindeks berdasarkan `person_id` kanonis terverifikasi dalam empat kategori (`profile`, `preference`, `fact`, `context`). Setiap fakta mencatat `origin_soul_id` dan hanya disuntikkan ke konteks bangun suatu soul jika daftar `user_memory.read` milik soul tersebut mengizinkan kategorinya (serta hanya ditulis jika `user_memory.write = true`).
+- **Memori Privat Soul:** Episode, janji, tujuan, keyakinan, kebiasaan, riwayat mentah, dan tugas aktif tiap soul tetap berada di dalam `souls/<soul_id>/` dan **tidak pernah** masuk ke `[SHARED USER MEMORY]`.
+
+## Batasan Saat Ini
+
+- **Penggantian model per-soul gagal tertutup (*fail-closed*):** Saat ini seluruh soul dalam satu proses Gateway memakai model global yang sama. Jika konfigurasi soul sekunder menetapkan `model` yang berbeda dari model global Gateway, proses boot bundel soul tersebut ditolak dengan jelas (`soul model routing unavailable until per-soul executor keying lands` di `crates/gateway/src/runtime.rs`).
+- **Sandbox Landlock bersifat opt-in:** Isolasi proses anak plugin melalui Landlock Linux (`sandbox = true` pada `[plugins.<id>]`) bersifat opsional per plugin dan gagal tertutup jika kernel host tidak mendukung Landlock; ID soul saja adalah batas perangkat lunak terhadap kode plugin ber-UID sama.
+
+## Pelajari Lebih Lanjut
+
+Untuk arsitektur internal `SoulRegistry`, bundel `Core` per-soul, `UserMemoryStore`, dan peta jalan perutean model per-soul, lihat referensi [Arsitektur Multi-Soul Developer](/id/docs/dev/02-multi-soul).

@@ -782,6 +782,19 @@ function main() {
   // Write public/architecture.json
   const publicDir = path.join(DOCS_ROOT, "public");
   fs.mkdirSync(publicDir, { recursive: true });
+
+  // Copy strictly allowlisted installer scripts into public/
+  for (const installer of ["scripts/install.sh", "scripts/install.ps1"]) {
+    if (!isAllowed(installer)) {
+      throw new Error(`Installer path not allowlisted: ${installer}`);
+    }
+    const srcInstaller = path.join(REPO_ROOT, installer);
+    if (!fs.existsSync(srcInstaller)) {
+      throw new Error(`Missing MonoHarness installer: ${srcInstaller}`);
+    }
+    fs.copyFileSync(srcInstaller, path.join(publicDir, path.basename(installer)));
+  }
+
   fs.writeFileSync(
     path.join(publicDir, "architecture.json"),
     JSON.stringify(

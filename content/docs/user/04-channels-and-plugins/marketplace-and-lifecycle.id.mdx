@@ -13,14 +13,14 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "c639f06372bd69bdabdde75074e1e7a1d9c49ead613c169ffd459866d6ee8f4b"
+content_hash: "28ee452095b4d7b585c6a1576d8c99a5e7a8cbce326b4be0631421356fb88f79"
 ---
 
 MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
 
 ## Katalog Plugin Resmi (`monoharness plugin catalog`)
 
-Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Pada rilis ini, katalog bersifat **baca-saja dan lokal**: setiap entri mendeskripsikan biner hasil kompilasi sumber (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`), dan unduhan biner daring dinonaktifkan hingga metadata katalog bertanda tangan tersedia.
+Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Pada skema katalog v1 ini, unduhan daring oleh `mono plugin install` sengaja dinonaktifkan sampai metadata katalog bertanda tangan dan verifikasi keaslian artefak tersedia (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`). Nantinya, instalasi daring akan mengambil biner prabangun bertanda tangan langsung dari GitHub Releases (tanpa perlu hosting di crates.io); saat ini, plugin dikompilasi secara lokal dari repositori saudara `../mono-*` lalu didaftarkan dengan `monoharness plugin install`.
 
 ```sh
 # Lihat seluruh entri katalog resmi (lokal bawaan: id)

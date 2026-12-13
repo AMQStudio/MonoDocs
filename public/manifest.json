@@ -2,7 +2,7 @@
   "build_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
   "commit_date": "2026-12-13",
   "version": "0.1.0",
-  "generated_at": "2026-12-13T14:01:04.299Z",
+  "generated_at": "2026-12-13T15:03:56.113Z",
   "eligible_file_count": 1195,
   "denied_excluded_count": 0,
   "excluded_patterns": [
@@ -672,7 +672,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "245abffe35d2f4933fe1c688fea3fabd629d0c8021d9b4cbbef9883d94776eaa"
+      "content_hash": "a6586bb43326c31727c89a057a532ade03400f1668248b1083aadd1501855672"
     },
     {
       "file": "content/docs/dev/01-architecture/c4-context-and-containers.mdx",
@@ -683,7 +683,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "172863caa091892d4eb826f23dd7e95834455500ace9992bcb02ad22e261621e"
+      "content_hash": "556f0672684ea016450ebe5ca86cfa9d97d9ed173e3822806a393efeeb8e3cf1"
     },
     {
       "file": "content/docs/dev/01-architecture/event-turn-loop.id.mdx",
@@ -716,7 +716,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "74ec23e9140db3aaa23b33555afd5311efb7d1cbf1f7baaf4c41bdfeca17432d"
+      "content_hash": "a20467f5ba533cf423f1f07d6ee3d7a276243804ae8a0d94de1a1f0fa0c594af"
     },
     {
       "file": "content/docs/dev/01-architecture/index.mdx",
@@ -727,7 +727,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "2e1c386e5249f7ce1589ab627bd04e7c89d3b4f2844872e4e7a539b02246b7a2"
+      "content_hash": "d61fc37f0c99e89b13da35bea4c7eab48720e38d3bf55edf1dea1dbe23a1ad4d"
     },
     {
       "file": "content/docs/dev/01-architecture/invariants.id.mdx",
@@ -738,7 +738,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "f1ac23b3c61fa35ceef54e4a795a9a93783485876b15828cb71cc036ccee5a18"
+      "content_hash": "3fe7289a0874b35c5dce2a52d8f41fa1189f9d8e8452effd995831dacfdd77fa"
     },
     {
       "file": "content/docs/dev/01-architecture/invariants.mdx",
@@ -749,7 +749,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "05aaec4ddb4ba48bb5742523a2915b0ce3c15c75c0292ca939c2173d4e24b59e"
+      "content_hash": "88a23a2c5d27e7002438ac3db6165241bba3a235e343d3d441f75dbe7e717889"
     },
     {
       "file": "content/docs/dev/02-multi-soul/index.id.mdx",
@@ -760,7 +760,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "2285ac9141dfe0701e8eaf8e7b836a6af4714bccab10a5560a13726c73e0ecd9"
+      "content_hash": "8fdc5a5835060d465029d9560f734342e85c3f93682ab791f356ea02b37aff13"
     },
     {
       "file": "content/docs/dev/02-multi-soul/index.mdx",
@@ -771,7 +771,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "3c56dc20f8acc0030924101e76344bbd619ff9bcdd5244d1cf8163a64a92e35e"
+      "content_hash": "02f549e49bd1672e776f6ee8aa7372792a77cf9938eda9122d58aa51c0bb5479"
     },
     {
       "file": "content/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations.id.mdx",
@@ -1618,7 +1618,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "6a415f0c7d8105476d879a7978efbc68b702e5d7b0cb19de68d399421ba2b6f8"
+      "content_hash": "6b3ee10975bcb01a1b45030c471774374372597a300c4785719881a3fb843821"
     },
     {
       "file": "content/docs/user/01-getting-started/installation.mdx",
@@ -1629,7 +1629,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "6a096b325bb8a09fa77111973833b386e8897be812d80c24fb8165654ddd1861"
+      "content_hash": "78c93dfb7c88291fc556e50a2a55614aa6717cafe076ef6adc940f88c7f862de"
     },
     {
       "file": "content/docs/user/01-getting-started/quickstart.id.mdx",
@@ -1674,6 +1674,28 @@
       "last_verified": "2026-12-13",
       "status": "stable",
       "content_hash": "348c055ab459f12ea9024daf5b5ee05892c68e12d6071f7a962676195ff39eea"
+    },
+    {
+      "file": "content/docs/user/02-concepts/multi-soul-and-multibot.id.mdx",
+      "url": "/id/docs/user/02-concepts/multi-soul-and-multibot",
+      "locale": "id",
+      "title": "Mode Multi-Soul & Multi-Bot",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "345c7d2db9bfc1aab73ef45d636396868d6cf739d91d823567cdc1b86ec3bb55"
+    },
+    {
+      "file": "content/docs/user/02-concepts/multi-soul-and-multibot.mdx",
+      "url": "/docs/user/02-concepts/multi-soul-and-multibot",
+      "locale": "en",
+      "title": "Multi-Soul & Multi-Bot Mode",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "cfe8b1951b21e1246e3e8e5056991429c35c42ff9db0aa0a5dd6125c77c02a10"
     },
     {
       "file": "content/docs/user/02-concepts/privacy-and-audiences.id.mdx",
@@ -1874,28 +1896,6 @@
       "content_hash": "636aa59b57e261ddd4d352c663511b9e0ae05149bcea1f326be201ef93b03224"
     },
     {
-      "file": "content/docs/user/04-channels-and-plugins/experimental-bodies.id.mdx",
-      "url": "/id/docs/user/04-channels-and-plugins/experimental-bodies",
-      "locale": "id",
-      "title": "Body Eksperimental",
-      "version": "0.1.0",
-      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
-      "last_verified": "2026-12-13",
-      "status": "stable",
-      "content_hash": "5c12c6c97952a5c68831d53eb044aa064befb30c966c3ac21d9f3cc9fcb16b11"
-    },
-    {
-      "file": "content/docs/user/04-channels-and-plugins/experimental-bodies.mdx",
-      "url": "/docs/user/04-channels-and-plugins/experimental-bodies",
-      "locale": "en",
-      "title": "Experimental Bodies",
-      "version": "0.1.0",
-      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
-      "last_verified": "2026-12-13",
-      "status": "stable",
-      "content_hash": "ee674459e9e4aeae4d3c480677bff2a2db915d2734fe5cd22fc6ac8950ab963d"
-    },
-    {
       "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.id.mdx",
       "url": "/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle",
       "locale": "id",
@@ -1904,7 +1904,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "c639f06372bd69bdabdde75074e1e7a1d9c49ead613c169ffd459866d6ee8f4b"
+      "content_hash": "28ee452095b4d7b585c6a1576d8c99a5e7a8cbce326b4be0631421356fb88f79"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.mdx",
@@ -1915,7 +1915,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "62c67db0ca8232f11cba6aa43246cacc30ac0979f06a189a7e842ca573d2e3c4"
+      "content_hash": "7e0126b543327565e721b67c7035c7692ed0a8288628b076b0d733d1cfc320a6"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/overview.id.mdx",
@@ -1926,7 +1926,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "a57006b4fd36e0d9728eea28e0ca44311c27a46c196ba8b3c38c01d26da56130"
+      "content_hash": "25c7ce07953eda19a3558e39d467bb599914920511062a0b12f32a01a22af9d0"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/overview.mdx",
@@ -1937,7 +1937,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "7972a3a7e247debb5a853e5dbd45022a9cf0ecfcf42bd30f43342fe30667d1e0"
+      "content_hash": "6bbd2f61cb80c855b2773ad8a4c524fe330ca9fe5a455f579c493e583c1091e8"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/telegram.id.mdx",
@@ -1992,7 +1992,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "370f51294d133fbfb76065ed9405177b1fa18649ebab5b78ef4496f3371a730a"
+      "content_hash": "f2ea0dc0edfbf9866aff9bb0c17a7fa991eaa8a1339fb5e22044c58bb1e3bd39"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.mdx",
@@ -2003,7 +2003,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "04bdf55b855ce46824170b443b47598b469f52f5ffcf8d85c87e14ac60026432"
+      "content_hash": "706f3c1f5d9e48da68510ef250e75b8aed387b0514e9e773a0fe713d85ab395f"
     },
     {
       "file": "content/docs/user/05-models-and-providers/embedders.id.mdx",

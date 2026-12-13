@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "04bdf55b855ce46824170b443b47598b469f52f5ffcf8d85c87e14ac60026432"
+content_hash: "706f3c1f5d9e48da68510ef250e75b8aed387b0514e9e773a0fe713d85ab395f"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is a pure-Rust Waist-2 multi-device adapter for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). It requires no API token—only a one-time device pairing whose session persists on disk.
@@ -33,7 +33,7 @@ content_hash: "04bdf55b855ce46824170b443b47598b469f52f5ffcf8d85c87e14ac60026432"
 
 ## 1. Build & Install the Preset
 
-If building from the sibling `../mono-whatsapp` checkout:
+In catalog schema v1, online binary downloads during `mono plugin install` are intentionally disabled until signed catalog metadata and artifact authenticity land (it will fetch signed prebuilt GitHub Releases binaries without crates.io hosting). Today, build `body-whatsapp` locally from the sibling `../mono-whatsapp` repository:
 
 ```sh
 source "$HOME/.cargo/env"

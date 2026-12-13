@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "74ec23e9140db3aaa23b33555afd5311efb7d1cbf1f7baaf4c41bdfeca17432d"
+content_hash: "a20467f5ba533cf423f1f07d6ee3d7a276243804ae8a0d94de1a1f0fa0c594af"
 ---
 
 MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
@@ -23,7 +23,7 @@ Arsitektur ini menyusun sistem menjadi **empat lapisan runtime** yang bertumpuk 
 
 ```mermaid
 flowchart TD
-    Plugins["Plugin dan Body (Repo saudara, adapter MCP/A2A/ROS2/Chat)"]
+    Plugins["Plugin dan Body (Adapter chat, MCP, workspace, web-search, body Waist-2 kustom)"]
     Waist2["Waist-2: monoharness.body.v1 (NDJSON JSON-RPC 2.0, 12 metode)"]
     Gateway["Gateway dan Valve (crates/gateway, crates/valve, crates/reason, crates/store)"]
     Waist1["Waist-1: Enam Fakta Domain + Port Store/Doors (crates/protocol)"]
