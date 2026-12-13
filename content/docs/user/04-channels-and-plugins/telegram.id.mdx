@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Pasang dan jalankan adaptor resmi Telegram Bot API berbahasa Rust (body-telegram)."
 version: "0.1.0"
-verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
 content_hash: "7d246599bfdbd5bb43e8a74ed5ad4664d75d24e2099e151c5b240857df59a526"
 ---
 
-`mono-telegram` (biner `body-telegram`) adalah adaptor pesan Waist-2 berbahasa Rust murni yang dibangun di atas Telegram Bot API (`reqwest` + `tokio`). Adaptor ini mendukung chat pribadi (`tg:dm:<chat_id>`) serta grup atau supergrup (`tg:group:<chat_id>`), dan lolos uji `monoharness-conformance body --level should`.
+`mono-telegram` (biner `body-telegram`) adalah salah satu plugin pesan Waist-2 referensi resmi berbahasa Rust murni di atas Telegram Bot API (`reqwest` + `tokio`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti, mendukung chat pribadi (`tg:dm:<chat_id>`) dan grup (`tg:group:<chat_id>`), serta lolos uji `monoharness-conformance body --level should`.
 
 ## Kapabilitas
 
@@ -30,41 +30,17 @@ content_hash: "7d246599bfdbd5bb43e8a74ed5ad4664d75d24e2099e151c5b240857df59a526"
 | `chat.delete` | `deleteMessage` bawaan |
 | `approval.prompt` | Tombol `inline_keyboard` **Setujui / Tolak** yang terikat pada `action_id` dan diselesaikan melalui `approval/resolve` |
 
-## 1. Kompilasi Biner
+## 1. Pasang Plugin
 
-Jika Anda mengompilasi dari sumber di repositori saudara `../mono-telegram`:
-
-```sh
-source "$HOME/.cargo/env"
-cargo build --release --manifest-path ../mono-telegram/Cargo.toml
-```
-
-Gateway mendeteksi `body-telegram` secara otomatis di sebelah biner `monoharness`, di `../mono-telegram/target/release/body-telegram`, atau melalui `PATH`.
-
-## 2. Buat Bot & Simpan `TELEGRAM_BOT_TOKEN`
-
-1. Buka `@BotFather` di Telegram, jalankan `/newbot`, lalu salin token bot Anda.
-2. Simpan token ke `secrets.toml` di bawah `[env]` (jangan pernah menaruhnya di `monoharness.toml`):
+Pasang `telegram` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.telegram]` ke `monoharness.toml`) atau dari panel TUI `/marketplace`:
 
 ```sh
-monoharness secret set TELEGRAM_BOT_TOKEN --env --stdin
+mono plugin install telegram
 ```
 
-Atau ekspor `TELEGRAM_BOT_TOKEN` di variabel lingkungan proses Gateway.
+*(Opsional: tambahkan `--version <tag>` untuk memilih versi tertentu, atau `--from-source` untuk membangun dengan Cargo.)*
 
-<Callout type="warn">
-Jika Anda ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
-</Callout>
-
-## 3. Pasang & Konfigurasi Plugin
-
-Pasang preset bawaan `telegram`:
-
-```sh
-monoharness plugin install telegram
-```
-
-Perintah ini menambahkan blok `[plugins.telegram]` ke `monoharness.toml`:
+Konfigurasi bawaan yang ditulis ke `monoharness.toml`:
 
 ```toml
 [plugins.telegram]
@@ -75,7 +51,22 @@ command = "/path/to/body-telegram"
 args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
 ```
 
-## 4. Ikat Akun Pemilik
+## 2. Buat Bot & Simpan `TELEGRAM_BOT_TOKEN`
+
+1. Buka `@BotFather` di Telegram, jalankan `/newbot`, lalu salin token bot Anda.
+2. Simpan token ke `secrets.toml` di bawah `[env]` (jangan pernah menaruhnya di `monoharness.toml`):
+
+```sh
+mono secret set TELEGRAM_BOT_TOKEN --env --stdin
+```
+
+Atau ekspor `TELEGRAM_BOT_TOKEN` di variabel lingkungan proses Gateway.
+
+<Callout type="warn">
+Jika Anda ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
+</Callout>
+
+## 3. Ikat Akun Pemilik
 
 Petakan ID numerik pengguna Telegram Anda (`tg:user:<id>`) ke `actor_id = "owner"` di `monoharness.toml` agar tombol persetujuan inline `approval.prompt` dan perintah RBAC tingkat pemilik mengenali Anda:
 

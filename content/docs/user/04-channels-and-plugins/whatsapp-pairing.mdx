@@ -2,7 +2,7 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
 content_hash: "243236fc349a7070aabe60d88584c9df1e4783f16532deda51a2b3102d33f514"
 ---
 
-`mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is a pure-Rust Waist-2 multi-device adapter for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). It requires no API token—only a one-time device pairing whose session persists on disk.
+`mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
 
 ## Capabilities
 
@@ -31,27 +31,15 @@ content_hash: "243236fc349a7070aabe60d88584c9df1e4783f16532deda51a2b3102d33f514"
 | `chat.delete` | Native `revoke_message` |
 | `approval.prompt` | Approval prompt message plus configurable emoji reaction watcher (`approve_emojis` / `deny_emojis`) resolving via `approval/resolve` |
 
-## 1. Install `body-whatsapp` (Online or Local Build)
+## 1. Install the Plugin
 
-Install the published `whatsapp` plugin directly from GitHub Releases (SHA-256 verified against `SHA256SUMS.txt` and installed to `~/.local/share/monoharness/plugins/whatsapp/body-whatsapp`), or build from source:
-
-```sh
-# Download prebuilt release + register [plugins.whatsapp] (fail-closed SHA-256)
-monoharness plugin install whatsapp
-
-# Optional: pin a version, build from source, or wire monoharness.toml without downloading
-monoharness plugin install whatsapp --version v0.1.0
-monoharness plugin install whatsapp --from-source
-monoharness plugin install whatsapp --no-download
-```
-
-If you prefer building manually from a local sibling `../mono-whatsapp` checkout:
+Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or from the TUI `/marketplace` panel:
 
 ```sh
-source "$HOME/.cargo/env"
-cargo build --release --manifest-path ../mono-whatsapp/Cargo.toml
-monoharness plugin install whatsapp --no-download
+mono plugin install whatsapp
 ```
+
+*(Optional: pass `--version <tag>` to pin a release, or `--from-source` to compile with Cargo.)*
 
 Default configuration written to `monoharness.toml`:
 
@@ -70,23 +58,23 @@ You can pair once via the CLI or directly inside the TUI. Session credentials ar
 
 <Tabs items={["QR Code (CLI)", "Phone Code (CLI)", "In-TUI Pairing"]}>
   <Tab value="QR Code (CLI)">
-    Run `monoharness pair whatsapp` to render a terminal QR code on `stderr`, then scan it from WhatsApp on your phone (**Linked Devices** -> **Link a Device**):
+    Run `mono pair whatsapp` to render a terminal QR code on `stderr`, then scan it from WhatsApp on your phone (**Linked Devices** -> **Link a Device**):
 
     ```sh
-    monoharness pair whatsapp
+    mono pair whatsapp
     ```
 
     To store the session database at a custom path:
 
     ```sh
-    monoharness pair whatsapp --db /path/to/session.db
+    mono pair whatsapp --db /path/to/session.db
     ```
   </Tab>
   <Tab value="Phone Code (CLI)">
     Use `--phone` with your international phone number (digits with country code, no `+`) to receive a pairing code instead of scanning a QR code:
 
     ```sh
-    monoharness pair whatsapp --phone 6281234567890
+    mono pair whatsapp --phone 6281234567890
     ```
   </Tab>
   <Tab value="In-TUI Pairing">

@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Set up and run the official pure-Rust Telegram Bot API adapter (body-telegram)."
 version: "0.1.0"
-verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
 content_hash: "862309e7e1d05c78ce28bf8302fe749e16196ba1298f69e5e5e2b28677e0894c"
 ---
 
-`mono-telegram` (binary `body-telegram`) is a pure-Rust Waist-2 messaging adapter built on the Telegram Bot API (`reqwest` + `tokio`). It supports private DMs (`tg:dm:<chat_id>`) and groups or supergroups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
+`mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
 
 ## Capabilities
 
@@ -30,41 +30,17 @@ content_hash: "862309e7e1d05c78ce28bf8302fe749e16196ba1298f69e5e5e2b28677e0894c"
 | `chat.delete` | Native `deleteMessage` |
 | `approval.prompt` | Native `inline_keyboard` **Approve / Deny** buttons bound to `action_id`, resolving via `approval/resolve` |
 
-## 1. Build the Binary
+## 1. Install the Plugin
 
-If you are building from source in the sibling `../mono-telegram` checkout:
-
-```sh
-source "$HOME/.cargo/env"
-cargo build --release --manifest-path ../mono-telegram/Cargo.toml
-```
-
-Gateway discovers `body-telegram` automatically near the `monoharness` executable, in `../mono-telegram/target/release/body-telegram`, or on your `PATH`.
-
-## 2. Create a Bot & Store `TELEGRAM_BOT_TOKEN`
-
-1. Open `@BotFather` in Telegram, run `/newbot`, and copy the bot token.
-2. Store the token in `secrets.toml` under `[env]` (never inside `monoharness.toml`):
+Install `telegram` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.telegram]` to `monoharness.toml`) or from the TUI `/marketplace` panel:
 
 ```sh
-monoharness secret set TELEGRAM_BOT_TOKEN --env --stdin
+mono plugin install telegram
 ```
 
-Or export `TELEGRAM_BOT_TOKEN` in the Gateway process environment.
+*(Optional: pass `--version <tag>` to pin a release, or `--from-source` to compile with Cargo.)*
 
-<Callout type="warn">
-If you want the bot to read every message in a Telegram group (not only `/commands` and `@mentions`), disable Group Privacy mode in `@BotFather` (`/setprivacy` -> `Disable`) and re-add the bot to the group.
-</Callout>
-
-## 3. Install & Configure the Plugin
-
-Install the built-in `telegram` preset:
-
-```sh
-monoharness plugin install telegram
-```
-
-This adds the `[plugins.telegram]` block to `monoharness.toml`:
+Default configuration written to `monoharness.toml`:
 
 ```toml
 [plugins.telegram]
@@ -75,7 +51,22 @@ command = "/path/to/body-telegram"
 args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
 ```
 
-## 4. Bind Your Owner Account
+## 2. Create a Bot & Store `TELEGRAM_BOT_TOKEN`
+
+1. Open `@BotFather` in Telegram, run `/newbot`, and copy the bot token.
+2. Store the token in `secrets.toml` under `[env]` (never inside `monoharness.toml`):
+
+```sh
+mono secret set TELEGRAM_BOT_TOKEN --env --stdin
+```
+
+Or export `TELEGRAM_BOT_TOKEN` in the Gateway process environment.
+
+<Callout type="warn">
+If you want the bot to read every message in a Telegram group (not only `/commands` and `@mentions`), disable Group Privacy mode in `@BotFather` (`/setprivacy` -> `Disable`) and re-add the bot to the group.
+</Callout>
+
+## 3. Bind Your Owner Account
 
 Map your Telegram numeric user ID (`tg:user:<id>`) to `actor_id = "owner"` in `monoharness.toml` so `approval.prompt` inline buttons and owner-level RBAC commands recognize you:
 

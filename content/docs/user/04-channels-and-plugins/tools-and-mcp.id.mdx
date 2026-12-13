@@ -1,8 +1,8 @@
 ---
 title: "Alat & MCP Bridge"
-description: "Konfigurasi plugin kapabilitas bawaan: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
+description: "Pasang dan konfigurasi plugin kapabilitas referensi resmi: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
 version: "0.1.0"
-verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
 content_hash: "4bdb5a94319eced5fd9721ab757f9c85a173bd4b72d344f1aa44e14cb0cb141e"
 ---
 
-Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`).
+Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`). Plugin di bawah ini adalah plugin referensi resmi yang dipasang lewat `mono plugin install <id>` (atau TUI `/marketplace`); plugin Waist-2 komunitas/pihak ketiga mana pun bekerja identik lewat `mono plugin install --repo <owner/repo>`.
 
 ## 1. Pencarian Web (`web-search`)
 
@@ -25,14 +25,14 @@ Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat
 ### Pemasangan & Rahasia
 
 ```sh
-monoharness plugin install web-search
+mono plugin install web-search
 ```
 
 Jika Anda menggunakan Tavily atau Brave Search, simpan kunci API di `[env]` pada `secrets.toml`:
 
 ```sh
-monoharness secret set TAVILY_API_KEY --env --stdin
-monoharness secret set BRAVE_API_KEY --env --stdin
+mono secret set TAVILY_API_KEY --env --stdin
+mono secret set BRAVE_API_KEY --env --stdin
 ```
 
 ### `plugins/web-search.toml` & Sidecar SearXNG Terkelola
@@ -52,7 +52,7 @@ Meskipun `[searxng].mode = "sidecar"` aktif, `web.fetch` tetap menolak alamat lo
 `plugin-workspace` memberi setiap aktor alat berkas yang terisolasi di dalam direktori sandbox miliknya, mencegah traversal jalur `../` serta menegakkan batas ukuran berkas dan kuota peran RBAC opsional (`optional_dependencies = ["rbac"]`).
 
 ```sh
-monoharness plugin install workspace
+mono plugin install workspace
 ```
 
 ### Kapabilitas
@@ -69,7 +69,7 @@ monoharness plugin install workspace
 `body-mcp-bridge` mengadaptasi server alat eksternal **Model Context Protocol (MCP)** (`2026-07-28`, dengan cadangan `2025-11-25`) menjadi kapabilitas Waist-2 standar.
 
 ```sh
-monoharness plugin install mcp-bridge
+mono plugin install mcp-bridge
 ```
 
 ### Cara Kerja `body-mcp-bridge`
