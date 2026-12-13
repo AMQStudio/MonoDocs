@@ -20,6 +20,7 @@ ExecStart=/usr/bin/podman run \
   --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --tmpfs /app/.next/cache:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/.next/server/route-cache:rw,noexec,nosuid,size=32m \
   --env NODE_ENV=production \
   --env PORT=3030 \
   --env HOSTNAME=0.0.0.0 \
