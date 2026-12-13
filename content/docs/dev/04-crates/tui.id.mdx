@@ -2,8 +2,8 @@
 title: "monoharness-tui"
 description: "Antarmuka terminal Ratatui + Crossterm + TachyonFX: paritas GatewayClient (InProcessClient vs SocketClient), panel tata kelola, OverlayStack, perintah slash, dan Pengaturan 8 tab."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/tui/Cargo.toml
@@ -27,7 +27,7 @@ source_files:
   - crates/tui/src/views/status.rs
   - crates/tui/src/views/marketplace.rs
   - crates/tui/src/views/rbac/mod.rs
-content_hash: "f6b04810aa31c326113d3d64760e9ad5a19b3466b850ba7b5285b422ede69c85"
+content_hash: "579c2420a94da68bd5bd51f8e714468f9faaa1b75c5fe5c84349cf08f8d07241"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) adalah antarmuka terminal interaktif MonoHarness yang dibangun di atas **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, dan **`tokio`**. TUI tidak memegang otoritas kebijakan atau memori sendiri; seluruh kueri maupun mutasi operasional melewati `GatewayClient`.
@@ -65,15 +65,19 @@ content_hash: "f6b04810aa31c326113d3d64760e9ad5a19b3466b850ba7b5285b422ede69c85"
 
 `TuiAppState::available_slash_commands` menyusun daftar pelengkapan otomatis `/` secara dinamis dari perintah UI inti, perintah simulasi khusus `/lab` (`/as`, `/group`, `/dm`, `/brain`), panel tata kelola, utilitas percakapan (`/why`, `/export`, `/chat`, `/notify`, `/preview`), serta perintah sumbangan plugin (`gateway_commands`). Perintah inti meliputi `/chats`, `/souls`, `/marketplace`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, dan `/exit`.
 
-## Pengaturan 8 Tab & Wizard Penyiapan (`settings.rs`, `wizard.rs`)
+## Pengaturan 8 Tab Bercakupan, Bilah Sisi Multi-Bot & Pemeriksaan Pembaruan (`settings.rs`, `render.rs`, `runtime.rs`)
 
-`/settings` menampilkan modal dua panel (`SettingsTab::ALL`) yang terhubung langsung dengan `GatewayConfig` (`ConfigSchema`) dan `TuiPreferences` (`tui_settings_schema`):
+`/settings` menampilkan modal dua panel (`SettingsTab::ALL`) yang terhubung langsung dengan `GatewayConfig` (`ConfigSchema`) dan `TuiPreferences` (`tui_settings_schema`), dipisahkan oleh **Bilah Cakupan** (`SettingsScope::Global` vs `SettingsScope::Bot(soul_id)`) dengan lencana `Mewarisi Global` vs `Override`:
 
-1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`)
-2. `Soul & Brain` (`Soul Identity`, `Embeddings`)
-3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`)
-4. `Valve` (`Enforcement`, `Rule Toggles`)
-5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`)
-6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`)
-7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, alur QR/kode `pairing.rs`)
-8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`)
+1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`) — *Global*
+2. `Soul & Brain` (`Soul Identity`, `Embeddings`) — *Bot*
+3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`) — *Bot*
+4. `Valve` (`Enforcement`, `Rule Toggles`) — *Bot*
+5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`; `views/rbac/catalog.rs` menyaring daftar DOMAINS hanya ke `Core Agent`, plugin yang terpasang/terkonfigurasi untuk soul aktif, serta `* Custom patterns`) — *Bot*
+6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`) — *Global*
+7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, alur QR/kode `pairing.rs`, serta paritas pasang `i` resmi / `g` GitHub saat Gateway offline) — *Bot*
+8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`, serta pemberitahuan versi terbaru) — *Global*
+
+Permukaan UX multi-bot tambahan:
+- **Bilah Sisi Berkelompok Soul (`render.rs`, `state.rs`):** Merender grup soul yang dapat dilipat (`▾ Mono`, `▾ Sushi`), `+ Obrolan Baru` per soul, `+ Bot Baru`, dan `PLUGIN (<soul>)` khusus soul aktif dengan dukungan penuh papan ketik dan tetikus (`HitRegions`).
+- **Pemeriksaan Pembaruan Non-Blokir (`runtime.rs`, `client.rs`):** Menjalankan pengecekan rilis semver di latar belakang saat startup (batas waktu 5 dtk, fail-silent, dilewati jika `MONOHARNESS_NO_UPDATE_CHECK=1`) dan mengirim `RuntimeEvent::UpdateAvailable(UpdateNotice)` ke header chat, `Settings -> Runtime`, dan `/status`.

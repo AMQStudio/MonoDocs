@@ -2,20 +2,20 @@
 title: "Gateway, TUI & CLI"
 description: "File atlas for gateway, tui, and cli crates."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
 last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "39edcc067a76d669ed4813d5498e15cf67c95ab4cdd236c7b9b75df9d33ebe5b"
+content_hash: "97daa23126b19e13ae6b8b96b259dd9e0d823ea52c967998fbd35b1b8f70f6bd"
 ---
 
 Covers the runtime host and operator interfaces: `crates/gateway`, `crates/tui`, and `crates/cli`.
 
 <Callout type="info">
-Total eligible tracked files in this group: **212** (commit `ffb2a47`).
+Total eligible tracked files in this group: **213** (commit `6f8133e`).
 </Callout>
 
 ## Directory Tree
@@ -271,6 +271,7 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
           <File name="governance.rs" />
           <File name="main.rs" />
           <File name="mouse_hit_testing.rs" />
+          <File name="multibot_ux.rs" />
           <File name="overlay_focus.rs" />
           <File name="paste_sanitization.rs" />
           <File name="rbac_toggle_matrix.rs" />
@@ -415,7 +416,7 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
 | `crates/tui/src/attachments.rs` | `monoharness-tui` | rust-source | `const MAX_TUI_PERCEPT_INLINE_BYTES`, `const MAX_INLINE_DOCUMENT_BYTES`, `enum PendingAttachmentKind`, `struct PendingAttachment`, `fn inline_token`, `fn icon` (+15) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/catalog_ui.rs` | `monoharness-tui` | rust-source | `struct Secret`, `fn new`, `fn expose`, `struct ModelChoice`, `struct CatalogSoulCtx`, `enum CatalogAction` (+32) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/chat_search.rs` | `monoharness-tui` | rust-source | `fn chat_matches`, `fn visible_chats`, `fn visible_chats_ordered`, `fn due_label`, `fn mask_secrets`, `fn export_markdown` (+4) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/client.rs` | `monoharness-tui` | rust-source | `type Fut`, `type ClientError`, `type ClientResult`, `const TUI_BODY_ID`, `const TUI_PLACE`, `enum RuntimeEvent` (+35) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/client.rs` | `monoharness-tui` | rust-source | `type Fut`, `type ClientError`, `type ClientResult`, `const TUI_BODY_ID`, `const TUI_PLACE`, `struct UpdateNotice` (+36) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/clipboard.rs` | `monoharness-tui` | rust-source | `enum ClipboardContent`, `fn encode_base64`, `fn osc52_sequence`, `fn osc52_sequence_with_tmux`, `fn copy_to_clipboard`, `fn read_clipboard_image_or_text` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/composer_history.rs` | `monoharness-tui` | rust-source | `struct HistorySearch`, `fn start`, `fn matched`, `fn preview`, `fn push`, `fn backspace` (+4) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/concierge.rs` | `monoharness-tui` | rust-source | `const LULL_IDLE_MS`, `const LULL_PER_CHAT_TYPE_MS`, `const LULL_SESSION_CAP`, `const LULL_SESSION_WINDOW_MS`, `const IGNORE_RETIRE_THRESHOLD`, `const RETIRE_MS` (+16) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
@@ -438,7 +439,7 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
 | `crates/tui/src/keybindings.rs` | `monoharness-tui` | rust-source | `struct ActionDef`, `const ACTIONS`, `struct Key`, `fn parse_key`, `fn key_matches`, `struct KeyMap` (+10) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/lib.rs` | `monoharness-tui` | rust-source | `mod attachments`, `mod catalog_ui`, `mod chat_search`, `mod client`, `mod clipboard`, `mod composer_history` (+44) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/list_editor.rs` | `monoharness-tui` | rust-source | `struct NumberSpec`, `fn int`, `fn float`, `fn describe`, `fn validate`, `struct Item` (+11) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/locale.rs` | `monoharness-tui` | rust-source | `enum LanguageSetting`, `fn normalize_tag`, `fn parse`, `fn as_str`, `fn label`, `fn next` (+20) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/locale.rs` | `monoharness-tui` | rust-source | `enum LanguageSetting`, `fn normalize_tag`, `fn parse`, `fn as_str`, `fn label`, `fn next` (+21) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/log.rs` | `monoharness-tui` | rust-source | `const LOG_CHROME_ROWS`, `struct LogView`, `fn level_for_filter`, `fn format_time`, `fn format_entry`, `fn push` (+9) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/login.rs` | `monoharness-tui` | rust-source | `enum KeyPhase`, `struct KeyEntry`, `fn new`, `fn typed_len`, `struct CustomForm`, `fn key_len` (+6) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/markdown.rs` | `monoharness-tui` | rust-source | `fn render_markdown_lines` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
@@ -451,14 +452,14 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
 | `crates/tui/src/plugin_detail.rs` | `monoharness-tui` | rust-source | `fn can_pair`, `fn env_names_in_args`, `fn required_secrets`, `fn secret_is_set`, `fn plugin_stderr_tail`, `fn open_plugin_detail` (+8) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/render.rs` | `monoharness-tui` | rust-source | `const MIN_SIDEBAR_COLS`, `const COMPACT_ROWS`, `const MIN_COLS`, `const MIN_ROWS`, `fn render_app`, `fn render_to_buffer` (+2) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/reset_modal.rs` | `monoharness-tui` | rust-source | `enum ResetAction`, `enum ResetEvent`, `struct ResetForgetReport`, `struct ResetPersonRow`, `struct ResetLoadData`, `enum ResetStage` (+23) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/runtime.rs` | `monoharness-tui` | rust-source | `struct TuiLaunchOptions`, `struct TerminalGuard`, `fn enter`, `fn set_mouse_capture`, `fn suspend_for_subprocess`, `fn resume_after_subprocess` (+5) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/runtime.rs` | `monoharness-tui` | rust-source | `struct TuiLaunchOptions`, `struct TerminalGuard`, `fn enter`, `fn set_mouse_capture`, `fn suspend_for_subprocess`, `fn resume_after_subprocess` (+7) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/selector.rs` | `monoharness-tui` | rust-source | `struct SelectOption`, `fn plain`, `enum SelectorOutcome`, `struct Selector`, `fn new`, `fn effective_view_rows` (+8) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/settings_fields.rs` | `monoharness-tui` | rust-source | `struct SelectCtx`, `enum Edit`, `fn find_descriptor`, `fn valve_toggle_description`, `fn valve_toggle_label`, `fn toml_value_at_key` (+15) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/settings_runtime.rs` | `monoharness-tui` | rust-source | `enum SettingsAction`, `struct SecretText`, `fn new`, `fn expose`, `enum SettingsEvent`, `fn extract_restart_required` (+3) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/settings_ui.rs` | `monoharness-tui` | rust-source | `type MapChange`, `fn value_text`, `fn current_settings_rows`, `fn toggle_show_advanced`, `fn visible_settings_rows`, `fn sync_rbac_view` (+14) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/settings.rs` | `monoharness-tui` | rust-source | `enum SettingsTab`, `const ALL`, `fn label`, `fn for_schema_section`, `fn next`, `fn prev` (+44) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings_ui.rs` | `monoharness-tui` | rust-source | `type MapChange`, `fn value_text`, `fn is_tab_locked_offline`, `fn is_row_locked_offline`, `fn settings_scopes`, `fn active_bot_scope` (+22) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings.rs` | `monoharness-tui` | rust-source | `enum SettingsScope`, `fn label`, `fn short_label`, `fn is_global`, `fn is_default_bot`, `fn soul_id` (+54) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/sidebar_anim.rs` | `monoharness-tui` | rust-source | `const SIDEBAR_WIDTH`, `const HOVER_EDGE_COLS`, `const MAIN_MIN_COLS`, `const MIN_DRAWN_WIDTH`, `const FULL_DURATION_MS`, `const REDUCED_DURATION_MS` (+13) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/state.rs` | `monoharness-tui` | rust-source | `enum ChatTimelineItem`, `struct PendingApprovalCard`, `struct SlashCommandItem`, `struct ComposerState`, `fn insert_char`, `fn insert_str` (+98) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/state.rs` | `monoharness-tui` | rust-source | `enum ChatTimelineItem`, `struct PendingApprovalCard`, `struct SlashCommandItem`, `struct ComposerState`, `fn insert_char`, `fn insert_str` (+105) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/terminal_theme.rs` | `monoharness-tui` | rust-source | `struct TerminalColors`, `fn parse_osc_replies`, `fn parse_colorfgbg`, `fn is_light_color`, `fn query_terminal_colors` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/theme.rs` | `monoharness-tui` | rust-source | `enum ThemePreset`, `const ALL`, `fn label`, `fn as_str`, `fn next`, `fn no_color_active` (+5) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/titler.rs` | `monoharness-tui` | rust-source | `enum TitleTrigger`, `fn cosine_similarity`, `fn extract_topic_ngrams`, `fn ngram_jaccard`, `fn should_request_title_with_embeddings`, `fn should_request_title` (+7) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
@@ -480,11 +481,11 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
 | `crates/tui/src/views/rbac/mod.rs` | `monoharness-tui` | rust-source | `mod actors_places`, `mod catalog`, `mod matrix`, `enum RbacSubTab`, `enum RbacPaneFocus`, `enum ToggleState` (+11) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/views/souls.rs` | `monoharness-tui` | rust-source | `enum SoulsFocus`, `struct SoulsPanelView`, `fn open_requests`, `fn refresh_requests`, `fn refresh_souls`, `fn set_page` (+13) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/views/status.rs` | `monoharness-tui` | rust-source | `struct StatusView`, `fn request`, `fn handle_key`, `fn set`, `fn select_row`, `fn view` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/widgets/hub_frame.rs` | `monoharness-tui` | rust-source | `struct FooterChip`, `enum FooterMode`, `struct HubFrameConfig`, `struct HubFrameAreas`, `fn compute_hub_areas`, `fn render_hub_frame` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/hub_frame.rs` | `monoharness-tui` | rust-source | `struct FooterChip`, `enum FooterMode`, `struct HubFrameConfig`, `struct HubFrameAreas`, `fn compute_hub_areas`, `fn compute_hub_areas_with_scope` (+2) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/widgets/menu_list.rs` | `monoharness-tui` | rust-source | `struct MenuItem`, `struct MenuSelection`, `fn new`, `fn update_items`, `fn selected_index`, `fn selected_item` (+8) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/widgets/mod.rs` | `monoharness-tui` | rust-source | `mod hub_frame`, `mod menu_list`, `mod scrollbar`, `mod tab_bar` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/widgets/scrollbar.rs` | `monoharness-tui` | rust-source | `fn render_vertical_scrollbar` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
-| `crates/tui/src/widgets/tab_bar.rs` | `monoharness-tui` | rust-source | `struct TabItem`, `struct TabBar`, `fn new`, `fn select_next`, `fn select_prev`, `fn select` (+2) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/tab_bar.rs` | `monoharness-tui` | rust-source | `struct TabItem`, `struct TabBar`, `fn new`, `fn select_next`, `fn select_prev`, `fn select` (+3) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/width.rs` | `monoharness-tui` | rust-source | `fn sanitize`, `fn grapheme_width`, `fn fit_prefix`, `fn truncate_to_width`, `fn symbol_for`, `fn chrome_text` (+1) | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/src/wizard.rs` | `monoharness-tui` | rust-source | `struct WizardTest`, `fn on_wizard_tested`, `fn seed_models`, `fn render_wizard` | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/catalog_and_log.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
@@ -494,6 +495,7 @@ Total eligible tracked files in this group: **212** (commit `ffb2a47`).
 | `crates/tui/tests/it/governance.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/main.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/mouse_hit_testing.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/multibot_ux.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/overlay_focus.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/paste_sanitization.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |
 | `crates/tui/tests/it/rbac_toggle_matrix.rs` | `monoharness-tui` | rust-test | — | [/docs/dev/04-crates/tui](/docs/dev/04-crates/tui) |

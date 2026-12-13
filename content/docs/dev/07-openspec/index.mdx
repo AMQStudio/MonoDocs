@@ -1,8 +1,8 @@
 ---
 title: "OpenSpec Registry & Spec-Driven Workflow"
-description: "All 69 canonical specifications across 8 domains from openspec/specs/INDEX.md, 0 active unarchived changes, archived history, and strict validation."
+description: "All 70 canonical specifications across 8 domains from openspec/specs/INDEX.md, 0 active unarchived changes, archived history, and strict validation."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
 last_verified: "2026-12-14"
 status: "stable"
 source_files:
@@ -10,14 +10,14 @@ source_files:
   - openspec/config.yaml
   - AGENTS.md
   - justfile
-content_hash: "db9e1aa757c021e968c9c29ea0e76933bb4b880ad6db8fc25b766e69fba98de8"
+content_hash: "368c5cc6177e80bf6f9d9c45c274374f1f66d37ce15be0906acfa3402483bda8"
 ---
 
 `openspec/specs/` is the normative source of truth for behavior in MonoHarness (`AGENTS.md`). Every feature or behavior change passes through a spec-driven change under `openspec/changes/` (`schema: spec-driven` in `openspec/config.yaml`) before implementation and is archived into `openspec/changes/archive/` once verified.
 
 ## 1. Canonical 8-Domain Organization (`openspec/specs/INDEX.md`)
 
-`openspec/specs/INDEX.md` organizes all **69** active specifications under `openspec/specs/` into **8 canonical domains** (`4 + 5 + 13 + 5 + 7 + 26 + 6 + 3 = 69`):
+`openspec/specs/INDEX.md` organizes all **70** active specifications under `openspec/specs/` into **8 canonical domains** (`4 + 5 + 13 + 5 + 7 + 27 + 6 + 3 = 70`):
 
 ```mermaid
 flowchart LR
@@ -26,12 +26,12 @@ flowchart LR
     D3["3. gateway-runtime-and-config (13)"]
     D4["4. providers-and-embedders (5)"]
     D5["5. plugins-and-messaging (7)"]
-    D6["6. cli-and-tui (26)"]
+    D6["6. cli-and-tui (27)"]
     D7["7. lab-evaluation (6)"]
     D8["8. protocol-and-waist2 (3)"]
 ```
 
-## 2. All 69 Specifications Across 8 Canonical Domains
+## 2. All 70 Specifications Across 8 Canonical Domains
 
 | # | Canonical Domain | Count | Specifications |
 |---|---|---|---|
@@ -40,7 +40,7 @@ flowchart LR
 | 3 | `gateway-runtime-and-config` | 13 | `gateway`, `gateway-admin`, `gateway-multi-body-daemon`, `multi-soul-complete-and-privacy`, `config-reload`, `config-schema-registry`, `agent-config-concierge`, `runtime-hotfixes`, `people-editor`, `adapter-identity-stability`, `adapter-readiness`, `cargo-low-resource-dev-mode`, `release-integrity` |
 | 4 | `providers-and-embedders` | 5 | `model-picker-login`, `model-provider-catalog`, `model-purposes-and-usage`, `provider-config-cleanup`, `provider-key-scope` |
 | 5 | `plugins-and-messaging` | 7 | `capability-plugins-port`, `messaging-bodies-telegram-whatsapp`, `unified-plugins-rbac-approvals`, `multi-agent-coordination`, `official-plugin-marketplace`, `online-plugin-marketplace`, `standalone-plugin-repositories` |
-| 6 | `cli-and-tui` | 26 | `cli`, `cli-plugin-lifecycle-and-ux`, `cli-service-manager`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
+| 6 | `cli-and-tui` | 27 | `cli`, `cli-plugin-lifecycle-and-ux`, `cli-service-manager`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-multibot-ux`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
 | 7 | `lab-evaluation` | 6 | `benchmark-datasets`, `benchmark-evaluation`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `memory-comparison`, `multiday-chat-lab` |
 | 8 | `protocol-and-waist2` | 3 | `waist2-protocol`, `bodies`, `conformance-tck` |
 
@@ -52,13 +52,13 @@ Currently **`0` active unarchived changes** remain open under `openspec/changes/
 
 ### Archived Changes History (`openspec/changes/archive/`)
 
-`openspec/changes/archive/` preserves **72** completed changes across five development waves:
+`openspec/changes/archive/` preserves **73** completed changes across five development waves:
 
 - **2026-11-21 – 2026-11-23 (Foundation, Slim Core V3 & Lab Evaluation):** `core-and-lab`, `slim-core-neural-controller`, `wave-a-chat-foundation-fixes`, `wave-b-governance-and-multiday-lab`, `wave-c-neural-v22-and-continual-memory`, `cli-interactive-chat-repl`, `context-chronological-recall-and-hygiene`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference`.
 - **2026-12-03 – 2026-12-05 (Gateway, TUI Architecture, Config Concierge & RBAC):** 31 changes covering `gateway-multi-body-daemon`, `messaging-bodies-telegram-whatsapp`, `model-provider-catalog`, `interactive-tui`, `tui-architecture-redesign`, `agent-config-concierge`, `unified-plugins-rbac-approvals`, `schema-driven-config-and-tui`, and runtime/UX hardening.
 - **2026-12-12 (Extraction, Marketplace & Resource Hygiene):** `extract-telegram-whatsapp-pilots`, `extract-remaining-first-party-plugins`, `retire-in-tree-plugins`, `retire-body-cli`, `official-marketplace-local-catalog`, `cargo-low-resource-dev-mode`, `release-integrity-hardening`, `remove-neural-from-core`, plus TUI polish changes.
 - **2026-12-13 (Waist-2/Valve Consolidation, Lab Benchmarks & Multi-Soul S1):** `waist-valve-and-bodies`, `multi-soul-per-process`, `long-running-recall-context-ranking`, `lab-trajectory-calibration-metrics`, `tui-promises-tab`, `lab-datasets`, `lab-memory-comparison`.
-- **2026-12-14 (Service Manager, Online Marketplace, Memory v4, Long-Horizon Working Memory & Multi-Soul Complete):** `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, `multi-soul-complete-and-privacy`.
+- **2026-12-14 (Service Manager, Online Marketplace, Memory v4, Long-Horizon Working Memory, Multi-Soul Complete & Multi-Bot TUI UX):** `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, `multi-soul-complete-and-privacy`, `tui-multibot-sidebar-and-scoped-settings`.
 
 ## 4. Strict OpenSpec Validation Workflow
 

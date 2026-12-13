@@ -2,8 +2,8 @@
 title: "monoharness-tui"
 description: "Ratatui + Crossterm + TachyonFX terminal UI: GatewayClient parity (InProcessClient vs SocketClient), governance views, OverlayStack, slash commands, and 8-tab Settings."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/tui/Cargo.toml
@@ -27,7 +27,7 @@ source_files:
   - crates/tui/src/views/status.rs
   - crates/tui/src/views/marketplace.rs
   - crates/tui/src/views/rbac/mod.rs
-content_hash: "2412ecce223d2d0c12f209e6caaacf7e20c7536050e7f63f03650fec98eb78ec"
+content_hash: "adb41250223f63f6d0ca50532aae2ab9879faffcbd4a55a3c4499b6487766a04"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) is MonoHarness's interactive terminal UI built on **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, and **`tokio`**. It keeps zero policy or memory authority of its own; every operational query or mutation passes through `GatewayClient`.
@@ -65,15 +65,19 @@ content_hash: "2412ecce223d2d0c12f209e6caaacf7e20c7536050e7f63f03650fec98eb78ec"
 
 `TuiAppState::available_slash_commands` builds the `/` autocomplete list dynamically from core UI commands, `/lab`-only simulation commands (`/as`, `/group`, `/dm`, `/brain`), governance panels, conversation utilities (`/why`, `/export`, `/chat`, `/notify`, `/preview`), and plugin-contributed commands (`gateway_commands`). Core commands include `/chats`, `/souls`, `/marketplace`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, and `/exit`.
 
-## 8-Tab Settings & Setup Wizard (`settings.rs`, `wizard.rs`)
+## 8-Tab Scoped Settings, Multi-Bot Sidebar & Startup Update Check (`settings.rs`, `render.rs`, `runtime.rs`)
 
-`/settings` renders a two-pane hub modal (`SettingsTab::ALL`) backed live by `GatewayConfig` (`ConfigSchema`) and `TuiPreferences` (`tui_settings_schema`):
+`/settings` renders a two-pane hub modal (`SettingsTab::ALL`) backed live by `GatewayConfig` (`ConfigSchema`) and `TuiPreferences` (`tui_settings_schema`), partitioned by a **Scope Bar** (`SettingsScope::Global` vs `SettingsScope::Bot(soul_id)`) with `Inherited from Global` vs `Override` badges:
 
-1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`)
-2. `Soul & Brain` (`Soul Identity`, `Embeddings`)
-3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`)
-4. `Valve` (`Enforcement`, `Rule Toggles`)
-5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`)
-6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`)
-7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, inline `pairing.rs` QR/code flows)
-8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`)
+1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`) — *Global*
+2. `Soul & Brain` (`Soul Identity`, `Embeddings`) — *Bot*
+3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`) — *Bot*
+4. `Valve` (`Enforcement`, `Rule Toggles`) — *Bot*
+5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`; `views/rbac/catalog.rs` filters the DOMAINS rail to `Core Agent`, installed/configured plugins for the active soul, and `* Custom patterns`) — *Bot*
+6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`) — *Global*
+7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, inline `pairing.rs` QR/code flows, plus offline-capable `i` official / `g` GitHub install parity when the Gateway is offline) — *Bot*
+8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`, plus latest-version update notice) — *Global*
+
+Additional multi-bot UX surfaces:
+- **Soul-Grouped Sidebar (`render.rs`, `state.rs`):** Renders collapsible soul groups (`▾ Mono`, `▾ Sushi`), per-soul `+ New Chat`, `+ New Bot`, and active-soul `PLUGINS (<soul>)` with full keyboard and mouse hit-testing (`HitRegions`).
+- **Non-blocking Startup Update Check (`runtime.rs`, `client.rs`):** Spawns a background semver release check (5 s timeout, fail-silent, skipped when `MONOHARNESS_NO_UPDATE_CHECK=1`) and emits `RuntimeEvent::UpdateAvailable(UpdateNotice)` surfaced in the chat header, `Settings -> Runtime`, and `/status`.

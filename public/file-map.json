@@ -1,8 +1,8 @@
 {
   "version": "0.1.0",
-  "build_commit": "ffb2a471604b088b75d6eb035c0a915046c4cec8",
-  "generated_at": "2026-12-13T17:44:34.954Z",
-  "eligible_file_count": 1240,
+  "build_commit": "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea",
+  "generated_at": "2026-12-13T20:03:29.096Z",
+  "eligible_file_count": 1247,
   "files": [
     {
       "path": ".agents/skills/.openspec-target",
@@ -80,7 +80,7 @@
       "crate_or_domain": ".github",
       "category": "repo-automation",
       "ext": "yml",
-      "size_bytes": 5389,
+      "size_bytes": 5278,
       "symbols": [],
       "doc_url": "/docs/dev/09-contributing"
     },
@@ -7461,7 +7461,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "config-data",
       "ext": "toml",
-      "size_bytes": 4558,
+      "size_bytes": 4842,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -7471,7 +7471,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "config-data",
       "ext": "toml",
-      "size_bytes": 5035,
+      "size_bytes": 5316,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -7863,13 +7863,14 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 92191,
+      "size_bytes": 92507,
       "symbols": [
         "type Fut",
         "type ClientError",
         "type ClientResult",
         "const TUI_BODY_ID",
         "const TUI_PLACE",
+        "struct UpdateNotice",
         "enum RuntimeEvent",
         "struct EventsPage",
         "struct SoulSummary",
@@ -8051,7 +8052,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 21035,
+      "size_bytes": 21178,
       "symbols": [
         "const MENU_FOOTER",
         "const DELETE_INDEX",
@@ -8132,7 +8133,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4559,
+      "size_bytes": 4652,
       "symbols": [
         "enum ScrollId",
         "enum HitTarget",
@@ -8427,7 +8428,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 3227,
+      "size_bytes": 3242,
       "symbols": [
         "mod attachments",
         "mod catalog_ui",
@@ -8516,7 +8517,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 21863,
+      "size_bytes": 23069,
       "symbols": [
         "enum LanguageSetting",
         "fn normalize_tag",
@@ -8541,6 +8542,7 @@
         "fn doctor_hosts",
         "fn doctor_attached",
         "fn doctor_lock_last",
+        "fn update_available_banner",
         "fn resolved_map",
         "fn strings",
         "fn greeting_pool"
@@ -8750,7 +8752,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35562,
+      "size_bytes": 37241,
       "symbols": [
         "fn can_pair",
         "fn env_names_in_args",
@@ -8775,7 +8777,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 68805,
+      "size_bytes": 79929,
       "symbols": [
         "const MIN_SIDEBAR_COLS",
         "const COMPACT_ROWS",
@@ -8834,7 +8836,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 127985,
+      "size_bytes": 144503,
       "symbols": [
         "struct TuiLaunchOptions",
         "struct TerminalGuard",
@@ -8845,6 +8847,8 @@
         "fn run_tui",
         "fn config_error_key",
         "fn run_tui_with_provider",
+        "fn parse_latest_release_json",
+        "fn is_newer_version",
         "fn resolve_tui_paths",
         "fn builtin_plugin_count"
       ],
@@ -8881,7 +8885,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 20084,
+      "size_bytes": 20566,
       "symbols": [
         "struct SelectCtx",
         "enum Edit",
@@ -8933,15 +8937,23 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 100354,
+      "size_bytes": 113806,
       "symbols": [
         "type MapChange",
         "fn value_text",
+        "fn is_tab_locked_offline",
+        "fn is_row_locked_offline",
+        "fn settings_scopes",
+        "fn active_bot_scope",
+        "fn current_scope_tabs",
+        "fn effective_settings_cfg",
         "fn current_settings_rows",
         "fn toggle_show_advanced",
         "fn visible_settings_rows",
         "fn sync_rbac_view",
         "fn open_settings_at",
+        "fn switch_settings_scope",
+        "fn cycle_settings_scope",
         "fn open_settings_row",
         "fn handle_settings_paste",
         "fn submit_patch",
@@ -8964,12 +8976,22 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 50084,
+      "size_bytes": 66099,
       "symbols": [
+        "enum SettingsScope",
+        "fn label",
+        "fn short_label",
+        "fn is_global",
+        "fn is_default_bot",
+        "fn soul_id",
+        "fn extra_soul_id",
         "enum SettingsTab",
         "const ALL",
-        "fn label",
         "fn for_schema_section",
+        "fn tabs_for_scope",
+        "fn default_for_scope",
+        "fn next_in_scope",
+        "fn prev_in_scope",
         "fn next",
         "fn prev",
         "fn sections",
@@ -9055,7 +9077,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 172187,
+      "size_bytes": 189357,
       "symbols": [
         "enum ChatTimelineItem",
         "struct PendingApprovalCard",
@@ -9084,6 +9106,7 @@
         "struct HitRegions",
         "fn clear",
         "enum AppAction",
+        "enum SidebarNavItem",
         "struct EventOutcome",
         "struct TuiAppState",
         "fn promise_key",
@@ -9105,6 +9128,12 @@
         "fn sidebar_effectively_visible",
         "fn sidebar_is_animating",
         "fn tick_sidebar_animation",
+        "fn toggle_soul_collapsed",
+        "fn select_sidebar_chat",
+        "fn create_chat_for_sidebar_soul",
+        "fn open_new_bot_flow",
+        "fn active_soul_plugins",
+        "fn sidebar_nav_items",
         "fn sidebar_chat_nav_key",
         "fn strings",
         "fn busy_chats",
@@ -9269,7 +9298,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 24101,
+      "size_bytes": 24239,
       "symbols": [
         "struct HelpState",
         "struct UxState",
@@ -9561,7 +9590,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15792,
+      "size_bytes": 15854,
       "symbols": [
         "struct CapabilityFlagsInfo",
         "struct CapabilityEntry",
@@ -9664,7 +9693,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6221,
+      "size_bytes": 6703,
       "symbols": [
         "struct StatusView",
         "fn request",
@@ -9681,14 +9710,16 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 23212,
+      "size_bytes": 24636,
       "symbols": [
         "struct FooterChip",
         "enum FooterMode",
         "struct HubFrameConfig",
         "struct HubFrameAreas",
         "fn compute_hub_areas",
-        "fn render_hub_frame"
+        "fn compute_hub_areas_with_scope",
+        "fn render_hub_frame",
+        "fn render_hub_frame_with_scope"
       ],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -9750,7 +9781,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13217,
+      "size_bytes": 14025,
       "symbols": [
         "struct TabItem",
         "struct TabBar",
@@ -9759,7 +9790,8 @@
         "fn select_prev",
         "fn select",
         "fn active_item",
-        "fn render_tab_bar"
+        "fn render_tab_bar",
+        "fn render_scope_bar"
       ],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -9879,7 +9911,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 235,
+      "size_bytes": 252,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -9890,6 +9922,16 @@
       "category": "rust-test",
       "ext": "rs",
       "size_bytes": 65396,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/tui"
+    },
+    {
+      "path": "crates/tui/tests/it/multibot_ux.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-tui",
+      "category": "rust-test",
+      "ext": "rs",
+      "size_bytes": 18733,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -9929,7 +9971,7 @@
       "crate_or_domain": "monoharness-tui",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 33988,
+      "size_bytes": 35294,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/tui"
     },
@@ -15392,6 +15434,56 @@
       "doc_url": "/docs/dev/07-openspec"
     },
     {
+      "path": "openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/.openspec.yaml",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "yaml",
+      "size_bytes": 40,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/design.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 5566,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/proposal.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 3251,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/specs/tui-multibot-ux/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 5195,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/tasks.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 1611,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
       "path": "openspec/config.yaml",
       "group": "openspec-and-docs",
       "crate_or_domain": "openspec",
@@ -15627,7 +15719,7 @@
       "crate_or_domain": "openspec:specs",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5858,
+      "size_bytes": 5905,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -15948,6 +16040,16 @@
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 5033,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/specs/tui-multibot-ux/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:cli-and-tui",
+      "category": "openspec-spec",
+      "ext": "md",
+      "size_bytes": 5308,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },

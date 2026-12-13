@@ -2,8 +2,8 @@
 title: "Terminal UI (TUI)"
 description: "Menavigasi antarmuka terminal interaktif MonoHarness, tema, tata letak, bilah sisi, lampiran, dan pergantian multi-soul."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/tui/src/state.rs
@@ -12,7 +12,7 @@ source_files:
   - crates/tui/src/conv.rs
   - crates/tui/src/wizard.rs
   - crates/cli/src/lib.rs
-content_hash: "c66cb31c84c9c84e8d02a2642d617f5c11484a139cb03f5d66fffbd05cbb68d8"
+content_hash: "dff95edc872a34eedadeccd2fe1dbfcb05bafb594373ec6c7b77821f4f0c5c98"
 ---
 
 Menjalankan `mono` (atau `monoharness` / `monoharness tui`) di dalam TTY membuka antarmuka terminal interaktif MonoHarness yang dibangun dengan Ratatui.
@@ -31,7 +31,7 @@ Anda dapat memeriksa apakah TUI berstatus `hosting` atau `attached` kapan saja l
 
 ## Bagian Layar & Navigasi
 
-1. **Bilah Sisi (`Ctrl+B`):** Menampilkan daftar utas chat lokal Anda (dikelompokkan per soul aktif saat menggunakan `/souls`), chat yang disematkan, serta mendukung klik kanan atau `/chat search <teks>`. Visibilitas bilah sisi bisa diatur ke `Auto (>= 120 cols)`, `Open`, atau `Closed` di `/settings -> Appearance`.
+1. **Bilah Sisi Berkelompok Soul (`Ctrl+B`):** Mengelompokkan utas chat lokal Anda di bawah tiap soul terdaftar (mis. `▾ Mono`, `▾ Sushi`) dengan header yang dapat dilipat, `+ Obrolan Baru` per soul, pintasan `+ Bot Baru`, serta bagian `PLUGIN (<soul>)` khusus soul aktif. Mengklik atau memilih chat di bawah soul lain otomatis mengalihkan soul aktif. Juga mendukung chat disematkan, menu klik kanan, dan `/chat search <teks>`. Visibilitas bilah sisi bisa diatur ke `Auto (>= 120 cols)`, `Open`, atau `Closed` di `/settings -> Appearance`.
 2. **Linimasa Chat Utama:** Menampilkan pesan pengguna, balasan asisten, kartu persetujuan/interaksi inline, pratinjau draf langsung (`/preview on|off`), dan ringkasan terlipat `"what happened"` (`Ctrl+O`).
    - Tata letak pesan dapat diubah antara **Chat (Bubbles)** dan **Stream (Full Width)** di `/settings -> Appearance`.
    - Gulir roda mouse dan bilah gulir yang dapat diseret didukung di chat maupun seluruh overlay.
@@ -59,8 +59,11 @@ Anda juga dapat mengatur **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon
 - **Pulihkan draf yang baru dihapus:** Tekan `Up` pada kotak input kosong setelah membersihkan draf dengan `Esc` atau `Ctrl+C`.
 - **Pilih & tindak pesan:** Tekan `Ctrl+Up` / `Ctrl+Down` untuk menyorot pesan di linimasa.
 
-## Berpindah Multi-Soul & Marketplace Daring (`/souls`, `/marketplace`)
+## Berpindah Multi-Soul, Pengaturan Bercakupan & Pemasangan Plugin Offline (`/souls`, `/settings`, `/marketplace`)
 
-MonoHarness mendukung beberapa soul terisolasi dalam satu proses Gateway (`crates/gateway/src/souls.rs`), masing-masing dengan pin penyedia/model, bahasa, zona waktu, kebijakan Valve/RBAC, serta plugin stdio tersendiri. Jalankan `/souls` untuk melihat daftar soul, berpindah soul aktif, membuat/mengatur/menghapus soul, atau memeriksa izin dan tugas delegasi—serta ubah Pengaturan (`/settings`) atau Model (`/model`) per-soul langsung dari TUI.
+MonoHarness mendukung beberapa soul terisolasi dalam satu proses Gateway (`crates/gateway/src/souls.rs`), masing-masing dengan pin penyedia/model, bahasa, zona waktu, kebijakan Valve/RBAC, serta plugin stdio tersendiri. Jalankan `/souls` (atau klik soul/chat mana saja di bilah sisi kiri) untuk berpindah soul aktif, membuat/mengatur/menghapus soul, atau memeriksa izin dan tugas delegasi.
 
-Untuk menelusuri dan memasang plugin resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) secara interaktif dari dalam TUI, jalankan `/marketplace` (atau tekan `m` dari `/settings` -> **Plugins**).
+- **Pengaturan Bercakupan (`/settings`):** Bilah Cakupan (*Scope Bar*) memisahkan pengaturan tingkat host **`Global (Gateway)`** (**Appearance**, **Providers**, **Runtime**) dari pengaturan khusus bot **`Bot: <nama>`** (**Soul & Brain**, **Model**, **Valve**, **RBAC**, **Plugins**) lengkap dengan indikator `Mewarisi Global` vs `Override`.
+- **Domain `/rbac` Hanya Plugin Terpasang:** Daftar **DOMAINS** di `/rbac` hanya menampilkan `Core Agent`, plugin yang benar-benar terpasang/terkonfigurasi untuk soul aktif, serta `* Custom patterns` — tanpa memenuhi daftar dengan preset yang belum dipasang.
+- **Pemasangan Plugin Online & Offline (`/marketplace` & `Settings -> + Plugins`):** Telusuri dan pasang plugin resmi (`i`) atau plugin GitHub pihak ketiga `owner/repo` (`g`) langsung dari dalam TUI — bahkan saat Gateway sedang offline (paritas penuh dengan `mono plugin install`).
+- **Deteksi Pembaruan Otomatis Non-Blokir:** Saat TUI dibuka, pemeriksaan versi berjalan di latar belakang (batas waktu 5 detik, fail-silent, nonaktifkan lewat `MONOHARNESS_NO_UPDATE_CHECK=1`) dan menampilkan pemberitahuan halus `↑ <versi> tersedia (mono update)` di header, `Settings -> Runtime`, dan `/status` jika ada rilis baru.

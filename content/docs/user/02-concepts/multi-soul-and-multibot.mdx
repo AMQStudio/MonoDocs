@@ -2,8 +2,8 @@
 title: "Multi-Soul & Multi-Bot Mode"
 description: "Run up to 8 isolated AI souls inside one MonoHarness process, manage them with /souls, delegate tasks, and share verified user facts safely."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime.rs
   - crates/tui/src/views/souls.rs
   - crates/tui/src/views/status.rs
-content_hash: "c0e21eb44984a8ba767fcf61b8ebfe6dfcaf9fd67eb64b570e536433e2bf386d"
+content_hash: "b67d332dcaa4ec8b1d5985e581a6584ff98e965fa9ec6fe2aa99eafa79d82a91"
 ---
 
 MonoHarness supports running **multiple isolated souls inside a single Gateway process** (`crates/gateway/src/souls.rs`). Each soul acts as its own independent persona/agent with its own private store (`souls/<soul_id>/`), event log, commitments, beliefs, plugin instances, and per-soul daily token budget — while sharing one host process and one verified user-identity layer.
@@ -27,9 +27,9 @@ MonoHarness supports running **multiple isolated souls inside a single Gateway p
 
 Run `/souls` in the Terminal UI to open the Multi-Soul management panel (`crates/tui/src/views/souls.rs`):
 
-- **Switch active soul (`Enter`):** Select which soul receives your current TUI chat turns (`Selected` badge; `/chats` groups local threads per soul).
-- **Create a new soul (`n`):** Enter a display name to register a new soul.
-- **Configure a soul (`c`):** Open `/settings` -> **Soul & Brain** scoped to that soul.
+- **Switch active soul (`Enter` or sidebar click):** Select which soul receives your current TUI chat turns (`Selected` badge). The left sidebar groups local chats under each soul (`▾ Mono`, `▾ Sushi`) with per-soul `+ New Chat`, `+ New Bot`, and active-soul `PLUGINS (<soul>)`; clicking a chat under another soul automatically switches the active soul.
+- **Create a new soul (`n` or `+ New Bot`):** Enter a display name to register a new soul.
+- **Configure a soul (`c` or scoped `/settings`):** Open `/settings` with the Scope Bar set to **`Bot: <name>`** (separate from **`Global (Gateway)`**), showing `Inherited from Global` vs `Override` indicators for each bot setting.
 - **Delete a non-default soul (`d`):** Remove a secondary soul (with confirmation; blocked on the default soul).
 - **Issue owner grants (`g`):** Grant scoped permissions (such as `create`, `configure`, `delete`) to an active soul, or revoke an existing grant (`x` on the **Grants** tab).
 - **Send & cancel delegations (`t` / `x`):** Delegate a task from the currently selected soul to another soul (`Tab` cycles between **Souls**, **Tasks**, and **Grants**; `x` cancels an in-flight queued/dispatched/running task).

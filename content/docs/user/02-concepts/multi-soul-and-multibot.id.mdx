@@ -2,8 +2,8 @@
 title: "Mode Multi-Soul & Multi-Bot"
 description: "Jalankan hingga 8 soul AI terisolasi dalam satu proses MonoHarness, kelola lewat /souls, delegasikan tugas, dan bagikan fakta pengguna terverifikasi secara aman."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime.rs
   - crates/tui/src/views/souls.rs
   - crates/tui/src/views/status.rs
-content_hash: "bc19e7bdf38962bc0832d11b1c041f0864a7ce7604ab85c9737aa14160e18324"
+content_hash: "dd3b0145f916b1c14f9f05a88e36323235b351dbccedcc38486e9e3325159a62"
 ---
 
 MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu proses Gateway** (`crates/gateway/src/souls.rs`). Setiap soul bertindak sebagai persona/agen independen dengan penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, janji, keyakinan, instans plugin, dan kuota token harian masing-masing — sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
@@ -27,9 +27,9 @@ MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu prose
 
 Jalankan `/souls` di Terminal UI untuk membuka panel manajemen Multi-Soul (`crates/tui/src/views/souls.rs`):
 
-- **Ganti soul aktif (`Enter`):** Memilih soul mana yang menerima giliran chat TUI saat ini (`/chats` mengelompokkan utas lokal per soul).
-- **Buat soul baru (`n`):** Masukkan nama tampilan untuk mendaftarkan soul baru.
-- **Konfigurasi soul (`c`):** Membuka `/settings` -> **Soul & Brain** khusus untuk soul yang disorot.
+- **Ganti soul aktif (`Enter` atau klik bilah sisi):** Memilih soul mana yang menerima giliran chat TUI saat ini. Bilah sisi kiri mengelompokkan obrolan lokal di bawah tiap soul (`▾ Mono`, `▾ Sushi`) dengan `+ Obrolan Baru` per soul, `+ Bot Baru`, dan `PLUGIN (<soul>)` khusus soul aktif; mengklik chat di bawah soul lain otomatis mengalihkan soul aktif.
+- **Buat soul baru (`n` atau `+ Bot Baru`):** Masukkan nama tampilan untuk mendaftarkan soul baru.
+- **Konfigurasi soul (`c` atau `/settings` bercakupan):** Membuka `/settings` dengan Bilah Cakupan pada **`Bot: <nama>`** (terpisah dari **`Global (Gateway)`**), lengkap dengan indikator `Mewarisi Global` vs `Override`.
 - **Hapus soul non-default (`d`):** Menghapus soul sekunder (dengan konfirmasi; ditolak untuk soul default).
 - **Terbitkan hibah pemilik (`g`):** Memberikan izin bercakupan (seperti `create`, `configure`, `delete`) kepada soul aktif, atau mencabut hibah yang ada (`x` pada bagian **Grants**).
 - **Kirim & batalkan delegasi (`t` / `x`):** Mendelegasikan tugas dari soul yang sedang dipilih ke soul lain (`Tab` berpindah antar bagian **Souls**, **Tasks**, dan **Grants**; `x` membatalkan tugas yang masih berjalan/antre).

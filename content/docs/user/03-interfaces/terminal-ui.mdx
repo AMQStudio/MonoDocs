@@ -2,8 +2,8 @@
 title: "Terminal UI (TUI)"
 description: "Navigate the MonoHarness interactive terminal interface, themes, layouts, sidebar, attachments, and multi-soul switching."
 version: "0.1.0"
-verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
-last_verified: "2026-12-13"
+verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - crates/tui/src/state.rs
@@ -12,7 +12,7 @@ source_files:
   - crates/tui/src/conv.rs
   - crates/tui/src/wizard.rs
   - crates/cli/src/lib.rs
-content_hash: "3c8148d31a7f21977714aee3bd2e136fd48b81c71a92039191e3869dc50aa1e2"
+content_hash: "0537755aa53efd08d12e9ed6c67e99463227b7688b56f5a486a745f5e86ca443"
 ---
 
 Running `mono` (or `monoharness` or `monoharness tui`) in a TTY launches MonoHarness's interactive terminal interface, built with Ratatui.
@@ -31,7 +31,7 @@ You can check whether your TUI is `hosting` or `attached` anytime via `/status` 
 
 ## Screen Regions & Navigation
 
-1. **Sidebar (`Ctrl+B`):** Lists your local chat threads (grouped by active soul when using `/souls`), pinned chats, and supports right-click context menus or `/chat search <text>`. Sidebar visibility can be set to `Auto (>= 120 cols)`, `Open`, or `Closed` in `/settings -> Appearance`.
+1. **Soul-Grouped Sidebar (`Ctrl+B`):** Groups your local chat threads under each registered soul (e.g., `▾ Mono`, `▾ Sushi`) with collapsible headers, per-soul `+ New Chat`, a `+ New Bot` shortcut, and an active-soul `PLUGINS (<soul>)` section. Clicking or selecting a chat under another soul automatically switches the active soul. Also supports pinned chats, right-click context menus, and `/chat search <text>`. Sidebar visibility can be set to `Auto (>= 120 cols)`, `Open`, or `Closed` in `/settings -> Appearance`.
 2. **Main Chat Timeline:** Displays user messages, assistant replies, inline approval/interaction cards, live streaming draft previews (`/preview on|off`), and collapsed `"what happened"` trace summaries (`Ctrl+O`).
    - Message layout can be toggled between **Chat (Bubbles)** and **Stream (Full Width)** in `/settings -> Appearance`.
    - Mouse wheel scrolling and draggable scrollbars are supported across chat and overlays.
@@ -59,8 +59,11 @@ You can also customize **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon M
 - **Restore a cleared draft:** Press `Up` on an empty composer after clearing with `Esc` or `Ctrl+C`.
 - **Select & act on messages:** Press `Ctrl+Up` / `Ctrl+Down` to highlight messages in the timeline.
 
-## Multi-Soul Switching & Online Marketplace (`/souls`, `/marketplace`)
+## Multi-Soul Switching, Scoped Settings & Offline Plugin Install (`/souls`, `/settings`, `/marketplace`)
 
-MonoHarness supports running multiple isolated souls inside a single Gateway process (`crates/gateway/src/souls.rs`), each with its own pinned provider/model, language, timezone, Valve/RBAC policy, and stdio plugins. Run `/souls` to list souls, switch the active chat soul, create/configure/delete souls, or inspect owner grants and delegation tasks—and edit per-soul Settings (`/settings`) or Models (`/model`) directly in the TUI.
+MonoHarness supports running multiple isolated souls inside a single Gateway process (`crates/gateway/src/souls.rs`), each with its own pinned provider/model, language, timezone, Valve/RBAC policy, and stdio plugins. Run `/souls` (or click any soul/chat in the left sidebar) to switch the active chat soul, create/configure/delete souls, or inspect owner grants and delegation tasks.
 
-To browse and install official plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) interactively from inside the TUI, run `/marketplace` (or press `m` from `/settings` -> **Plugins**).
+- **Scoped `/settings` (`Global (Gateway)` vs `Bot: <name>`):** The `/settings` modal includes a Scope Bar separating host-wide settings (**Appearance**, **Providers**, **Runtime**) from per-bot settings (**Soul & Brain**, **Model**, **Valve**, **RBAC**, **Plugins**), with `Inherited from Global` vs `Override` indicators.
+- **Installed-only `/rbac` Domains:** The RBAC **DOMAINS** rail displays only `Core Agent`, plugins actually installed or configured for the active soul, and `* Custom patterns` — never cluttering the list with uninstalled presets.
+- **Online & Offline Plugin Install (`/marketplace` & `Settings -> + Plugins`):** Browse and install official plugins (`i`) or third-party GitHub `owner/repo` plugins (`g`) directly inside the TUI — even when the Gateway is offline (preserving full parity with `mono plugin install`).
+- **Non-blocking Startup Update Check:** On startup, the TUI performs a background version check (5-second timeout, fail-silent, disable with `MONOHARNESS_NO_UPDATE_CHECK=1`) and shows a subtle `↑ <version> available (mono update)` notice in the header, `Settings -> Runtime`, and `/status` when a newer release exists.
