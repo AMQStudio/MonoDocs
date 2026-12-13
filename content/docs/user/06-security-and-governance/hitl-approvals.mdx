@@ -2,7 +2,7 @@
 title: "HITL Approvals & Risk Tiers"
 description: "How MonoHarness classifies R0-R3 risk tiers, binds approvals to canonical H_act digests and BLAKE3 MACs, enforces anti-fatigue caps, and resolves holds via TUI or CLI."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/tui/src/views/approvals.rs
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "7e0023204e4afe727cd377cf7b2b7792c75617a129bb406f1341ed366f2db0ea"
+content_hash: "34e10203e283c57e401fb489e4abf63f286fe14dc3b13c4b374fd97755e46568"
 ---
 
 When the agent wants to run an irreversible, identity-changing, financial, or tainted action, MonoHarness does not rely on the agent asking politely in text. The Policy Valve classifies the action deterministically from capability flags and snapshot facts, pauses execution as a `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), and waits for out-of-band cryptographic owner approval.

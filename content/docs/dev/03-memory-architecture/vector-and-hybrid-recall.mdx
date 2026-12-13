@@ -1,8 +1,8 @@
 ---
 title: "Vector Indexing and Hybrid Recall"
-description: "Petrov 2006 hybrid base-level activation B, total activation ranking, EmbeddingGemma 2 256d partitioning, usearch Bf16/I8 with IdBitmap traversal filtering, hnsw_rs/BruteForceFlat fallbacks, vector top-40 ∪ text top-20 recall, and wake-context bonuses."
+description: "Petrov 2006 bounded base-level activation sigmoid(B), Memory v4 RRF fusion over cosine + language-agnostic BM25 IDF, [YYYY-MM-DD] actor: text indexing, EmbeddingGemma 2 256d partitioning, usearch/hnsw_rs traversal filtering, 1h thread-blending guard, and memory.recall."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "7646f57eb36a6eb5f2e47844a8e2c31c3a13bcaddd6365379084152438420084"
+content_hash: "89d80c521922bcf095daa54dce29c27cacbdccf5333520755b97467c1aa01876"
 ---
 
 MonoHarness combines ACT-R base-level memory activation, partitioned `256d` semantic embeddings, FTS5 lexical search, and dual-process familiarity/recollection verification—while enforcing strict privacy filtering before any score is computed.
@@ -74,23 +74,27 @@ flowchart LR
     Vec --> Union["Union candidate_ids"]
     Txt --> Union
     Union --> Gate["Pre-Step-5 VisibleScope & TimeMode Check"]
-    Gate --> Rank["Score A = 0.35*B + 0.50*cos + 0.15*imp + wake_term"]
+    Gate --> Rank["Score = 0.08*sigmoid(B) + 0.50*cos + 0.35*rrf_norm + 0.12*imp + wake_term"]
     Rank --> Dual["Dual-Process: evaluate_familiarity(F) & verify_recollection(R)"]
 ```
 
 In `crates/core/src/recall/engine.rs`:
 
-1. **Candidate Union:** Combines `DEFAULT_VECTOR_TOP_K = 40` (partitioned by `active_tag`, traversal-filtered by `visible_ids`) with `DEFAULT_TEXT_TOP_K = 20` from `crates/store/src/text.rs` (FTS5 `unicode61` over unwrapped JSON chat envelopes via `unwrap_chat_text_envelope_for_indexing`). *(Note: Step 3 from V1—the cognitive map / Successor Representation `SR` walk—was pruned in Slim Core V2; `RecalledItem::map_score` remains `0.0` for schema compatibility.)*
-2. **Pre-Step-5 `VisibleScope` Projection:** Rejects any candidate where `entry.erased` or `!query.visible_scope.allows(...)` *before* computing `B`, cosine, `F`, `R`, or `total_score`.
-3. **Total Activation Formula:**
+1. **Candidate Union & Language-Agnostic BM25 IDF (`crates/store/src/text.rs`):** Combines `DEFAULT_VECTOR_TOP_K = 40` (partitioned by `active_tag`, traversal-filtered by `visible_ids`) with `DEFAULT_TEXT_TOP_K = 20` ranked `(EventId, f64)` BM25 hits from `Store::candidates_by_query_text` (`build_fts5_match_query_str` is 100% language-agnostic with zero hardcoded stopword lists—relying on SQLite FTS5 `bm25()` IDF + RRF to treat all languages equally—while `unwrap_chat_text_envelope_for_indexing` unwraps JSON chat envelopes). Both `SegmentedStore` FTS5 rows and document embeddings index `[YYYY-MM-DD] {actor}: {text}` so date- and actor-scoped queries match cleanly. *(Note: Step 3 from V1—the cognitive map / Successor Representation `SR` walk—was pruned in Slim Core V2; `RecalledItem::map_score` remains `0.0` for schema compatibility.)*
+2. **Pre-Step-5 `VisibleScope` Projection:** Rejects any candidate where `entry.erased` or `!query.visible_scope.allows(...)` *before* computing `B`, cosine, `rrf_norm`, `F`, `R`, or `total_score`.
+3. **Memory v4 Total Activation + Competition-Rank RRF (`RRF_K = 60.0`):**
 ```text
-A = 0.35 * B + 0.50 * cos + 0.15 * importance + wake_term
+total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importance + wake_term
 ```
-   where `RECALL_WEIGHT_BASE = 0.35`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_IMPORTANCE = 0.15`, explicit text hits without vector scores default cosine to `0.75`, and `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
-4. **Wake-Context Bonuses (`wake_context_term`):** Applied only when `RecallQuery.wake_place` is set and `ContextMatchTag` is not `Remote`/`FamiliarOnly`:
+   where `RECALL_WEIGHT_RECENCY = 0.08`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_RRF = 0.35`, and `RECALL_WEIGHT_IMPORTANCE = 0.12`. Bounding `B` via `sigmoid(B)` prevents recent low-cosine greetings from beating months-old exact matches, while `rrf_norm` applies tie-preserving competition-rank Reciprocal Rank Fusion (`k = 60.0`) strictly over visible vector and BM25 ranks (`Δ_NI = 0`). `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
+4. **Short-Trigger Gap Guard, `memory.recall` & Query Hygiene (`crates/core/src/turn/context_emit.rs`):**
+   - For short triggers (`<= 64` bytes), `blend_short_trigger_thread_embeddings` blends decayed recent visible thread embeddings **only** within a 1-hour (`3_600_000 ms`) session gap.
+   - `core:memory.recall:v1` is pinned inside `[STATIC_CORE_CAPABILITIES]` (`places: []` to preserve `static_prefix_digest` cache parity across places) so the model can issue targeted follow-up searches before refusing.
+   - In `crates/lab/`, benchmark answer-format boilerplate (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) is separated from raw query text prior to embedding and FTS5 querying while remaining attached to the `ModelPurpose::Reason` prompt.
+5. **Wake-Context Bonuses (`wake_context_term`):** Applied only when `RecallQuery.wake_place` is set and `ContextMatchTag` is not `Remote`/`FamiliarOnly`:
    - `ContextMatchTag::Exact` (same place, overlapping people, within `24.0` hours): `+0.15` (`WAKE_CONTEXT_EXACT_BONUS`).
    - `ContextMatchTag::Partial`: `+0.06` for `matched_place`, `+0.04` for `matched_people`, `+0.02` for `matched_time`.
-5. **Dual-Process `F` and `R` (`crates/core/src/recall/recollection.rs`):**
+6. **Dual-Process `F` and `R` (`crates/core/src/recall/recollection.rs`):**
    - `evaluate_familiarity`: `max(cos, sigmoid((A - 0.25) / 1.0))` in `[0, 1]`.
    - `verify_recollection`: Resolves non-erased `source_ids` (even when their vectors have faded!) and checks optional `RecollectionConstraint { people, place, time_range }` so Core never confabulates specific episode details from familiarity alone.
-6. **Current-First Ordering:** `cmp_ranked` sorts `is_current` (`superseded_by.is_none()`) ahead of superseded history, then by `total_score` descending, tie-breaking deterministically by ascending `EventId`.
+7. **Current-First Ordering:** `cmp_ranked` sorts `is_current` (`superseded_by.is_none()`) ahead of superseded history, then by `total_score` descending, tie-breaking deterministically by ascending `EventId`.

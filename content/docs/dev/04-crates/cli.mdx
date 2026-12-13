@@ -2,7 +2,7 @@
 title: "monoharness-cli"
 description: "Clap Cli parser and all 13 Commands variants, global --config/--json mode, daemon serve, replay/log/inspector/conformance/plugin/pair/secret/update, and export-learning."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -19,7 +19,7 @@ source_files:
   - crates/cli/src/commands/plugin.rs
   - crates/cli/src/commands/secret.rs
   - crates/cli/src/commands/update.rs
-content_hash: "cc2ebd19ac4d8cba8adac75160541e8f6197ed1d87add5ea12181d2019c4095f"
+content_hash: "52693f9a665fd41f2b7583a18a1c3e8c96687ce656494bee919c056ee23ed7e7"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) builds the `monoharness` binary (`src/main.rs`) using `clap` (`4.6`, derive API) and dispatches all operational commands through `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).

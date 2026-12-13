@@ -2,7 +2,7 @@
 title: "monoharness.toml Reference"
 description: "Complete reference for path resolution, sections, defaults, valid ranges, and reload behavior in monoharness.toml."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/migrate.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "9b2c074c70d6f3d407b85b0083dd2fa85d27bcb08bafc857a40eea27e799b05d"
+content_hash: "50ec76693428887a9313fc5ec0fd8a6c18ccb4503e82cf2fd15da64ee124e687"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.

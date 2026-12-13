@@ -1,11 +1,16 @@
-name: MonoDocs CI
+name: MonoDocs CI & Deploy
 
 on:
   push:
     branches: [main, master]
   pull_request:
+  workflow_dispatch:
   repository_dispatch:
     types: [monoharness-updated]
+
+concurrency:
+  group: monodocs-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -46,3 +51,56 @@ jobs:
 
       - name: Build Next.js standalone
         run: pnpm build
+
+  deploy-vps:
+    needs: verify-and-build
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check VPS secrets configured
+        id: check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VPS_HOST, VPS_USER, or VPS_SSH_KEY secret not configured yet; skipping auto-deploy."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy docs.amqs.net to VPS over SSH
+        if: steps.check.outputs.configured == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_DOCS_DIR: ${{ vars.VPS_DOCS_DIR || '~/MonoDocs' }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+
+          if [ -n "$VPS_HOST_KEY" ]; then
+            printf '%s\n' "$VPS_HOST_KEY" > "$HOME/.ssh/known_hosts"
+            chmod 644 "$HOME/.ssh/known_hosts"
+            STRICT_OPT="yes"
+          else
+            STRICT_OPT="accept-new"
+          fi
+
+          ssh -i "$HOME/.ssh/id_deploy" \
+            -p "$VPS_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking="$STRICT_OPT" \
+            "${VPS_USER}@${VPS_HOST}" \
+            "set -euo pipefail; cd ${VPS_DOCS_DIR}; git fetch origin; git checkout ${TARGET_BRANCH}; git pull --ff-only origin ${TARGET_BRANCH}; bash scripts/deploy-vps.sh"

@@ -2,7 +2,7 @@
 title: "AI Agent Interface (llms.txt, MCP, & Artifacts)"
 description: "Machine-readable endpoints exposed by MonoDocs for coding agents and LLM clients: /llms.txt, /llms-full.txt, .md content negotiation, /mcp Streamable HTTP server, and sanitized JSON artifacts."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - Cargo.toml
   - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
   - openspec/specs/INDEX.md
-content_hash: "9f2e1b63b93f261e63b6f6c25817cee6806a7352ed132beaeb08a71a35340d05"
+content_hash: "8abe5e75777260e9bf67647ce9f52768e38242c7b3249652ce55767fd2d08e19"
 ---
 
 MonoDocs is built as an **AI-native knowledge surface** alongside human web documentation (`docs.amqs.net`). Every page, architectural graph, and file index is exposed in deterministic, sanitized machine formats derived directly from `MonoHarness` via an allowlist-first ingestion pipeline (`MonoDocs/scripts/sync-from-repo.mjs`).
@@ -75,9 +75,9 @@ Implemented across `MonoDocs/proxy.ts` (`isMarkdownPreferred`, `rewritePath`) an
 
 Generated statically in `MonoDocs/public/` by `scripts/sync-from-repo.mjs` and read through `readSanitizedArtifact` (`MonoDocs/lib/artifacts.ts`, strict filename allowlist):
 
-- **`/manifest.json`:** Records `build_commit` (`da6053316992842e0e59d946158def0fc5a1dac6`), `version`, `eligible_file_count` (`1195`), `crates_count` (`10`), `openspec_domain_count` (`7`), `openspec_spec_count` (`54`), `excluded_patterns`, CLI command summaries, and documentation inventory.
+- **`/manifest.json`:** Records `build_commit` (`bbafa54b086f18bed32d5c724b44c240b9de81cc`), `version`, `eligible_file_count` (`1210`), `crates_count` (`10`), `openspec_domain_count` (`8`), `openspec_spec_count` (`69`), `excluded_patterns`, CLI command summaries, and documentation inventory.
 - **`/architecture.json`:** Structured JSON representation of the Hourglass Stack (`c4_layers`), `waists` (`waist-1` six facts & `waist-2` 12 methods), `invariants`, and `crate_dag`.
-- **`/file-map.json`:** Allowlist-filtered index of all `1,195` eligible tracked MonoHarness files with `path`, `group`, `crate_or_domain`, `category`, extracted Rust `pub` symbols, and mapped `doc_url`.
+- **`/file-map.json`:** Allowlist-filtered index of all `1,210` eligible tracked MonoHarness files with `path`, `group`, `crate_or_domain`, `category`, extracted Rust `pub` symbols, and mapped `doc_url`.
 
 ### Ingestion Exclusion Policy
 

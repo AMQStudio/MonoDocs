@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver κ(b,a), AttachmentStore XChaCha20Poly1305, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), dan Marketplace."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "2aab55692d0921194ee2cbc61a149c5d3c910cb041a89f148d1620c6a06f6e3c"
+content_hash: "7d141db3d070e0e5317f186105670eb6c5f0c424990143cb648e5e899c96864b"
 ---
 
 `monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (badan eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan **satu titik teraudit `#[allow(unsafe_code)]`** pada `supervisor.rs` (`apply_sandbox_pre_exec`) untuk pendaftaran sandbox Landlock `Command::pre_exec`.

@@ -2,14 +2,14 @@
 title: "Dynamic Context"
 description: "How MonoHarness builds a bounded, fresh working context on every turn instead of stuffing an ever-growing rolling chat transcript."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "348c055ab459f12ea9024daf5b5ee05892c68e12d6071f7a962676195ff39eea"
+content_hash: "27ba8e4f29511d620b83a780775de9d06f9ced23f9681de81e55334385fecb85"
 ---
 
 Traditional agents treat the LLM prompt like a tape recorder: they append every user message, tool output, and assistant reply into a single rolling transcript until the context window fills up. That approach gets slower and more expensive every turn, suffers from "lost in the middle" attention decay, and abruptly forgets early facts once compaction drops them.

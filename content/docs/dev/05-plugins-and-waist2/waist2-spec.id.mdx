@@ -2,7 +2,7 @@
 title: "Protokol Waist-2 (monoharness.body.v1)"
 description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, 12 metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "1b63f8ea6107edf3689f39ebe91f2eeeae38bb5694bbb70710c361b351aa4f1d"
+content_hash: "ed23c459d74e339554cbc955aeda1dab1140735b09dd41e4bf9f19879e08af1a"
 ---
 
 **Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.

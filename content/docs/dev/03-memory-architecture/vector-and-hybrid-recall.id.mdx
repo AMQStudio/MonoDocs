@@ -1,8 +1,8 @@
 ---
 title: "Indeks Vektor dan Recall Hibrida"
-description: "Aktivasi dasar hibrida Petrov 2006 B, pemeringkatan aktivasi total, partisi EmbeddingGemma 2 256d, usearch Bf16/I8 dengan penyaringan traversal IdBitmap, fallback hnsw_rs/BruteForceFlat, recall vektor top-40 ∪ teks top-20, dan bonus konteks wake."
+description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d, penyaringan traversal usearch/hnsw_rs, penjaga jeda utas 1 jam, dan memory.recall."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "27e53220c17baeed67e7f62fb1c06e15ab6db270178beea93c08933fa6a2544f"
+content_hash: "fd678199c27bcef8076f9adab4d6d199003a2fa5bd5efe77ffecc42257cfded4"
 ---
 
 MonoHarness menggabungkan aktivasi dasar memori ACT-R, embedding semantik `256d` terpartisi, pencarian leksikal FTS5, dan verifikasi familiarity/recollection proses ganda—sembari menegakkan penyaringan privasi ketat sebelum skor apa pun dihitung.
@@ -74,23 +74,27 @@ flowchart LR
     Vec --> Union["Gabungkan candidate_ids"]
     Txt --> Union
     Union --> Gate["Pemeriksaan VisibleScope & TimeMode Pra-Langkah-5"]
-    Gate --> Rank["Skor A = 0.35*B + 0.50*cos + 0.15*imp + wake_term"]
+    Gate --> Rank["Skor = 0.08*sigmoid(B) + 0.50*cos + 0.35*rrf_norm + 0.12*imp + wake_term"]
     Rank --> Dual["Proses Ganda: evaluate_familiarity(F) & verify_recollection(R)"]
 ```
 
 Di dalam `crates/core/src/recall/engine.rs`:
 
-1. **Gabungan Kandidat:** Mengombinasikan `DEFAULT_VECTOR_TOP_K = 40` (terpartisi menurut `active_tag`, disaring saat traversal oleh `visible_ids`) dengan `DEFAULT_TEXT_TOP_K = 20` dari `crates/store/src/text.rs` (FTS5 `unicode61` di atas amplop JSON obrolan yang telah dibuka via `unwrap_chat_text_envelope_for_indexing`). *(Catatan: Langkah 3 dari V1—penjelajahan peta kognitif / Successor Representation `SR`—telah dipangkas di Slim Core V2; `RecalledItem::map_score` tetap `0.0` demi kompatibilitas skema.)*
-2. **Proyeksi `VisibleScope` Pra-Langkah-5:** Menolak kandidat mana pun yang memiliki `entry.erased` atau `!query.visible_scope.allows(...)` *sebelum* menghitung `B`, kosinus, `F`, `R`, atau `total_score`.
-3. **Rumus Aktivasi Total:**
+1. **Gabungan Kandidat & BM25 IDF Agnostik-Bahasa (`crates/store/src/text.rs`):** Mengombinasikan `DEFAULT_VECTOR_TOP_K = 40` (terpartisi menurut `active_tag`, disaring saat traversal oleh `visible_ids`) dengan `DEFAULT_TEXT_TOP_K = 20` hasil BM25 berperingkat `(EventId, f64)` dari `Store::candidates_by_query_text` (`build_fts5_match_query_str` 100% agnostik-bahasa tanpa daftar stopword hardcoded—mengandalkan IDF `bm25()` FTS5 + RRF agar semua bahasa diperlakukan setara—sementara `unwrap_chat_text_envelope_for_indexing` membuka amplop JSON obrolan). Baik baris FTS5 `SegmentedStore` maupun embedding dokumen mengindeks `[YYYY-MM-DD] {actor}: {text}` agar kueri berbasis tanggal dan aktor cocok secara akurat. *(Catatan: Langkah 3 dari V1—penjelajahan peta kognitif / Successor Representation `SR`—telah dipangkas di Slim Core V2; `RecalledItem::map_score` tetap `0.0` demi kompatibilitas skema.)*
+2. **Proyeksi `VisibleScope` Pra-Langkah-5:** Menolak kandidat mana pun yang memiliki `entry.erased` atau `!query.visible_scope.allows(...)` *sebelum* menghitung `B`, kosinus, `rrf_norm`, `F`, `R`, atau `total_score`.
+3. **Aktivasi Total Memory v4 + RRF Competition-Rank (`RRF_K = 60.0`):**
 ```text
-A = 0.35 * B + 0.50 * cos + 0.15 * importance + wake_term
+total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importance + wake_term
 ```
-   dengan `RECALL_WEIGHT_BASE = 0.35`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_IMPORTANCE = 0.15`, kecocokan teks eksplisit tanpa skor vektor memakai kosinus default `0.75`, dan `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
-4. **Bonus Konteks Wake (`wake_context_term`):** Diterapkan hanya bila `RecallQuery.wake_place` terisi dan `ContextMatchTag` bukan `Remote`/`FamiliarOnly`:
+   dengan `RECALL_WEIGHT_RECENCY = 0.08`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_RRF = 0.35`, dan `RECALL_WEIGHT_IMPORTANCE = 0.12`. Membatasi `B` lewat `sigmoid(B)` mencegah sapaan baru berkosinus rendah mengalahkan memori akurat berumur berbulan-bulan, sementara `rrf_norm` menerapkan Reciprocal Rank Fusion peringkat-kompetisi yang mempertahankan seri (`k = 60.0`) secara ketat di atas peringkat vektor dan BM25 yang terlihat (`Δ_NI = 0`). `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
+4. **Penjaga Jeda Pemicu Pendek, `memory.recall` & Kebersihan Kueri (`crates/core/src/turn/context_emit.rs`):**
+   - Untuk pemicu pendek (`<= 64` byte), `blend_short_trigger_thread_embeddings` hanya membaurkan embedding utas terlihat terbaru yang terpeluruh bila giliran sebelumnya berada dalam jeda sesi 1 jam (`3_600_000 ms`).
+   - `core:memory.recall:v1` disematkan di dalam `[STATIC_CORE_CAPABILITIES]` (`places: []` agar `static_prefix_digest` tetap identik lintas tempat) sehingga model dapat menjalankan pencarian lanjutan terarah sebelum menolak.
+   - Di `crates/lab/`, boilerplate format jawaban tolok ukur (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) dipisahkan dari teks kueri mentah sebelum embedding dan kueri FTS5 sementara tetap dipertahankan pada prompt `ModelPurpose::Reason`.
+5. **Bonus Konteks Wake (`wake_context_term`):** Diterapkan hanya bila `RecallQuery.wake_place` terisi dan `ContextMatchTag` bukan `Remote`/`FamiliarOnly`:
    - `ContextMatchTag::Exact` (tempat sama, partisipan tumpang-tindih, dalam `24.0` jam): `+0.15` (`WAKE_CONTEXT_EXACT_BONUS`).
    - `ContextMatchTag::Partial`: `+0.06` untuk `matched_place`, `+0.04` untuk `matched_people`, `+0.02` untuk `matched_time`.
-5. **Proses Ganda `F` dan `R` (`crates/core/src/recall/recollection.rs`):**
+6. **Proses Ganda `F` dan `R` (`crates/core/src/recall/recollection.rs`):**
    - `evaluate_familiarity`: `max(cos, sigmoid((A - 0.25) / 1.0))` pada `[0, 1]`.
    - `verify_recollection`: Memulihkan `source_ids` yang tidak terhapus (bahkan ketika vektornya sudah memudar!) dan memeriksa `RecollectionConstraint { people, place, time_range }` opsional agar Core tidak pernah berkonfabulasi detail episode spesifik hanya dari rasa familier.
-6. **Pengurutan Current-First:** `cmp_ranked` mengurutkan `is_current` (`superseded_by.is_none()`) di atas riwayat yang telah digantikan (`superseded`), lalu menurut `total_score` menurun, dan tie-break deterministik menurut `EventId` menaik.
+7. **Pengurutan Current-First:** `cmp_ranked` mengurutkan `is_current` (`superseded_by.is_none()`) di atas riwayat yang telah digantikan (`superseded`), lalu menurut `total_score` menurun, dan tie-break deterministik menurut `EventId` menaik.

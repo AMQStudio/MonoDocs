@@ -2,7 +2,7 @@
 title: "Referensi monoharness.toml"
 description: "Referensi lengkap urutan pencarian path, bagian konfigurasi, nilai bawaan, rentang valid, dan perilaku muat ulang di monoharness.toml."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/migrate.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "fff2450f4e70b24cfb1daebe507e8bad383ad9183a5d5cf1c852481e70376987"
+content_hash: "c8b170c9b567760ab0f62a5770da4d8af67d388b3b6c82a244143124d3ef60b4"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.

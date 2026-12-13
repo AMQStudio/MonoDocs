@@ -2,20 +2,20 @@
 title: "Riset, Skrip & Akar Repositori"
 description: "Atlas berkas untuk temuan riset, skrip, aset merek, alur kerja CI, dan berkas konfigurasi akar."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
-last_verified: "2026-12-13"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "8e5f12ef3a89d80f41a3f2108c20301e63f64c30f960d269b54f6a4811dd495a"
+content_hash: "067aad0415f390f148096439f190bbd8c14d11030c0de43565864179e2ee44f1"
 ---
 
 Mencakup `research/`, `scripts/`, `assets/`, `.github/`, `.agents/`, `.claude/`, dan manifes akar repositori.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **122** (commit `da60533`).
+Total berkas terindeks pada grup ini: **127** (commit `bbafa54`).
 </Callout>
 
 ## Pohon Berkas
@@ -47,8 +47,12 @@ Total berkas terindeks pada grup ini: **122** (commit `da60533`).
   <Folder name=".github">
     <Folder name="workflows">
       <File name="ci.yml" />
+      <File name="codeql.yml" />
+      <File name="nightly-quality.yml" />
       <File name="release.yml" />
+      <File name="sonar.yml" />
     </Folder>
+    <File name="zizmor.yml" />
   </Folder>
   <Folder name="assets">
     <Folder name="Mono_Brand_Kit">
@@ -181,6 +185,7 @@ Total berkas terindeks pada grup ini: **122** (commit `da60533`).
     <File name="researcher-prompt.md" />
   </Folder>
   <Folder name="scripts">
+    <File name="check-architecture.py" />
     <File name="generate-official-catalog.py" />
     <File name="install-fixtures.sh" />
     <File name="install.ps1" />
@@ -219,7 +224,11 @@ Total berkas terindeks pada grup ini: **122** (commit `da60533`).
 | `.agents/skills/openspec-sync-specs/SKILL.md` | `.agents` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.agents/skills/openspec-update-change/SKILL.md` | `.agents` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/ci.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/workflows/codeql.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/workflows/nightly-quality.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/release.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/workflows/sonar.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/zizmor.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.gitignore` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `.gitleaks.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `AGENTS.md` | `repo-root` | root-doc | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
@@ -325,6 +334,7 @@ Total berkas terindeks pada grup ini: **122** (commit `da60533`).
 | `research/researcher-prompt.md` | `research` | research-note | — | [/id/docs/dev/08-research-and-benchmarks/research-archive](/id/docs/dev/08-research-and-benchmarks/research-archive) |
 | `rust-toolchain.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `rustfmt.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
+| `scripts/check-architecture.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/generate-official-catalog.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/install-fixtures.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/install.ps1` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |

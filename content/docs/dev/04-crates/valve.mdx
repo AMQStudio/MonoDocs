@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Deterministic Cedar ABAC policy engine with cedar-policy-symcc (cvc5) verification, four doors, first-and-last hooks, RiskTier R0..R3, H_act approvals, 3-door taint, DST quiet hours, and 15 ValveReasonTag variants."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -23,7 +23,7 @@ source_files:
   - crates/valve/src/verdict.rs
   - crates/valve/policies/default.cedar
   - crates/valve/policies/default.cedarschema
-content_hash: "0bebacd5db90f648e598c2f58bcb957f3e49985f499631092cf6d71a23ce9d93"
+content_hash: "1704b08ded335efb962bf18ddf558e94ef41c6261bff802d7c4945a76b443496"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.

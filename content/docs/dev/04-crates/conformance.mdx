@@ -2,7 +2,7 @@
 title: "monoharness-conformance"
 description: "Black-box NDJSON stdio TCK runner for Waist-2 Bodies (B-MUST/SHOULD/MAY) and Core (C-MUST/SHOULD/MAY), deterministic CompatibilityReport JSON, negative fixtures, and cleanroom proof."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/conformance/tests/it/conformance_runner.rs
   - examples/cleanroom-body/Cargo.toml
   - examples/cleanroom-body/src/main.rs
-content_hash: "91d7423b846f3b1d2bde3769e72cf4b3bc7a72acf6be694a4143abfa75e11af7"
+content_hash: "fc69d5aca7ef15dbb6eb9fead7061ebf3d29b006ce096bb156b221732bab9c1c"
 ---
 
 `monoharness-conformance` (`#![forbid(unsafe_code)]`) is MonoHarness's standalone black-box Technology Compatibility Kit (TCK) runner. It spawns external body or core binaries over real **NDJSON `stdio` JSON-RPC 2.0** pipes—with zero in-memory shortcuts—and produces deterministic `CompatibilityReport` JSON (`compatibility.json`).

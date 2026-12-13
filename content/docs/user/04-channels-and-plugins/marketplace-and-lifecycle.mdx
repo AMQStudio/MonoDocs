@@ -2,7 +2,7 @@
 title: "Marketplace & Lifecycle"
 description: "Inspect the official plugin catalog, manage plugin installation, supervision, Landlock sandboxing, and RBAC commands."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "189d01808478ebfd4df78367a9c1cacafe3c48912d37e2068747576656403c23"
+content_hash: "b369c69ae4c8819198f34f7e3e0a684c3eef059feeceb7c98e9edd0b52ddec54"
 ---
 
 MonoHarness separates **discovering official plugins** from **configuring and supervising local plugin processes**.
@@ -90,7 +90,7 @@ monoharness plugin disable telegram
 monoharness plugin remove telegram
 ```
 
-You can also inspect, start, stop, restart, configure, and remove plugins interactively in the TUI under `/settings` -> **Plugins**.
+You can also browse and install official plugins interactively in the TUI via **`/marketplace`** (`Panel::Marketplace`, or press `m` from `/settings` -> **Plugins**), and inspect, start, stop, restart, configure, or remove installed plugins under `/settings` -> **Plugins**.
 
 ## Supervision, Boot Order & Readiness
 

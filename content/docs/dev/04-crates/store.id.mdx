@@ -2,7 +2,7 @@
 title: "monoharness-store"
 description: "Penyimpanan tahan lama tersegmentasi: hot.db mode WAL, shard temporal tersegel baca-saja, FTS5 secure-delete, VectorIndex (usearch/hnsw_rs/Flat), snapshot postcard+blake3, dan hard_forget atomik."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/snapshots.rs
   - crates/store/src/forget.rs
   - crates/store/src/prior_file.rs
-content_hash: "12bee760958f2bba489453a4a7ce53614bd7df268b2f33bc398ffb0af5c7fed2"
+content_hash: "7e2637037fd5222c871039912bd84f1b0acdb43b631f0aa7de134dc334163aa3"
 ---
 
 `monoharness-store` mengimplementasikan trait `monoharness_core::Store` (`#![forbid(unsafe_code)]`) di atas SQLite, FTS5, indeks vektor terpartisi, serta snapshot `postcard` ber-checksum `blake3` melalui `SegmentedStore`.

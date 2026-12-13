@@ -2,7 +2,7 @@
 title: "monoharness-core"
 description: "Inti kognitif deterministik Sans-IO: Core<S>, port Input/Effect, proyeksi CoreState, antrean 3 kelas, loop giliran 8 langkah, replay Trace-Pinned, dan buku status."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/expectations/mod.rs
   - crates/core/src/consolidation/mod.rs
-content_hash: "524b638c96c064ad8a791040fffc420d90fc40902715b75c5b511bb7ca3e15e2"
+content_hash: "67a0bc1c9e73f939469754513c405606511ee4a6807054ba63cd2c5d13de4b8d"
 ---
 
 `monoharness-core` adalah pikiran kognitif sans-IO milik MonoHarness (`#![forbid(unsafe_code)]`). Crate ini hanya bergantung pada `monoharness-protocol` dan `serde`, serta tidak melakukan IO berkas, jaringan, jam OS, maupun proses secara langsung. Seluruh interaksi eksternal melewati dua trait sinkron pada `ports.rs`—`Store` dan `Doors`—dan menghasilkan nilai `Effect` sinkron untuk dijalankan Gateway secara asinkron.

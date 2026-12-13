@@ -2,14 +2,14 @@
 title: "Perintah Slash"
 description: "Referensi lengkap seluruh perintah slash interaktif di Terminal UI MonoHarness, termasuk simulasi Lab dan perintah plugin Gateway."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/tui/src/state.rs
   - crates/tui/src/conv.rs
   - crates/gateway/src/commands.rs
-content_hash: "a9aa791428c1ee48a1a40803f12a2cb7d4e2592124ba8e9c5cec0e90459afc98"
+content_hash: "99a78448b804e1dcf647aafe36763b8fac564531df7bbeb0d2bfbc0ba205ba68"
 ---
 
 Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsung (`Tab` melengkapi, `PgUp`/`PgDn` menggulir halaman, `Enter` menjalankan). Perintah yang tidak ditangani langsung oleh TUI akan diteruskan ke registri perintah Gateway (termasuk perintah bawaan Gateway dan perintah dari plugin).
@@ -45,6 +45,7 @@ Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsun
 | `/usage` | Melihat pemakaian token hari ini (UTC) per tujuan (`reason`, `classify`, `consolidate`), sisa anggaran harian, dan estimasi biaya |
 | `/settings` | Membuka overlay Pengaturan 8 tab (juga via `Ctrl+K`) |
 | `/plugins` | Langsung membuka tab Plugin & editor `plugins/<id>.toml` per plugin |
+| `/marketplace` | Membuka tampilan Online Plugin Marketplace untuk memeriksa dan memasang plugin resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) |
 | `/valve` | Langsung membuka tab kebijakan & toggle aturan Valve |
 | `/reload` | Memuat ulang `monoharness.toml`, RBAC, plugin, dan penyedia secara langsung (*live reload*) |
 | `/doctor` | Menjalankan pemeriksaan kesehatan tanpa panggilan LLM atas konfigurasi, `secrets.toml` (`0600`), keterjangkauan penyedia, plugin, embedder, dan kunci proses |

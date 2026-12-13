@@ -2,7 +2,7 @@
 title: "Privacy Scoping and Hard Forgetting"
 description: "Pre-Step-5 VisibleScope projection guaranteeing Δ_NI = 0, owner-signed DeclassToken, Two-Epoch Replay, and atomic hard_forget erasure across hot.db, FTS5, temporal shards, VectorIndex, attachments, snapshots, and raw_byte_scan_dir verification."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "e42ed0120f824e94937822bbdd779f4b4a6e62359bcfb4e8b848c0d0267962ac"
+content_hash: "d91b56d17811d164674d0a9b7de8ef6ea726098bcaa49ee01c3eefda6c7ee90c"
 ---
 
 MonoHarness enforces strict audience isolation at recall time and physically verifiable deletion on `hard_forget`—ensuring zero cross-room leakage (`Δ_NI = 0`) and zero erased byte residue on disk.
@@ -68,6 +68,6 @@ flowchart TD
 ### Key Guarantees of `hard_forget`
 
 1. **`ConfigLoaded` Protection:** System configuration events (`EventKind::ConfigLoaded`) are never erased by `hard_forget` (`protected_prior_ids`), preserving deterministic replay configuration history.
-2. **State Projection Scrubbing:** Core state projections (`SkillBook::forget`, `BeliefBook` recomputation from surviving `BeliefLogEntry` records, `MemoryEntry` removal) clear derived summaries and recompute `(alpha, beta)` credences strictly from non-erased evidence.
+2. **State Projection & Multi-Soul Scrubbing:** Core state projections (`SkillBook::forget`, `WorkingMemoryState` clearing, `BeliefBook` recomputation from surviving `BeliefLogEntry` records, `MemoryEntry` removal) clear derived summaries and recompute `(alpha, beta)` credences strictly from non-erased evidence. At the Gateway layer (`crates/gateway/src/runtime.rs`, `crates/gateway/src/user_memory.rs`), `ControlCommand::HardForget` scrubs matching records atomically across the default core store, all live `SoulBundle::Extra` stores, all cold on-disk `souls/{soul_id}/` stores, AND `UserMemoryStore` (`{data_dir}/user_memory/`).
 3. **Two-Epoch Replay Anchor:** Bumping `epoch` in `store_meta`, writing a fresh clean `SnapshotCheckpoint` (`hard_forget_epoch_<epoch>_seq_<cursor>`), and calling `snapshots::remove_snapshots_except` (`crates/store/src/snapshots.rs`) ensures post-erasure replay anchors to the new epoch and never resurrects deleted data.
 4. **Physical Byte-Scan Verification (`raw_byte_scan_dir`):** Step 9 reads `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, all `shards/*.db`, and all `snapshots/*.snap` as raw byte slices, verifying zero occurrences of any distinct erased payload (`>= 4` bytes). If any residue is detected, `execute_hard_forget` fails loudly with `StoreError::Backend` and never returns `byte_scan_clean: true`.

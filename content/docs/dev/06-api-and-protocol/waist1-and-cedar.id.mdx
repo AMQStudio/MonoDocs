@@ -2,7 +2,7 @@
 title: "Waist-1 & Katup Kebijakan Cedar"
 description: "Referensi mendalam tentang fakta domain Waist-1, skema Cedar ABAC, bukti SMT cedar-policy-symcc cvc5, mediasi Empat Pintu, RiskTier R0..R3, dan pengikatan persetujuan H_act."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "37185ebceb9a90f2e899d67c503892f84819bdbf432f1fb810600943e3b340f8"
+content_hash: "d9f79d2fe44633cab29737ece6fc6398de63a2e3c09485e4f2389971951dc14f"
 ---
 
 Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.

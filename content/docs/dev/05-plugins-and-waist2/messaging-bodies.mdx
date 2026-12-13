@@ -2,7 +2,7 @@
 title: "Messaging Bodies & Cross-Platform Integration"
 description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/waist2.rs
-content_hash: "cc7ce89acd35378714027aba147d3976192cc4a210382abac7ecb6b919eaf783"
+content_hash: "540a12e930a15c4d58edad2ef5d01119fc7243164e7664c42e7c62c8bbe416ab"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). First-party messaging and capability plugins live in sibling repositories (`../mono-telegram`, `../mono-whatsapp`, etc.) rather than inside the `MonoHarness` repository, while built-in preset metadata and environment injection live in `crates/gateway/src/plugin_presets.rs` and `crates/gateway/src/plugins.rs`.

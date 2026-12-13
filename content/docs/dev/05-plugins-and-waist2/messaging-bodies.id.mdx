@@ -2,7 +2,7 @@
 title: "Messaging Bodies & Integrasi Lintas Platform"
 description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/waist2.rs
-content_hash: "3a177741263b240f9ec2ccb930f474967a863a8076f8853e350a33ea95966c38"
+content_hash: "6fffada84854efca83c21078e9707834f3eb5497a82f2b6740a05d65ddf6735e"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas pihak pertama berada di repositori saudara (`../mono-telegram`, `../mono-whatsapp`, dll.), bukan di dalam repositori `MonoHarness`, sedangkan metadata preset bawaan serta injeksi environment berada di `crates/gateway/src/plugin_presets.rs` dan `crates/gateway/src/plugins.rs`.

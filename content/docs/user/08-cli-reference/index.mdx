@@ -2,7 +2,7 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,9 +17,10 @@ source_files:
   - crates/cli/src/commands/export_learning.rs
   - crates/cli/src/commands/plugin.rs
   - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "750941ba02823467c9fb56f29e54cf87f84e2d10fee8d3ab6ad44982838a8b38"
+content_hash: "ab9624e3b82bd6bab1dd005ebe55a22d10b0c284ac9b4e2b84dca3d4a5812e6c"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh`. Every example below works identically with either `mono` or `monoharness`.
@@ -313,3 +314,57 @@ mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | unin
 
 - Global `--config <PATH>` is forwarded to `serve --config <PATH>` inside the generated service definition.
 - Global `--json` emits structured JSON across `install`, `uninstall`, `status`, and `print`.
+
+---
+
+## `souls`
+
+Manage isolated souls inside a single Gateway tenant (`list`, `get`, `create`, `update`, `delete`, `grant`, `revoke`, `grants`). Works against a running Gateway admin socket or falls back to `<data_dir>/souls.jsonl` offline.
+
+```bash
+mono souls <list | get | create | update | delete | grant | revoke | grants> ...
+```
+
+| Subcommand | Arguments & Flags | Description |
+|---|---|---|
+| `list` | — | List registered souls (`default` first) |
+| `get` | `<SOUL_ID>` | Show one soul's record, redacted config, and epoch |
+| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Create a new isolated soul |
+| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Update a soul's display name or redacted config (epoch-checked) |
+| `delete` | `<SOUL_ID> [--expected-epoch <U64>] [--grant-id <ID>] [--approval-id <ID>]` | Tombstone (delete) a non-default soul |
+| `grant` | `--bot-soul-id <ID> --ops <OPS>... [--max-creates <U32>] [--rate-per-hour <U32>] [--expires-hours <U64>]` | Issue a bounded capability grant to a bot soul |
+| `revoke` | `<GRANT_ID>` | Revoke an active grant by `grant_id` |
+| `grants` | — | List active and revoked grants |
+
+---
+
+## `delegations`
+
+Manage cross-soul delegation tasks (`list`, `get`, `submit`, `cancel`).
+
+```bash
+mono delegations <list | get | submit | cancel> ...
+```
+
+| Subcommand | Arguments & Flags | Description |
+|---|---|---|
+| `list` | `[--soul-id <ID>] [--limit <U64>]` | List delegation tasks (optionally filtered by `soul_id`, default limit `50`) |
+| `get` | `<TASK_ID>` | Show details of a delegation task by `task_id` |
+| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <PLACE>]` | Submit a cross-soul delegation task (`--sender` defaults to `"soul"`) |
+| `cancel` | `<TASK_ID>` | Cancel a queued or running delegation task by `task_id` |
+
+---
+
+## `user-memory`
+
+Inspect, record, or hard-forget shared user memory facts (`{data_dir}/user_memory/`).
+
+```bash
+mono user-memory <list | record | forget> ...
+```
+
+| Subcommand | Arguments & Flags | Description |
+|---|---|---|
+| `list` | `[--person-id <ID>] [--category <CAT>]...` | List shared user memory facts (optionally filtered by `person_id` and categories) |
+| `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Record one shared user fact with provenance (`--category` defaults to `"fact"`, `--origin-soul-id` defaults to `"soul"`) |
+| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Hard-forget all events and shared user facts for `person_id` across the default store, all live/cold extra soul stores, and `UserMemoryStore` (`--reason` defaults to `"cli:user_memory_forget"`) |

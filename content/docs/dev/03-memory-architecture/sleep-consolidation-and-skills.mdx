@@ -2,7 +2,7 @@
 title: "Sleep Consolidation and Procedural Skills"
 description: "Snapshot-isolated async sleep trigger, EpisodeState {open, provisional, sealed}, 3W multi-slot thread disentanglement (MAX_ACTIVE_THREADS_PER_SCOPE = 6), guarded Petrov vector fade (B < -3.29, 0.25 cap, preference_anchor protection), contrastive lessons, and SkillBook with Bernoulli CUSUM and Bayesian UCB."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,8 +10,11 @@ source_files:
   - crates/core/src/consolidation/episodes.rs
   - crates/core/src/consolidation/fade.rs
   - crates/core/src/consolidation/skills.rs
+  - crates/core/src/turn/sleep_and_beliefs.rs
   - crates/core/src/config.rs
-content_hash: "83ee8617ece4a493631479824fe10a42ba1a89255d49fb709f828e031b8a426f"
+  - crates/reason/src/render.rs
+  - crates/reason/src/parse.rs
+content_hash: "da9eea3bf219669e6009dc0bb6551f4d34bf321d7bf1d50e87c9795e56287f10"
 ---
 
 MonoHarness consolidates episodic memories into gists, prunes stale vector indices, distills contrastive lessons, and monitors extracted procedures inside `crates/core/src/consolidation/`—without ever blocking live turns or mutating raw event logs.
@@ -23,6 +26,11 @@ MonoHarness consolidates episodic memories into gists, prunes stale vector indic
 2. `idle_elapsed_ms >= config.sleep_idle_ms` (default `300_000` ms = 5 minutes, with `last_activity_ms.is_some()`)
 
 Sleep runs asynchronously against an immutable `PendingSleepRun { run_id, snapshot_ms, snapshot_seq, covered_event_ids, pending_episode_ids, completed_episode_ids, produced_gist_ids, episode_taints, tokens_used }` with zero drive-threshold penalty (`Δθ_sleep = 0`). Each consolidated gist inherits monotonic minimum trust via `join_episode_taint` (`Taint::combine`).
+
+### Purpose-Scoped Contracts & Lossless Technical Compaction
+
+- **Consolidation Contract Split (`crates/reason/src/render.rs`, `crates/reason/src/parse.rs`):** `render_slot_0_anchor` scopes `[ANCHOR]` output contracts by `ModelPurpose` so `ModelPurpose::Consolidate` never requests `motivation`, `confidence_0_20`, `chat.speak`, or classification labels, while `parse_single_act` tolerates and ignores optional harmless rubric fields on `"consolidate"` acts.
+- **Lossless Technical & Episodic Preservation:** `ModelPurpose::Consolidate`, `ModelTask::ConsolidateEpisode`, `CONSOLIDATE_PROMPT_SCHEMA`, and `build_consolidate_plan` (including visible `working_memory`) explicitly preserve both conversational episodes (entities, actors, places, absolute ISO dates, preferences/updates) and technical artifacts (file paths, line ranges, symbol names, command outputs, error traces, architectural decisions, and remaining subtasks).
 
 ## `EpisodeState` & 3W Thread Disentanglement
 
@@ -56,6 +64,7 @@ During sleep maintenance, `select_fade_candidates_guarded` (`crates/core/src/con
 - **Threshold Condition:** Evaluates base-level activation `B = entry.activation.base_level(t_snapshot, 0.5)` against `config.vector_fade_threshold` (`-3.29`, corresponding to a single use 30 days / `720 h` ago at `d = 0.5`).
 - **Preference Anchor Protection:** Any memory in `protected_anchors` or carrying `PREFERENCE_ANCHOR_CONCEPT = "preference_anchor"` is exempt (`is_protected_preference_anchor`).
 - **Per-Cycle Cap:** Candidates are sorted by lowest `B` first (tie-breaking by `EventId`) and truncated to `ceil(eligible_count * DEFAULT_MAX_FADE_FRACTION)` where `DEFAULT_MAX_FADE_FRACTION = 0.25` (at least `1` when eligible items exist).
+- **Persisted & Vector-Indexed Gist Gate (`crates/core/src/turn/sleep_and_beliefs.rs`, `crates/core/src/consolidation/fade.rs`):** `select_fade_candidates_guarded` and sleep-cycle vector release NEVER select or call `store.release_vector()` on an event unless it is covered by an active, non-erased, non-superseded, persisted, and vector-indexed gist event (`is_gist == true`, `!embeddings.is_empty()`).
 - **Never Drops Tombstones:** Erased records (`entry.erased`) are skipped; `VectorReleased` events log the fade without altering log history.
 
 ## Contrastive Lessons & `SkillBook`

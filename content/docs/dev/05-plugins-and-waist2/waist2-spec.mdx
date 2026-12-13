@@ -2,7 +2,7 @@
 title: "Waist-2 Protocol (monoharness.body.v1)"
 description: "Stateless JSON-RPC 2.0 NDJSON contract between Gateway and external Bodies: SemVer negotiation, 12 methods, dynamic place ownership, SIGKILL recovery, 256 KiB blobs, error codes, and Option A receipts."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "dccdb18d2ae7f49570cbc3e5ef75496f8304e94442e19e36316979ba406d6f6e"
+content_hash: "0ec76e9c0b9172c1bc79c069ad33ff35b3d729d470f01300c5ed723daa245e10"
 ---
 
 **Waist-2** (`monoharness.body.v1`) is the sole RPC boundary separating **Gateway** (`monoharness-gateway`) from out-of-process **Bodies** and capability plugins (which live in sibling `../mono-*` repositories or standalone crates such as `examples/cleanroom-body/`). Its normative contract is published as an OpenRPC specification (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) with Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`, and all wire types live in `crates/protocol/src/waist2.rs` and `crates/protocol/src/facts.rs`.

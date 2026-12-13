@@ -2,7 +2,7 @@
 title: "Konsolidasi Tidur dan Skill Prosedural"
 description: "Pemicu tidur asinkron terisolasi snapshot, EpisodeState {open, provisional, sealed}, pemisahan utas 3W multi-slot (MAX_ACTIVE_THREADS_PER_SCOPE = 6), peluruhan vektor Petrov berpenjaga (B < -3.29, batas 0.25, perlindungan preference_anchor), pelajaran kontrastif, dan SkillBook dengan Bernoulli CUSUM serta Bayesian UCB."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,8 +10,11 @@ source_files:
   - crates/core/src/consolidation/episodes.rs
   - crates/core/src/consolidation/fade.rs
   - crates/core/src/consolidation/skills.rs
+  - crates/core/src/turn/sleep_and_beliefs.rs
   - crates/core/src/config.rs
-content_hash: "c6de534ae64612a76146de25c325298275793bca62327b92571f98d06ae2dbc3"
+  - crates/reason/src/render.rs
+  - crates/reason/src/parse.rs
+content_hash: "f7a21fa8812da079f4c024c24845c46088c183c387f1e3ed4204845c9baf291e"
 ---
 
 MonoHarness mengonsolidasikan memori episodik menjadi gist, memangkas indeks vektor yang usang, mengekstrak pelajaran kontrastif, dan memantau prosedur di dalam `crates/core/src/consolidation/`—tanpa pernah memblokir turn aktif atau mengubah log peristiwa mentah.
@@ -23,6 +26,11 @@ MonoHarness mengonsolidasikan memori episodik menjadi gist, memangkas indeks vek
 2. `idle_elapsed_ms >= config.sleep_idle_ms` (bawaan `300_000` ms = 5 menit, dengan `last_activity_ms.is_some()`)
 
 Tidur berjalan secara asinkron terhadap `PendingSleepRun { run_id, snapshot_ms, snapshot_seq, covered_event_ids, pending_episode_ids, completed_episode_ids, produced_gist_ids, episode_taints, tokens_used }` yang immutable dengan penalti ambang dorongan nol (`Δθ_sleep = 0`). Setiap gist yang dihasilkan mewarisi tingkat kepercayaan minimum secara monotonik melalui `join_episode_taint` (`Taint::combine`).
+
+### Kontrak Khusus Konsolidasi & Kompaksi Teknis Lossless
+
+- **Pemisahan Kontrak Konsolidasi (`crates/reason/src/render.rs`, `crates/reason/src/parse.rs`):** `render_slot_0_anchor` menyesuaikan kontrak output `[ANCHOR]` berdasarkan `ModelPurpose` sehingga `ModelPurpose::Consolidate` tidak pernah meminta `motivation`, `confidence_0_20`, `chat.speak`, atau label klasifikasi, sementara `parse_single_act` menoleransi dan mengabaikan field rubrik opsional pada aksi `"consolidate"`.
+- **Pelestarian Teknis & Episodik Lossless:** `ModelPurpose::Consolidate`, `ModelTask::ConsolidateEpisode`, `CONSOLIDATE_PROMPT_SCHEMA`, serta `build_consolidate_plan` (termasuk `working_memory` yang terlihat) secara eksplisit menjaga episode percakapan (entitas, aktor, tempat, tanggal ISO absolut, preferensi/pembaruan) sekaligus artefak teknis (path berkas, rentang baris, nama simbol, keluaran perintah, pesan error, keputusan arsitektur, dan sisa subtugas).
 
 ## `EpisodeState` & Pemisahan Utas 3W
 
@@ -56,6 +64,7 @@ Selama pemeliharaan tidur, `select_fade_candidates_guarded` (`crates/core/src/co
 - **Syarat Ambang:** Mengevaluasi aktivasi dasar `B = entry.activation.base_level(t_snapshot, 0.5)` terhadap `config.vector_fade_threshold` (`-3.29`, setara satu akses 30 hari / `720 h` lalu pada `d = 0.5`).
 - **Perlindungan Jangkar Preferensi:** Memori mana pun di `protected_anchors` atau yang membawa konsep `PREFERENCE_ANCHOR_CONCEPT = "preference_anchor"` dikecualikan (`is_protected_preference_anchor`).
 - **Batas Per Siklus:** Kandidat diurutkan dari `B` terendah terlebih dahulu (tie-break menurut `EventId`) dan dipotong menjadi `ceil(eligible_count * DEFAULT_MAX_FADE_FRACTION)` dengan `DEFAULT_MAX_FADE_FRACTION = 0.25` (minimal `1` bila ada kandidat memenuhi syarat).
+- **Gerbang Gist Terpersistensi & Terindeks Vektor (`crates/core/src/turn/sleep_and_beliefs.rs`, `crates/core/src/consolidation/fade.rs`):** `select_fade_candidates_guarded` dan pelepasan vektor siklus tidur TIDAK PERNAH memilih atau memanggil `store.release_vector()` pada sebuah event kecuali event tersebut tercakup oleh event gist aktif yang tidak terhapus, tidak tergantikan, terpersistensi, dan terindeks vektor (`is_gist == true`, `!embeddings.is_empty()`).
 - **Tidak Pernah Menghapus Tombstone:** Record terhapus (`entry.erased`) dilewati; event `VectorReleased` mencatat pelepasan tanpa mengubah riwayat log.
 
 ## Pelajaran Kontrastif & `SkillBook`

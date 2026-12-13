@@ -2,7 +2,7 @@
 title: "monoharness-core"
 description: "Sans-IO deterministic cognitive core: Core<S>, Input/Effect ports, CoreState projection, 3-class queue, 8-step turn loop, Trace-Pinned replay, and state books."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/expectations/mod.rs
   - crates/core/src/consolidation/mod.rs
-content_hash: "7ed55899567c14d1756b3f906f32c1b9f77428e1bad132c4495464a486d36a63"
+content_hash: "e8fcfec6232e9895488a5d5ef4aef45172951ccbb24ae59c3726542d2c856174"
 ---
 
 `monoharness-core` is the sans-IO cognitive mind of MonoHarness (`#![forbid(unsafe_code)]`). It depends exclusively on `monoharness-protocol` and `serde`, performing zero filesystem, network, OS clock, or process IO directly. Every external interaction flows through two synchronous traits in `ports.rs`—`Store` and `Doors`—and returns synchronous `Effect` values for the Gateway to execute asynchronously.

@@ -2,7 +2,7 @@
 title: "People & Cross-Body Identity Links"
 description: "How MonoHarness resolves cross-adapter identities deterministically via [[person]], bilateral dual-nonce challenges, and strict anti-escalation guards."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - crates/tui/src/views/people.rs
   - crates/cli/src/commands/link.rs
-content_hash: "8f7bb45e68b5a83371c13811459b9a67ab9e35c7e41c5f1a40b54d1f9a9d24e1"
+content_hash: "3f8adf5b5a419d674bce347f833a004ef3875b5d901a546a2f8d55b453a3698f"
 ---
 
 When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.

@@ -2,7 +2,7 @@
 title: "Terminal UI (TUI)"
 description: "Menavigasi antarmuka terminal interaktif MonoHarness, tema, tata letak, bilah sisi, lampiran, dan pergantian multi-soul."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/tui/src/conv.rs
   - crates/tui/src/wizard.rs
   - crates/cli/src/lib.rs
-content_hash: "ba5706f36f6332953a7d68a4617244a216a27225a9b08fd9640a8590fa48221e"
+content_hash: "c66cb31c84c9c84e8d02a2642d617f5c11484a139cb03f5d66fffbd05cbb68d8"
 ---
 
 Menjalankan `mono` (atau `monoharness` / `monoharness tui`) di dalam TTY membuka antarmuka terminal interaktif MonoHarness yang dibangun dengan Ratatui.
@@ -59,6 +59,8 @@ Anda juga dapat mengatur **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon
 - **Pulihkan draf yang baru dihapus:** Tekan `Up` pada kotak input kosong setelah membersihkan draf dengan `Esc` atau `Ctrl+C`.
 - **Pilih & tindak pesan:** Tekan `Ctrl+Up` / `Ctrl+Down` untuk menyorot pesan di linimasa.
 
-## Berpindah Multi-Soul (`/souls`)
+## Berpindah Multi-Soul & Marketplace Daring (`/souls`, `/marketplace`)
 
-MonoHarness mendukung beberapa soul terisolasi dalam satu proses Gateway (`crates/gateway/src/souls.rs`). Jalankan `/souls` untuk melihat daftar soul, berpindah soul aktif, membuat/mengatur/menghapus soul, atau memeriksa izin dan tugas delegasi.
+MonoHarness mendukung beberapa soul terisolasi dalam satu proses Gateway (`crates/gateway/src/souls.rs`), masing-masing dengan pin penyedia/model, bahasa, zona waktu, kebijakan Valve/RBAC, serta plugin stdio tersendiri. Jalankan `/souls` untuk melihat daftar soul, berpindah soul aktif, membuat/mengatur/menghapus soul, atau memeriksa izin dan tugas delegasi—serta ubah Pengaturan (`/settings`) atau Model (`/model`) per-soul langsung dari TUI.
+
+Untuk menelusuri dan memasang plugin resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) secara interaktif dari dalam TUI, jalankan `/marketplace` (atau tekan `m` dari `/settings` -> **Plugins**).

@@ -2,7 +2,7 @@
 title: "Dua Garis Mutlak & Policy Valve"
 description: "Bagaimana MonoHarness menegakkan modifikasi diri khusus pemilik, batas privasi audiens yang ketat, mediasi Empat Pintu, dan kebijakan Cedar terverifikasi SMT."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/valve/src/reason_tags.rs
   - crates/valve/policies/default.cedar
   - crates/tui/src/views/policy.rs
-content_hash: "b5ce7c206d9f63bbdf9973b23807b1506fd3badcd190fd9e6f8e9e0e0e856be2"
+content_hash: "61e2811e02b56c0da2fa9bcefc76c30e6bc1f1a6757425025ccbccab0b4f3048"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi sopan di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Policy Valve** (`crates/valve/`) yang deterministik sebelum mencapai model atau body eksternal.

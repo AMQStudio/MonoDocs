@@ -2,7 +2,7 @@
 title: "Marketplace & Siklus Hidup"
 description: "Periksa katalog plugin resmi, kelola pemasangan plugin, supervisi proses, sandbox Landlock, dan perintah slash RBAC."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "79c7413ad19b0f9eee7a039a01cadfe516905bcf7cc8f0b58bb91559a96b2fa4"
+content_hash: "d37da289206fc6ded7d011cd0914472b8ac3dea7976d1252ff485233bdf32299"
 ---
 
 MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
@@ -90,7 +90,7 @@ monoharness plugin disable telegram
 monoharness plugin remove telegram
 ```
 
-Anda juga dapat memeriksa, menyalakan, menghentikan, memulai ulang, menyunting konfigurasi, dan menghapus plugin secara interaktif lewat TUI di `/settings` -> **Plugins**.
+Anda juga dapat menelusuri dan memasang plugin resmi secara interaktif di TUI melalui **`/marketplace`** (`Panel::Marketplace`, atau tekan `m` dari `/settings` -> **Plugins**), serta memeriksa, menyalakan, menghentikan, memulai ulang, menyunting konfigurasi, dan menghapus plugin terpasang di `/settings` -> **Plugins**.
 
 ## Supervisi, Urutan Boot & Kesiapan
 

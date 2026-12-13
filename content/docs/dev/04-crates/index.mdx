@@ -2,7 +2,7 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -18,7 +18,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "35153299985e57c51c768a01a2086ca0228dc5cf81452ae11a346589b3b3977d"
+content_hash: "4eae1fde90cdee765984f0e1b673e950716373eb75d2268b092980062170203f"
 ---
 
 MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.

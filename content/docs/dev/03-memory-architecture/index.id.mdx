@@ -2,7 +2,7 @@
 title: "Ringkasan Arsitektur Memori"
 description: "Arsitektur menyeluruh memori tanpa-sesi berbasis event-sourcing di MonoHarness: penyimpanan bersegmen, recall hibrida, penyusunan konteks kronologis, konsolidasi tidur asinkron, inferensi aktif, dan penghapusan keras yang menjaga privasi."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/ports.rs
   - crates/core/src/config.rs
   - crates/store/src/lib.rs
-content_hash: "628eee0a8f7317311775da745b41bd81702bb51f368351981e9e9dc2d702f0ea"
+content_hash: "9780d76264bab2659e33bb816910f1298524e6d8827735fcb58267f1754f749e"
 ---
 
 MonoHarness tidak mengorganisasi memori agen di sekitar sesi obrolan sekali pakai atau transkrip prompt yang terus membengkak. Sebaliknya, runtime ini menerapkan **satu substrat memori berkelanjutan berbasis event-sourcing** yang dipisahkan secara tegas di seluruh Hourglass Stack:
@@ -31,8 +31,8 @@ flowchart TD
     Apply --> Gate["Gerbang Deterministik & Commitment Breaker"]
     Gate -->|Silent / Note| EndIdle["Tunggu Event Berikutnya atau Tidur Idle"]
     Gate -->|Go| Scope["Proyeksi VisibleScope Pra-Langkah-5 (Δ_NI = 0)"]
-    Scope --> Recall["run_recall (Vektor top-40 ∪ Teks top-20 + Petrov B)"]
-    Recall --> Context["assemble_full_context_plan (Spotlighting + Tool RAG + Anggaran)"]
+    Scope --> Recall["run_recall (Vektor top-40 ∪ BM25 berperingkat top-20 + RRF + sigmoid(B))"]
+    Recall --> Context["assemble_full_context_plan ([WORKING_MEMORY] + [CAPABILITY_DISCIPLINE] + Spotlighting + Tool RAG)"]
     Context --> Reason["Panggilan Model (Prefix Cache + Laporan Terkalibrasi)"]
     Reason --> Actions["Penjaga: AnchorCheck, CommitCheck, Kontrol Laporan P_rc"]
     Actions --> Out["Doors::action -> Receipt -> Pembaruan Ekspektasi & Keyakinan"]
@@ -46,7 +46,7 @@ flowchart TD
 |---|---|---|
 | **Log Event-Sourced & Segmented Store** | `crates/core/src/event/`, `crates/core/src/replay.rs`, `crates/store/src/{lib,log,shards,snapshots,schema}.rs` | [Log Event-Sourced dan Store](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) |
 | **Indeks Vektor & Recall Hibrida** | `crates/core/src/activation.rs`, `crates/core/src/recall/`, `crates/store/src/{vectors,text}.rs`, `crates/reason/src/embed/` | [Recall Vektor dan Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall) |
-| **Konteks Kronologis & Tool RAG** | `crates/core/src/context.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Penyusunan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly) |
+| **Konteks Kronologis, Working Memory & Tool RAG** | `crates/core/src/{context,working_memory}.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Penyusunan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly) |
 | **Tidur Asinkron & Skill Prosedural** | `crates/core/src/consolidation/{mod,episodes,fade,skills}.rs` | [Konsolidasi Tidur dan Skill](/id/docs/dev/03-memory-architecture/sleep-consolidation-and-skills) |
 | **Keyakinan, Agensi & Ekspektasi** | `crates/core/src/beliefs/credence.rs`, `crates/core/src/expectations/{mod,patience_sketch}.rs` | [Inferensi Aktif: Keyakinan dan Ekspektasi](/id/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations) |
 | **Proyeksi Privasi & Penghapusan Keras** | `crates/core/src/privacy/visible_scope.rs`, `crates/store/src/forget.rs`, `crates/protocol/src/facts.rs` | [Cakupan Privasi dan Penghapusan Keras](/id/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) |

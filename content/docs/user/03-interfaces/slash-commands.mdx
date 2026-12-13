@@ -2,14 +2,14 @@
 title: "Slash Commands"
 description: "Complete reference of every interactive slash command available in the MonoHarness Terminal UI, including Lab simulation and Gateway plugin commands."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/tui/src/state.rs
   - crates/tui/src/conv.rs
   - crates/gateway/src/commands.rs
-content_hash: "f9a111796bbf25136ce2d71aa709f59513c119637f57b3e18dae47ec6ca5bffc"
+content_hash: "c306ba6bcd1d971bfdb3bbf84b7f22620018f8f30394b4b1e10b785344e1cbfb"
 ---
 
 Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` completes, `PgUp`/`PgDn` pages, `Enter` executes). Commands not handled locally by the TUI are forwarded to the Gateway command registry (including built-in Gateway commands and plugin-declared commands).
@@ -45,6 +45,7 @@ Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` com
 | `/usage` | View today's UTC token usage per purpose (`reason`, `classify`, `consolidate`), remaining daily budget, and estimated cost |
 | `/settings` | Open the 8-tab Settings overlay (also via `Ctrl+K`) |
 | `/plugins` | Jump directly to the Plugins tab & per-plugin `plugins/<id>.toml` editor |
+| `/marketplace` | Open the Online Plugin Marketplace view to inspect and install official plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) |
 | `/valve` | Jump directly to the Valve policy & rule toggles tab |
 | `/reload` | Reload `monoharness.toml`, RBAC, plugins, and provider settings live |
 | `/doctor` | Run non-LLM health checks on config, `secrets.toml` (`0600`), provider reachability, plugins, embedder, and locks |

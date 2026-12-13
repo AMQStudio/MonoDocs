@@ -2,7 +2,7 @@
 title: "Cakupan Privasi dan Penghapusan Keras"
 description: "Proyeksi VisibleScope pra-Langkah-5 yang menjamin Δ_NI = 0, DeclassToken bertanda tangan pemilik, Two-Epoch Replay, serta penghapusan atomik hard_forget di seluruh hot.db, FTS5, shard temporal, VectorIndex, lampiran, snapshot, dan verifikasi raw_byte_scan_dir."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "34824937273328ea9c261466cded2096718dc961c1ae6e81d2450d4d0fcf1fff"
+content_hash: "01ae302d9b9372219c9c7d88aeea9e710c315ff9af90b9160a521c9f78b1954c"
 ---
 
 MonoHarness menegakkan isolasi audiens secara ketat saat recall dan penghapusan yang dapat diverifikasi secara fisik pada `hard_forget`—memastikan nol kebocoran lintas-ruang (`Δ_NI = 0`) dan nol residu byte terhapus di disk.
@@ -68,6 +68,6 @@ flowchart TD
 ### Jaminan Utama `hard_forget`
 
 1. **Perlindungan `ConfigLoaded`:** Event konfigurasi sistem (`EventKind::ConfigLoaded`) tidak pernah dihapus oleh `hard_forget` (`protected_prior_ids`), menjaga riwayat konfigurasi untuk replay deterministik.
-2. **Pembersihan Proyeksi State:** Proyeksi state Core (`SkillBook::forget`, penghitungan ulang `BeliefBook` dari `BeliefLogEntry` yang bertahan, penghapusan `MemoryEntry`) membersihkan ringkasan turunan dan menghitung ulang kredens `(alpha, beta)` semata-mata dari bukti yang tidak terhapus.
+2. **Pembersihan Proyeksi State & Multi-Soul:** Proyeksi state Core (`SkillBook::forget`, pembersihan `WorkingMemoryState`, penghitungan ulang `BeliefBook` dari `BeliefLogEntry` yang bertahan, penghapusan `MemoryEntry`) membersihkan ringkasan turunan dan menghitung ulang kredens `(alpha, beta)` semata-mata dari bukti yang tidak terhapus. Di lapisan Gateway (`crates/gateway/src/runtime.rs`, `crates/gateway/src/user_memory.rs`), `ControlCommand::HardForget` membersihkan catatan yang cocok secara atomik di store inti default, semua store `SoulBundle::Extra` aktif, semua store dingin `souls/{soul_id}/` di disk, DAN `UserMemoryStore` (`{data_dir}/user_memory/`).
 3. **Jangkar Two-Epoch Replay:** Menaikkan `epoch` di `store_meta`, menulis `SnapshotCheckpoint` bersih baru (`hard_forget_epoch_<epoch>_seq_<cursor>`), dan memanggil `snapshots::remove_snapshots_except` (`crates/store/src/snapshots.rs`) memastikan replay pasca-penghapusan berjangkar pada epoch baru dan tidak pernah membangkitkan kembali data terhapus.
 4. **Verifikasi Pemindaian Byte Fisik (`raw_byte_scan_dir`):** Langkah 9 membaca `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, seluruh `shards/*.db`, dan seluruh `snapshots/*.snap` sebagai irisan byte mentah, memverifikasi nol kemunculan payload terhapus yang unik (`>= 4` byte). Jika residu ditemukan, `execute_hard_forget` gagal secara eksplisit dengan `StoreError::Backend` dan tidak pernah mengembalikan `byte_scan_clean: true`.

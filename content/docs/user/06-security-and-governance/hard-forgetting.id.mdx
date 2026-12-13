@@ -2,14 +2,14 @@
 title: "Penghapusan Keras & Reset Memori (/reset)"
 description: "Bagaimana MonoHarness melakukan penghapusan memori atomik terverifikasi kriptografis di SQLite, FTS5, shard tersegel, indeks vektor, lampiran, dan snapshot."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/store/src/forget.rs
   - crates/tui/src/reset_modal.rs
   - crates/gateway/src/governance/mod.rs
-content_hash: "7bc7a319d65ab095a4f4969fd575cb4ccfd4e0ad233840cbaad0ddc9486ffde7"
+content_hash: "890e3b65738bec12efdf1695735bd868506c90fd9df21d03ae55969c90743ee7"
 ---
 
 Menghapus data pada runtime AI berbasis log peristiwa sangat sulit dilakukan secara tuntas: perintah `DELETE` SQL biasa meninggalkan sisa teks di *freelist* B-tree SQLite, berkas WAL, indeks teks penuh FTS5, cache vektor, *shard* arsip tersegel, lampiran, dan snapshot status.
@@ -29,6 +29,8 @@ Saat Anda memicu reset memori untuk satu atau beberapa aktor (atau seluruh penyi
 6. **Menghapus lampiran terkait secara berjenjang**: Menghapus payload lampiran terenkripsi yang terhubung ke peristiwa dan aktor yang dihapus (`cascade_hard_forget`).
 7. **Membangun snapshot bersih**: Memutar ulang *shard* dan peristiwa panas yang tersisa dari awal untuk menulis `SnapshotCheckpoint` bersih pada `epoch` baru, menghapus snapshot lama, dan secara opsional menambahkan peristiwa batu nisan `HardForget` tanpa payload (hanya berisi ID target dan `epoch` baru).
 8. **Menjalankan pemindaian byte mentah disk (`raw_byte_scan_dir`)**: Memindai `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, dan `snapshots/` untuk mencocokkan byte payload yang dihapus (`>= 4` byte yang tidak muncul di catatan tersisa). Jika ditemukan residu, operasi mengembalikan galat alih-alih melaporkan sukses.
+
+Pada deployment multi-soul, Gateway menjalankan `ControlCommand::HardForget` secara atomik di store inti default, semua store extra soul aktif, semua store dingin `souls/{soul_id}/` di disk, serta `UserMemoryStore` bersama (`{data_dir}/user_memory/`)—Anda juga dapat memicunya langsung lewat `mono user-memory forget <person_id>`.
 
 ## Menggunakan `/reset` di TUI
 

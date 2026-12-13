@@ -2,7 +2,7 @@
 title: "monoharness-lab"
 description: "Discrete-event VirtualClock simulator, Waist-2 TestBody, ScenarioSet with sealed isolation, BaselineAdapter, 35 BenchmarkDatasetSpec entries, CostGuard preflight, and Convex Pareto / Holm-Bonferroni statistics."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/lab/src/guard.rs
   - crates/lab/src/metrics.rs
   - crates/lab/src/pareto.rs
-content_hash: "d21856f2b6ee21af55057c5dca37473d878cb8f9c0ebcf510ac3c68508804217"
+content_hash: "74a7c9c28e194d9876de3f7ca5b459d4b01d26b3f18730d78b353aef8e30dd2e"
 ---
 
 `monoharness-lab` (`#![forbid(unsafe_code)]`) is the discrete-event evaluation harness sitting beside the runtime stack (`crates/lab`). It builds its own `monoharness-lab` binary and depends only on `core`, `protocol`, `store`, and `reason`—never on `gateway` or `tui`.

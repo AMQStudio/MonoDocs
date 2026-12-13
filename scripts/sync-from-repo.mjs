@@ -876,9 +876,9 @@ function main() {
       descId:
         "Atlas berkas untuk openspec/specs, openspec/changes, docs/, dan prior/.",
       introEn:
-        "Covers all 54 OpenSpec specifications, active changes, repository design docs under `docs/`, and `prior/dispositions.json`.",
+        `Covers all ${specToDomain.size} OpenSpec specifications, archived changes, repository design docs under \`docs/\`, and \`prior/dispositions.json\`.`,
       introId:
-        "Mencakup seluruh 54 spesifikasi OpenSpec, perubahan aktif, dokumen desain di `docs/`, dan `prior/dispositions.json`.",
+        `Mencakup seluruh ${specToDomain.size} spesifikasi OpenSpec, riwayat arsip perubahan, dokumen desain di \`docs/\`, dan \`prior/dispositions.json\`.`,
     },
     {
       slug: "research-and-repo",

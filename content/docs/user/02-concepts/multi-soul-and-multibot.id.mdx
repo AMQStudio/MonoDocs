@@ -2,7 +2,7 @@
 title: "Mode Multi-Soul & Multi-Bot"
 description: "Jalankan hingga 8 soul AI terisolasi dalam satu proses MonoHarness, kelola lewat /souls, delegasikan tugas, dan bagikan fakta pengguna terverifikasi secara aman."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime.rs
   - crates/tui/src/views/souls.rs
   - crates/tui/src/views/status.rs
-content_hash: "345c7d2db9bfc1aab73ef45d636396868d6cf739d91d823567cdc1b86ec3bb55"
+content_hash: "291d74e707c848e66a337fae668470204fe4bad1a96b5a648b5f35aeff740364"
 ---
 
 MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu proses Gateway** (`crates/gateway/src/souls.rs`). Setiap soul bertindak sebagai persona/agen independen dengan penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, janji, keyakinan, instans plugin, dan kuota token harian masing-masing — sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.

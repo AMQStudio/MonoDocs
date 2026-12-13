@@ -2,20 +2,20 @@
 title: "Research, Scripts & Repo Root"
 description: "File atlas for research findings, scripts, brand assets, CI workflows, and root configuration files."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
-last_verified: "2026-12-13"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "f9af26bb5d59897da1bd4be30a79c33b4a1df1b0cd5510ec3b9dd625099e8c1c"
+content_hash: "0c99f2651ab6e4d1d70fa557af8b8d1f72c8b73a7c981587ba18e1abaa32586e"
 ---
 
 Covers `research/`, `scripts/`, `assets/`, `.github/`, `.agents/`, `.claude/`, and root repository manifests.
 
 <Callout type="info">
-Total eligible tracked files in this group: **122** (commit `da60533`).
+Total eligible tracked files in this group: **127** (commit `bbafa54`).
 </Callout>
 
 ## Directory Tree
@@ -47,8 +47,12 @@ Total eligible tracked files in this group: **122** (commit `da60533`).
   <Folder name=".github">
     <Folder name="workflows">
       <File name="ci.yml" />
+      <File name="codeql.yml" />
+      <File name="nightly-quality.yml" />
       <File name="release.yml" />
+      <File name="sonar.yml" />
     </Folder>
+    <File name="zizmor.yml" />
   </Folder>
   <Folder name="assets">
     <Folder name="Mono_Brand_Kit">
@@ -181,6 +185,7 @@ Total eligible tracked files in this group: **122** (commit `da60533`).
     <File name="researcher-prompt.md" />
   </Folder>
   <Folder name="scripts">
+    <File name="check-architecture.py" />
     <File name="generate-official-catalog.py" />
     <File name="install-fixtures.sh" />
     <File name="install.ps1" />
@@ -219,7 +224,11 @@ Total eligible tracked files in this group: **122** (commit `da60533`).
 | `.agents/skills/openspec-sync-specs/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.agents/skills/openspec-update-change/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/ci.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/codeql.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/nightly-quality.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/release.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/sonar.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/zizmor.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.gitignore` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `.gitleaks.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `AGENTS.md` | `repo-root` | root-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
@@ -325,6 +334,7 @@ Total eligible tracked files in this group: **122** (commit `da60533`).
 | `research/researcher-prompt.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
 | `rust-toolchain.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `rustfmt.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `scripts/check-architecture.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/generate-official-catalog.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install-fixtures.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install.ps1` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |

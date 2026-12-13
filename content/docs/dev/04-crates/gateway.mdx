@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Single-owner async Tokio runtime: IngressQueue, SoulRegistry, UserMemoryStore, AdminServer socket, κ(b,a) IdentityResolver, XChaCha20Poly1305 AttachmentStore, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), and Marketplace."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "f122c0a4abbde45189cfcb8582f48103690aec1cd290ee8cf427e910a11e0025"
+content_hash: "0591b128bc557b5975c6d1091940d89396f472bc2f9e28893a02fc93901f54a9"
 ---
 
 `monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a **single audited `#[allow(unsafe_code)]`** in `supervisor.rs` (`apply_sandbox_pre_exec`) for `Command::pre_exec` Landlock sandbox registration.

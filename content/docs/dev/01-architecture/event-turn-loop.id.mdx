@@ -2,7 +2,7 @@
 title: "Loop Event & Turn 8-Langkah"
 description: "Penelusuran langkah demi langkah loop konsumen tunggal MonoHarness, antrean prioritas 3-kelas, pemutus gate, wake model asinkron, dan rekonsiliasi resi."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/core/src/turn/receipts.rs
   - crates/core/src/turn/wake.rs
   - crates/gateway/src/runtime.rs
-content_hash: "1ce9970632981b05e966bcce12e8b23d34ee8a30279765b301cf07b7b105bafc"
+content_hash: "dad5fc0ddf8a4e2130a332784d1c6405b339ae2ec81d2c7a420358d1d0c93b0d"
 ---
 
 MonoHarness memproses seluruh aktivitas runtime melalui satu antrean prioritas tiga kelas terbatas (`IngressQueue`) dan satu konsumen dispatcher serial (`run_core_owner_task` di `crates/gateway/src/runtime.rs`). Setiap `Core::step` berjalan sinkron tanpa IO, mengembalikan nilai `Effect` (`Effect::Model` atau `Effect::Dispatch`) yang dijalankan Gateway secara asinkron.

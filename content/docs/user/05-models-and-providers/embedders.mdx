@@ -2,7 +2,7 @@
 title: "Embedders"
 description: "Configure pre-queue vector embeddings, local EmbeddingGemma 2 sidecars, OpenAI-compatible endpoints, and partition isolation."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/reason/src/embed/embeddinggemma2.rs
   - crates/reason/src/embed/openai.rs
   - crates/reason/src/embed/hash.rs
-content_hash: "cb83ac18ef0862d104515022a64dee2d7217f299f382cddd1ce4b07e104c090d"
+content_hash: "e7fa8e2946a90001c3437f0fa506e4ac09dba1788c36a62fd29c28fc3c9059e3"
 ---
 
 MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval and hybrid BM25 + `256d` **Tool RAG** capability indexing.

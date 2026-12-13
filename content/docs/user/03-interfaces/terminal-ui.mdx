@@ -2,7 +2,7 @@
 title: "Terminal UI (TUI)"
 description: "Navigate the MonoHarness interactive terminal interface, themes, layouts, sidebar, attachments, and multi-soul switching."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/tui/src/conv.rs
   - crates/tui/src/wizard.rs
   - crates/cli/src/lib.rs
-content_hash: "636aa59b57e261ddd4d352c663511b9e0ae05149bcea1f326be201ef93b03224"
+content_hash: "3c8148d31a7f21977714aee3bd2e136fd48b81c71a92039191e3869dc50aa1e2"
 ---
 
 Running `mono` (or `monoharness` or `monoharness tui`) in a TTY launches MonoHarness's interactive terminal interface, built with Ratatui.
@@ -59,6 +59,8 @@ You can also customize **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon M
 - **Restore a cleared draft:** Press `Up` on an empty composer after clearing with `Esc` or `Ctrl+C`.
 - **Select & act on messages:** Press `Ctrl+Up` / `Ctrl+Down` to highlight messages in the timeline.
 
-## Multi-Soul Switching (`/souls`)
+## Multi-Soul Switching & Online Marketplace (`/souls`, `/marketplace`)
 
-MonoHarness supports running multiple isolated souls inside a single Gateway process (`crates/gateway/src/souls.rs`). Run `/souls` to list souls, switch the active chat soul, create/configure/delete souls, or inspect owner grants and delegation tasks.
+MonoHarness supports running multiple isolated souls inside a single Gateway process (`crates/gateway/src/souls.rs`), each with its own pinned provider/model, language, timezone, Valve/RBAC policy, and stdio plugins. Run `/souls` to list souls, switch the active chat soul, create/configure/delete souls, or inspect owner grants and delegation tasks—and edit per-soul Settings (`/settings`) or Models (`/model`) directly in the TUI.
+
+To browse and install official plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) interactively from inside the TUI, run `/marketplace` (or press `m` from `/settings` -> **Plugins**).

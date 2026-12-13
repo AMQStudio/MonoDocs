@@ -2,20 +2,20 @@
 title: "Core Runtime Crates"
 description: "File atlas for protocol, core, store, valve, and reason crates."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
-last_verified: "2026-12-13"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "ca545e755eaeb9dc48c83eb137ada651301d5660720116b46c846b0cc16b4baa"
+content_hash: "1bd3d1ace7002c4644ac28fa0fae9244d4164169cc40bf28ec450d8b0b9c4dc5"
 ---
 
 Covers the foundational Mind & Policy layers: `crates/protocol`, `crates/core`, `crates/store`, `crates/valve`, and `crates/reason`.
 
 <Callout type="info">
-Total eligible tracked files in this group: **231** (commit `da60533`).
+Total eligible tracked files in this group: **234** (commit `bbafa54`).
 </Callout>
 
 ## Directory Tree
@@ -67,6 +67,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
           <File name="importance.rs" />
           <File name="mod.rs" />
           <File name="recollection.rs" />
+          <File name="text_utils.rs" />
         </Folder>
         <Folder name="state">
           <Folder name="snapshot">
@@ -102,6 +103,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
         <File name="replay.rs" />
         <File name="rng.rs" />
         <File name="tck_hooks.rs" />
+        <File name="working_memory.rs" />
       </Folder>
       <Folder name="tests">
         <Folder name="it">
@@ -115,6 +117,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
           <File name="learning_tck_c7.rs" />
           <File name="main.rs" />
           <File name="prior_loaded.rs" />
+          <File name="working_memory_c8.rs" />
         </Folder>
       </Folder>
       <File name="Cargo.toml" />
@@ -318,7 +321,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/core/src/blake3.rs` | `monoharness-core` | rust-source | `fn hash`, `fn to_hex` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/config.rs` | `monoharness-core` | rust-source | `const CURRENT_CORE_CONFIG_VERSION`, `enum ConfigError`, `struct CoreConfig`, `fn validate` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/consolidation/episodes.rs` | `monoharness-core` | rust-source | `const MAX_ACTIVE_THREADS_PER_SCOPE`, `fn canonical_audience_hash`, `enum EpisodeState`, `fn as_str`, `fn parse`, `fn participant_jaccard` (+18) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
-| `crates/core/src/consolidation/fade.rs` | `monoharness-core` | rust-source | `const DEFAULT_MAX_FADE_FRACTION`, `const PREFERENCE_ANCHOR_CONCEPT`, `struct FadeCandidate`, `fn is_protected_preference_anchor`, `fn select_fade_candidates`, `fn select_fade_candidates_guarded` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/consolidation/fade.rs` | `monoharness-core` | rust-source | `const DEFAULT_MAX_FADE_FRACTION`, `const PREFERENCE_ANCHOR_CONCEPT`, `struct FadeCandidate`, `fn is_protected_preference_anchor`, `fn covered_by_indexed_gists`, `fn select_fade_candidates` (+1) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/consolidation/mod.rs` | `monoharness-core` | rust-source | `mod episodes`, `mod fade`, `mod skills`, `struct SleepTriggerStatus`, `struct PendingSleepRun`, `fn evaluate_sleep_trigger` (+2) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/consolidation/skills.rs` | `monoharness-core` | rust-source | `const DEFAULT_PROC_UCB_C`, `enum ProcedureLifecycleState`, `struct FailureEpisodeRecord`, `struct SuccessEpisodeRecord`, `struct LessonEntry`, `struct TrackedProcedure` (+27) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/context.rs` | `monoharness-core` | rust-source | `struct IdentityAnchor`, `fn from_owner_signed`, `enum PrincipleSeverity`, `struct PrincipleDescriptor`, `enum PrincipleAuditVerdict`, `enum TrustSegmentKind` (+32) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
@@ -334,7 +337,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/core/src/gate/mod.rs` | `monoharness-core` | rust-source | `mod backlog`, `mod decide`, `mod types` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/gate/types.rs` | `monoharness-core` | rust-source | `struct FrozenDialogueActHead`, `fn score`, `struct CandidateMemory`, `struct ExpectationCue`, `struct PlaceHistoryEntry`, `struct PromiseSummary` (+3) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/ledger/mod.rs` | `monoharness-core` | rust-source | `struct WitnessedFactSummary`, `struct OpenRequestItem`, `struct ToldLedgerItem`, `struct FalseBeliefFlag`, `struct ActorCard`, `fn new` (+32) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
-| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+71) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+72) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/loop/mod.rs` | `monoharness-core` | rust-source | `mod queue` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/loop/queue.rs` | `monoharness-core` | rust-source | `const CLASS_A_CAPACITY`, `const CLASS_B_CAPACITY`, `const CLASS_C_CAPACITY`, `enum QueueClass`, `fn capacity`, `fn label` (+10) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/mem_store.rs` | `monoharness-core` | rust-source | `struct MemStore`, `fn new`, `fn insert_vector`, `fn fail_next_append`, `fn fail_next_append_for_kind`, `fn insert_raw_record_bytes` (+4) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
@@ -343,8 +346,9 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/core/src/privacy/visible_scope.rs` | `monoharness-core` | rust-source | `trait ScopedCandidate`, `fn project_visible_scope`, `fn project_candidate_ids`, `fn is_valid_declass_token`, `fn build_visible_scope` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/recall/engine.rs` | `monoharness-core` | rust-source | `const DEFAULT_VECTOR_TOP_K`, `const DEFAULT_TEXT_TOP_K`, `enum RecallTimeMode`, `struct RecallQuery`, `fn new`, `fn current_only` (+5) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/recall/importance.rs` | `monoharness-core` | rust-source | `struct ImportanceInputs`, `fn compute_importance` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
-| `crates/core/src/recall/mod.rs` | `monoharness-core` | rust-source | `mod engine`, `mod importance`, `mod recollection` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/recall/mod.rs` | `monoharness-core` | rust-source | `mod engine`, `mod importance`, `mod recollection`, `mod text_utils` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/recall/recollection.rs` | `monoharness-core` | rust-source | `enum MemoryBasis`, `fn code`, `fn from_code`, `enum ContextMatchTag`, `struct MemoryEntry`, `fn importance_score` (+6) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/recall/text_utils.rs` | `monoharness-core` | rust-source | `fn format_utc_date`, `fn format_indexed_event_text` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/replay.rs` | `monoharness-core` | rust-source | `enum ReplayMode`, `struct RecordedDecisionValue`, `struct ReplayMismatch`, `struct ReplayReport`, `fn is_exact`, `fn replay_log` (+1) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/rng.rs` | `monoharness-core` | rust-source | `struct SeededRng`, `struct GateDraw`, `fn for_event`, `fn next_u64`, `fn next_unit_f64`, `fn draw_unit` (+1) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/state/apply_actions.rs` | `monoharness-core` | rust-source | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
@@ -366,6 +370,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/core/src/turn/sleep_and_beliefs.rs` | `monoharness-core` | rust-source | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/turn/step.rs` | `monoharness-core` | rust-source | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/turn/wake.rs` | `monoharness-core` | rust-source | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/working_memory.rs` | `monoharness-core` | rust-source | `const MAX_CONSTRAINTS`, `const MAX_PLAN_STEPS`, `const MAX_TOUCHED_ARTIFACTS`, `const MAX_VERIFICATION_ENTRIES`, `const MAX_DECISIONS`, `enum PlanStepStatus` (+19) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/tests/it/beliefs_sleep_c6.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/tests/it/context_plan_c5.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/tests/it/core_foundation.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
@@ -376,6 +381,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/core/tests/it/learning_tck_c7.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/tests/it/main.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/tests/it/prior_loaded.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/tests/it/working_memory_c8.rs` | `monoharness-core` | rust-test | — | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/protocol/Cargo.toml` | `monoharness-protocol` | manifest | — | [/docs/dev/04-crates/protocol](/docs/dev/04-crates/protocol) |
 | `crates/protocol/jsonschema/Action.schema.json` | `monoharness-protocol` | config-data | — | [/docs/dev/04-crates/protocol](/docs/dev/04-crates/protocol) |
 | `crates/protocol/jsonschema/ActionCancelParams.schema.json` | `monoharness-protocol` | config-data | — | [/docs/dev/04-crates/protocol](/docs/dev/04-crates/protocol) |
@@ -497,7 +503,7 @@ Total eligible tracked files in this group: **231** (commit `da60533`).
 | `crates/reason/src/model/scripted.rs` | `monoharness-reason` | rust-source | `enum ScriptedReply`, `fn text`, `fn failure`, `struct ScriptedModelProvider`, `fn new`, `fn from_replies` (+4) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/sse.rs` | `monoharness-reason` | rust-source | — | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
 | `crates/reason/src/parse.rs` | `monoharness-reason` | rust-source | `enum MotivationLevel`, `fn from_u8`, `struct DecodedRubric`, `fn decode_rubric`, `struct FailedWake`, `fn new` (+11) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
-| `crates/reason/src/render.rs` | `monoharness-reason` | rust-source | `const SELF_GUIDE_MAX_TOKENS`, `fn estimate_prompt_tokens`, `fn format_absolute_utc`, `fn format_local_datetime`, `fn spotlight_delimiters`, `fn escape_spotlight_payload` (+14) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
+| `crates/reason/src/render.rs` | `monoharness-reason` | rust-source | `const SELF_GUIDE_MAX_TOKENS`, `fn estimate_prompt_tokens`, `fn format_absolute_utc`, `fn format_local_datetime`, `fn spotlight_delimiters`, `fn escape_spotlight_payload` (+16) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
 | `crates/reason/src/secrets.rs` | `monoharness-reason` | rust-source | `struct SecretString`, `fn new`, `fn expose`, `fn is_empty`, `enum ConfigSourceKind`, `fn as_str` (+22) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
 | `crates/reason/src/tools.rs` | `monoharness-reason` | rust-source | `const MAX_STATIC_CORE_CAPS`, `const DEFAULT_K_CAP`, `const DEFAULT_K_PROC`, `struct ToolSelectionBudget`, `fn neutral`, `struct CapabilityCatalogItem` (+3) | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |
 | `crates/reason/tests/it/catalog_tests.rs` | `monoharness-reason` | rust-test | — | [/docs/dev/04-crates/reason](/docs/dev/04-crates/reason) |

@@ -2,14 +2,14 @@
 title: "Hard Forgetting & Memory Reset (/reset)"
 description: "How MonoHarness performs atomic, cryptographically verified memory erasure across SQLite, FTS5, sealed shards, vector indices, attachments, and snapshots."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/store/src/forget.rs
   - crates/tui/src/reset_modal.rs
   - crates/gateway/src/governance/mod.rs
-content_hash: "0b846faef906229d0d29bf054606e65321ba212ac6770b749c58543f48fe1d9a"
+content_hash: "657bfce30fd6646a845fe4a818e71c1f4de16be1c511cc4a76295e3cdaa9a60e"
 ---
 
 Deleting data in an event-sourced AI runtime is notoriously hard: a naive SQL `DELETE` leaves deleted text behind in SQLite B-tree freelists, WAL files, FTS5 full-text indices, HNSW/vector caches, sealed archive shards, attachments, and state snapshots.
@@ -29,6 +29,8 @@ When you trigger a memory reset for one or more actors (or the entire store), `e
 6. **Cascades attachment custody erasure**: Removes encrypted attachment payloads associated with erased events and actors (`cascade_hard_forget`).
 7. **Rebuilds a clean snapshot**: Replays surviving shards and hot events from scratch to emit a clean post-erasure `SnapshotCheckpoint` anchored to the new `epoch`, deletes older snapshots, and optionally appends a payload-free `HardForget` tombstone event carrying only target IDs and the new epoch.
 8. **Runs a raw disk byte scan (`raw_byte_scan_dir`)**: Scans `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, and `snapshots/` for any distinct erased payload bytes (`>= 4` bytes that do not appear in surviving records). If any residue is found, the operation reports an error instead of claiming success.
+
+In multi-soul deployments, Gateway fans `ControlCommand::HardForget` out across the default core store, every live extra soul store, every cold on-disk `souls/{soul_id}/` store, and the shared `UserMemoryStore` (`{data_dir}/user_memory/`)—you can also invoke this directly via `mono user-memory forget <person_id>`.
 
 ## Using `/reset` in the TUI
 

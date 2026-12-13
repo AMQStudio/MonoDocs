@@ -2,7 +2,7 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,9 +17,10 @@ source_files:
   - crates/cli/src/commands/export_learning.rs
   - crates/cli/src/commands/plugin.rs
   - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "0d0927de56d37e044bc2d03b9f2b7185119221acb16c279cb56956bdc4539521"
+content_hash: "e1869b024b8e539663d2de3b0aac9275af3604d2766ae04442c7f283895e6e8d"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya. Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -313,3 +314,57 @@ mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | unin
 
 - Flag global `--config <PATH>` diteruskan ke `serve --config <PATH>` di dalam definisi layanan yang dihasilkan.
 - Flag global `--json` menghasilkan keluaran JSON terstruktur untuk `install`, `uninstall`, `status`, dan `print`.
+
+---
+
+## `souls`
+
+Mengelola soul terisolasi di dalam satu penyewa Gateway (`list`, `get`, `create`, `update`, `delete`, `grant`, `revoke`, `grants`). Berfungsi melalui soket admin Gateway yang berjalan atau fallback offline ke `<data_dir>/souls.jsonl`.
+
+```bash
+mono souls <list | get | create | update | delete | grant | revoke | grants> ...
+```
+
+| Subperintah | Argumen & Flag | Keterangan |
+|---|---|---|
+| `list` | — | Menampilkan daftar soul terdaftar (`default` pertama) |
+| `get` | `<SOUL_ID>` | Menampilkan catatan, konfigurasi teredaksi, dan epoch satu soul |
+| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Membuat soul terisolasi baru |
+| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Memperbarui nama tampilan atau konfigurasi teredaksi soul (diperiksa epoch) |
+| `delete` | `<SOUL_ID> [--expected-epoch <U64>] [--grant-id <ID>] [--approval-id <ID>]` | Menandai hapus (*tombstone*) soul non-default |
+| `grant` | `--bot-soul-id <ID> --ops <OPS>... [--max-creates <U32>] [--rate-per-hour <U32>] [--expires-hours <U64>]` | Menerbitkan grant kapabilitas berbatas untuk soul bot |
+| `revoke` | `<GRANT_ID>` | Mencabut grant aktif berdasarkan `grant_id` |
+| `grants` | — | Menampilkan daftar grant aktif dan yang dicabut |
+
+---
+
+## `delegations`
+
+Mengelola tugas delegasi lintas-soul (`list`, `get`, `submit`, `cancel`).
+
+```bash
+mono delegations <list | get | submit | cancel> ...
+```
+
+| Subperintah | Argumen & Flag | Keterangan |
+|---|---|---|
+| `list` | `[--soul-id <ID>] [--limit <U64>]` | Menampilkan daftar tugas delegasi (opsional difilter `soul_id`, batas bawaan `50`) |
+| `get` | `<TASK_ID>` | Menampilkan detail tugas delegasi berdasarkan `task_id` |
+| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <PLACE>]` | Mengirim tugas delegasi lintas-soul (`--sender` default `"soul"`) |
+| `cancel` | `<TASK_ID>` | Membatalkan tugas delegasi yang antre atau sedang berjalan berdasarkan `task_id` |
+
+---
+
+## `user-memory`
+
+Memeriksa, mencatat, atau menghapus keras fakta memori pengguna bersama (`{data_dir}/user_memory/`).
+
+```bash
+mono user-memory <list | record | forget> ...
+```
+
+| Subperintah | Argumen & Flag | Keterangan |
+|---|---|---|
+| `list` | `[--person-id <ID>] [--category <CAT>]...` | Menampilkan daftar fakta memori pengguna bersama (opsional difilter `person_id` dan kategori) |
+| `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Mencatat satu fakta pengguna bersama beserta provenans (`--category` default `"fact"`, `--origin-soul-id` default `"soul"`) |
+| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Menghapus keras seluruh event dan fakta pengguna bersama untuk `person_id` di store default, seluruh store extra soul aktif/dingin, dan `UserMemoryStore` (`--reason` default `"cli:user_memory_forget"`) |

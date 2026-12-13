@@ -2,7 +2,7 @@
 title: "monoharness-conformance"
 description: "Runner TCK kotak hitam NDJSON stdio untuk Body Waist-2 (B-MUST/SHOULD/MAY) dan Core (C-MUST/SHOULD/MAY), CompatibilityReport JSON deterministik, fixture negatif, dan bukti cleanroom."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/conformance/tests/it/conformance_runner.rs
   - examples/cleanroom-body/Cargo.toml
   - examples/cleanroom-body/src/main.rs
-content_hash: "ab01db81394f7d51236959fc7c0429d0cf6c947ad54867984cbd71291a508d28"
+content_hash: "957db0f1767f860538eabbf39206e4907b9c6cc8343f601a3b95d064e462a96c"
 ---
 
 `monoharness-conformance` (`#![forbid(unsafe_code)]`) adalah runner Technology Compatibility Kit (TCK) kotak hitam mandiri milik MonoHarness. Runner ini menjalankan biner body atau core eksternal melalui pipa nyata **NDJSON `stdio` JSON-RPC 2.0**—tanpa pintasan dalam memori—dan menghasilkan JSON `CompatibilityReport` deterministik (`compatibility.json`).

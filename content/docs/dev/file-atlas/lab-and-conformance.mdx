@@ -2,20 +2,20 @@
 title: "Lab, Conformance, Fuzz & Examples"
 description: "File atlas for lab, conformance, non-sealed lab scenarios, fuzz targets, and cleanroom examples."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
-last_verified: "2026-12-13"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "0e3ce28151258aee7638c7a8276134a9a610ec2f80c0e8b086111b53ac03e677"
+content_hash: "905d9992a77c665a3a0360e6b39b7d4fb4c20597bf5082939c13b656d4f15e58"
 ---
 
 Covers evaluation harnesses, black-box Waist-1/Waist-2 TCK, non-sealed lab adapters/profiles/scenarios, fuzzing targets, and `examples/cleanroom-body`. (`lab/scenarios/sealed/` is strictly excluded by policy.)
 
 <Callout type="info">
-Total eligible tracked files in this group: **149** (commit `da60533`).
+Total eligible tracked files in this group: **149** (commit `bbafa54`).
 </Callout>
 
 ## Directory Tree
@@ -377,7 +377,7 @@ Total eligible tracked files in this group: **149** (commit `da60533`).
 | `crates/lab/src/main.rs` | `monoharness-lab` | rust-source | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/judge.rs` | `monoharness-lab` | rust-source | `trait JudgeRunner`, `struct HttpJudgeClient`, `fn new` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/mod.rs` | `monoharness-lab` | rust-source | `mod judge`, `mod prompts`, `mod proxy`, `mod report`, `mod scoring`, `mod suite` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/memory/prompts.rs` | `monoharness-lab` | rust-source | `const LOCOMO_ANSWER_FORMAT_V1`, `const LONGMEMEVAL_ANSWER_FORMAT_V1`, `const ANSWER_FORMAT_PROMPT_VERSION`, `const LOCOMO_ACCURACY_PROMPT`, `const LONGMEMEVAL_PROMPT_STANDARD`, `const LONGMEMEVAL_PROMPT_TEMPORAL` (+9) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/prompts.rs` | `monoharness-lab` | rust-source | `const LOCOMO_ANSWER_FORMAT_V1`, `const LONGMEMEVAL_ANSWER_FORMAT_V1`, `const ANSWER_FORMAT_PROMPT_VERSION`, `fn split_answer_format_instruction`, `const LOCOMO_ACCURACY_PROMPT`, `const LONGMEMEVAL_PROMPT_STANDARD` (+10) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/proxy.rs` | `monoharness-lab` | rust-source | `const ANSWER_FORMAT_V1`, `struct ProfilePricing`, `struct RunProfile`, `fn parse_toml_str`, `fn load_from_path`, `fn validate` (+24) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/report.rs` | `monoharness-lab` | rust-source | `struct GeneratedMemoryReport`, `fn generate_memory_report` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/scoring.rs` | `monoharness-lab` | rust-source | `struct MemoryItemScore`, `struct MemoryScore`, `fn to_intervals`, `struct ScoreContext`, `fn score_locomo`, `fn score_longmemeval` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |

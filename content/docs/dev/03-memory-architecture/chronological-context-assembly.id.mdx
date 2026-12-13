@@ -2,17 +2,18 @@
 title: "Penyusunan Konteks Kronologis"
 description: "Pengurutan ContextPlan dan ContextSections, delimiter kepercayaan Spotlighting ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), digest BLAKE3 prefix statis, [RECALLED] dan [PLACE_TAIL] kronologis, enforce_context_budget, Tool RAG progresif, serta kontrol laporan P_rc dengan keyakinan 0..20."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/core/src/ports.rs
   - crates/core/src/context.rs
+  - crates/core/src/working_memory.rs
   - crates/core/src/turn/context_emit.rs
   - crates/core/src/turn/actions.rs
   - crates/reason/src/render.rs
   - crates/reason/src/tools.rs
-content_hash: "a113a3353654295a74666fbed16d89ae3fa972de7ceab731522c364ebbdf5ced"
+content_hash: "4d8718e852e656e35fa5b2570b4414a296cbdb07dcb22f608da229c9c0a64491"
 ---
 
 Ketika gerbang Core mengeluarkan `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) menyusun `ContextPlan` (`crates/core/src/ports.rs`) baru beranggaran ketat hanya dari event yang diizinkan `VisibleScope`—diurutkan dari statis ke volatil demi pemakaian ulang cache prefix prompt (`~88%` hit replay di `RESEARCH.md`).
@@ -26,8 +27,8 @@ flowchart TD
     S0["Slot 0: IdentityAnchor + PrincipleDescriptors ([ANCHOR])"] --> SC["Kapabilitas Inti Statis (<= 4, pin_static_core)"]
     SC --> SG["[SELF_GUIDE] CoreSelfSnapshot + ValveSelfSnapshot"]
     SG --> Digest["compute_static_prefix_digest (Jangkar Cache BLAKE3)"]
-    Digest --> Dyn["Tool RAG Dinamis (k_cap, k_proc) + SelfCard + SourceCards"]
-    Dyn --> Comm["Komitmen Aktif (Promise & Goal, urut due_ms)"]
+    Digest --> Dyn["Tool RAG Dinamis + [CAPABILITY_DISCIPLINE] + Self/SourceCards"]
+    Dyn --> Comm["Komitmen Aktif + [WORKING_MEMORY] Tersemat"]
     Comm --> WS["Working Set (WORKING_SET_FULL_OBS_LIMIT = 12)"]
     WS --> Rec["[RECALLED] Memori Terlihat Kronologis"]
     Rec --> Tail["[PLACE_TAIL] Ekor Tempat Sadar-Utas (batas = 16)"]
@@ -64,6 +65,8 @@ State Valve otoritatif yang dilampirkan melalui `Doors::context` dirender di dal
 ## `[RECALLED]` Kronologis & `[PLACE_TAIL]` Sadar-Utas
 
 `assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) mengisi:
+- **`[WORKING_MEMORY]` (Buku Besar Jangka-Panjang Event-Sourced, `crates/core/src/working_memory.rs`):** Memelihara `WorkingMemoryState` per-soul (`active_goal`, `constraints`, `plan_steps` berstatus `pending | in_progress | done | blocked`, `touched_artifacts`, `verification_state`, dan `decisions`), dipersistensi melalui `EventKind::LearningChange` (`EventDetail::WorkingMemoryUpdated`, `SNAPSHOT_VERSION = 16`) dari ekstraksi receipt alat otomatis maupun aksi `working_memory.update`. Saat tidak kosong dan berada dalam `VisibleScope` (`Δ_NI = 0`), `[WORKING_MEMORY]` disematkan di depan `[WORKING_SET]`, `[RECALLED]`, dan `[PLACE_TAIL]` serta **tidak pernah** tersingkir oleh `enforce_context_budget`.
+- **`[CAPABILITY_DISCIPLINE]` (Disiplin Adaptif Bawaan, `crates/reason/src/render.rs`):** Tanpa preset peran manual, `ModelPurpose::Reason` menjaga `[ANCHOR]` seimbang (mendorong `memory.recall` sebelum menolak) dan `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), sambil otomatis menyuntikkan `[CAPABILITY_DISCIPLINE]` secara ketat dari `SelectedTools`—disiplin rekayasa (baca sebelum menyunting, perubahan terfokus, verifikasi tes/lint, pembaruan `[WORKING_MEMORY]`) saat alat ruang kerja/berkas/shell aktif, serta disiplin sitasi saat alat pencarian web/MCP aktif (dihapus total bila tidak ada).
 - **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Thought/action dalam rantai kausal (`EventKind::Thought | EventKind::Action`) beserta observasi rantai; observasi non-soul yang lebih lama di luar 12 terbaru diringkas menjadi entri referensi 64-byte.
 - **`[RECALLED]`:** Item terlihat dari `run_recall`, dibungkus via `segment_from_recalled` dan dirender di dalam `[RECALLED]` ... `[/RECALLED]` lengkap dengan provenans, stempel waktu, `basis`, dan metadata `is_gist`.
 - **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Hanya record `EventKind::Percept | EventKind::Action` di `place` pemicu dengan payload non-kosong dan belum ada di `recalled_set` (pencatatan internal Core seperti `Decision`, `Withheld`, `ModelCall`, `Receipt` tidak pernah mengotori riwayat percakapan). `select_thread_aware_place_tail` memprioritaskan pesan se-utas dengan `trigger_thread` (`"place_tail_thread"`) di depan pesan utas lain sembari menjaga urutan kronologis.
@@ -76,7 +79,7 @@ Saat `sections.budget_bytes` (`CoreConfig::max_context_bytes`, bawaan `usize::MA
 3. Item `working_set` tidak tepercaya—pertama meringkas segmen penuh menjadi referensi 64-byte (`is_reference_only = true`), baru menghapusnya jika masih melebihi anggaran
 4. `commitments` pasif yang belum jatuh tempo (`!c.is_fired_or_overdue`)
 
-Slot 0 (`IdentityAnchor`, `PrincipleDescriptor`), `trigger`, `coalesced_triggers`, serta `commitments` yang sudah aktif/terlambat **tidak pernah** dibuang.
+Slot 0 (`IdentityAnchor`, `PrincipleDescriptor`), `[WORKING_MEMORY]`, `trigger`, `coalesced_triggers`, serta `commitments` yang sudah aktif/terlambat **tidak pernah** dibuang.
 
 ## Pengungkapan Progresif `Tool RAG` (`R-38`)
 

@@ -1,104 +1,87 @@
 ---
 title: "Registri OpenSpec & Alur Kerja Berbasis Spesifikasi"
-description: "Seluruh 54 spesifikasi di 7 domain kanonik dari openspec/specs/INDEX.md, domain cadangan Phase B protocol-and-waist2, perubahan aktif, riwayat arsip, dan validasi ketat."
+description: "Seluruh 69 spesifikasi kanonik di 8 domain dari openspec/specs/INDEX.md, 0 perubahan aktif yang belum diarsipkan, riwayat arsip, dan validasi ketat."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
-last_verified: "2026-12-13"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
+last_verified: "2026-12-14"
 status: "stable"
 source_files:
   - openspec/specs/INDEX.md
   - openspec/config.yaml
-  - openspec/changes/lab-datasets/proposal.md
-  - openspec/changes/lab-memory-comparison/proposal.md
   - AGENTS.md
   - justfile
-content_hash: "1aed28a98fdd31b78677d161788d50adc11a28be5d4b7dda783e5fe3660ab8e9"
+content_hash: "84f8dfa7417980677aa928f7208bcb3cd66201ceb027ea187d05e2820a441e1d"
 ---
 
-`openspec/specs/` adalah sumber kebenaran normatif bagi perilaku MonoHarness (`AGENTS.md`). Setiap fitur atau perubahan perilaku wajib melalui perubahan berbasis spesifikasi di `openspec/changes/` (`schema: spec-driven` pada `openspec/config.yaml`) sebelum diimplementasikan.
+`openspec/specs/` adalah sumber kebenaran normatif bagi perilaku MonoHarness (`AGENTS.md`). Setiap fitur atau perubahan perilaku melewati perubahan berbasis spesifikasi di `openspec/changes/` (`schema: spec-driven` pada `openspec/config.yaml`) sebelum implementasi dan diarsipkan ke `openspec/changes/archive/` setelah terverifikasi.
 
-## 1. Konsolidasi Domain Phase A vs Phase B
+## 1. Pengorganisasian 8 Domain Kanonik (`openspec/specs/INDEX.md`)
 
-`openspec/specs/INDEX.md` menerapkan strategi dua fase agar perubahan yang masih aktif dapat selesai tanpa mematahkan jalur kapabilitas:
-
-- **Phase A (Saat Ini — Non-Breaking):** Mengelompokkan **54** spesifikasi ke dalam **7 domain kanonik** (`4 + 4 + 8 + 5 + 5 + 25 + 3 = 54`) tanpa mengganti nama atau memindahkan direktori yang sudah ada.
-- **Phase B (Konsolidasi Lanjutan Cadangan):** Mencadangkan Domain 8 **`protocol-and-waist2`** untuk menggabungkan `waist2-protocol`, `bodies`, `conformance-tck`, `valve`, `gateway`, dan `cli` setelah perubahan aktif selesai, sementara `lab-datasets` dan `lab-memory-comparison` masuk ke `lab-evaluation`.
+`openspec/specs/INDEX.md` mengelompokkan seluruh **69** spesifikasi aktif di bawah `openspec/specs/` ke dalam **8 domain kanonik** (`4 + 5 + 13 + 5 + 7 + 26 + 6 + 3 = 69`):
 
 ```mermaid
 flowchart LR
     D1["1. core-loop-and-memory (4)"]
-    D2["2. valve-rbac-and-approvals (4)"]
-    D3["3. gateway-runtime-and-config (8)"]
+    D2["2. valve-rbac-and-approvals (5)"]
+    D3["3. gateway-runtime-and-config (13)"]
     D4["4. providers-and-embedders (5)"]
-    D5["5. plugins-and-messaging (5)"]
-    D6["6. cli-and-tui (25)"]
-    D7["7. lab-evaluation (3)"]
-    D8["8. protocol-and-waist2 (Cadangan Phase B)"]
-
-    D5 -. "bodies pindah di Phase B" .-> D8
-    D7 -. "lab-datasets + lab-memory-comparison bergabung" .-> D7
+    D5["5. plugins-and-messaging (7)"]
+    D6["6. cli-and-tui (26)"]
+    D7["7. lab-evaluation (6)"]
+    D8["8. protocol-and-waist2 (3)"]
 ```
 
-## 2. Seluruh 54 Spesifikasi di 7 Domain Kanonik
-
-Tabel berikut mempertahankan pemetaan 7 domain dari `openspec/specs/INDEX.md`:
+## 2. Seluruh 69 Spesifikasi di 8 Domain Kanonik
 
 | # | Domain Kanonik | Jumlah | Spesifikasi |
 |---|---|---|---|
 | 1 | `core-loop-and-memory` | 4 | `slim-core-harness`, `context-chronological-recall-and-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference` |
-| 2 | `valve-rbac-and-approvals` | 4 | `hitl-governance`, `rbac-default-deny-and-discovery`, `guest-access`, `guest-dm-converse` |
-| 3 | `gateway-runtime-and-config` | 8 | `gateway-multi-body-daemon`, `config-reload`, `config-schema-registry`, `agent-config-concierge`, `runtime-hotfixes`, `people-editor`, `adapter-identity-stability`, `adapter-readiness` |
+| 2 | `valve-rbac-and-approvals` | 5 | `valve`, `hitl-governance`, `rbac-default-deny-and-discovery`, `guest-access`, `guest-dm-converse` |
+| 3 | `gateway-runtime-and-config` | 13 | `gateway`, `gateway-admin`, `gateway-multi-body-daemon`, `multi-soul-complete-and-privacy`, `config-reload`, `config-schema-registry`, `agent-config-concierge`, `runtime-hotfixes`, `people-editor`, `adapter-identity-stability`, `adapter-readiness`, `cargo-low-resource-dev-mode`, `release-integrity` |
 | 4 | `providers-and-embedders` | 5 | `model-picker-login`, `model-provider-catalog`, `model-purposes-and-usage`, `provider-config-cleanup`, `provider-key-scope` |
-| 5 | `plugins-and-messaging` | 5 | `bodies`, `capability-plugins-port`, `messaging-bodies-telegram-whatsapp`, `unified-plugins-rbac-approvals`, `multi-agent-coordination` |
-| 6 | `cli-and-tui` | 25 | `cli-interactive-chat`, `cli-plugin-lifecycle-and-ux`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
-| 7 | `lab-evaluation` | 3 | `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `multiday-chat-lab` |
-
-### Direktori Spesifikasi Pasca-Indeks di Disk
-
-Di samping 54 entri yang diindeks di `openspec/specs/INDEX.md` (tempat `cli-interactive-chat` dikonsolidasikan menjadi `cli`), terdapat 10 direktori spesifikasi tambahan di `openspec/specs/` dari perubahan yang baru saja diarsipkan (`2026-12-12` hingga `2026-12-13`):
-
-- **Inti / Protokol / Tata Kelola (disiapkan untuk Phase B `protocol-and-waist2`):** `waist2-protocol`, `conformance-tck`, `valve`, `gateway`, `gateway-admin`, `cli`
-- **Build & Penguatan Ekosistem:** `cargo-low-resource-dev-mode`, `official-plugin-marketplace`, `release-integrity`, `standalone-plugin-repositories`
+| 5 | `plugins-and-messaging` | 7 | `capability-plugins-port`, `messaging-bodies-telegram-whatsapp`, `unified-plugins-rbac-approvals`, `multi-agent-coordination`, `official-plugin-marketplace`, `online-plugin-marketplace`, `standalone-plugin-repositories` |
+| 6 | `cli-and-tui` | 26 | `cli`, `cli-plugin-lifecycle-and-ux`, `cli-service-manager`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
+| 7 | `lab-evaluation` | 6 | `benchmark-datasets`, `benchmark-evaluation`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `memory-comparison`, `multiday-chat-lab` |
+| 8 | `protocol-and-waist2` | 3 | `waist2-protocol`, `bodies`, `conformance-tck` |
 
 ## 3. Registri Perubahan Aktif & Arsip
 
 ### Perubahan Aktif (`openspec/changes/`)
 
-Dua perubahan aktif masih terbuka di `openspec/changes/` (keduanya mengisi Domain 7 `lab-evaluation`):
-
-1. **`lab-datasets`** (`openspec/changes/lab-datasets/proposal.md`): Memperkenalkan manifes dataset tersemat dan berlisensi (`lab/datasets.manifest.example.toml` -> `lab/datasets.manifest.toml` lokal), subperintah `datasets init|list|pin|fetch|verify`, pengujian visibilitas `VisibleScope::allows` di 23 dataset eksternal, jalur `embedder_probe` untuk `multilexnorm`/`indocollex`, serta tata kelola `CostGuard` pra-penerbangan (`--max-cost-usd`).
-2. **`lab-memory-comparison`** (`openspec/changes/lab-memory-comparison/proposal.md`): Mendefinisikan suite tolok ukur memori full-MonoHarness (baseline Phase 0 di 10 percakapan LoCoMo dan 500 pertanyaan LongMemEval-S, dilanjutkan perbandingan head-to-head terkontrol melawan `mem0`, `letta`, `zep_graphiti`, dan `langgraph_langmem`) dengan pengukuran token/cache seragam, prompt juri terpublikasi, serta gerbang anggaran pilot.
+Saat ini terdapat **`0` perubahan aktif yang belum diarsipkan** di bawah `openspec/changes/` (`openspec list` tidak melaporkan perubahan aktif). Seluruh perubahan yang telah selesai—termasuk `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, dan `multi-soul-complete-and-privacy`—telah divalidasi dan diarsipkan dengan bersih.
 
 ### Riwayat Perubahan Terarsip (`openspec/changes/archive/`)
 
-`openspec/changes/archive/` menyimpan **65** perubahan selesai di empat gelombang pengembangan:
+`openspec/changes/archive/` menyimpan **72** perubahan selesai di lima gelombang pengembangan:
 
 - **2026-11-21 – 2026-11-23 (Fondasi, Slim Core V3 & Evaluasi Lab):** `core-and-lab`, `slim-core-neural-controller`, `wave-a-chat-foundation-fixes`, `wave-b-governance-and-multiday-lab`, `wave-c-neural-v22-and-continual-memory`, `cli-interactive-chat-repl`, `context-chronological-recall-and-hygiene`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference`.
 - **2026-12-03 – 2026-12-05 (Gateway, Arsitektur TUI, Concierge Konfigurasi & RBAC):** 31 perubahan mencakup `gateway-multi-body-daemon`, `messaging-bodies-telegram-whatsapp`, `model-provider-catalog`, `interactive-tui`, `tui-architecture-redesign`, `agent-config-concierge`, `unified-plugins-rbac-approvals`, `schema-driven-config-and-tui`, dan penguatan runtime/UX.
 - **2026-12-12 (Ekstraksi, Marketplace & Kebersihan Sumber Daya):** `extract-telegram-whatsapp-pilots`, `extract-remaining-first-party-plugins`, `retire-in-tree-plugins`, `retire-body-cli`, `official-marketplace-local-catalog`, `cargo-low-resource-dev-mode`, `release-integrity-hardening`, `remove-neural-from-core`, plus pemolesan TUI.
-- **2026-12-13 (Konsolidasi Waist-2/Valve & Multi-Soul):** `waist-valve-and-bodies`, `multi-soul-per-process`, `long-running-recall-context-ranking`, `lab-trajectory-calibration-metrics`, `tui-promises-tab`.
+- **2026-12-13 (Konsolidasi Waist-2/Valve, Tolok Ukur Lab & Multi-Soul S1):** `waist-valve-and-bodies`, `multi-soul-per-process`, `long-running-recall-context-ranking`, `lab-trajectory-calibration-metrics`, `tui-promises-tab`, `lab-datasets`, `lab-memory-comparison`.
+- **2026-12-14 (Manajer Layanan, Marketplace Daring, Memory v4, Working Memory Jangka Panjang & Multi-Soul Lengkap):** `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, `multi-soul-complete-and-privacy`.
 
 ## 4. Alur Validasi Ketat OpenSpec
 
 Seluruh kontributor dan agen mengikuti perintah yang dikonfigurasi di `AGENTS.md` dan `justfile`:
 
 ```sh
-# Daftar perubahan OpenSpec aktif dan terarsip
+# Daftar perubahan OpenSpec aktif
 openspec list
 
 # Validasi perubahan aktif secara ketat sebelum atau sesudah penyuntingan
 openspec validate <change-name> --strict
+openspec validate --changes --strict
 
 # Validasi seluruh spesifikasi kanonik (dibungkus oleh `just openspec-validate`)
 openspec validate --specs
 just openspec-validate
 
 # Arsipkan perubahan setelah implementasi dan verifikasi lulus
-openspec archive <change-name>
+openspec archive <change-name> --yes
 ```
 
 ## Bacaan Terkait
 
 - [Ringkasan Arsitektur](/id/docs/dev/01-architecture) — Tumpukan Hourglass dan kepemilikan invarian
-- [Dataset & Tolok Ukur Lab](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — Detail spesifikasi `lab-datasets` dan `lab-memory-comparison`
+- [Dataset & Tolok Ukur Lab](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — Detail spesifikasi `benchmark-datasets` dan `memory-comparison`
 - [Panduan Berkontribusi](/id/docs/dev/09-contributing) — Alur OpenSpec-first dan pemeriksaan `just ci`

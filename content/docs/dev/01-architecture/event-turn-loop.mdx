@@ -2,7 +2,7 @@
 title: "The 8-Step Event & Turn Loop"
 description: "Step-by-step trace of MonoHarness's single-consumer turn loop, 3-class priority queue, gate bypass, async model wake, and receipt reconciliation."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/core/src/turn/receipts.rs
   - crates/core/src/turn/wake.rs
   - crates/gateway/src/runtime.rs
-content_hash: "c20c158996a3ff31ee4b72c7ea6f83bb16185cd43ae308bb2663d24309c9aad6"
+content_hash: "d6e6e3b63a4b075b655d1e25d1c7acc09e9691868585e26a01f2134e3ea92318"
 ---
 
 MonoHarness processes all runtime activity through one bounded three-class priority queue (`IngressQueue`) and one serial dispatcher consumer (`run_core_owner_task` in `crates/gateway/src/runtime.rs`). Every `Core::step` executes synchronously without IO, returning `Effect` values (`Effect::Model` or `Effect::Dispatch`) that the Gateway executes asynchronously.

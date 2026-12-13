@@ -2,7 +2,7 @@
 title: "Waist-1 & Cedar Policy Valve"
 description: "Deep reference on Waist-1 domain facts, Cedar ABAC schemas, cedar-policy-symcc cvc5 SMT proofs, Four Doors mediation, RiskTiers R0..R3, and H_act approval binding."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "a536a133b354f15dcefafb94187f56b4d69d4dca0c8ca18f91365eb090dc61b5"
+content_hash: "a973fa600ab2ead7f6bf0966e4f4ddbcce6314398ec54e7e10baeede6374d533"
 ---
 
 While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.

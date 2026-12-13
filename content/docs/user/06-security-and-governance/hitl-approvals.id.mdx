@@ -2,7 +2,7 @@
 title: "Persetujuan HITL & Tingkat Risiko"
 description: "Bagaimana MonoHarness mengklasifikasikan tingkat risiko R0-R3, mengikat persetujuan pada hash H_act dan BLAKE3-MAC, menegakkan batas kelelahan, serta menyelesaikan penahanan lewat TUI atau CLI."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/tui/src/views/approvals.rs
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "f04bad4981dd2a2ddd45a11652f50b05078cbaa3222919d68831174c136d932f"
+content_hash: "526ac029c2a615bc8b600c0a095a9045eca3493bf533a5396aae83c37f651692"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).

@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Mesin kebijakan ABAC Cedar deterministik dengan pembuktian cedar-policy-symcc (cvc5), empat pintu, hook first-and-last, RiskTier R0..R3, persetujuan H_act, taint 3 pintu, jam tenang DST, dan 15 varian ValveReasonTag."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -23,7 +23,7 @@ source_files:
   - crates/valve/src/verdict.rs
   - crates/valve/policies/default.cedar
   - crates/valve/policies/default.cedarschema
-content_hash: "afb53779ae6dd55fdb28d514303e0780b0b4e426fe79648c25db045144a480c3"
+content_hash: "fe4f2895fcdb185802aec86efe437a19dac5b6459269b75d08fda66bdbd63cf5"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.

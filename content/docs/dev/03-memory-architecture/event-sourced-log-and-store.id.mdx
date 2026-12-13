@@ -2,7 +2,7 @@
 title: "Log Event-Sourced dan Segmented Store"
 description: "Skema kanonik 30 varian EventKind, pengurutan LogSeq monotonik, SegmentedStore hot.db WAL, shard temporal read-only, snapshot postcard ber-checksum BLAKE3, codec biner MGEV/MGSN, dan upcasting di memori."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "d3359523ae5324c05053816226b83b901a83a846654292ac23f47d544644c3c0"
+content_hash: "bdc946c64f1bc1ca5b7f2b28d435f4f37a0cfb8578b9154ea4723cb3a5ae83b6"
 ---
 
 Setiap transisi state di MonoHarness diturunkan dari log peristiwa append-only yang immutable. Skema log dan pembingkaian biner berada di `crates/core/src/event/`, sedangkan persistensi tahan-lama diimplementasikan oleh `SegmentedStore` di `crates/store/src/`.
@@ -57,7 +57,7 @@ Sebuah `EventRecord` memuat:
 | `18` | `DomainsUpdated` | `domains_updated` | Transisi sentroid domain dan record rebase kredens |
 | `19` | `VectorReleased` | `vector_released` | Pelepasan vektor akibat Petrov fade (`B < -3.29`; event log tetap utuh) |
 | `20` | `TimingUpdated` | `timing_updated` | Pembaruan latensi/pewaktuan kesabaran |
-| `21` | `LearningChange` | `learning_change` | Pembaruan pembelajaran berbatas atau `SelfCardRecalibrated` / `CalibrationRecorded` |
+| `21` | `LearningChange` | `learning_change` | Pembaruan pembelajaran berbatas, `WorkingMemoryUpdated` (tag detail `43`), atau `SelfCardRecalibrated` / `CalibrationRecorded` |
 | `22` | `Rollback` | `rollback` | Pengembalian bobot ke epoch sebelumnya |
 | `23` | `DoorVerdict` | `door_verdict` | Vonis otorisasi Valve/Door |
 | `24` | `IdentityChanged` | `identity_changed` | `IdentityAnchor`, `PrincipleDescriptor`, atau `DeclassGranted` bertanda tangan pemilik |
@@ -98,7 +98,7 @@ flowchart LR
 ### 3. Snapshot `blake3` + `postcard` (`MGSN` & `MGSP`)
 
 Snapshot state menggunakan desain biner dua lapis tanpa `bincode` (`RUSTSEC-2025-0141`):
-1. **Payload State Dalam (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) menserialisasi `CoreState` secara deterministik melalui sub-codec `core`, `books`, dan `tail` dengan magic `b"MGSN"` serta `SNAPSHOT_VERSION = 15`.
+1. **Payload State Dalam (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) menserialisasi `CoreState` (termasuk `WorkingMemoryState` per-soul) secara deterministik melalui sub-codec `core`, `books`, dan `tail` dengan magic `b"MGSN"` serta `SNAPSHOT_VERSION = 16` (kompatibel mundur dengan `v15`).
 2. **Amplop Snapshot Atomik (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) menghitung hash `blake3` payload, membungkusnya ke `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), menambahkan awalan `b"MGSP"` + `outer_hash` (32-byte `blake3`), menulis ke berkas sementara dengan `sync_all()`, mengganti nama secara atomik menjadi `snap_<epoch>_<cursor>_<generation>.snap`, dan menyinkronkan direktori. `read_snapshot_file` memverifikasi `outer_hash` maupun `payload_blake3`, mengembalikan `StoreError::SnapshotCorrupted` jika tidak cocok.
 
 ## Pembingkaian `MGEV` Berversi & Upcasting

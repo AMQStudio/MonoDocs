@@ -2,7 +2,7 @@
 title: "Memory Architecture Overview"
 description: "End-to-end architecture of MonoHarness sessionless, event-sourced memory: storage, hybrid recall, chronological context assembly, async sleep consolidation, active inference, and privacy-preserving hard forgetting."
 version: "0.1.0"
-verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+verified_commit: "bbafa54b086f18bed32d5c724b44c240b9de81cc"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/ports.rs
   - crates/core/src/config.rs
   - crates/store/src/lib.rs
-content_hash: "47652bc81acb22abed7291b85fc7e97526d22aedaab160d3168bab33e4c37a4b"
+content_hash: "ccc6e16781b1f49c052eee28e26f72cc7426a7c44c8a0c9fa4d24bdb2bdfadcd"
 ---
 
 MonoHarness does not organize agent memory around disposable chat sessions or append-only prompt transcripts. Instead, it implements **one continuous, event-sourced memory substrate** split cleanly across the Hourglass Stack:
@@ -31,8 +31,8 @@ flowchart TD
     Apply --> Gate["Deterministic Gate & Commitment Breaker"]
     Gate -->|Silent / Note| EndIdle["Wait for Next Event or Idle Sleep"]
     Gate -->|Go| Scope["Pre-Step-5 VisibleScope Projection (Δ_NI = 0)"]
-    Scope --> Recall["run_recall (Vector top-40 ∪ Text top-20 + Petrov B)"]
-    Recall --> Context["assemble_full_context_plan (Spotlighting + Tool RAG + Budget)"]
+    Scope --> Recall["run_recall (Vector top-40 ∪ Ranked BM25 top-20 + RRF + sigmoid(B))"]
+    Recall --> Context["assemble_full_context_plan ([WORKING_MEMORY] + [CAPABILITY_DISCIPLINE] + Spotlighting + Tool RAG)"]
     Context --> Reason["Model Call (Prompt Cache Prefix + Calibrated Report)"]
     Reason --> Actions["Guards: AnchorCheck, CommitCheck, P_rc Report Control"]
     Actions --> Out["Doors::action -> Receipt -> Expectation & Belief Update"]
@@ -46,7 +46,7 @@ flowchart TD
 |---|---|---|
 | **Event-Sourced Log & Segmented Store** | `crates/core/src/event/`, `crates/core/src/replay.rs`, `crates/store/src/{lib,log,shards,snapshots,schema}.rs` | [Event-Sourced Log and Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) |
 | **Vector Indexing & Hybrid Recall** | `crates/core/src/activation.rs`, `crates/core/src/recall/`, `crates/store/src/{vectors,text}.rs`, `crates/reason/src/embed/` | [Vector and Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall) |
-| **Chronological Context & Tool RAG** | `crates/core/src/context.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly) |
+| **Chronological Context, Working Memory & Tool RAG** | `crates/core/src/{context,working_memory}.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly) |
 | **Async Sleep & Procedural Skills** | `crates/core/src/consolidation/{mod,episodes,fade,skills}.rs` | [Sleep Consolidation and Skills](/docs/dev/03-memory-architecture/sleep-consolidation-and-skills) |
 | **Beliefs, Agency & Expectations** | `crates/core/src/beliefs/credence.rs`, `crates/core/src/expectations/{mod,patience_sketch}.rs` | [Active Inference: Beliefs and Expectations](/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations) |
 | **Privacy Projection & Erasure** | `crates/core/src/privacy/visible_scope.rs`, `crates/store/src/forget.rs`, `crates/protocol/src/facts.rs` | [Privacy Scoping and Hard Forgetting](/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) |
