@@ -14,6 +14,11 @@ if (!fs.existsSync(manifestPath)) {
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 const cliCommands = manifest.cli_commands?.commands ?? [];
+const cliSubcommands = manifest.cli_commands?.subcommands ?? {};
+const subcommandCount = Object.values(cliSubcommands).reduce(
+  (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+  0,
+);
 
 const targets = [
   path.join(DOCS_ROOT, "content/docs/user/08-cli-reference/index.mdx"),
@@ -40,6 +45,16 @@ for (const file of targets) {
       }
     }
   }
+  for (const [enumName, subs] of Object.entries(cliSubcommands)) {
+    if (!Array.isArray(subs)) continue;
+    for (const sub of subs) {
+      const escaped = sub.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(^|[^A-Za-z0-9_-])${escaped}([^A-Za-z0-9_-]|$)`);
+      if (!re.test(text)) {
+        errors.push(`${rel}: missing CLI subcommand '${sub}' (${enumName})`);
+      }
+    }
+  }
 }
 
 for (const w of warnings) console.warn(`WARN: ${w}`);
@@ -50,5 +65,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `check-cli-sync: OK (${cliCommands.length} CLI commands verified against reference docs)`,
+  `check-cli-sync: OK (${cliCommands.length} CLI commands, ${subcommandCount} subcommands verified against reference docs)`,
 );

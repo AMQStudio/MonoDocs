@@ -2,14 +2,14 @@
 title: "Penghapusan Keras & Reset Memori (/reset)"
 description: "Bagaimana MonoHarness melakukan penghapusan memori atomik terverifikasi kriptografis di SQLite, FTS5, shard tersegel, indeks vektor, lampiran, dan snapshot."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/store/src/forget.rs
   - crates/tui/src/reset_modal.rs
   - crates/gateway/src/governance/mod.rs
-content_hash: "890e3b65738bec12efdf1695735bd868506c90fd9df21d03ae55969c90743ee7"
+content_hash: "e24fe47b339fe8d2a0a7c05077194d23a6cda38482339b6b74b660892c181022"
 ---
 
 Menghapus data pada runtime AI berbasis log peristiwa sangat sulit dilakukan secara tuntas: perintah `DELETE` SQL biasa meninggalkan sisa teks di *freelist* B-tree SQLite, berkas WAL, indeks teks penuh FTS5, cache vektor, *shard* arsip tersegel, lampiran, dan snapshot status.
@@ -27,7 +27,7 @@ Saat Anda memicu reset memori untuk satu atau beberapa aktor (atau seluruh penyi
 4. **Membangun ulang partisi `VectorIndex`**: Menghapus vektor terkait dan membangun ulang partisi vektor yang terdampak hanya dari baris yang tersisa di `hot.db`.
 5. **Menyapu residu *freelist* & WAL SQLite**: Menjalankan `PRAGMA secure_delete = ON; VACUUM; PRAGMA secure_delete = ON; PRAGMA wal_checkpoint(TRUNCATE);` sehingga halaman SQLite yang dibebaskan dan frame WAL ditimpa serta dipotong.
 6. **Menghapus lampiran terkait secara berjenjang**: Menghapus payload lampiran terenkripsi yang terhubung ke peristiwa dan aktor yang dihapus (`cascade_hard_forget`).
-7. **Membangun snapshot bersih**: Memutar ulang *shard* dan peristiwa panas yang tersisa dari awal untuk menulis `SnapshotCheckpoint` bersih pada `epoch` baru, menghapus snapshot lama, dan secara opsional menambahkan peristiwa batu nisan `HardForget` tanpa payload (hanya berisi ID target dan `epoch` baru).
+7. **Membangun snapshot bersih & membersihkan state terproyeksi**: Memutar ulang *shard* dan peristiwa panas yang tersisa dari awal untuk menulis `SnapshotCheckpoint` bersih pada `epoch` baru, menghapus snapshot lama, dan secara opsional menambahkan peristiwa batu nisan `HardForget` tanpa payload (hanya berisi ID target dan `epoch` baru). Selama proyeksi state (`CoreState::apply_hard_forget_event`), kecocokan pada `target_actor_ids` atau `target_event_ids` juga membersihkan `WorkingMemoryState` (`[WORKING_MEMORY]`) bersama rantai aktif, janji, daftar tunggu, keyakinan, episode, skill, dan prosedur.
 8. **Menjalankan pemindaian byte mentah disk (`raw_byte_scan_dir`)**: Memindai `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, dan `snapshots/` untuk mencocokkan byte payload yang dihapus (`>= 4` byte yang tidak muncul di catatan tersisa). Jika ditemukan residu, operasi mengembalikan galat alih-alih melaporkan sukses.
 
 Pada deployment multi-soul, Gateway menjalankan `ControlCommand::HardForget` secara atomik di store inti default, semua store extra soul aktif, semua store dingin `souls/{soul_id}/` di disk, serta `UserMemoryStore` bersama (`{data_dir}/user_memory/`)—Anda juga dapat memicunya langsung lewat `mono user-memory forget <person_id>`.

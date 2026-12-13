@@ -2,7 +2,7 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -19,10 +19,8 @@ source_files:
   - crates/tui/src/views/marketplace.rs
   - crates/tui/src/views/promises.rs
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "05d7b6042bcd6c0104ade7cdbd0074f529c8ba208a2d5b9b1471bdbb4d9f014b"
+content_hash: "e12912fd763797babbb2eff131a303ef285acc9e145f6422fe4d4c43d10a49be"
 ---
-
-MonoHarness supports running **multiple isolated souls inside one single-tenant Gateway process** (implemented and archived under `openspec/changes/archive/2026-12-13-multi-soul-per-process/`). Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `SoulBundle` (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, and per-soul `PluginSupervisor`).
 
 MonoHarness supports running **multiple isolated souls inside one single-tenant Gateway process** (`openspec/specs/multi-soul-complete-and-privacy/spec.md`, archived from `multi-soul-per-process` and `multi-soul-complete-and-privacy`). Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `SoulBundle` (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, per-soul model route, and per-soul `PluginSupervisor`).
 
@@ -34,7 +32,7 @@ MonoHarness supports running **multiple isolated souls inside one single-tenant 
 |---|---|---|
 | **Soul Registry & Crash Quarantine** | **Implemented** | `SoulRegistry` (`crates/gateway/src/souls.rs`), append-only `souls.jsonl`, `SoulCreateIntent -> SoulCreated`, Mono default (`soul`, undeletable `-32014`) |
 | **Single-Dispatcher Multi-Bundle Runtime** | **Implemented** | `SoulBundle::Default` & `SoulBundle::Extra` in `crates/gateway/src/runtime.rs`, per-soul `SegmentedStore` (`souls/{soul_id}/`), `DoorsSlot` swap, per-soul `DailyBudgetTracker` & `WakeCoordinator` |
-| **Per-Soul Differing Model Pins & `config.apply` Refresh** | **Implemented** | `LiveModel::set_soul_routes`, `LiveModel::replace_with_souls`, `require_soul_catalog_credentials` (`provider.rs`), strict fail-closed routing with zero silent fallback |
+| **Per-Soul Differing Model Pins & `config.apply` Refresh** | **Implemented** | `LiveModel::set_soul_routes`, `LiveModel::replace_with_souls` (`provider.rs`), `require_soul_catalog_credentials` (`runtime.rs`), strict fail-closed routing with zero silent fallback |
 | **Full Per-Soul Config, RBAC, Valve & `ReloadValve`** | **Implemented** | `ensure_soul_bundle` honors `display_name`, `language`, `timezone`, `provider`, per-soul plugin settings/permissions, RBAC/Valve doors; `ReloadValve` reloads all live `SoulBundle::Extra` doors |
 | **Complete `hard_forget` (`R-37`) Erasure** | **Implemented** | `ControlCommand::HardForget` via `handle_control_routed` scrubs default core, all live & cold on-disk `souls/{soul_id}/` stores, AND `UserMemoryStore::hard_forget_actors` with byte-scan proof |
 | **Admin Socket & `InProcessClient` Parity** | **Implemented** | `admin.rs` & `owner.rs` support registered `soul_id` across `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, governance RPCs, `body.attach`, and subscriptions (`logs/cues/preview/plugins/activity.subscribe`) |
@@ -139,7 +137,7 @@ MonoHarness separates **Shared User Memory** from **Private Soul Memory**:
 
 ## Model Routing, Ownership, & Graceful Shutdown
 
-- **Model Routing & `config.apply` Refresh (`crates/gateway/src/provider.rs`):** Each soul routes to its own pinned provider and model via `LiveModel::set_soul_routes` / `remove_soul_routes` with strict credential checks (`require_soul_catalog_credentials`) and **zero silent fallback** to the default provider. `LiveModel::replace_with_souls` and `GatewayHandle::rebuild_model` re-derive or evict `soul_routes` cleanly on `config.apply`, alongside per-soul `RenderRuntimeConfig` (`soul_render_cfgs`) and `metered_classify_route_for_soul`.
+- **Model Routing & `config.apply` Refresh (`crates/gateway/src/provider.rs`, `crates/gateway/src/runtime.rs`):** Each soul routes to its own pinned provider and model via `LiveModel::set_soul_routes` / `remove_soul_routes` (`provider.rs`) with strict credential checks (`require_soul_catalog_credentials` in `runtime.rs`) and **zero silent fallback** to the default provider. `LiveModel::replace_with_souls` and `GatewayHandle::rebuild_model` re-derive or evict `soul_routes` cleanly on `config.apply`, alongside per-soul `RenderRuntimeConfig` (`soul_render_cfgs`) and `metered_classify_route_for_soul`.
 - **Complete `hard_forget` Across All Souls & `UserMemoryStore`:** `ControlCommand::HardForget` scrubs matching events across the default core store, all live `SoulBundle::Extra` stores, all cold on-disk `souls/{soul_id}/` stores, AND `UserMemoryStore::hard_forget_actors` with `raw_byte_scan_dir` zero-residue verification.
 - **Ownership & Permissions (Software Boundary Only):** Bots are never treated as `owner`. Bot-initiated `souls.create`, `souls.update`, `souls.delete`, or `delegations.submit` require an unexpired owner-issued `GrantRecord` (scoped by `bot_soul_id`, `operations`, `target_soul_id`, `diff_hash`, `max_creates`, `rate_per_hour`) or a bound `BoundApproval` (`souls.approval_bind`). In-process `delegations_submit_as` enforces that non-owner principals may only send delegations as themselves.
 - **OS & Storage Boundaries:** Logical soul scoping is a software boundary, not a tenant security boundary against same-UID code. Production multi-tenant deployments (`MonoSaaS`) must run **one tenant per OS UID/process** and enforce account storage quotas (such as 500 MB limits) at the infrastructure layer; MonoHarness performs zero quota accounting and surfaces raw filesystem I/O errors honestly. Opt-in Landlock sandboxing (`sandbox = true`) confines child plugin writes to their instance state directory and blocks network access, failing closed if the LSM is unavailable.

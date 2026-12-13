@@ -2,7 +2,7 @@
 title: "Persetujuan HITL & Tingkat Risiko"
 description: "Bagaimana MonoHarness mengklasifikasikan tingkat risiko R0-R3, mengikat persetujuan pada hash H_act dan BLAKE3-MAC, menegakkan batas kelelahan, serta menyelesaikan penahanan lewat TUI atau CLI."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/tui/src/views/approvals.rs
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "526ac029c2a615bc8b600c0a095a9045eca3493bf533a5396aae83c37f651692"
+content_hash: "071948eb9b7bcacc6a61a544549ddaedb07683babc02dc5935e88b54187fb741"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
@@ -33,9 +33,9 @@ Bahkan bagi pemilik `Trusted` dengan `Allow` di RBAC, perubahan konfigurasi sens
 
 - `system.rbac_manage` (seluruh mutasi)
 - `system.people_manage` (seluruh mutasi)
-- `system.plugin_manage` untuk `enable`, `register`/`install`, dan `unregister`/`remove` (aksi baca/runtime seperti `discover`, `list`, `status`, `stop`, `restart`, `disable`, `setup`, `pair` berjalan tanpa penahanan)
+- `system.plugin_manage` untuk `enable`, `start`, `register`/`install`, dan `unregister`/`remove` (aksi baca/runtime seperti `discover`, `list`, `status`, `stop`, `restart`, `disable`, `setup`, `pair` berjalan tanpa penahanan)
 - `system.plugin_config` untuk `set` (mengubah `plugins/<id>.toml`)
-- `system.config_set` kapan pun ada kunci sensitif (gagal tertutup: segala sesuatu di luar daftar aman `soul.*`, `model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.output_limits.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, dan parameter tuning `embed.*`)
+- `system.config_set` kapan pun ada kunci sensitif (gagal tertutup: segala sesuatu di luar daftar aman `soul.{name,language,timezone,seed}`—dengan catatan bahwa `soul.core_config` bersifat sensitif terhadap keamanan—`model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.max_output_tokens`, `model.output_limit_param`, `model.output_limits.*`, `model.usage_paths.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, dan parameter tuning `embed.*`)
 
 ## Pengikatan `H_act` & Pertahanan TOCTOU / Loopjacking
 

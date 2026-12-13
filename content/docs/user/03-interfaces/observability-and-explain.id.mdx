@@ -2,7 +2,7 @@
 title: "Keteramatan & Penjelasan Keputusan"
 description: "Periksa setiap keputusan agen, alasan diam, lalu lintas adapter, jejak log peristiwa, dan aturan Valve lewat panel TUI dan CLI."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/tui/src/views/status.rs
   - crates/tui/src/views/promises.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "56d054e41d18e0f68bf70439a04fe701c3cd12673cc69f8ac10f88b383e27ee6"
+content_hash: "558bd5d18eea7c81bb1715476ba346a9309029d3f32b8f69aea694bc27d17645"
 ---
 
 MonoHarness dibangun **tanpa kotak hitam**. Baik saat agen membalas, menjalankan alat, menahan aksi untuk persetujuan, maupun memilih diam di grup chat, setiap langkah dicatat di log peristiwa dan dapat diperiksa dalam hitungan detik.
@@ -52,7 +52,7 @@ Jalankan `/events` untuk menelusuri log peristiwa persisten (`events.query`, 200
 - `Enter`: jelaskan peristiwa terpilih (`events.explain`)
 - `n`: muat halaman berikutnya (`next_cursor`)
 - `x`: hapus filter; `r`: segarkan
-- `R` *(dalam mode `/lab`)*: jalankan replay offline
+- `R` / `E` / `X` *(dalam mode `/lab`)*: jalankan replay offline (`R`), ekspor pembelajaran (`E`), atau batalkan pekerjaan Lab yang sedang berjalan (`X`)
 
 Di CLI, gunakan `mono log --place <id> --source <actor> --kind <kind> --since <ms> --until <ms>` atau `mono inspector --traceparent <tp>`.
 

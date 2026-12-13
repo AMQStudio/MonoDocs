@@ -2,7 +2,7 @@
 title: "Live Reload & System Concierge"
 description: "How MonoHarness applies format-preserving config updates with .bak backups, classifies [Live] vs [Restart required] settings, and exposes safe self-configuration via builtin-concierge."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "a7593ef484b5bd7b0a64c2740fee80f1ba1f1229e07c88ad57ac6be38c04d53d"
+content_hash: "55baab7a0a6554dccd437612d159d560f55dd5f40bb9f6dab3cbf6b2afbfd9a6"
 ---
 
 MonoHarness lets you change most everyday settings without restarting the gateway—whether you edit settings in the TUI `/settings` panel, ask the agent in chat through the built-in System Concierge, or reload `monoharness.toml` and `secrets.toml` from disk.
@@ -39,6 +39,8 @@ Every key in `config.schema` declares an `ApplyMode` (`[Live]` or `[Restart requ
   - All `[embed]` keys (`embed.*` and `embed_api_key`)
   - `[identity]` challenge tuning (`identity.link_challenge_ttl_s`, `identity.link_max_attempts`)
 
+In multi-soul deployments, `ControlCommand::ReloadValve` also reloads every live `SoulBundle::Extra` Valve door, `RenderRuntimeConfig`, and `soul_languages`, while `config.apply` refreshes both default and per-soul model routes via `rebuild_model`.
+
 ## Reloading Hand-Edited Files (`config.reload`)
 
 If you edit `monoharness.toml` or `secrets.toml` directly with a text editor while a gateway is running, the `config.reload` admin RPC re-reads and validates both files fail-closed (keeping the previous live configuration if parsing fails) and hot-reloads changed live subsystems without creating a `.bak` file.
@@ -52,7 +54,7 @@ MonoHarness runs an in-process Waist-2 body (`builtin-concierge` at place `syste
 | `system.config_inspect` | Read-only (default owner-only) | Inspects non-secret settings with schema labels, types, apply modes, and `configured` / `source` status for secrets |
 | `system.status_diagnose` | Read-only (default owner-only) | Zero-secret runtime report: plugin states/readiness guidance, Valve mode & 8 toggles, daily token budget, RBAC summary, soul/model basics |
 | `system.config_set` | `identity_changing` | Applies non-secret patches to `monoharness.toml` (`SECRET_WRITE_FORBIDDEN` for secrets); security-sensitive keys hold for mandatory Owner Approval |
-| `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`/`register`/`unregister` require Owner Approval) |
+| `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`, `start`, `register`/`install`, and `unregister`/`remove` require Owner Approval, unlike `stop`/`restart`/`disable`) |
 | `system.plugin_config` | `identity_changing` | `inspect` or `set` `plugins/<id>.toml` (`set` requires Owner Approval; secret keys refused) |
 | `system.interaction_request` | `identity_changing` | Opens an interactive card (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) on the owner's surface |
 | `system.rbac_manage` | `identity_changing` | Manages roles, fallback role, actor roles, place rules, and permission bases (always requires Owner Approval) |

@@ -2,7 +2,7 @@
 title: "C4 Context, Containers, and Components"
 description: "C4 Level 1 (System Context), Level 2 (Containers), and Level 3 (Components) architectural views of MonoHarness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/tui/src/client.rs
-content_hash: "d6a5c9bc0f635b1083b3aa270f6f6baf9e7c2285622fc31941a7a064cc8d76db"
+content_hash: "0b206f0b941083edf3a56b79437832f7418ed9e723f648e0047747dab25069e0"
 ---
 
 This page maps MonoHarness across C4 Levels 1–3 using verified workspace crates, transport boundaries, and external dependencies.
@@ -58,7 +58,7 @@ flowchart TD
 
     subgraph ChildPlugins ["Isolated Plugin Processes (Sibling Repos)"]
         Adapters["Chat Adapters (telegram, whatsapp, custom Waist-2 bodies)"]
-        Caps["Capability Plugins (workspace, web-search, mcp-bridge, pdf-reader)"]
+        Caps["Capability Plugins (workspace, web-search, mcp-bridge)"]
     end
 
     CLI -- "Spawns or connects UDS" --> Gateway

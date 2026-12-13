@@ -2,7 +2,7 @@
 title: "Pairing WhatsApp"
 description: "Pasang dan pasangkan adaptor multi-perangkat WhatsApp Web berbahasa Rust (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "712386671b8f388b303edde9c238c5cce755987fe8647c8bdc4ec04b1dbcdbea"
+content_hash: "6c65e63833ba6874def2355259f62cc07489be180ba7712630080c8c1244b105"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah salah satu plugin multi-perangkat Waist-2 referensi resmi untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti dan tidak membutuhkan token API—cukup satu kali pairing perangkat dan sesinya tersimpan di disk.
@@ -80,7 +80,7 @@ Anda dapat melakukan pairing satu kali melalui CLI atau langsung dari dalam TUI.
   <Tab value="Pairing di TUI">
     Buka `/settings` -> **Plugins** -> **whatsapp** lalu jalankan langkah **Link device**. TUI menampilkan aliran kode QR atau kode pairing telepon di overlay tanpa menutup sesi Anda.
 
-    Jika `monoharness serve` atau gateway TUI sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
+    Jika `mono serve` atau gateway TUI sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
   </Tab>
 </Tabs>
 
@@ -117,7 +117,7 @@ Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` 
 ## 5. Jalankan & Verifikasi
 
 ```sh
-monoharness serve --plugin whatsapp
+mono serve --plugin whatsapp
 ```
 
 Kirim `/whoami` atau `/help` dari chat tertaut untuk memverifikasi identitas aktor dan izin RBAC Anda.

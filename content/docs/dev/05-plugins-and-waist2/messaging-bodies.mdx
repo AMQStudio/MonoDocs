@@ -2,7 +2,7 @@
 title: "Messaging Bodies & Cross-Platform Integration"
 description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/waist2.rs
-content_hash: "540a12e930a15c4d58edad2ef5d01119fc7243164e7664c42e7c62c8bbe416ab"
+content_hash: "42fa3cba344f4dea0d92aa64ac4e3955258d5581af09a3714325d551a61566bc"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). First-party messaging and capability plugins live in sibling repositories (`../mono-telegram`, `../mono-whatsapp`, etc.) rather than inside the `MonoHarness` repository, while built-in preset metadata and environment injection live in `crates/gateway/src/plugin_presets.rs` and `crates/gateway/src/plugins.rs`.
@@ -44,10 +44,10 @@ flowchart LR
 ```
 
 1. **Static `[[person]]` (`C_person`) in `monoharness.toml`:** Highest precedence. Binds your WhatsApp, Telegram, and CLI accounts to `actor_id = "owner"` (`owner = true`) so Absolute Line 1 (`SelfModify`) and `PendingApproval` recognize you consistently across channels.
-2. **Active append-only bilateral link (`E_link`):** Managed at runtime via `monoharness link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) with dual-nonce commitments (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
+2. **Active append-only bilateral link (`E_link`):** Managed at runtime via `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) with dual-nonce commitments (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Unmapped senders vs deterministic `kappa(b, a)`:**
    - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db` so the owner can inspect and promote guests via `/people` or `/link`.
-   - Standalone resolution (`derive_per_actor_id` / `monoharness link resolve`) derives the collision-free canonical fallback:
+   - Standalone resolution (`derive_per_actor_id` / `mono link resolve`) derives the collision-free canonical fallback:
 
 ```text
 kappa(b, a) = u32_le(|b|) || b || u32_le(|a|) || a
@@ -103,6 +103,8 @@ When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env
 - `MONOHARNESS_RBAC_ENABLED`: `"1"` or `"0"`
 
 Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`.
+
+> **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install <id>` (for example, `mono plugin install telegram` or `mono plugin install whatsapp`) alongside manual sibling-repository build paths (`command = "/path/to/..."`).
 
 ```toml
 version = 1

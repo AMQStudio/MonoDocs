@@ -2,7 +2,7 @@
 title: "Observability & Explain"
 description: "Inspect every agent decision, silence reason, adapter message feed, event log trace, and Valve rule with TUI panels and CLI tools."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/tui/src/views/status.rs
   - crates/tui/src/views/promises.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "ca81b291885427aeacd9ae86c916ef3bf576913f7cb773dceea4748ba82de027"
+content_hash: "cba4a7beea816272ad3cefba8b399bb35373afdb7ccb3c7fc600fc04d726669f"
 ---
 
 MonoHarness is designed with **zero black boxes**. Whether the agent replied, triggered a tool, held an action for approval, or chose to stay silent in a group chat, every step is recorded in the event log and inspectable in seconds.
@@ -52,7 +52,7 @@ Run `/events` to browse the persistent event log (`events.query`, 200 items per 
 - `Enter`: explain the selected event (`events.explain`)
 - `n`: load next page (`next_cursor`)
 - `x`: clear filters; `r`: refresh
-- `R` *(in `/lab` mode)*: launch offline replay job
+- `R` / `E` / `X` *(in `/lab` mode)*: launch offline replay (`R`), export learned state (`E`), or cancel a running Lab job (`X`)
 
 In the CLI, use `mono log --place <id> --source <actor> --kind <kind> --since <ms> --until <ms>` or `mono inspector --traceparent <tp>`.
 

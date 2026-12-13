@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "b100f2394186a544be31ecfac31d7c9b25b40b44",
-  "generated_at": "2026-12-13T17:33:23.844Z",
+  "build_commit": "ffb2a471604b088b75d6eb035c0a915046c4cec8",
+  "generated_at": "2026-12-13T17:44:34.954Z",
   "eligible_file_count": 1240,
   "files": [
     {
@@ -781,7 +781,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 24651,
+      "size_bytes": 24637,
       "symbols": [
         "mod commands",
         "struct Cli",
@@ -16707,7 +16707,7 @@
       "crate_or_domain": "scripts",
       "category": "script",
       "ext": "ps1",
-      "size_bytes": 7012,
+      "size_bytes": 6927,
       "symbols": [],
       "doc_url": "/docs/dev/09-contributing"
     },
@@ -16717,7 +16717,7 @@
       "crate_or_domain": "scripts",
       "category": "script",
       "ext": "sh",
-      "size_bytes": 7810,
+      "size_bytes": 7730,
       "symbols": [],
       "doc_url": "/docs/dev/09-contributing"
     },

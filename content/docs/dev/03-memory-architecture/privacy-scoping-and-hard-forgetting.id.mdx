@@ -2,7 +2,7 @@
 title: "Cakupan Privasi dan Penghapusan Keras"
 description: "Proyeksi VisibleScope pra-Langkah-5 yang menjamin Δ_NI = 0, DeclassToken bertanda tangan pemilik, Two-Epoch Replay, serta penghapusan atomik hard_forget di seluruh hot.db, FTS5, shard temporal, VectorIndex, lampiran, snapshot, dan verifikasi raw_byte_scan_dir."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "01ae302d9b9372219c9c7d88aeea9e710c315ff9af90b9160a521c9f78b1954c"
+content_hash: "afac2252dc0e0ec2f28d008ad9c661c6350087d77fb5d25b89b7206117b7f205"
 ---
 
 MonoHarness menegakkan isolasi audiens secara ketat saat recall dan penghapusan yang dapat diverifikasi secara fisik pada `hard_forget`—memastikan nol kebocoran lintas-ruang (`Δ_NI = 0`) dan nol residu byte terhapus di disk.
@@ -50,7 +50,7 @@ pub struct VisibleScope {
 
 ## `Two-Epoch Replay` & `hard_forget` Atomik
 
-`execute_hard_forget` (`crates/store/src/forget.rs`) mengimplementasikan penghapusan yang dapat diverifikasi secara fisik (`GDPR` Art. 17, `R-34`) di seluruh lapisan penyimpanan dalam satu protokol terkoordinasi:
+`execute_hard_forget` (`crates/store/src/forget.rs`) mengimplementasikan penghapusan yang dapat diverifikasi secara fisik (`GDPR` Art. 17, `R-34 / R-37` di seluruh soul dan `UserMemoryStore`) di seluruh lapisan penyimpanan dalam satu protokol terkoordinasi:
 
 ```mermaid
 flowchart TD

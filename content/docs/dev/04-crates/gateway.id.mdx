@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver κ(b,a), AttachmentStore XChaCha20Poly1305, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), dan Marketplace."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -22,14 +22,14 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "7d141db3d070e0e5317f186105670eb6c5f0c424990143cb648e5e899c96864b"
+content_hash: "5e13ce261ff2f3affa4574d920004fffcbd5b09bed0d5195bf60ce3f305f6100"
 ---
 
 `monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (badan eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan **satu titik teraudit `#[allow(unsafe_code)]`** pada `supervisor.rs` (`apply_sandbox_pre_exec`) untuk pendaftaran sandbox Landlock `Command::pre_exec`.
 
 ## Runtime Pemilik Tunggal & `IngressQueue` (`runtime.rs`, `waist2.rs`)
 
-`GatewayRuntime` / `GatewayHandle` menjalankan satu task pemilik tunggal per Soul yang memegang `Core<SegmentedStore>` dan `Valve`, sehingga meniadakan mutasi status inti secara konkuren:
+`GatewayRuntime` / `GatewayHandle` menjalankan satu task pemilik/dispatcher serial tunggal (`run_core_owner_task`) di seluruh Soul (`SoulBundle::Default` + `SoulBundle::Extra`, mempertahankan Invarian 12), yang memegang `Core<SegmentedStore>` dan `Valve` milik tiap Soul untuk meniadakan mutasi status inti secara konkuren:
 
 - **`IngressQueue`**: Membungkus `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`) di balik mutex anti-poison dan `Notify`. Tekanan balik gagal secara eksplisit dengan `GatewayError::QueueOverflow` (atau coba ulang terbatas via `submit_with_retry`), tidak pernah membuang event diam-diam.
 - **Penggerak Timer**: Bangun tepat pada `Core::next_due()` memakai `Clock` yang disuntikkan (`SystemClock` atau `VirtualClock`) untuk memancarkan `Input::Tick` tanpa loop polling.
@@ -37,7 +37,7 @@ content_hash: "7d141db3d070e0e5317f186105670eb6c5f0c424990143cb648e5e899c96864b"
 
 ## Registri Multi-Soul & Memori Pengguna Bersama (`souls.rs`, `user_memory.rs`)
 
-- **`SoulRegistry` (`souls.rs`)**: Mengelola siklus hidup multi-soul, pembuatan soul per tenant (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), validasi konfigurasi `allowlist_patch`, pelacakan `DelegationTask` (`MAX_DELEGATION_DEPTH = 3`), serta pemeriksaan grant/ACL pemilik (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). Lihat [Arsitektur Multi-Soul](/id/docs/dev/02-multi-soul/index).
+- **`SoulRegistry` (`souls.rs`)**: Mengelola siklus hidup multi-soul, pembuatan soul per tenant (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), validasi konfigurasi `allowlist_patch`, pelacakan `DelegationTask` (`MAX_DELEGATION_DEPTH = 3`), serta pemeriksaan grant/ACL pemilik (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). Lihat [Arsitektur Multi-Soul](/id/docs/dev/02-multi-soul).
 - **`UserMemoryStore` (`user_memory.rs`)**: `SegmentedStore` append-only di `{data_dir}/user_memory/` yang menyimpan fakta `UserFact` pada empat kategori (`profile`, `preference`, `fact`, `context`) berkunci ID orang terverifikasi dengan asal `origin_soul_id`—terisolasi ketat dari penyimpanan pribadi `souls/{soul_id}/` tiap Soul.
 
 ## Soket Admin Pemilik (`admin.rs`, `owner.rs`)
@@ -65,4 +65,4 @@ content_hash: "7d141db3d070e0e5317f186105670eb6c5f0c424990143cb648e5e899c96864b"
 ## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
 
 - **`PluginSupervisor` (`supervisor.rs`)**: Menjalankan otomatis plugin `enabled = true` dalam urutan dependensi topologis (`resolve_plugin_boot_order`), menjaga tiap plugin dengan `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), menyimpan 20 baris terakhir stderr (`STDERR_TAIL_LINES = 20`), memulai ulang dengan backoff `RestartPolicy` (`1 dtk / 5 dtk / 30 dtk`, menyerah pada kegagalan ke-`4` dalam `10 menit`), serta mengisolasi setiap child pre-exec lewat Landlock ABI V5 (`CompatLevel::HardRequirement`: baca/eksekusi sistem, tulis hanya direktori status instans + `/dev/null`, jaringan ditolak total; gagal tertutup bila Landlock tidak aktif).
-- **`OfficialCatalog` (`marketplace.rs`)**: Memuat `official-catalog.json` tersemat (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) berisi preset bawaan, salinan terlokalisasi (`en`, `id`), rentang `Waist2Compatibility`, `RequestedAccess` (hanya nama rahasia), serta `ArtifactMetadata` (`ArtifactKind::LocalBuild`, `VerificationStatus::Unverified` sementara unduhan daring tetap nonaktif).
+- **`OfficialCatalog` (`marketplace.rs`)**: Memuat `official-catalog.json` tersemat (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) berisi preset bawaan, salinan terlokalisasi (`en`, `id`), rentang `Waist2Compatibility`, `RequestedAccess` (hanya nama rahasia), serta `ArtifactMetadata` (entri tersemat memakai default `ArtifactKind::LocalBuild` / `VerificationStatus::Unverified` untuk build lokal, sementara `marketplace.rs` mendukung instalasi rilis GitHub terverifikasi SHA-256 dan instalasi dari sumber bagi plugin resmi di `OFFICIAL_PLUGIN_RELEASE_REPOS` maupun target pihak ketiga `--repo`).

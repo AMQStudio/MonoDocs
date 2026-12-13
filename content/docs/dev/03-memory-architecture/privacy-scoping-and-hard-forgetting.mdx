@@ -2,7 +2,7 @@
 title: "Privacy Scoping and Hard Forgetting"
 description: "Pre-Step-5 VisibleScope projection guaranteeing Δ_NI = 0, owner-signed DeclassToken, Two-Epoch Replay, and atomic hard_forget erasure across hot.db, FTS5, temporal shards, VectorIndex, attachments, snapshots, and raw_byte_scan_dir verification."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "d91b56d17811d164674d0a9b7de8ef6ea726098bcaa49ee01c3eefda6c7ee90c"
+content_hash: "dd23a7ae431f181c6f58dfb671f5e9faf5ae836670d851223920afd7ff03e87d"
 ---
 
 MonoHarness enforces strict audience isolation at recall time and physically verifiable deletion on `hard_forget`—ensuring zero cross-room leakage (`Δ_NI = 0`) and zero erased byte residue on disk.
@@ -50,7 +50,7 @@ pub struct VisibleScope {
 
 ## `Two-Epoch Replay` & Atomic `hard_forget`
 
-`execute_hard_forget` (`crates/store/src/forget.rs`) implements physically verifiable erasure (`GDPR` Art. 17, `R-34`) across every storage layer in one coordinated protocol:
+`execute_hard_forget` (`crates/store/src/forget.rs`) implements physically verifiable erasure (`GDPR` Art. 17, `R-34 / R-37` across all souls and `UserMemoryStore`) across every storage layer in one coordinated protocol:
 
 ```mermaid
 flowchart TD

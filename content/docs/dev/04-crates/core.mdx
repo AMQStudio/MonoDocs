@@ -2,7 +2,7 @@
 title: "monoharness-core"
 description: "Sans-IO deterministic cognitive core: Core<S>, Input/Effect ports, CoreState projection, 3-class queue, 8-step turn loop, Trace-Pinned replay, and state books."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/expectations/mod.rs
   - crates/core/src/consolidation/mod.rs
-content_hash: "e8fcfec6232e9895488a5d5ef4aef45172951ccbb24ae59c3726542d2c856174"
+content_hash: "3fd0aec38fa2900e481d9e3648f00182888bbfd87bf6bf16668c1a954489005c"
 ---
 
 `monoharness-core` is the sans-IO cognitive mind of MonoHarness (`#![forbid(unsafe_code)]`). It depends exclusively on `monoharness-protocol` and `serde`, performing zero filesystem, network, OS clock, or process IO directly. Every external interaction flows through two synchronous traits in `ports.rs`—`Store` and `Doors`—and returns synchronous `Effect` values for the Gateway to execute asynchronously.
@@ -94,4 +94,4 @@ On idle `Tick` inputs (`handle_tick_input` in `turn/wake.rs`), Core checks `star
 
 `replay_from_checkpoint` (`Core::replay_verify`) verifies the `blake3` checksum of an optional `SnapshotCheckpoint`, decodes `CoreState`, and replays every subsequent `EventRecord` in `LogSeq` order. For every recorded `EventKind::Decision` (excluding `DoorBlocked` and `Processed`), it checks `salience`, `probability`, `draw`, `outcome`, and `reason` against the recorded `DecisionTrace`, returning a `ReplayReport` with `is_exact() == true` when `mismatches` is empty.
 
-See [Event & Turn Loop](/docs/dev/01-architecture/event-turn-loop) and [Memory Architecture](/docs/dev/03-memory-architecture/index) for behavioral specifications.
+See [Event & Turn Loop](/docs/dev/01-architecture/event-turn-loop) and [Memory Architecture](/docs/dev/03-memory-architecture) for behavioral specifications.

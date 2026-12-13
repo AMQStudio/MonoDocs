@@ -2,7 +2,7 @@
 title: "Mode Multi-Soul & Multi-Bot"
 description: "Jalankan hingga 8 soul AI terisolasi dalam satu proses MonoHarness, kelola lewat /souls, delegasikan tugas, dan bagikan fakta pengguna terverifikasi secara aman."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime.rs
   - crates/tui/src/views/souls.rs
   - crates/tui/src/views/status.rs
-content_hash: "291d74e707c848e66a337fae668470204fe4bad1a96b5a648b5f35aeff740364"
+content_hash: "bc19e7bdf38962bc0832d11b1c041f0864a7ce7604ab85c9737aa14160e18324"
 ---
 
 MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu proses Gateway** (`crates/gateway/src/souls.rs`). Setiap soul bertindak sebagai persona/agen independen dengan penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, janji, keyakinan, instans plugin, dan kuota token harian masing-masing — sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
@@ -20,6 +20,7 @@ MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu prose
 
 - **Hingga 8 soul aktif per tenant (`MAX_SOULS_PER_TENANT = 8`):** Buat bot spesialis atau persona tambahan di samping agen utama Anda (dibatasi hingga `CREATE_RATE_PER_HOUR = 6` soul baru per jam).
 - **Soul bawaan terlindungi (`Mono` / `soul`):** Soul default (`DEFAULT_SOUL_ID = "soul"`) selalu ada dan tidak dapat dihapus (`ERR_DEFAULT_UNDELETABLE`).
+- **Perutean penyedia & model per-soul:** Setiap soul dapat menyematkan `provider` dan `model` tersendiri secara independen dari bawaan Gateway melalui `LiveModel::set_soul_routes` (`crates/gateway/src/runtime.rs`), dengan pemeriksaan kredensial *fail-closed* (`require_soul_catalog_credentials`) apabila suatu soul menunjuk penyedia yang belum dikonfigurasi.
 - **State & instans plugin terisolasi:** Setiap soul sekunder memiliki `SegmentedStore` tersendiri di bawah `<data_dir>/souls/<soul_id>/`, seed deterministik sendiri, bahasa/zona waktu/nama tampilan sendiri, serta proses anak plugin terpisah yang disaring berdasarkan daftar izin `plugins` dan `plugin_secrets`.
 
 ## Mengelola Soul dengan `/souls` di TUI
@@ -34,6 +35,30 @@ Jalankan `/souls` di Terminal UI untuk membuka panel manajemen Multi-Soul (`crat
 - **Kirim & batalkan delegasi (`t` / `x`):** Mendelegasikan tugas dari soul yang sedang dipilih ke soul lain (`Tab` berpindah antar bagian **Souls**, **Tasks**, dan **Grants**; `x` membatalkan tugas yang masih berjalan/antre).
 
 Anda juga dapat memeriksa status, epoch, kedalaman antrean, dan pemakaian anggaran tiap soul di `/status`.
+
+### Mengelola Soul dari CLI
+
+Seluruh operasi multi-soul juga dapat dijalankan lewat CLI `mono` (`crates/cli/src/commands/souls.rs`):
+
+```sh
+# Lihat daftar soul terdaftar dan detail konfigurasi/epoch satu soul
+mono souls list
+mono souls get <soul_id>
+
+# Buat atau perbarui soul dengan pin penyedia/model eksplisit
+mono souls create --display-name "Researcher" --provider openai --model gpt-5.2
+mono souls update <soul_id> --provider anthropic --model claude-sonnet-4-6
+
+# Kelola hibah pemilik dan delegasi lintas soul
+mono souls grant --bot-soul-id <soul_id> --ops souls.create,delegations.submit
+mono delegations submit --sender soul --target <soul_id> --text "Ringkas catatan hari ini"
+mono delegations list
+
+# Periksa, catat, atau hapus keras memori pengguna bersama di seluruh store soul
+mono user-memory list --person-id owner
+mono user-memory record --person-id owner --category preference --text "Lebih suka ringkasan singkat"
+mono user-memory forget <person_id>
+```
 
 ## Delegasi & Hibah Pemilik (`MAX_DELEGATION_DEPTH = 3`)
 
@@ -51,9 +76,9 @@ MonoHarness memisahkan secara tegas **siapa penggunanya** dari **pengalaman prib
 
 ## Batasan Saat Ini
 
-- **Penggantian model per-soul gagal tertutup (*fail-closed*):** Saat ini seluruh soul dalam satu proses Gateway memakai model global yang sama. Jika konfigurasi soul sekunder menetapkan `model` yang berbeda dari model global Gateway, proses boot bundel soul tersebut ditolak dengan jelas (`soul model routing unavailable until per-soul executor keying lands` di `crates/gateway/src/runtime.rs`).
+- **Kredensial penyedia per-soul bersifat *fail-closed*:** Jika soul sekunder menyematkan penyedia katalog yang kunci API atau kredensialnya belum dikonfigurasi, proses boot bundel soul tersebut gagal tertutup (`require_soul_catalog_credentials` di `crates/gateway/src/runtime.rs`) tanpa jatuh kembali secara diam-diam ke model soul default.
 - **Sandbox Landlock bersifat opt-in:** Isolasi proses anak plugin melalui Landlock Linux (`sandbox = true` pada `[plugins.<id>]`) bersifat opsional per plugin dan gagal tertutup jika kernel host tidak mendukung Landlock; ID soul saja adalah batas perangkat lunak terhadap kode plugin ber-UID sama.
 
 ## Pelajari Lebih Lanjut
 
-Untuk arsitektur internal `SoulRegistry`, bundel `Core` per-soul, `UserMemoryStore`, dan peta jalan perutean model per-soul, lihat referensi [Arsitektur Multi-Soul Developer](/id/docs/dev/02-multi-soul).
+Untuk arsitektur internal `SoulRegistry`, bundel `Core` per-soul, `UserMemoryStore`, dan perutean `LiveModel::set_soul_routes` per-soul, lihat referensi [Arsitektur Multi-Soul Developer](/id/docs/dev/02-multi-soul).

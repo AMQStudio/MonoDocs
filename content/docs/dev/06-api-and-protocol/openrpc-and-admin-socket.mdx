@@ -2,7 +2,7 @@
 title: "OpenRPC Spec & Gateway Admin Socket"
 description: "Reference for the normative Waist-2 OpenRPC 1.4.1 / Draft 2020-12 JSON Schemas and the peer-authenticated Gateway Admin Unix Socket (gateway.sock)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,20 +13,25 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "1e89cea95cf6ca43889abf18fff939f8844f5b5e1b5f7fc9f4483e1e721c73a4"
+content_hash: "57de1a971ec923e9e4c19f70d3a7a861db73fa4e10f3dec4cb49eb52018bcff3"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
 1. **Waist-2 (`monoharness.body.v1`) OpenRPC Contract:** Connects Gateway to external bodies/plugins over `stdio` or UDS.
-2. **Gateway Admin Socket (`gateway.sock`):** Owner-only Unix domain socket connecting `monoharness` CLI, attached TUI (`SocketClient`), and local management clients to `GatewayOwner`.
+2. **Gateway Admin Socket (`gateway.sock`):** Owner-only Unix domain socket connecting `mono` CLI, attached TUI (`SocketClient`), and local management clients to `GatewayOwner`.
 
 ---
 
 ## Waist-2 OpenRPC & JSON Schemas
 
 - **Normative OpenRPC Spec:** `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` (OpenRPC `1.4.1`).
-- **Generated Draft 2020-12 JSON Schemas:** 70+ `.schema.json` files in `crates/protocol/jsonschema/` generated with `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) and verified for byte-identical regeneration in `crates/protocol/tests/it/schema_validation.rs`.
+- **Generated Draft 2020-12 JSON Schemas:** 86 `.schema.json` files in `crates/protocol/jsonschema/` generated with `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) and verified for byte-identical regeneration in `crates/protocol/tests/it/schema_validation.rs`.
 - **Method Surface (12 methods):** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+
+### Core Event & Capability Protocol Additions
+
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` tag `43`, `SNAPSHOT_VERSION = 16`):** Event-sourced working-memory update variant serialized under `EventKind::LearningChange` (`crates/core/src/event/codec_percept.rs`) and persisted inside `CoreState` snapshots (`crates/core/src/state/snapshot/mod.rs`, backward-compatible with `v15`). See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **`core:memory.recall:v1` (`CapabilitySchemaHash`):** Built-in `memory.recall` capability pinned in `[STATIC_CORE_CAPABILITIES]` (`crates/core/src/turn/context_emit.rs`) with `places: []` so `static_prefix_digest` stays identical across places. See [Vector & Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
 
@@ -50,13 +55,13 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 | `config.apply` | `{ patch }` | Edits `monoharness.toml` with backup & hot-reloads; **default soul only** (`-32011` for other `soul_id`s; use `souls.update`) |
 | `config.reload` | `{}` | Reloads config & Valve from disk |
 | `turn.submit` | `{ text \| percept, actor?, place?, channel?, soul_id? }` | Enqueues `Input::Percept` into `IngressQueue` (supports per-soul routing) |
-| `turn.cancel` | `{}` | Cancels active in-flight model call(s) (`CANCELLED_BY_OWNER`) |
-| `events.since` | `{ from? }` | Returns events since `from` cursor |
+| `turn.cancel` | `{ soul_id? }` | Cancels active in-flight model call(s) (`CANCELLED_BY_OWNER`; scoped to `soul_id` when given) |
+| `events.since` | `{ from?, soul_id? }` | Returns events since `from` cursor and per-soul budget for `soul_id` |
 | `commands.list` | `{}` | Lists built-in & plugin-discovered slash commands |
 | `commands.run` | `{ text, actor?, place?, soul_id? }` | Executes Gateway slash commands deterministically (zero LLM) |
 | `approvals.resolve` | `ApprovalResolveParams` | Resolves a held `PendingApproval` via Valve |
-| `capabilities.list` | `{}` | Lists active discovered capabilities |
-| `usage.get` | `{}` | Token & cost counters per purpose |
+| `capabilities.list` | `{ soul_id? }` | Lists active discovered capabilities (filtered to unbound/bound bodies & soul allowlist for extra souls) |
+| `usage.get` | `{ soul_id? }` | Token & cost counters per purpose (per-soul budget & usage rows when `soul_id` is set) |
 
 #### Providers, Secrets, Plugins, Marketplace, & Interactions
 | Method | Params Highlights | Behavior |
@@ -65,20 +70,33 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 | `models.discover` | `{ provider, refresh? }` | Queries live/cached models for a provider |
 | `providers.test` | `{ provider, api_key? }` | Tests provider reachability/auth |
 | `secrets.set` | `{ provider, api_key }` or `{ env\|key, value? }` | Write-only update to `secrets.toml` (`0600`); **never echoes values** |
-| `plugins.list` | `{}` | Lists configured plugins & runtime `PluginState` |
-| `plugins.{start,stop,restart}` | `{ id }` | Lifecycle control via `PluginSupervisor` |
+| `plugins.list` | `{ soul_id? }` | Lists configured plugins & runtime `PluginState` (per-soul supervisor plugins for extra souls) |
+| `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Lifecycle control via `PluginSupervisor` (or `soul_supervisor` when `soul_id` is set) |
 | `marketplace.{catalog,info}` | `{ id?, locale? }` | Queries embedded `official-catalog.json` |
+| `marketplace.install` | `{ id \| repo, version?, from_source?, allow_unverified? }` | Downloads/verifies (`SHA256SUMS.txt` or `--from-source`) an official preset or GitHub repo plugin and registers it in `monoharness.toml` |
 | `interactions.{list,submit,cancel}` | `{ id, soul_id?, value\|values\|confirmed }` | Surface-agnostic setup flows (`SecretInput`, `Form`, `LiveStatus`, `QrOrCode`, `OAuthLink`) |
 
 #### Subscriptions & Body Attachment (`admin.rs`)
-- **Streaming Subscriptions:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. (Note: currently gateway-global; passing a non-default `soul_id` returns `-32010 ERR_SOUL_NOT_FOUND`.)
-- **`body.attach`:** Upgrades the admin socket connection into a live Waist-2 NDJSON body stream (used by attached TUI `SocketClient` for `body-tui`). Refuses if another body already owns the requested `body_id` or `places`.
+- **Streaming Subscriptions:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. All accept registered non-default `soul_id`s via `check_known_soul` (only unknown or tombstoned IDs return `-32010 ERR_SOUL_NOT_FOUND`): `plugins.subscribe` streams from `soul_supervisor(sid)` and `activity.subscribe` reads `read_events_for_soul` (`logs.subscribe`, `cues.subscribe`, and `preview.subscribe` validate `soul_id` and stream gateway-global feeds).
+- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Upgrades the admin socket connection into a live Waist-2 NDJSON body stream (used by attached TUI `SocketClient` for `body-tui`), optionally bound to a registered `soul_id` (`check_known_soul` -> `connect_ndjson_body_for_soul`). Refuses if another body already owns the requested `body_id` or `places`.
 
-#### Governance Methods (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS`)
-`approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.
+#### Governance Methods (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS` — 20 methods)
+`approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.
+
+- **Per-Soul `soul_id?` Support:** `approvals.list`, `people.list`, `people.recent`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, and `promises.list` accept optional `soul_id?` (using `soul_effective_config`, `read_events_for_soul`, and per-soul approval/promise lookups; unknown or tombstoned IDs return `-32010 ERR_SOUL_NOT_FOUND`).
 
 #### Multi-Soul, Delegations, & Shared User Memory (`admin.rs`, `souls.rs`, `owner.rs`)
 - **Souls & Grants:** `souls.list`, `souls.get`, `souls.create`, `souls.update`, `souls.delete`, `souls.grant`, `souls.grant_revoke`, `souls.grant_list`, `souls.approval_bind`.
+- **`souls.update` Nested RFC 7396 Patch Schema (`config_patch`):** Validated by `allowlist_patch` in `crates/gateway/src/souls.rs` (`null` deletes keys; secret-like keys are redacted). Supports top-level scalar overrides (`display_name`, `language`, `timezone`, `model`, `provider`, `seed`) and nested sections:
+  - `soul`: `{ name?, language?, timezone?, seed? }`
+  - `model`: `{ provider?, model?, provider_options?: { base_url?, dialect? }, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, usage_paths?, prices?, purposes?: { reason?, classify?, consolidate? } }`
+  - `providers`: `{ enabled?: string[], custom?: { <id>: { base_url?, dialect?, keyless? } } }`
+  - `valve`: `{ mode?, max_chain_wakes?, guest_access?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+  - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
+  - `plugins`: `string[]` (plugin IDs) or `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
+  - `user_memory`: `{ read?: string[], write?: bool }`
+  - `places`: `string[]`
+  - `plugin_secrets`: `string[]`
 - **Delegations:** `delegations.submit`, `delegations.get`, `delegations.list`, `delegations.cancel`.
 - **User Memory:** `user_memory.record`, `user_memory.list`.
 

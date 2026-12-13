@@ -2,7 +2,7 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -20,10 +20,11 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "ab9624e3b82bd6bab1dd005ebe55a22d10b0c284ac9b4e2b84dca3d4a5812e6c"
+  - scripts/install.ps1
+content_hash: "5948f3760fdd675b2fef54c25b8c566068d72e785d1b12e5a8426f77b537264c"
 ---
 
-The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh`. Every example below works identically with either `mono` or `monoharness`.
+The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
 
 ## Global Flags & Default Behavior
 
@@ -350,7 +351,7 @@ mono delegations <list | get | submit | cancel> ...
 |---|---|---|
 | `list` | `[--soul-id <ID>] [--limit <U64>]` | List delegation tasks (optionally filtered by `soul_id`, default limit `50`) |
 | `get` | `<TASK_ID>` | Show details of a delegation task by `task_id` |
-| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <PLACE>]` | Submit a cross-soul delegation task (`--sender` defaults to `"soul"`) |
+| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <TASK_ID>]` | Submit a cross-soul delegation task (`--sender` defaults to `"soul"`; `--reply-to <TASK_ID>` links a reply to an existing delegation task ID) |
 | `cancel` | `<TASK_ID>` | Cancel a queued or running delegation task by `task_id` |
 
 ---
@@ -367,4 +368,4 @@ mono user-memory <list | record | forget> ...
 |---|---|---|
 | `list` | `[--person-id <ID>] [--category <CAT>]...` | List shared user memory facts (optionally filtered by `person_id` and categories) |
 | `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Record one shared user fact with provenance (`--category` defaults to `"fact"`, `--origin-soul-id` defaults to `"soul"`) |
-| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Hard-forget all events and shared user facts for `person_id` across the default store, all live/cold extra soul stores, and `UserMemoryStore` (`--reason` defaults to `"cli:user_memory_forget"`) |
+| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Hard-forget all events and shared user facts for `person_id` across the default core store, all live/cold `souls/*/` stores, and `UserMemoryStore` (`--reason` defaults to `"cli:user_memory_forget"`). Against a live gateway, `<PERSON_ID>` must match a configured `[[person]]` entry; offline mode scrubs any `person_id` directly across the default core store, `souls/*/`, and `UserMemoryStore` |

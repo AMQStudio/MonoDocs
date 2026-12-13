@@ -2,7 +2,7 @@
 title: "monoharness-tui"
 description: "Antarmuka terminal Ratatui + Crossterm + TachyonFX: paritas GatewayClient (InProcessClient vs SocketClient), panel tata kelola, OverlayStack, perintah slash, dan Pengaturan 8 tab."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -25,7 +25,9 @@ source_files:
   - crates/tui/src/views/activity.rs
   - crates/tui/src/views/events.rs
   - crates/tui/src/views/status.rs
-content_hash: "52ed1927295419682cf8955297336995d2c102fd1c34d6de77a054c89157a9b5"
+  - crates/tui/src/views/marketplace.rs
+  - crates/tui/src/views/rbac/mod.rs
+content_hash: "f6b04810aa31c326113d3d64760e9ad5a19b3466b850ba7b5285b422ede69c85"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) adalah antarmuka terminal interaktif MonoHarness yang dibangun di atas **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, dan **`tokio`**. TUI tidak memegang otoritas kebijakan atau memori sendiri; seluruh kueri maupun mutasi operasional melewati `GatewayClient`.
@@ -39,7 +41,7 @@ content_hash: "52ed1927295419682cf8955297336995d2c102fd1c34d6de77a054c89157a9b5"
 
 ## Panel Tata Kelola (`views/`)
 
-`views/mod.rs` mendefinisikan delapan panel overlay `Panel` yang digerakkan oleh `GovState` dan `GovRequest` / `GovResponse`:
+`views/mod.rs` mendefinisikan sembilan panel overlay `Panel` yang digerakkan oleh `GovState` dan `GovRequest` / `GovResponse`:
 
 | Perintah Slash | Varian `Panel` | Modul | Tanggung Jawab |
 | :--- | :--- | :--- | :--- |
@@ -51,6 +53,7 @@ content_hash: "52ed1927295419682cf8955297336995d2c102fd1c34d6de77a054c89157a9b5"
 | `/activity` | `Panel::Activity` | `views/activity.rs` | Umpan baca-saja pesan adapter dan aksi soul |
 | `/events` | `Panel::Events` | `views/events.rs` | Log event tersaring dengan inspeksi `explain` dan `traceparent` |
 | `/status` | `Panel::Status` | `views/status.rs` | Pemilik Gateway, direktori data, model aktif, plugin, antrean, dan anggaran |
+| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Telusuri katalog resmi dan pasang plugin resmi atau GitHub secara daring |
 
 ## Tumpukan Overlay & Efek (`core/overlay.rs`, `effects.rs`, `palette.rs`)
 
@@ -60,7 +63,7 @@ content_hash: "52ed1927295419682cf8955297336995d2c102fd1c34d6de77a054c89157a9b5"
 
 ## Perintah Slash (`state.rs`)
 
-`TuiAppState::available_slash_commands` menyusun daftar pelengkapan otomatis `/` secara dinamis dari perintah UI inti, perintah simulasi khusus `/lab` (`/as`, `/group`, `/dm`, `/brain`), panel tata kelola, utilitas percakapan (`/why`, `/export`, `/chat`, `/notify`, `/preview`), serta perintah sumbangan plugin (`gateway_commands`). Perintah inti meliputi `/chats`, `/souls`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, dan `/exit`.
+`TuiAppState::available_slash_commands` menyusun daftar pelengkapan otomatis `/` secara dinamis dari perintah UI inti, perintah simulasi khusus `/lab` (`/as`, `/group`, `/dm`, `/brain`), panel tata kelola, utilitas percakapan (`/why`, `/export`, `/chat`, `/notify`, `/preview`), serta perintah sumbangan plugin (`gateway_commands`). Perintah inti meliputi `/chats`, `/souls`, `/marketplace`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, dan `/exit`.
 
 ## Pengaturan 8 Tab & Wizard Penyiapan (`settings.rs`, `wizard.rs`)
 

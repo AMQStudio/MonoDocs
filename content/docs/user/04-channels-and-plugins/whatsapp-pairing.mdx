@@ -2,7 +2,7 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "243236fc349a7070aabe60d88584c9df1e4783f16532deda51a2b3102d33f514"
+content_hash: "c31181dcfd1cf4a26fc0c5c6293772b7853eee225bd75baa39dad96493cd2d6e"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -80,7 +80,7 @@ You can pair once via the CLI or directly inside the TUI. Session credentials ar
   <Tab value="In-TUI Pairing">
     Open `/settings` -> **Plugins** -> **whatsapp** and start the **Link device** step. The TUI streams the QR code or phone pairing output inside an overlay without leaving your session.
 
-    If `monoharness serve` or the TUI gateway already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
+    If `mono serve` or the TUI gateway already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
   </Tab>
 </Tabs>
 
@@ -117,7 +117,7 @@ On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates 
 ## 5. Run & Verify
 
 ```sh
-monoharness serve --plugin whatsapp
+mono serve --plugin whatsapp
 ```
 
 Send `/whoami` or `/help` from a linked chat to verify your resolved actor identity and RBAC permissions.

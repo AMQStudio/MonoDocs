@@ -2,7 +2,7 @@
 title: "Marketplace & Lifecycle"
 description: "Inspect the official plugin catalog, manage plugin installation, supervision, Landlock sandboxing, and RBAC commands."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,35 +13,35 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "b369c69ae4c8819198f34f7e3e0a684c3eef059feeceb7c98e9edd0b52ddec54"
+content_hash: "9610a41bebe150c7c2f69d56a15363a9854d9fd6ac0dd23b92cbd8a2af1f8424"
 ---
 
 MonoHarness separates **discovering official plugins** from **configuring and supervising local plugin processes**.
 
-## Official Plugin Catalog (`monoharness plugin catalog`)
+## Official Plugin Catalog (`mono plugin catalog`)
 
-Gateway embeds a versioned local catalog (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). The catalog exposes read-only metadata (`artifact.kind`, `verification_status`, `release_repo`, and `approved_for_online_install`), while `mono plugin install` handles downloading, verifying, building, and wiring `[plugins.<id>]` in `monoharness.toml`.
+Gateway embeds a versioned local catalog (`official-catalog.json`, `schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`), which currently lists `telegram` and `whatsapp` with `local_build` / `unverified` artifact metadata. By contrast, `mono plugin install <id>` and TUI `/marketplace` cover all **5 published official reference Waist-2 plugins** (`AMQStudio/mono-*`: `telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) for SHA-256-verified online release or source installation, alongside third-party GitHub `--repo <owner/repo>` installs.
 
 ```sh
-# List all official catalog entries (default locale: id)
-monoharness plugin catalog
+# List embedded official catalog entries (default locale: id)
+mono plugin catalog
 
 # View a specific entry in English
-monoharness plugin catalog telegram --locale en
+mono plugin catalog telegram --locale en
 
 # Machine-readable JSON output
-monoharness plugin catalog --json
+mono plugin catalog --json
 ```
 
-Each entry displays beginner-friendly copy (`summary`, `description`, `setup_guidance`, `permissions`, capability labels) alongside technical metadata (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
+Each catalog entry displays beginner-friendly copy (`summary`, `description`, `setup_guidance`, `permissions`, capability labels) alongside technical metadata (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
 
 ## Installing & Managing Plugins
 
-Use `monoharness plugin` to install official published plugins, third-party GitHub plugins, or custom local binaries into `[plugins.<id>]` in `monoharness.toml` (edits create a `.bak` backup automatically):
+Use `mono plugin` to install official reference Waist-2 plugins (`AMQStudio/mono-*`), third-party GitHub plugins (`--repo <owner/repo>`), or custom local binaries into `[plugins.<id>]` in `monoharness.toml` (edits create a `.bak` backup automatically):
 
-### Official Online & Local Installs
+### Official Reference Waist-2 Plugins (`AMQStudio/mono-*`)
 
-For the **5 published official plugins** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` downloads the prebuilt release archive for your platform from GitHub Releases, verifies `SHA256SUMS.txt` **fail-closed**, installs the binary atomically to `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), and writes `[plugins.<id>]`:
+For the **5 published official reference plugins** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` downloads the prebuilt release archive for your platform from `AMQStudio/mono-*` GitHub Releases, verifies `SHA256SUMS.txt` **fail-closed**, installs the binary atomically to `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), and writes `[plugins.<id>]`:
 
 ```sh
 # Install one or more published plugins from GitHub Releases (SHA-256 verified)
@@ -75,26 +75,26 @@ CLI and `--json` outputs explicitly record provenance (`source`: `official` | `g
 ### Custom Local Binaries, Sockets & Lifecycle
 
 ```sh
-# List configured plugins and discovered built-in binaries
-monoharness plugin list
+# List configured plugins and discovered plugin binaries
+mono plugin list
 
 # Install a custom stdio plugin or override a binary path
-monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
 
 # Install a plugin connected over a Unix domain socket
-monoharness plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
+mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
 
 # Enable, disable, or remove a configured plugin
-monoharness plugin enable telegram
-monoharness plugin disable telegram
-monoharness plugin remove telegram
+mono plugin enable telegram
+mono plugin disable telegram
+mono plugin remove telegram
 ```
 
-You can also browse and install official plugins interactively in the TUI via **`/marketplace`** (`Panel::Marketplace`, or press `m` from `/settings` -> **Plugins**), and inspect, start, stop, restart, configure, or remove installed plugins under `/settings` -> **Plugins**.
+You can also browse and install plugins interactively in the TUI via **`/marketplace`** (`Panel::Marketplace`, or press `m` from `/settings` -> **Plugins**): press `Enter` or `i` to install an official release, `b` to build from source, or `g` to enter a third-party GitHub `owner/repo` target with identical parity. Manage installed plugins anytime under `/settings` -> **Plugins**.
 
 ## Supervision, Boot Order & Readiness
 
-When `monoharness serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor** manages every enabled plugin:
+When `mono serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor** manages every enabled plugin:
 
 1. **Topological dependency order**: Plugins boot in deterministic order across `dependencies` and satisfied `optional_dependencies` (including built-in features such as `"rbac"`). Disabled plugins or plugins missing a required dependency are skipped cleanly without blocking sibling plugins.
 2. **Readiness & `needs_setup`**: Before spawning, Gateway runs `<binary> status --json` (or falls back to inspecting `--*-env` flags). If pairing or a secret is missing, the plugin enters `needs_setup` and Gateway polls every `2 s`, starting it automatically once setup completes.

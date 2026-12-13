@@ -2,14 +2,14 @@
 title: "Konteks Dinamis"
 description: "Bagaimana MonoHarness menyusun konteks kerja yang ringkas dan segar di setiap giliran, bukan menumpuk transkrip obrolan yang terus membesar."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "3ccd2cf5fa14d543346328a57ea7bcb7fca71e2ececc4d8487cb445ed29a221c"
+content_hash: "7748ae6e70eb936417aa44ff879756104f84a1a61853919d87fa0887acd81cb3"
 ---
 
 Agen tradisional memperlakukan prompt LLM seperti pita rekaman: setiap pesan pengguna, keluaran alat, dan balasan asisten ditempel terus-menerus ke satu transkrip bergulir hingga jendela konteks penuh. Akibatnya biaya dan latensi terus membengkak, model mengalami penurunan fokus (*lost in the middle*), dan fakta lama mendadak hilang saat pemadatan riwayat (*compaction*).
@@ -21,12 +21,12 @@ MonoHarness mengganti transkrip bergulir dengan **Perakitan Konteks Kerja Dinami
 Setiap kali agen bangun, inti MonoHarness menyusun `ContextPlan` baru yang terukur dari slot-slot terstruktur (`crates/core/src/context.rs`):
 
 1. **Jangkar Identitas Slot 0 (`Slot0Anchor`):** Identitas soul dan prinsip utama bertanda tangan pemilik, terkunci di awal agar input chat tidak tepercaya tidak pernah bisa menulis ulang jati diri agen.
-2. **Tata Kelola & Kapabilitas Aktif (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`):** Pemilihan alat secara progresif (*Tool RAG*) hanya menyertakan kapabilitas yang relevan dengan giliran ini serta diizinkan di ruang/peran saat ini.
-3. **Penarikan Memori Hibrida (*Hybrid Recall*):** Sebelum memanggil model penalaran, MonoHarness menarik kandidat memori melalui gabungan:
-   - **Kemiripan vektor (`DEFAULT_VECTOR_TOP_K = 40`)** (jika [Embedder](/id/docs/user/05-models-and-providers/embedders) aktif),
-   - **Pencarian teks penuh FTS5 (`DEFAULT_TEXT_TOP_K = 20`)**, dan
-   - **Aktivasi menyebar terbatas** yang dibobot oleh skor dasar (`0.35`), kecocokan konteks bangun (`0.50` — tempat, orang, dan waktu), serta tingkat kepentingan (`0.15`).
-4. **Ekspektasi Aktif & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
+2. **Tata Kelola, Kapabilitas Aktif & Disiplin Bawaan (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`, `[CAPABILITY_DISCIPLINE]`):** Pemilihan alat secara progresif (*Tool RAG*) hanya menyertakan kapabilitas yang relevan dengan giliran ini serta diizinkan di ruang/peran saat ini. Setiap kali kapabilitas ruang kerja/shell atau web/MCP dibuka, MonoHarness otomatis menyuntikkan `[CAPABILITY_DISCIPLINE]` secara bawaan (tanpa perlu preset peran manual) untuk menegakkan baca-sebelum-sunting, verifikasi pengujian, dan landasan sumber yang ketat.
+3. **Penarikan Memori Hibrida (*Memory v4 Hybrid Recall*):** Sebelum memanggil model penalaran, MonoHarness menarik kandidat memori yang terlihat melalui gabungan:
+   - **Kemiripan vektor (`DEFAULT_VECTOR_TOP_K = 40`)** bertenaga **EmbeddingGemma 2** multibahasa (jika [Embedder](/id/docs/user/05-models-and-providers/embedders) aktif),
+   - **Pencarian teks penuh FTS5 agnostik-bahasa (`DEFAULT_TEXT_TOP_K = 20`)** memakai BM25 IDF korpus tanpa daftar *stopword* tertanam (*zero hardcoded stopwords*), dan
+   - **Skor penarikan hibrida** (`crates/core/src/recall/engine.rs`) yang menggabungkan kebaruan Petrov terbatas (`0.08 * sigmoid(B)`), kemiripan kosinus semantik (`0.50 * cosine`), Reciprocal Rank Fusion ternormalisasi atas peringkat vektor + BM25 (`0.35 * rrf_norm`, `RRF_K = 60`), dan tingkat kepentingan (`0.12 * importance`), ditambah bonus aditif konteks bangun (`+0.15` kecocokan tepat, atau parsial `+0.06` tempat, `+0.04` orang, `+0.02` waktu).
+4. **Ekspektasi Aktif, Memori Kerja & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, `[WORKING_MEMORY]` terstruktur (`WorkingMemoryState`, diperbarui bertahap melalui `working_memory.update` untuk rencana, berkas yang disentuh, hasil verifikasi, dan pertanyaan terbuka), serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
 5. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks ditandai secara ketat berdasarkan asal-usulnya (`System`, `Anchor`, `Trusted`, atau `UntrustedQuoted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
 
 ## Manfaatnya dalam Pemakaian Harian

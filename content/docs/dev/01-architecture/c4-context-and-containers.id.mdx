@@ -2,7 +2,7 @@
 title: "C4 Konteks, Kontainer, dan Komponen"
 description: "Tampilan arsitektur C4 Level 1 (Konteks Sistem), Level 2 (Kontainer), dan Level 3 (Komponen) pada MonoHarness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/tui/src/client.rs
-content_hash: "b4c89bcba62bed4b52c4b9fd0a5610ed7e10d3b367adf1dd5d539e4a2e4f12a9"
+content_hash: "8b3d3548f8438f9478062a0530a484f71c068436a551ad29b3bbe98b08f76641"
 ---
 
 Halaman ini memetakan MonoHarness melintasi C4 Level 1–3 menggunakan crate workspace, batas transport, dan dependensi eksternal yang terverifikasi.
@@ -58,7 +58,7 @@ flowchart TD
 
     subgraph ChildPlugins ["Proses Plugin Terisolasi (Repo Saudara)"]
         Adapters["Adapter Chat (telegram, whatsapp, body Waist-2 kustom)"]
-        Caps["Plugin Kapabilitas (workspace, web-search, mcp-bridge, pdf-reader)"]
+        Caps["Plugin Kapabilitas (workspace, web-search, mcp-bridge)"]
     end
 
     CLI -- "Menjalankan atau menyambung UDS" --> Gateway

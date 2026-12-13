@@ -2,7 +2,7 @@
 title: "Antarmuka Agen AI (llms.txt, MCP, & Artifak)"
 description: "Endpoint ramah-mesin yang disediakan MonoDocs untuk agen pengkodean dan klien LLM: /llms.txt, /llms-full.txt, negosiasi konten .md, server Streamable HTTP /mcp, dan artifak JSON tersanitasi."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - Cargo.toml
   - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
   - openspec/specs/INDEX.md
-content_hash: "2131b563d99c6debad53dc8b0d50fcfcc1768d4ff154b9cb50a3db0060ad1fd1"
+content_hash: "2e3dfa68b4b5d3b70d349ccd7226b361a1ea39069d3962ba26f8e24affc74408"
 ---
 
 MonoDocs dibangun sebagai **permukaan pengetahuan AI-native** di samping dokumentasi web manusia (`docs.amqs.net`). Setiap halaman, graf arsitektur, dan indeks berkas diekspos dalam format mesin yang deterministik dan tersanitasi langsung dari `MonoHarness` melalui pipa ingesti allowlist-pertama (`MonoDocs/scripts/sync-from-repo.mjs`).
@@ -75,9 +75,9 @@ Diimplementasikan di `MonoDocs/proxy.ts` (`isMarkdownPreferred`, `rewritePath`) 
 
 Dibangkitkan secara statis di `MonoDocs/public/` oleh `scripts/sync-from-repo.mjs` dan dibaca melalui `readSanitizedArtifact` (`MonoDocs/lib/artifacts.ts`, allowlist nama berkas ketat):
 
-- **`/manifest.json`:** Mencatat `build_commit` (`bbafa54b086f18bed32d5c724b44c240b9de81cc`), `version`, `eligible_file_count` (`1210`), `crates_count` (`10`), `openspec_domain_count` (`8`), `openspec_spec_count` (`69`), `excluded_patterns`, ringkasan perintah CLI, dan inventaris dokumentasi.
+- **`/manifest.json`:** Mencatat `build_commit` (mis. `ffb2a471604b088b75d6eb035c0a915046c4cec8`), `version`, `eligible_file_count` (`1240`), `crates_count` (`10`), `openspec_domain_count` (`8`), `openspec_spec_count` (`69`), `excluded_patterns`, ringkasan perintah CLI, dan inventaris dokumentasi.
 - **`/architecture.json`:** Representasi JSON terstruktur dari Tumpukan Hourglass (`c4_layers`), `waists` (enam fakta `waist-1` & 12 metode `waist-2`), `invariants`, dan `crate_dag`.
-- **`/file-map.json`:** Indeks tersaring allowlist untuk seluruh `1.210` berkas terlacak MonoHarness yang memenuhi syarat berisi `path`, `group`, `crate_or_domain`, `category`, simbol `pub` Rust terekstrak, dan `doc_url` terpetakan.
+- **`/file-map.json`:** Indeks tersaring allowlist untuk seluruh `1.240` berkas terlacak MonoHarness yang memenuhi syarat berisi `path`, `group`, `crate_or_domain`, `category`, simbol `pub` Rust terekstrak, dan `doc_url` terpetakan.
 
 ### Kebijakan Pengecualian Ingesti
 

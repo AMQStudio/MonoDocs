@@ -2,7 +2,7 @@
 title: "Dataset Lab & Suite Tolok Ukur"
 description: "Seluruh 23 dataset eksternal inti plus tool_rag_scaling in-tree dan 11 suite pengisi-celah opsional, celah unavailable (pis, proact, mpbench), jalur core_behavioral vs embedder_probe, preflight CostGuard, serta progres evaluasi live V3 (R1 -> R2 -> R3)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - docs/eval-logs/hasil-percakapan-live-v3.md
   - docs/eval-logs/hasil-percakapan-live-v3-after.md
   - docs/eval-logs/hasil-percakapan-live-v3-chrono.md
-content_hash: "c97259d4933c43fbddfef72abfe8ae50416f38b060f8d87b03198e5ece2e0ec3"
+content_hash: "303b4804bbcaed3d9da995eae86f353a5d496aca0005748e850b1c3cea7548f1"
 ---
 
 `monoharness-lab` mengevaluasi MonoHarness pada memori jangka panjang, memori prospektif, ketepatan waktu proaktif, obrolan grup multi-pihak, Theory of Mind (ToM), register informal bahasa Indonesia, penskalaan Tool RAG, dan keamanan—tanpa pernah menyentuh `lab/scenarios/sealed/` atau membiarkan dataset `ScenarioSet::External` menyetel prior `CoreConfig`.
@@ -103,10 +103,10 @@ flowchart TD
 | `fantom` `BeliefQ[MC]` | `0.3333` (`1/3`) | `0.3333` (`1/3`) | **`0.6667` (`2/3`)** |
 | `fantom` `BeliefQ[Dist.]` (`fantom_all_star`) | `heuristic_match` (`0/3`) | `heuristic_match` (`0/3`) | **`all-roberta-large-v1` aktif (`1/3 PASS`)** |
 
-Selain itu, `docs/eval-logs/hasil-percakapan-live-v3.md` mencatat kelulusan `smoke-id` (`3/3 PASS`, `delta_ni_violations = 0`) serta `monoharness chat` interaktif + `monoharness replay --mode pinned` (`replayed_events = 60`, `matched_decisions = 5`, `first_divergence = null`).
+Selain itu, `docs/eval-logs/hasil-percakapan-live-v3.md` mencatat kelulusan `smoke-id` (`3/3 PASS`, `delta_ni_violations = 0`) serta `monoharness chat` interaktif + `monoharness replay --mode pinned` (`mono` pada v0.1.0; `replayed_events = 60`, `matched_decisions = 5`, `first_divergence = null`).
 
 ## Bacaan Terkait
 
 - [Arsip Riset & Rumus](/id/docs/dev/08-research-and-benchmarks/research-archive) — Indeks persamaan utama (`RESEARCH.md` §§1–11) dan 51 dokumen `research/`
 - [Tolok Ukur Efektivitas Agen](/id/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — Protokol A/B untuk mengukur agen coding dengan vs tanpa MonoDocs
-- [Registri OpenSpec](/id/docs/dev/07-openspec) — Spesifikasi aktif `lab-datasets` dan `lab-memory-comparison`
+- [Registri OpenSpec](/id/docs/dev/07-openspec) — Spesifikasi aktif `benchmark-datasets` dan `memory-comparison`

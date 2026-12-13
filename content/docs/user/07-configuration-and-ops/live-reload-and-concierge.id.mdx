@@ -2,7 +2,7 @@
 title: "Muat Ulang Langsung & System Concierge"
 description: "Bagaimana MonoHarness menerapkan pembaruan konfigurasi yang menjaga format dengan cadangan .bak, membedakan setelan [Live] vs [Restart required], dan menyediakan konfigurasi aman via builtin-concierge."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "0fb31dbd84ba41cb9621e48a6db1a9a8c54957a5dda76dcf281e8f6df0056378"
+content_hash: "856c8da82cb8287763e1e6285d0a15406901ebc75cb2b674b5cb2042b2eeb961"
 ---
 
 MonoHarness memungkinkan Anda mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik melalui panel `/settings` di TUI, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
@@ -39,6 +39,8 @@ Setiap kunci di `config.schema` memiliki `ApplyMode` (`[Live]` atau `[Restart re
   - Seluruh kunci `[embed]` (`embed.*` dan `embed_api_key`)
   - Parameter tantangan `[identity]` (`identity.link_challenge_ttl_s`, `identity.link_max_attempts`)
 
+Pada deployment multi-soul, `ControlCommand::ReloadValve` juga memuat ulang seluruh pintu Valve `SoulBundle::Extra` yang aktif, `RenderRuntimeConfig`, dan `soul_languages`, sementara `config.apply` menyegarkan rute model default maupun per-soul melalui `rebuild_model`.
+
 ## Memuat Ulang Berkas yang Diedit Manual (`config.reload`)
 
 Jika Anda mengedit `monoharness.toml` atau `secrets.toml` langsung memakai editor teks saat gateway berjalan, RPC admin `config.reload` membaca ulang dan memvalidasi kedua berkas secara gagal-tertutup (mempertahankan konfigurasi aktif sebelumnya bila terjadi galat parsing) serta memuat ulang subsistem live yang berubah tanpa membuat berkas `.bak`.
@@ -52,7 +54,7 @@ MonoHarness menjalankan body Waist-2 dalam proses (`builtin-concierge` pada temp
 | `system.config_inspect` | Baca-saja (default khusus pemilik) | Memeriksa setelan non-rahasia beserta label skema, tipe, mode penerapan, dan status `configured` / `source` rahasia |
 | `system.status_diagnose` | Baca-saja (default khusus pemilik) | Laporan runtime tanpa rahasia: status & panduan kesiapan plugin, mode Valve & 8 toggle, anggaran token harian, ringkasan RBAC, info soul/model |
 | `system.config_set` | `identity_changing` | Menerapkan patch non-rahasia ke `monoharness.toml` (`SECRET_WRITE_FORBIDDEN` untuk rahasia); kunci sensitif ditahan untuk Persetujuan Pemilik wajib |
-| `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`/`register`/`unregister` wajib Persetujuan Pemilik) |
+| `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`, `start`, `register`/`install`, dan `unregister`/`remove` wajib Persetujuan Pemilik, berbeda dari `stop`/`restart`/`disable`) |
 | `system.plugin_config` | `identity_changing` | `inspect` atau `set` berkas `plugins/<id>.toml` (`set` wajib Persetujuan Pemilik; kunci rahasia ditolak) |
 | `system.interaction_request` | `identity_changing` | Menampilkan kartu interaktif (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) di antarmuka pemilik |
 | `system.rbac_manage` | `identity_changing` | Mengelola peran, peran fallback, peran aktor, aturan tempat, dan basis izin (selalu wajib Persetujuan Pemilik) |

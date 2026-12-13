@@ -8,7 +8,7 @@ export const docsSchema = pageSchema.extend({
   version: z.string().default("0.1.0"),
   verified_commit: z
     .string()
-    .default("da6053316992842e0e59d946158def0fc5a1dac6"),
+    .default("ffb2a471604b088b75d6eb035c0a915046c4cec8"),
   last_verified: z.string().default("2026-12-13"),
   status: z
     .enum(["stable", "draft", "deprecated", "experimental", "generated"])

@@ -2,7 +2,7 @@
 title: "Diam, Kesabaran & Debounce Pesan Beruntun"
 description: "Bagaimana MonoHarness memutuskan kapan harus berbicara atau diam di grup chat, menunggu balasan dengan sabar, dan menggabungkan gelembung chat beruntun."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/core/src/gate/decide.rs
   - crates/core/src/expectations/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "e4e8ced8ab63dc592f963351a4bb5494f8c92637df44b8c745f8231eeecf600c"
+content_hash: "774b71ef115020c9c982d64c7cefe1f7745a592c6ee2d5e3332d67116e48df85"
 ---
 
 Jika Anda memasukkan chatbot biasa ke grup yang ramai, bot itu biasanya tuli kecuali selalu dipanggil `@bot`, atau malah menyela setiap baris obrolan dan menguras kuota token Anda.
@@ -31,7 +31,13 @@ Setiap keputusan diam mencatat `DecisionReason` terstruktur di log peristiwa. An
 
 ## 2. Penggabungan Pesan Beruntun (*Burst Debouncing*)
 
-Di Telegram dan WhatsApp, orang jarang mengirim satu paragraf utuh; mereka mengirim empat gelembung pendek dalam lima detik. Alih-alih membangunkan model empat kali, Gateway menggabungkan pesan beruntun dari adapter eksternal:
+Di Telegram dan WhatsApp, orang jarang mengirim satu paragraf utuh; mereka mengirim empat gelembung pendek dalam lima detik:
+> *"hei"*
+> *"bisa cek"*
+> *"log deploy"*
+> *"yang tadi?"*
+
+Alih-alih membangunkan model empat kali, Gateway menggabungkan pesan beruntun dari adapter eksternal:
 - `runtime.burst_debounce_ms` (default: **`2500` ms**, rentang `0..=10000`, `0` untuk mematikan): jeda tenang geser setelah setiap gelembung sebelum agen bangun.
 - `runtime.burst_max_wait_ms` (default: **`8000` ms**, rentang `0..=30000`, harus `>= burst_debounce_ms`): batas tunggu maksimal agar obrolan cepat tetap segera dijawab.
 

@@ -2,7 +2,7 @@
 title: "monoharness-protocol"
 description: "Waist 1 and Waist 2 protocol contracts: six domain facts, opaque IDs, ThoughtAct/ThoughtBatch, JSON-RPC 2.0 envelopes, and OpenRPC 1.4.1 schema generation."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,10 +16,10 @@ source_files:
   - crates/protocol/src/waist2.rs
   - crates/protocol/src/schema.rs
   - crates/protocol/src/bin/gen_openrpc.rs
-content_hash: "1cdd92a8396550ce1dee80d999e2b69e21a90ffa1ab31fabb9a6cfe26c7487fa"
+content_hash: "2a8302fcf39e89d88e7ae3a5cdf5900b9552ec9cd53022b0320e7e57543b9bbf"
 ---
 
-`monoharness-protocol` is the skin of the [Hourglass Stack](/docs/dev/01-architecture/index) (`#![forbid(unsafe_code)]`). It defines every type crossing **Waist 1** (`Core <-> Gateway`) and **Waist 2** (`Gateway <-> Plugins`) with zero IO, networking, or transport runtime dependencies. Its only required runtime dependency is `serde`; the optional `schema` feature enables `schemars` and `serde_json` for Draft 2020-12 JSON Schema and OpenRPC 1.4.1 generation.
+`monoharness-protocol` is the skin of the [Hourglass Stack](/docs/dev/01-architecture) (`#![forbid(unsafe_code)]`). It defines every type crossing **Waist 1** (`Core <-> Gateway`) and **Waist 2** (`Gateway <-> Plugins`) with zero IO, networking, or transport runtime dependencies. Its only required runtime dependency is `serde`; the optional `schema` feature enables `schemars` and `serde_json` for Draft 2020-12 JSON Schema and OpenRPC 1.4.1 generation.
 
 ## Six Domain Facts (`facts.rs`)
 

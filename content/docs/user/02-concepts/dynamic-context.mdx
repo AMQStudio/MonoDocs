@@ -2,14 +2,14 @@
 title: "Dynamic Context"
 description: "How MonoHarness builds a bounded, fresh working context on every turn instead of stuffing an ever-growing rolling chat transcript."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "27ba8e4f29511d620b83a780775de9d06f9ced23f9681de81e55334385fecb85"
+content_hash: "ceb14431ddd1ff2abd091967cc2f4d4089a5b5f1ddc432a1f1ed73c6610a01bf"
 ---
 
 Traditional agents treat the LLM prompt like a tape recorder: they append every user message, tool output, and assistant reply into a single rolling transcript until the context window fills up. That approach gets slower and more expensive every turn, suffers from "lost in the middle" attention decay, and abruptly forgets early facts once compaction drops them.
@@ -21,12 +21,12 @@ MonoHarness replaces the rolling transcript with **Dynamic Working-Context Assem
 On each wake, MonoHarness's core assembles a fresh, bounded `ContextPlan` from distinct structured slots (`crates/core/src/context.rs`):
 
 1. **Slot 0 Identity Anchor (`Slot0Anchor`):** The owner-signed soul identity and hard principles, pinned so untrusted chat input can never rewrite who the agent is.
-2. **Active Governance & Capabilities (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`):** Progressive capability selection ("Tool RAG") includes only the capabilities relevant to the current turn and permitted in the current place/role, avoiding giant tool schemas on every call.
-3. **Hybrid Memory Recall:** Before calling the reasoning model, MonoHarness retrieves candidate memories combining:
-   - **Vector similarity (`DEFAULT_VECTOR_TOP_K = 40`)** (when an [Embedder](/docs/user/05-models-and-providers/embedders) is configured),
-   - **FTS5 full-text search (`DEFAULT_TEXT_TOP_K = 20`)**, and
-   - **Bounded spreading-activation recall** weighted by baseline score (`0.35`), wake context (`0.50` — exact/partial place, people, and time bonuses), and importance (`0.15`).
-4. **Open Expectations & Recent Room Tail:** Active promises, overdue reminders, and the recent activity tail in the current room (`PlaceId`).
+2. **Active Governance, Capabilities & Out-of-the-Box Discipline (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`, `[CAPABILITY_DISCIPLINE]`):** Progressive capability selection ("Tool RAG") includes only the capabilities relevant to the current turn and permitted in the current place/role, avoiding giant tool schemas on every call. Whenever workspace/shell or web/MCP capabilities are disclosed, MonoHarness automatically injects `[CAPABILITY_DISCIPLINE]` out of the box (no manual role presets required) to enforce read-before-edit, test verification, and strict source grounding.
+3. **Hybrid Memory Recall (Memory v4):** Before calling the reasoning model, MonoHarness retrieves visible candidate memories combining:
+   - **Vector similarity (`DEFAULT_VECTOR_TOP_K = 40`)** powered by multilingual **EmbeddingGemma 2** (when an [Embedder](/docs/user/05-models-and-providers/embedders) is configured),
+   - **Language-agnostic FTS5 full-text search (`DEFAULT_TEXT_TOP_K = 20`)** using corpus BM25 IDF with zero hardcoded stopwords, and
+   - **Hybrid recall scoring** (`crates/core/src/recall/engine.rs`) combining bounded Petrov recency (`0.08 * sigmoid(B)`), semantic cosine similarity (`0.50 * cosine`), normalized Reciprocal Rank Fusion over vector + BM25 ranks (`0.35 * rrf_norm`, `RRF_K = 60`), and importance (`0.12 * importance`), plus additive wake-context bonuses (`+0.15` exact match, or partial `+0.06` place, `+0.04` people, `+0.02` time).
+4. **Open Expectations, Working Memory & Recent Room Tail:** Active promises, overdue reminders, structured `[WORKING_MEMORY]` (`WorkingMemoryState`, updated incrementally via `working_memory.update` for plans, touched files, verification results, and open questions), and the recent activity tail in the current room (`PlaceId`).
 5. **Spotlighting Trust Delimiters:** Every segment in the context is tagged strictly by provenance (`System`, `Anchor`, `Trusted`, or `UntrustedQuoted`), so input from external users or fetched web content is always isolated from system instructions.
 
 ## Why This Matters in Daily Use

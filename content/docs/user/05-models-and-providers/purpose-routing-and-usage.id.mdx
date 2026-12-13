@@ -2,7 +2,7 @@
 title: "Routing Tujuan & Penggunaan"
 description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/owner.rs
   - crates/reason/src/model/openai.rs
   - crates/tui/src/usage.rs
-content_hash: "719787708a772f5ce1780be5dcbbffa0158a6e37d8f066453a3a940a3c97f16a"
+content_hash: "3daea7681f19e18d4de439df004b2698a8c31cd3a99e765e72c6b6e5333c34f7"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -23,9 +23,9 @@ MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda
 |---|---|---|
 | `reason` | Penalaran giliran percakapan utama dan pemilihan aksi | `ThoughtBatchStrict` |
 | `classify` | Klasifikasi tindak tutur dan jeda topik | `ClassificationVerdictStrict` |
-| `consolidate` | Konsolidasi memori dan sintesis episodik | `ThoughtBatchStrict` |
+| `consolidate` | Konsolidasi memori dan sintesis episodik | `ThoughtBatchStrict` + kontrak `[ANCHOR]` khusus / `CONSOLIDATE_PROMPT_SCHEMA` |
 
-Secara bawaan, ketiganya memakai penyedia dan model utama di `[model]`.
+Secara bawaan, ketiganya memakai penyedia dan model utama di `[model]`. Berbeda dari `reason`, `ModelPurpose::Consolidate` menyuntikkan kontrak keluaran `[ANCHOR]` khusus dan `CONSOLIDATE_PROMPT_SCHEMA` (tanpa `motivation` dan `confidence_0_20`) sehingga konsolidasi mempertahankan episode percakapan/preferensi sekaligus artefak teknis/coding bersama `WorkingMemoryState`.
 
 ## Routing Model per Tujuan (`[model.purposes.<purpose>]`)
 
@@ -45,7 +45,7 @@ model = "llama-3.1-8b-instant"
 model = "claude-3-5-haiku-20241022" # mewarisi penyedia utama ("anthropic")
 ```
 
-Perubahan pada `[model.purposes.*]` dimuat ulang secara langsung oleh Gateway tanpa perlu memulai ulang daemon.
+Perubahan pada `[model.purposes.*]` dimuat ulang secara langsung oleh Gateway tanpa perlu memulai ulang daemon. Pada deployment multi-soul, masing-masing soul juga dapat menyematkan penimpaan `model` / `provider` per-soul melalui `souls.create` / `souls.update`.
 
 ## Batas Token Output per Tujuan (`[model.output_limits]`)
 
@@ -62,7 +62,7 @@ Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai bat
 
 ## Anggaran Token Harian & Penjaga Valve
 
-Atur `[model].daily_token_budget` (`1..=100_000_000`, bawaan `100_000`) untuk membatasi total token per **hari UTC**. Saat `[valve].budget_guard = true` (bawaan), Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
+Atur `[model].daily_token_budget` (`1..=100_000_000`, bawaan `100_000`) untuk membatasi total token per **hari UTC** (soul tambahan dapat menimpanya dengan `daily_token_budget` per-soul melalui `souls.create` / `souls.update`). Saat `[valve].budget_guard = true` (bawaan), Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
 
 ## Jalur Bidang Penggunaan Kustom (`[model.usage_paths]`)
 

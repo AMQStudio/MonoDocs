@@ -2,7 +2,7 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -18,14 +18,14 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "4eae1fde90cdee765984f0e1b673e950716373eb75d2268b092980062170203f"
+content_hash: "4eed771dbb9f7db04079f3c470c790e0814e013ff947fc4f674191b144c4a1b2"
 ---
 
 MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
 
 ## Workspace Dependency DAG
 
-Dependencies strictly point downward along the [Hourglass Stack](/docs/dev/01-architecture/index): lower crates (`protocol`, `core`) never depend on upper runtime, storage, HTTP, or UI crates, and evaluation/conformance crates (`lab`, `conformance`) stay completely outside the runtime execution graph (`gateway` and `tui`).
+Dependencies strictly point downward along the [Hourglass Stack](/docs/dev/01-architecture): lower crates (`protocol`, `core`) never depend on upper runtime, storage, HTTP, or UI crates, and evaluation/conformance crates (`lab`, `conformance`) stay completely outside the runtime execution graph (`gateway` and `tui`).
 
 ```mermaid
 flowchart TD
@@ -103,7 +103,7 @@ Even `examples/cleanroom-body/src/main.rs` enforces `#![forbid(unsafe_code)]`. I
 
 MonoHarness separates production runtime crates from evaluation and conformance tooling:
 
-- **Runtime core & UI (`protocol`, `core`, `store`, `valve`, `reason`, `gateway`, `tui`, `cli`)**: Powers the `monoharness` binary (`serve`, `tui`, `log`, `replay`, `approvals`, `link`, `inspector`, `plugin`, `pair`, `secret`, `update`, `export-learning`). Notice that `monoharness-lab` is **not** a dependency of `gateway`, `tui`, or `cli`.
+- **Runtime core & UI (`protocol`, `core`, `store`, `valve`, `reason`, `gateway`, `tui`, `cli`)**: Powers the `monoharness` binary (`serve`, `tui`, `log`, `replay`, `approvals`, `link`, `inspector`, `plugin`, `pair`, `secret`, `update`, `service`, `souls`, `delegations`, `user-memory`, `export-learning`). Notice that `monoharness-lab` is **not** a dependency of `gateway`, `tui`, or `cli`.
 - **Evaluation & conformance (`lab`, `conformance`)**:
   - `monoharness-lab` builds its own `monoharness-lab` binary and depends only on `core`, `protocol`, `store`, and `reason`—never on `gateway` or `tui`. It runs virtual-time scenarios, external dataset converters, baseline adapters, and Pareto/Holm-Bonferroni scoring.
   - `monoharness-conformance` builds the `monoharness-conformance` binary plus two black-box TCK fixture binaries (`tck-mock-body`, `tck-core-harness`). `monoharness-cli` depends on `monoharness-conformance` solely to expose `monoharness conformance body|core`.
@@ -122,6 +122,6 @@ Root `Cargo.toml` configures `[profile.dev]` with `debug = "line-tables-only"`, 
 - [monoharness-reason](/docs/dev/04-crates/reason): `ModelProvider` dialects, `catalog.toml`, `ReasoningEffort`, Spotlighting `ContextPlan` rendering, strict schemas, embedders, `InfoGapClassifier`, Tool RAG, and secrets redaction.
 - [monoharness-gateway](/docs/dev/04-crates/gateway): Single-owner Tokio runtime, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, and `OfficialCatalog`.
 - [monoharness-tui](/docs/dev/04-crates/tui): Ratatui + Crossterm + TachyonFX UI, `GatewayClient` parity (`InProcessClient` vs `SocketClient`), governance views, overlays, slash commands, and settings.
-- [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 13 `Commands` subcommands, `--json` mode, daemon `serve`, and operational tooling.
-- [monoharness-lab](/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 24 benchmark specs, `CostGuard`, and Pareto / Holm-Bonferroni statistics.
+- [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 17 `Commands` subcommands (`service`, `souls`, `delegations`, `user-memory`, etc.), `--json` mode, daemon `serve`, and operational tooling.
+- [monoharness-lab](/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 benchmark specs (24 runnable + 11 gap-fill), `CostGuard`, and Pareto / Holm-Bonferroni statistics.
 - [monoharness-conformance](/docs/dev/04-crates/conformance): Black-box NDJSON `stdio` TCK runner, `B-MUST`/`SHOULD`/`MAY` and `C-MUST`/`SHOULD`/`MAY` checks, `CompatibilityReport`, and cleanroom proof.

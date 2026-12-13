@@ -2,7 +2,7 @@
 title: "The Hourglass Stack & System Overview"
 description: "How MonoHarness separates translation, routing, policy mediation, and sans-IO cognition across its four-layer Hourglass Stack plus the Lab."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "00c712d9ed05b6ca9268f996ff15db6b5bf47070ccc305e4240615630c3f4d3d"
+content_hash: "35b3c58735846653340c442fc74ba96a67c4b52e19e1e65abac48ec4730e2373"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -34,7 +34,7 @@ flowchart TD
     Waist2 <--> Gateway
     Gateway <--> Waist1
     Waist1 <--> Core
-    Lab -. "Abation, TCK, Replay" .-> Core
+    Lab -. "Ablation, TCK, Replay" .-> Core
     Lab -. "Body TCK over stdio" .-> Plugins
 ```
 
@@ -49,7 +49,7 @@ Two narrow waists (**Waist-1** and **Waist-2**) constrain coupling so dependenci
 1. **Plugins (Outer Edge):** Everything external to `Core` and `Gateway`. A plugin package can contribute an adapter (a body and its world), tools, hooks, commands, skills, or knob offsets. Out-of-process plugins run as isolated child processes over **Waist-2**, so a plugin crash never takes down the soul.
 2. **Gateway & Valve (Middle Home):** `monoharness-gateway` runs plugins, resolves cross-platform identities (`κ(b, a)`), manages attachments (`BLAKE3` + `XChaCha20Poly1305`), executes pre-queue enrichment (`EmbeddingGemma 2` + Tool RAG), talks to model providers via `monoharness-reason`, and persists events via `monoharness-store`. Inside the Gateway's doors sits **`monoharness-valve`**, enforcing Cedar ABAC policies (`cedar-policy` + `cedar-policy-symcc` `cvc5` proofs), Absolute Lines 1 & 2, taint quarantine, risk tiers (`R0..R3`), and quiet hours.
 3. **Core (Inner Mind):** `monoharness-core` is strictly sans-IO (`#![forbid(unsafe_code)]`, depending only on `monoharness-protocol` and `serde`). It operates purely over opaque IDs, timestamps from an injected clock, seeded PRNG draws, and numeric features. It never reads raw message bytes, platform names, or model provider details.
-4. **Lab & Conformance (Beside the Stack):** `monoharness-lab` runs deterministic virtual-clock ablations and 5-domain benchmarks against held-out scenarios, while `monoharness-conformance` executes black-box TCK suites over real NDJSON `stdio` against external bodies and Core harnesses.
+4. **Lab & Conformance (Beside the Stack):** `monoharness-lab` runs deterministic virtual-clock ablations and multi-domain (8 active + 4 gap-fill) benchmarks against held-out scenarios, while `monoharness-conformance` executes black-box TCK suites over real NDJSON `stdio` against external bodies and Core harnesses.
 
 ## Workspace Crate Map
 

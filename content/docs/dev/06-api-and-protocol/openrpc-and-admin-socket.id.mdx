@@ -2,7 +2,7 @@
 title: "Spesifikasi OpenRPC & Soket Admin Gateway"
 description: "Referensi spesifikasi normatif OpenRPC 1.4.1 / JSON Schema Draft 2020-12 Waist-2 serta Soket Unix Admin Gateway terautentikasi peer (gateway.sock)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,20 +13,25 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "7d842338be6dd2d977831f78452384b358272c715b65e4066b772f2138dd3f72"
+content_hash: "162c92ddf07d207ca5195e0669ab2412f2a82614c38ba5d9088d2a67dd6859a2"
 ---
 
 MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
 1. **Kontrak OpenRPC Waist-2 (`monoharness.body.v1`):** Menghubungkan Gateway ke body/plugin eksternal melalui `stdio` atau UDS.
-2. **Soket Admin Gateway (`gateway.sock`):** Soket domain Unix khusus pemilik yang menghubungkan CLI `monoharness`, TUI terlampir (`SocketClient`), dan klien manajemen lokal ke `GatewayOwner`.
+2. **Soket Admin Gateway (`gateway.sock`):** Soket domain Unix khusus pemilik yang menghubungkan CLI `mono`, TUI terlampir (`SocketClient`), dan klien manajemen lokal ke `GatewayOwner`.
 
 ---
 
 ## OpenRPC & JSON Schema Waist-2
 
 - **Spesifikasi OpenRPC Normatif:** `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` (OpenRPC `1.4.1`).
-- **JSON Schema Draft 2020-12 Terbangkit:** 70+ berkas `.schema.json` di `crates/protocol/jsonschema/` yang dihasilkan melalui `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) dan diverifikasi regenerasi identik per byte di `crates/protocol/tests/it/schema_validation.rs`.
+- **JSON Schema Draft 2020-12 Terbangkit:** 86 berkas `.schema.json` di `crates/protocol/jsonschema/` yang dihasilkan melalui `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) dan diverifikasi regenerasi identik per byte di `crates/protocol/tests/it/schema_validation.rs`.
 - **Permukaan Metode (12 metode):** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+
+### Penambahan Protokol Event & Kapabilitas Core
+
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` tag `43`, `SNAPSHOT_VERSION = 16`):** Varian pembaruan memori kerja *event-sourced* yang diserialisasi di bawah `EventKind::LearningChange` (`crates/core/src/event/codec_percept.rs`) dan disimpan di dalam snapshot `CoreState` (`crates/core/src/state/snapshot/mod.rs`, kompatibel mundur dengan `v15`). Lihat [Log & Store Event-Sourced](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Perakitan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **`core:memory.recall:v1` (`CapabilitySchemaHash`):** Kapabilitas bawaan `memory.recall` yang disematkan di `[STATIC_CORE_CAPABILITIES]` (`crates/core/src/turn/context_emit.rs`) dengan `places: []` agar `static_prefix_digest` tetap identik lintas tempat. Lihat [Recall Vektor & Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
 
@@ -50,13 +55,13 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 | `config.apply` | `{ patch }` | Menyunting `monoharness.toml` dengan cadangan & memuat ulang panas; **khusus soul default** (`-32011` untuk `soul_id` lain; gunakan `souls.update`) |
 | `config.reload` | `{}` | Memuat ulang konfigurasi & Valve dari disk |
 | `turn.submit` | `{ text \| percept, actor?, place?, channel?, soul_id? }` | Mengantrekan `Input::Percept` ke `IngressQueue` (mendukung perutean per-soul) |
-| `turn.cancel` | `{}` | Membatalkan panggilan model aktif yang sedang berjalan (`CANCELLED_BY_OWNER`) |
-| `events.since` | `{ from? }` | Mengembalikan event sejak kursor `from` |
+| `turn.cancel` | `{ soul_id? }` | Membatalkan panggilan model aktif yang sedang berjalan (`CANCELLED_BY_OWNER`; terlingkup ke `soul_id` bila diisi) |
+| `events.since` | `{ from?, soul_id? }` | Mengembalikan event sejak kursor `from` dan anggaran per-soul untuk `soul_id` |
 | `commands.list` | `{}` | Mendaftar perintah slash bawaan & temuan plugin |
 | `commands.run` | `{ text, actor?, place?, soul_id? }` | Menjalankan perintah slash Gateway secara deterministik (nol LLM) |
 | `approvals.resolve` | `ApprovalResolveParams` | Menyelesaikan `PendingApproval` tertahan melalui Valve |
-| `capabilities.list` | `{}` | Mendaftar kapabilitas aktif yang ditemukan |
-| `usage.get` | `{}` | Penghitung token & biaya per tujuan |
+| `capabilities.list` | `{ soul_id? }` | Mendaftar kapabilitas aktif yang ditemukan (tersaring ke body tak terikat/terikat soul & allowlist plugin untuk soul tambahan) |
+| `usage.get` | `{ soul_id? }` | Penghitung token & biaya per tujuan (anggaran & baris pemakaian per-soul bila `soul_id` diisi) |
 
 #### Penyedia, Rahasia, Plugin, Marketplace, & Interaksi
 | Metode | Sorotan Parameter | Perilaku |
@@ -65,20 +70,33 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 | `models.discover` | `{ provider, refresh? }` | Memeriksa model langsung/cache untuk suatu penyedia |
 | `providers.test` | `{ provider, api_key? }` | Menguji keterjangkauan/autentikasi penyedia |
 | `secrets.set` | `{ provider, api_key }` atau `{ env\|key, value? }` | Pembaruan tulis-saja ke `secrets.toml` (`0600`); **tidak pernah menggemakan nilai** |
-| `plugins.list` | `{}` | Mendaftar plugin terkonfigurasi & `PluginState` runtime |
-| `plugins.{start,stop,restart}` | `{ id }` | Kontrol siklus hidup melalui `PluginSupervisor` |
+| `plugins.list` | `{ soul_id? }` | Mendaftar plugin terkonfigurasi & `PluginState` runtime (plugin supervisor per-soul untuk soul tambahan) |
+| `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Kontrol siklus hidup melalui `PluginSupervisor` (atau `soul_supervisor` bila `soul_id` diisi) |
 | `marketplace.{catalog,info}` | `{ id?, locale? }` | Memeriksa `official-catalog.json` tertanam |
+| `marketplace.install` | `{ id \| repo, version?, from_source?, allow_unverified? }` | Mengunduh/memverifikasi (`SHA256SUMS.txt` atau `--from-source`) preset resmi atau plugin repo GitHub dan mendaftarkannya di `monoharness.toml` |
 | `interactions.{list,submit,cancel}` | `{ id, soul_id?, value\|values\|confirmed }` | Alur penyiapan agnostik-permukaan (`SecretInput`, `Form`, `LiveStatus`, `QrOrCode`, `OAuthLink`) |
 
 #### Langganan Streaming & Penyambungan Body (`admin.rs`)
-- **Langganan Streaming:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. (Catatan: saat ini gateway-global; mengirim `soul_id` non-default mengembalikan `-32010 ERR_SOUL_NOT_FOUND`.)
-- **`body.attach`:** Meningkatkan koneksi soket admin menjadi aliran *body* Waist-2 NDJSON langsung (dipakai oleh TUI terlampir `SocketClient` untuk `body-tui`). Menolak jika *body* lain sudah memiliki `body_id` atau `places` yang diminta.
+- **Langganan Streaming:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. Seluruhnya menerima `soul_id` non-default yang terdaftar melalui `check_known_soul` (hanya ID tak dikenal atau *tombstoned* yang mengembalikan `-32010 ERR_SOUL_NOT_FOUND`): `plugins.subscribe` mengalirkan dari `soul_supervisor(sid)` dan `activity.subscribe` membaca `read_events_for_soul` (`logs.subscribe`, `cues.subscribe`, dan `preview.subscribe` memvalidasi `soul_id` dan mengalirkan umpan global gateway).
+- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Meningkatkan koneksi soket admin menjadi aliran *body* Waist-2 NDJSON langsung (dipakai oleh TUI terlampir `SocketClient` untuk `body-tui`), secara opsional terikat ke `soul_id` terdaftar (`check_known_soul` -> `connect_ndjson_body_for_soul`). Menolak jika *body* lain sudah memiliki `body_id` atau `places` yang diminta.
 
-#### Metode Tata Kelola (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS`)
-`approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.
+#### Metode Tata Kelola (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS` — 20 metode)
+`approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.
+
+- **Dukungan `soul_id?` Per-Soul:** `approvals.list`, `people.list`, `people.recent`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, dan `promises.list` menerima `soul_id?` opsional (menggunakan `soul_effective_config`, `read_events_for_soul`, serta kueri persetujuan/janji per-soul; ID tak dikenal atau *tombstoned* mengembalikan `-32010 ERR_SOUL_NOT_FOUND`).
 
 #### Multi-Soul, Delegasi, & Memori Pengguna Bersama (`admin.rs`, `souls.rs`, `owner.rs`)
 - **Soul & Grant:** `souls.list`, `souls.get`, `souls.create`, `souls.update`, `souls.delete`, `souls.grant`, `souls.grant_revoke`, `souls.grant_list`, `souls.approval_bind`.
+- **Skema Patch RFC 7396 Bersarang `souls.update` (`config_patch`):** Divalidasi oleh `allowlist_patch` di `crates/gateway/src/souls.rs` (`null` menghapus kunci; kunci menyerupai rahasia disensor). Mendukung penimpaan skalar tingkat atas (`display_name`, `language`, `timezone`, `model`, `provider`, `seed`) serta bagian bersarang:
+  - `soul`: `{ name?, language?, timezone?, seed? }`
+  - `model`: `{ provider?, model?, provider_options?: { base_url?, dialect? }, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, usage_paths?, prices?, purposes?: { reason?, classify?, consolidate? } }`
+  - `providers`: `{ enabled?: string[], custom?: { <id>: { base_url?, dialect?, keyless? } } }`
+  - `valve`: `{ mode?, max_chain_wakes?, guest_access?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+  - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
+  - `plugins`: `string[]` (daftar ID plugin) atau `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
+  - `user_memory`: `{ read?: string[], write?: bool }`
+  - `places`: `string[]`
+  - `plugin_secrets`: `string[]`
 - **Delegasi:** `delegations.submit`, `delegations.get`, `delegations.list`, `delegations.cancel`.
 - **Memori Pengguna:** `user_memory.record`, `user_memory.list`.
 

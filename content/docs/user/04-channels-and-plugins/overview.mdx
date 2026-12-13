@@ -2,7 +2,7 @@
 title: "Channels & Plugins Overview"
 description: "How MonoHarness connects chat adapters and tool capabilities across the Waist-2 boundary."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,16 +11,16 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "0f2c4c4ab107e2fba8d1975cf0ffb4ce8f1c627993f39235cd584456060aac68"
+content_hash: "9146436e4fb3696ad540b43488645e86da2fe55cc58b968b2f20eb813e67fba0"
 ---
 
-MonoHarness separates **reasoning and memory** from **platform I/O**. Every chat platform, web search tool, sandboxed workspace, and external integration runs as an isolated **Waist-2 (`monoharness.body.v1`)** plugin process managed by the Gateway (`monoharness serve` or the TUI with `--with-plugins`).
+MonoHarness separates **reasoning and memory** from **platform I/O**. Every chat platform, web search tool, sandboxed workspace, and external integration runs as an isolated **Waist-2 (`monoharness.body.v1`)** plugin process managed by the Gateway (`mono serve` or the TUI with `--with-plugins`).
 
 ## Adapters vs. Capabilities
 
 Each `[plugins.<id>]` entry in `monoharness.toml` declares a `kind`:
 
-| Kind | Purpose | Built-in Presets |
+| Kind | Purpose | Official Reference Plugins |
 |---|---|---|
 | `adapter` | External chat channels that emit inbound percepts and render outbound replies | `telegram`, `whatsapp` |
 | `capability` | Tool and integration plugins invoked on demand by the agent | `web-search`, `workspace`, `mcp-bridge` |
@@ -29,11 +29,11 @@ Each `[plugins.<id>]` entry in `monoharness.toml` declares a `kind`:
 Legacy `[[bodies]]` entries in `monoharness.toml` remain supported and are treated as `kind = "adapter"` plugins.
 </Callout>
 
-## Built-in Plugin Presets
+## Official Reference Waist-2 Plugins (`AMQStudio/mono-*`)
 
-MonoHarness ships a built-in registry of published plugin presets for messaging channels and tool capabilities. Their binaries live in sibling repositories (for example `../mono-telegram`, `../mono-whatsapp`, `../mono-web-search`, `../mono-workspace`, `../mono-mcp-bridge`) rather than inside the main `MonoHarness` repository.
+MonoHarness provides five published official reference Waist-2 plugins hosted in standalone `AMQStudio/mono-*` repositories (`AMQStudio/mono-telegram`, `AMQStudio/mono-whatsapp`, `AMQStudio/mono-web-search`, `AMQStudio/mono-workspace`, `AMQStudio/mono-mcp-bridge`) rather than inside the main `MonoHarness` repository. Any community or third-party Waist-2 plugin works with full parity via `mono plugin install --repo <owner/repo>` or TUI `/marketplace`.
 
-### Published Presets
+### Published Official Plugins
 
 | Preset ID | Kind | Binary | Default Args | Secret Hints / Pairing |
 |---|---|---|---|---|
@@ -49,21 +49,26 @@ All messaging adapters follow the same Gateway invariants:
 
 1. **Canonical `PlaceId`s & Dynamic Routing**: Rooms are prefixed by platform (`wa:dm:<jid>`, `wa:group:<jid>`, `tg:dm:<chat_id>`, `tg:group:<chat_id>`) so DMs and groups never share memory or visibility. Gateway binds `place -> body_id` dynamically on first percept and supports cross-adapter outbound DM routing (an agent waking on one adapter can initiate an outbound DM on another dynamic-place adapter such as `wa:dm:<jid>` even on a fresh database).
 2. **Strict `audience` & `VisibleScope`**: Every inbound message declares a non-empty `audience` (`[sender_account_id, "soul"]` for DMs; active members plus `"soul"` for groups). Empty or missing audiences are rejected with `-32006 ERR_UNDECLARED_AUDIENCE`.
-3. **Cross-platform identity**: Heuristic merging is permanently disabled. Bind your Telegram, WhatsApp, and terminal accounts to `actor_id = "owner"` via `[[person]]` in `monoharness.toml` or link accounts bilaterally with `monoharness link`. See [People & Links](/docs/user/06-security-and-governance/people-and-links).
+3. **Cross-platform identity**: Heuristic merging is permanently disabled. Bind your Telegram, WhatsApp, and terminal accounts to `actor_id = "owner"` via `[[person]]` in `monoharness.toml` or link accounts bilaterally with `mono link`. See [People & Links](/docs/user/06-security-and-governance/people-and-links).
 4. **Honest latency cues & media limits**: Artificial delay is `0 ms`. Long waits surface `working_cue` (`1_000 ms` default) as native typing indicators. Inline attachments are capped at `256 KiB` (`262_144` bytes); larger files stage out-of-band via `blob/put` and `blob/get` with SHA-256 verification.
 5. **Self-managed config & secret isolation**: Gateway injects `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `MONOHARNESS_RBAC_ENABLED` (`1` or `0`) into each spawned plugin. Secrets stay in `secrets.toml` `[env]` or environment variables—never in `monoharness.toml`.
 
 ## Quick Install & Verification
 
+You can browse and install plugins interactively in the TUI via `/marketplace`, or from the CLI:
+
 ```sh
 # Inspect configured plugins and discovered binaries
-monoharness plugin list
+mono plugin list
 
-# Install production presets into monoharness.toml
-monoharness plugin install telegram whatsapp web-search workspace
+# Install official reference Waist-2 plugins (AMQStudio/mono-*) into monoharness.toml
+mono plugin install telegram whatsapp web-search workspace
+
+# Install any third-party Waist-2 plugin from GitHub with full parity
+mono plugin install --repo <owner/repo>
 
 # Launch Gateway daemon with all enabled plugins
-monoharness serve
+mono serve
 ```
 
 ## Related Guides

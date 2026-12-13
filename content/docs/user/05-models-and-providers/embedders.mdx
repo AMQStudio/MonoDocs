@@ -2,7 +2,7 @@
 title: "Embedders"
 description: "Configure pre-queue vector embeddings, local EmbeddingGemma 2 sidecars, OpenAI-compatible endpoints, and partition isolation."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,10 +13,10 @@ source_files:
   - crates/reason/src/embed/embeddinggemma2.rs
   - crates/reason/src/embed/openai.rs
   - crates/reason/src/embed/hash.rs
-content_hash: "e7fa8e2946a90001c3437f0fa506e4ac09dba1788c36a62fd29c28fc3c9059e3"
+content_hash: "7da7986bf48d488674df6dba55a47f0deaaa474d9b14ae58bee51b58a9c69cc6"
 ---
 
-MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval and hybrid BM25 + `256d` **Tool RAG** capability indexing.
+MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval (combining multilingual EmbeddingGemma 2 embeddings with an `8K` / `8192`-token context window in hybrid BM25 + vector recall) and hybrid BM25 + `256d` **Tool RAG** capability indexing.
 
 ## Supported `[embed]` Backends
 
@@ -26,7 +26,7 @@ MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.tom
 | `hash` | In-process BLAKE3 | `text`, `image`, `audio_voice` | Deterministic offline fallback (`hash-blake3-v1`, `256d` default); requires no weights or server |
 | `embeddinggemma2_http` | Local/external HTTP sidecar | `text`, `image`, `audio_voice` | Requires `endpoint_url` (or `MONOHARNESS_EMBED_ENDPOINT`); validates `model_path` when supplied |
 | `embeddinggemma2_stdio` | Local stdio JSON-lines sidecar | `text`, `image`, `audio_voice` | Requires `program` (plus `args`) and existing local `model_path` |
-| `embeddinggemma2_remote` | Remote OpenAI-compatible API | `text`, `image`, `audio_voice` | Requires `endpoint_url`, optional `remote_model` and `embed_api_key` |
+| `embeddinggemma2_remote` | Remote OpenAI-compatible API | `text` *(runtime)* | `OpenAiEmbedder` rejects non-text inputs at runtime; requires `endpoint_url`, optional `remote_model` and `embed_api_key` |
 | `openai_compatible` | Remote `/v1/embeddings` HTTP | `text` | Standard OpenAI-compatible embeddings endpoint |
 
 <Callout type="info">

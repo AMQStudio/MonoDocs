@@ -2,14 +2,14 @@
 title: "Hard Forgetting & Memory Reset (/reset)"
 description: "How MonoHarness performs atomic, cryptographically verified memory erasure across SQLite, FTS5, sealed shards, vector indices, attachments, and snapshots."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/store/src/forget.rs
   - crates/tui/src/reset_modal.rs
   - crates/gateway/src/governance/mod.rs
-content_hash: "657bfce30fd6646a845fe4a818e71c1f4de16be1c511cc4a76295e3cdaa9a60e"
+content_hash: "3e4ed107f6b47d4f80603e2ad930eaccd9f60c895094e24835e3f082399e3834"
 ---
 
 Deleting data in an event-sourced AI runtime is notoriously hard: a naive SQL `DELETE` leaves deleted text behind in SQLite B-tree freelists, WAL files, FTS5 full-text indices, HNSW/vector caches, sealed archive shards, attachments, and state snapshots.
@@ -27,7 +27,7 @@ When you trigger a memory reset for one or more actors (or the entire store), `e
 4. **Rebuilds `VectorIndex` partitions**: Removes erased vectors and rebuilds affected vector partitions exclusively from surviving rows in `hot.db`.
 5. **Purges SQLite freelist & WAL residue**: Runs `PRAGMA secure_delete = ON; VACUUM; PRAGMA secure_delete = ON; PRAGMA wal_checkpoint(TRUNCATE);` so freed SQLite pages and WAL frames are overwritten and truncated.
 6. **Cascades attachment custody erasure**: Removes encrypted attachment payloads associated with erased events and actors (`cascade_hard_forget`).
-7. **Rebuilds a clean snapshot**: Replays surviving shards and hot events from scratch to emit a clean post-erasure `SnapshotCheckpoint` anchored to the new `epoch`, deletes older snapshots, and optionally appends a payload-free `HardForget` tombstone event carrying only target IDs and the new epoch.
+7. **Rebuilds a clean snapshot & scrubs projected state**: Replays surviving shards and hot events from scratch to emit a clean post-erasure `SnapshotCheckpoint` anchored to the new `epoch`, deletes older snapshots, and optionally appends a payload-free `HardForget` tombstone event carrying only target IDs and the new epoch. During state projection (`CoreState::apply_hard_forget_event`), matching `target_actor_ids` or `target_event_ids` also scrub `WorkingMemoryState` (`[WORKING_MEMORY]`) alongside active chains, promises, waits, beliefs, episodes, skills, and procedures.
 8. **Runs a raw disk byte scan (`raw_byte_scan_dir`)**: Scans `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, and `snapshots/` for any distinct erased payload bytes (`>= 4` bytes that do not appear in surviving records). If any residue is found, the operation reports an error instead of claiming success.
 
 In multi-soul deployments, Gateway fans `ControlCommand::HardForget` out across the default core store, every live extra soul store, every cold on-disk `souls/{soul_id}/` store, and the shared `UserMemoryStore` (`{data_dir}/user_memory/`)—you can also invoke this directly via `mono user-memory forget <person_id>`.

@@ -2,7 +2,7 @@
 title: "Ringkasan Crate Workspace"
 description: "DAG dependensi workspace, pengaturan Rust edisi 2024, kebijakan lint unsafe_code, serta pemisahan crate runtime dan evaluasi di MonoHarness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -18,14 +18,14 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "ab6344fce47180df1d6af915dd717cd853a2d26d6ee02c5488e3217badbacfe1"
+content_hash: "a4f7ec0c0c993e9424d33d6dbc1272ecacf7fcd66224236ec104acde0cfaed01"
 ---
 
 MonoHarness disusun sebagai satu Cargo workspace beranggotakan 10 crate menggunakan **Rust Edition 2024** (`resolver = "3"`, lisensi Apache-2.0, versi paket `0.1.0`) yang didefinisikan pada `Cargo.toml`. Dua subproyek terpisah—`fuzz` dan `examples/cleanroom-body`—dikeluarkan secara eksplisit lewat `[workspace].exclude` agar target fuzz dan contoh cleanroom SDK memiliki lockfile sendiri tanpa menimbulkan graf dependensi `monoharness-protocol` ganda.
 
 ## DAG Dependensi Workspace
 
-Dependensi selalu mengarah ke bawah mengikuti [Tumpukan Jam Pasir](/id/docs/dev/01-architecture/index): crate lapisan bawah (`protocol`, `core`) tidak pernah bergantung pada crate runtime, penyimpanan, HTTP, atau UI di atasnya, dan crate evaluasi/konformansi (`lab`, `conformance`) berada sepenuhnya di luar graf eksekusi runtime (`gateway` dan `tui`).
+Dependensi selalu mengarah ke bawah mengikuti [Tumpukan Jam Pasir](/id/docs/dev/01-architecture): crate lapisan bawah (`protocol`, `core`) tidak pernah bergantung pada crate runtime, penyimpanan, HTTP, atau UI di atasnya, dan crate evaluasi/konformansi (`lab`, `conformance`) berada sepenuhnya di luar graf eksekusi runtime (`gateway` dan `tui`).
 
 ```mermaid
 flowchart TD
@@ -103,7 +103,7 @@ Bahkan `examples/cleanroom-body/src/main.rs` memberlakukan `#![forbid(unsafe_cod
 
 MonoHarness memisahkan crate runtime produksi dari perkakas evaluasi dan konformansi:
 
-- **Inti runtime & UI (`protocol`, `core`, `store`, `valve`, `reason`, `gateway`, `tui`, `cli`)**: Menggerakkan biner `monoharness` (`serve`, `tui`, `log`, `replay`, `approvals`, `link`, `inspector`, `plugin`, `pair`, `secret`, `update`, `export-learning`). Perhatikan bahwa `monoharness-lab` **bukan** dependensi dari `gateway`, `tui`, maupun `cli`.
+- **Inti runtime & UI (`protocol`, `core`, `store`, `valve`, `reason`, `gateway`, `tui`, `cli`)**: Menggerakkan biner `monoharness` (`serve`, `tui`, `log`, `replay`, `approvals`, `link`, `inspector`, `plugin`, `pair`, `secret`, `update`, `service`, `souls`, `delegations`, `user-memory`, `export-learning`). Perhatikan bahwa `monoharness-lab` **bukan** dependensi dari `gateway`, `tui`, maupun `cli`.
 - **Evaluasi & konformansi (`lab`, `conformance`)**:
   - `monoharness-lab` membangun biner `monoharness-lab` sendiri dan hanya bergantung pada `core`, `protocol`, `store`, serta `reason`—tidak pernah pada `gateway` atau `tui`. Crate ini menjalankan skenario waktu virtual, konverter dataset eksternal, adapter baseline, dan perhitungan Pareto/Holm-Bonferroni.
   - `monoharness-conformance` membangun biner `monoharness-conformance` beserta dua biner fixture TCK kotak hitam (`tck-mock-body`, `tck-core-harness`). `monoharness-cli` bergantung pada `monoharness-conformance` semata-mata untuk menyediakan `monoharness conformance body|core`.
@@ -122,6 +122,6 @@ Berkas root `Cargo.toml` mengonfigurasi `[profile.dev]` dengan `debug = "line-ta
 - [monoharness-reason](/id/docs/dev/04-crates/reason): Dialek `ModelProvider`, `catalog.toml`, `ReasoningEffort`, perender `ContextPlan` Spotlighting, skema ketat, embedder, `InfoGapClassifier`, Tool RAG, dan redaksi rahasia.
 - [monoharness-gateway](/id/docs/dev/04-crates/gateway): Runtime Tokio pemilik tunggal, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, dan `OfficialCatalog`.
 - [monoharness-tui](/id/docs/dev/04-crates/tui): Antarmuka Ratatui + Crossterm + TachyonFX, paritas `GatewayClient` (`InProcessClient` vs `SocketClient`), panel tata kelola, overlay, perintah slash, dan pengaturan.
-- [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 13 varian `Commands`, mode `--json`, daemon `serve`, dan perkakas operasional.
-- [monoharness-lab](/id/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 24 spesifikasi benchmark, `CostGuard`, serta statistik Pareto dan Holm-Bonferroni.
+- [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 17 varian `Commands` (`service`, `souls`, `delegations`, `user-memory`, dll.), mode `--json`, daemon `serve`, dan perkakas operasional.
+- [monoharness-lab](/id/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 spesifikasi benchmark (24 dapat dijalankan + 11 gap-fill), `CostGuard`, serta statistik Pareto dan Holm-Bonferroni.
 - [monoharness-conformance](/id/docs/dev/04-crates/conformance): Runner TCK kotak hitam NDJSON `stdio`, pemeriksaan `B-MUST`/`SHOULD`/`MAY` dan `C-MUST`/`SHOULD`/`MAY`, `CompatibilityReport`, dan bukti cleanroom.

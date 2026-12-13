@@ -2,7 +2,7 @@
 title: "monoharness-protocol"
 description: "Kontrak protokol Waist 1 dan Waist 2: enam fakta domain, ID opak, ThoughtAct/ThoughtBatch, amplop JSON-RPC 2.0, serta generator skema OpenRPC 1.4.1."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,10 +16,10 @@ source_files:
   - crates/protocol/src/waist2.rs
   - crates/protocol/src/schema.rs
   - crates/protocol/src/bin/gen_openrpc.rs
-content_hash: "12d8088edefb4ca6d6b4039b07335570e446ba4fba6316509c8482dd81e12072"
+content_hash: "6ffaeded7bc9985fc0871e2e80d7a922ff4544acc56a0bea49e8ec6003c9df2c"
 ---
 
-`monoharness-protocol` adalah lapisan kulit dari [Tumpukan Jam Pasir](/id/docs/dev/01-architecture/index) (`#![forbid(unsafe_code)]`). Crate ini mendefinisikan seluruh tipe yang melintasi **Waist 1** (`Core <-> Gateway`) dan **Waist 2** (`Gateway <-> Plugin`) tanpa ketergantungan IO, jaringan, maupun runtime transport. Satu-satunya dependensi runtime wajibnya adalah `serde`; fitur opsional `schema` mengaktifkan `schemars` dan `serde_json` untuk menghasilkan JSON Schema Draft 2020-12 dan dokumen OpenRPC 1.4.1.
+`monoharness-protocol` adalah lapisan kulit dari [Tumpukan Jam Pasir](/id/docs/dev/01-architecture) (`#![forbid(unsafe_code)]`). Crate ini mendefinisikan seluruh tipe yang melintasi **Waist 1** (`Core <-> Gateway`) dan **Waist 2** (`Gateway <-> Plugin`) tanpa ketergantungan IO, jaringan, maupun runtime transport. Satu-satunya dependensi runtime wajibnya adalah `serde`; fitur opsional `schema` mengaktifkan `schemars` dan `serde_json` untuk menghasilkan JSON Schema Draft 2020-12 dan dokumen OpenRPC 1.4.1.
 
 ## Enam Fakta Domain (`facts.rs`)
 

@@ -2,7 +2,7 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -20,10 +20,11 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "e1869b024b8e539663d2de3b0aac9275af3604d2766ae04442c7f283895e6e8d"
+  - scripts/install.ps1
+content_hash: "65f0edf4eaf90a5c63859fb11f27cf77d7cd48c88b844bf0e29a9d913a717bca"
 ---
 
-Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya. Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
+Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
 
 ## Flag Global & Perilaku Bawaan
 
@@ -350,7 +351,7 @@ mono delegations <list | get | submit | cancel> ...
 |---|---|---|
 | `list` | `[--soul-id <ID>] [--limit <U64>]` | Menampilkan daftar tugas delegasi (opsional difilter `soul_id`, batas bawaan `50`) |
 | `get` | `<TASK_ID>` | Menampilkan detail tugas delegasi berdasarkan `task_id` |
-| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <PLACE>]` | Mengirim tugas delegasi lintas-soul (`--sender` default `"soul"`) |
+| `submit` | `--target <SOUL_ID> --text <TEXT> [--sender <SOUL_ID>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>] [--reply-to <TASK_ID>]` | Mengirim tugas delegasi lintas-soul (`--sender` default `"soul"`; `--reply-to <TASK_ID>` menautkan balasan ke ID tugas delegasi yang sudah ada) |
 | `cancel` | `<TASK_ID>` | Membatalkan tugas delegasi yang antre atau sedang berjalan berdasarkan `task_id` |
 
 ---
@@ -367,4 +368,4 @@ mono user-memory <list | record | forget> ...
 |---|---|---|
 | `list` | `[--person-id <ID>] [--category <CAT>]...` | Menampilkan daftar fakta memori pengguna bersama (opsional difilter `person_id` dan kategori) |
 | `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Mencatat satu fakta pengguna bersama beserta provenans (`--category` default `"fact"`, `--origin-soul-id` default `"soul"`) |
-| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Menghapus keras seluruh event dan fakta pengguna bersama untuk `person_id` di store default, seluruh store extra soul aktif/dingin, dan `UserMemoryStore` (`--reason` default `"cli:user_memory_forget"`) |
+| `forget` | `<PERSON_ID> [--reason <TEXT>]` | Menghapus keras seluruh event dan fakta pengguna bersama untuk `person_id` di store inti default, seluruh store `souls/*/` aktif/dingin, dan `UserMemoryStore` (`--reason` default `"cli:user_memory_forget"`). Saat gateway aktif berjalan, `<PERSON_ID>` harus cocok dengan entri `[[person]]` terkonfigurasi; dalam mode offline, perintah ini menghapus `person_id` mana pun secara langsung di store inti default, `souls/*/`, dan `UserMemoryStore` |

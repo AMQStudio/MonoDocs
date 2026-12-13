@@ -2,7 +2,7 @@
 title: "Contributing, Testing & Docs-as-Code Sync"
 description: "Rust 2024 Edition setup, justfile recipes, cargo-fuzz targets, cargo-deny and gitleaks checks, OpenSpec-first workflow, ARCHITECTURE.md owner-only rules, PR policy, and MonoDocs Docs-as-Code sync."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "773f7cd82af3c2b9c29df5120c071667b7d4f489f992714b61300a6080fe6851"
+content_hash: "6557384d659e37e9148f8a2335e09671c6f27e34e56a1de37489c36b2cb778b0"
 ---
 
 MonoHarness is an opinionated, deterministic, local-first autonomous agent harness. External contributions focus on **reproducible bug fixes** rather than unsolicited feature PRs, and every behavior change passes through `openspec/changes/` first (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -104,4 +104,4 @@ flowchart LR
 ## Related Reading
 
 - [Architecture Overview](/docs/dev/01-architecture) — The Hourglass Stack and owner-only invariants
-- [OpenSpec Registry](/docs/dev/07-openspec) — 54 canonical specs, Phase B roadmap, and validation commands
+- [OpenSpec Registry](/docs/dev/07-openspec) — 69 canonical specs across 8 domains and validation commands

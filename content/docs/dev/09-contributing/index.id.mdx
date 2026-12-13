@@ -2,7 +2,7 @@
 title: "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code"
 description: "Penyiapan Rust Edisi 2024, resep justfile, target cargo-fuzz, pemeriksaan cargo-deny dan gitleaks, alur OpenSpec-first, aturan khusus pemilik ARCHITECTURE.md, kebijakan PR, serta sinkronisasi Docs-as-Code MonoDocs."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "4a91ee2a0bb20301c62f56373e02abb6c901effac8dc1c0fe00d74030a911f55"
+content_hash: "7c7ec75fb0bd144c8dfc5dd3d9861972e6db2719e7c3a07f9e595454b5a64504"
 ---
 
 MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -104,4 +104,4 @@ flowchart LR
 ## Bacaan Terkait
 
 - [Ringkasan Arsitektur](/id/docs/dev/01-architecture) — Tumpukan Hourglass dan invarian khusus pemilik
-- [Registri OpenSpec](/id/docs/dev/07-openspec) — 54 spesifikasi kanonik, peta jalan Phase B, dan perintah validasi
+- [Registri OpenSpec](/id/docs/dev/07-openspec) — 69 spesifikasi kanonik di 8 domain dan perintah validasi

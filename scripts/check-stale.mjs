@@ -112,9 +112,10 @@ function walk(dir) {
       }
     }
 
+    const normalizedBody = body.trim() ? `${body.trim()}\n` : "";
     const actualHash = crypto
       .createHash("sha256")
-      .update(body.trimStart())
+      .update(normalizedBody)
       .digest("hex");
     if (!data.content_hash || data.content_hash === "pending") {
       if (fixHashes) {
@@ -127,6 +128,22 @@ function walk(dir) {
         errors.push(`${rel}: content_hash is '${data.content_hash || "missing"}'`);
       } else {
         warnings.push(`${rel}: content_hash is '${data.content_hash || "missing"}'`);
+      }
+    } else if (data.content_hash !== actualHash) {
+      if (fixHashes) {
+        const updated = raw.replace(
+          /^content_hash:\s*.*$/m,
+          `content_hash: "${actualHash}"`,
+        );
+        fs.writeFileSync(full, updated);
+      } else if (strictHash) {
+        errors.push(
+          `${rel}: content_hash mismatch (stored ${data.content_hash.slice(0, 12)} != actual ${actualHash.slice(0, 12)})`,
+        );
+      } else {
+        warnings.push(
+          `${rel}: content_hash mismatch (stored ${data.content_hash.slice(0, 12)} != actual ${actualHash.slice(0, 12)}; run --fix-hashes)`,
+        );
       }
     }
   }

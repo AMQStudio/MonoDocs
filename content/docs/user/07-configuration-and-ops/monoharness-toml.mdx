@@ -2,7 +2,7 @@
 title: "monoharness.toml Reference"
 description: "Complete reference for path resolution, sections, defaults, valid ranges, and reload behavior in monoharness.toml."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/migrate.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "50ec76693428887a9313fc5ec0fd8a6c18ccb4503e82cf2fd15da64ee124e687"
+content_hash: "4d4b794ccb4878237f41b786f347edb713faa68af171cefbdca97736639780de"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -72,7 +72,7 @@ All `[model]` and `[providers]` settings hot-reload `[Live]`.
 
 | Key | Type / Range | Default | Description |
 |---|---|---|---|
-| `model.provider` | string | `"openai_compatible"` | Catalog provider ID, custom provider name, or `"scripted"` |
+| `model.provider` | string | `"openai_compatible"` *(legacy default)* | Catalog provider ID, custom provider name, `"scripted"`, or the legacy `"openai_compatible"` default (still accepted by the parser) |
 | `model.model` | string | `"gpt-4o-mini"` | Primary model identifier for reasoning turns |
 | `model.daily_token_budget` | `1..=100000000` | `100000` | UTC-day token budget cap enforced by Valve |
 | `model.provider_options.base_url` | string | unset | Base URL override for the active provider |
@@ -92,7 +92,7 @@ All `[model]` and `[providers]` settings hot-reload `[Live]`.
 | `providers.custom.<name>.dialect` | enum | `"openai_chat"` | `"openai_chat"`, `"messages_api"`, or `"generate_content_api"` |
 | `providers.custom.<name>.keyless` | bool | `false` | Whether the custom provider requires no API key |
 
-> **Legacy migration:** If your config uses the removed `openai_compatible` provider with legacy `model_endpoint` / `model_api_key` secrets, MonoHarness automatically migrates it once on startup into a matching catalog entry or `[providers.custom.<name>]` and writes `.bak` backups first.
+> **Legacy migration:** `"openai_compatible"` remains the legacy parser default and is still accepted by the parser. If your config pairs the legacy `openai_compatible` provider with legacy `model_endpoint` / `model_api_key` secrets, MonoHarness automatically migrates it once on startup into a matching catalog entry or `[providers.custom.<name>]` and writes `.bak` backups first.
 
 ## `[valve]`, `[roles]`, `[places]`, `[permission_bases]`
 

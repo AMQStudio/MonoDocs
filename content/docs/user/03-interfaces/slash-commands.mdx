@@ -2,14 +2,14 @@
 title: "Slash Commands"
 description: "Complete reference of every interactive slash command available in the MonoHarness Terminal UI, including Lab simulation and Gateway plugin commands."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/tui/src/state.rs
   - crates/tui/src/conv.rs
   - crates/gateway/src/commands.rs
-content_hash: "c306ba6bcd1d971bfdb3bbf84b7f22620018f8f30394b4b1e10b785344e1cbfb"
+content_hash: "e883c7b5af557a3753b67381d418c2f528b9530c791a3fe89767131b230b9078"
 ---
 
 Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` completes, `PgUp`/`PgDn` pages, `Enter` executes). Commands not handled locally by the TUI are forwarded to the Gateway command registry (including built-in Gateway commands and plugin-declared commands).
@@ -79,4 +79,4 @@ Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` com
 
 ## Gateway & Plugin Commands
 
-When connected to a Gateway (including in Telegram/WhatsApp via `mono serve`), the Gateway Command Registry also exposes built-in zero-LLM commands (`/help`, `/whoami`, `/roles`, `/approve`, `/deny`) plus any custom commands declared by running plugins.
+When connected to a Gateway (including in Telegram/WhatsApp via `mono serve`), the Gateway Command Registry exposes 11 built-in zero-LLM commands (`/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`) plus any custom commands declared by running plugins. Pending `Held` approvals resolve via inline `approval.prompt` actions (such as Telegram/WhatsApp inline buttons or reactions), the TUI `/approvals` panel, or `mono approvals`.

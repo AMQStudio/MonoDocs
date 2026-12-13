@@ -2,7 +2,7 @@
 title: "Messaging Bodies & Integrasi Lintas Platform"
 description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/waist2.rs
-content_hash: "6fffada84854efca83c21078e9707834f3eb5497a82f2b6740a05d65ddf6735e"
+content_hash: "60b598e3455252d2df91a6e714e0a2a958e03f9c574fcdeef190cc15fd228f2a"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas pihak pertama berada di repositori saudara (`../mono-telegram`, `../mono-whatsapp`, dll.), bukan di dalam repositori `MonoHarness`, sedangkan metadata preset bawaan serta injeksi environment berada di `crates/gateway/src/plugin_presets.rs` dan `crates/gateway/src/plugins.rs`.
@@ -44,10 +44,10 @@ flowchart LR
 ```
 
 1. **`[[person]]` statis (`C_person`) di `monoharness.toml`:** Prioritas tertinggi. Mengikat akun WhatsApp, Telegram, dan CLI Anda ke `actor_id = "owner"` (`owner = true`) agar Garis Mutlak 1 (`SelfModify`) dan `PendingApproval` mengenali Anda secara konsisten di semua kanal.
-2. **Tautan bilateral append-only aktif (`E_link`):** Dikelola saat runtime melalui `monoharness link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) dengan komitmen dual-nonce (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
+2. **Tautan bilateral append-only aktif (`E_link`):** Dikelola saat runtime melalui `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) dengan komitmen dual-nonce (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Pengirim belum terpetakan vs `kappa(b, a)` deterministik:**
    - Pada `percept/emit` langsung, pengirim tak terpetakan masuk sebagai tamu (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) yang dicatat di `guest_aliases.jsonl` di luar `hot.db` agar pemilik dapat meninjau dan mempromosikan tamu lewat `/people` atau `/link`.
-   - Resolusi mandiri (`derive_per_actor_id` / `monoharness link resolve`) menurunkan fallback kanonik bebas-tabrakan:
+   - Resolusi mandiri (`derive_per_actor_id` / `mono link resolve`) menurunkan fallback kanonik bebas-tabrakan:
 
 ```text
 kappa(b, a) = u32_le(|b|) || b || u32_le(|a|) || a
@@ -103,6 +103,8 @@ Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_
 - `MONOHARNESS_RBAC_ENABLED`: `"1"` atau `"0"`
 
 Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`.
+
+> **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install <id>` (misalnya `mono plugin install telegram` atau `mono plugin install whatsapp`) selain jalur build manual repositori saudara (`command = "/path/to/..."`).
 
 ```toml
 version = 1

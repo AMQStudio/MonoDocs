@@ -2,7 +2,7 @@
 title: "Marketplace & Siklus Hidup"
 description: "Periksa katalog plugin resmi, kelola pemasangan plugin, supervisi proses, sandbox Landlock, dan perintah slash RBAC."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,35 +13,35 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "d37da289206fc6ded7d011cd0914472b8ac3dea7976d1252ff485233bdf32299"
+content_hash: "eee73337a3a206bd1d5c471d2aced26dbb28ba19fd97ef3f917d8ced42a6b8a5"
 ---
 
 MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
 
-## Katalog Plugin Resmi (`monoharness plugin catalog`)
+## Katalog Plugin Resmi (`mono plugin catalog`)
 
-Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Katalog ini menampilkan metadata baca-saja (`artifact.kind`, `verification_status`, `release_repo`, dan `approved_for_online_install`), sementara `mono plugin install` menangani pengunduhan, verifikasi, kompilasi, dan penulisan `[plugins.<id>]` ke `monoharness.toml`.
+Gateway menyertakan katalog lokal berversi (`official-catalog.json`, `schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`), yang saat ini memuat `telegram` dan `whatsapp` dengan metadata artifak `local_build` / `unverified`. Sebaliknya, `mono plugin install <id>` dan TUI `/marketplace` mencakup seluruh **5 plugin Waist-2 referensi resmi terpublikasi** (`AMQStudio/mono-*`: `telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) untuk instalasi rilis daring terverifikasi SHA-256 atau pembangunan dari source, di samping instalasi GitHub pihak ketiga `--repo <owner/repo>`.
 
 ```sh
-# Lihat seluruh entri katalog resmi (lokal bawaan: id)
-monoharness plugin catalog
+# Lihat seluruh entri katalog resmi tertanam (lokal bawaan: id)
+mono plugin catalog
 
 # Lihat detail satu entri dalam bahasa Inggris
-monoharness plugin catalog telegram --locale en
+mono plugin catalog telegram --locale en
 
 # Keluaran JSON terstruktur
-monoharness plugin catalog --json
+mono plugin catalog --json
 ```
 
-Setiap entri menampilkan teks ramah pengguna (`summary`, `description`, `setup_guidance`, `permissions`, label kapabilitas) bersama metadata teknis (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
+Setiap entri katalog menampilkan teks ramah pengguna (`summary`, `description`, `setup_guidance`, `permissions`, label kapabilitas) bersama metadata teknis (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
 
 ## Memasang & Mengelola Plugin
 
-Gunakan `monoharness plugin` untuk memasang plugin resmi terpublikasi, plugin GitHub pihak ketiga, atau biner lokal kustom ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan `.bak`):
+Gunakan `mono plugin` untuk memasang plugin Waist-2 referensi resmi (`AMQStudio/mono-*`), plugin GitHub pihak ketiga (`--repo <owner/repo>`), atau biner lokal kustom ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan `.bak`):
 
-### Instalasi Daring Resmi & Lokal
+### Plugin Waist-2 Referensi Resmi (`AMQStudio/mono-*`)
 
-Untuk **5 plugin resmi terpublikasi** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` mengunduh arsip rilis prabangun sesuai platform Anda dari GitHub Releases, memverifikasi `SHA256SUMS.txt` secara **fail-closed**, memasang biner secara atomik ke `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), lalu menulis `[plugins.<id>]`:
+Untuk **5 plugin referensi resmi terpublikasi** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` mengunduh arsip rilis prabangun sesuai platform Anda dari `AMQStudio/mono-*` GitHub Releases, memverifikasi `SHA256SUMS.txt` secara **fail-closed**, memasang biner secara atomik ke `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), lalu menulis `[plugins.<id>]`:
 
 ```sh
 # Pasang satu atau beberapa plugin terpublikasi dari GitHub Releases (terverifikasi SHA-256)
@@ -75,26 +75,26 @@ Keluaran CLI dan `--json` secara eksplisit mencatat asal-usul (`source`: `offici
 ### Biner Lokal Kustom, Soket & Siklus Hidup
 
 ```sh
-# Daftar plugin terkonfigurasi dan biner bawaan yang terdeteksi
-monoharness plugin list
+# Daftar plugin terkonfigurasi dan biner plugin yang terdeteksi
+mono plugin list
 
 # Pasang plugin stdio kustom atau timpa jalur biner
-monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
 
 # Pasang plugin yang terhubung melalui soket domain Unix
-monoharness plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
+mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
 
 # Aktifkan, nonaktifkan, atau hapus plugin
-monoharness plugin enable telegram
-monoharness plugin disable telegram
-monoharness plugin remove telegram
+mono plugin enable telegram
+mono plugin disable telegram
+mono plugin remove telegram
 ```
 
-Anda juga dapat menelusuri dan memasang plugin resmi secara interaktif di TUI melalui **`/marketplace`** (`Panel::Marketplace`, atau tekan `m` dari `/settings` -> **Plugins**), serta memeriksa, menyalakan, menghentikan, memulai ulang, menyunting konfigurasi, dan menghapus plugin terpasang di `/settings` -> **Plugins**.
+Anda juga dapat menelusuri dan memasang plugin secara interaktif di TUI melalui **`/marketplace`** (`Panel::Marketplace`, atau tekan `m` dari `/settings` -> **Plugins**): tekan `Enter` atau `i` untuk memasang rilis resmi, `b` untuk membangun dari source, atau `g` untuk memasukkan repositori GitHub `owner/repo` pihak ketiga dengan paritas penuh. Kelola plugin terpasang kapan saja di `/settings` -> **Plugins**.
 
 ## Supervisi, Urutan Boot & Kesiapan
 
-Saat `monoharness serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
+Saat `mono serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
 
 1. **Urutan dependensi topologis**: Plugin dijalankan berurutan sesuai `dependencies` dan `optional_dependencies` yang terpenuhi (termasuk fitur bawaan seperti `"rbac"`). Plugin yang nonaktif atau kekurangan dependensi wajib dilewati dengan aman tanpa mengganggu plugin lain.
 2. **Pemeriksaan kesiapan & `needs_setup`**: Sebelum menyalakan proses, Gateway menjalankan `<binary> status --json` (atau memeriksa flag `--*-env`). Jika pairing atau rahasia belum lengkap, plugin berstatus `needs_setup` dan Gateway melakukan polling setiap `2 s` untuk menyalakannya otomatis setelah selesai.

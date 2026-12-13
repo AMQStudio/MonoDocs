@@ -190,7 +190,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "get_architecture_graph",
     description:
-      "Return MonoHarness C4 layers, Waist-1/Waist-2 contracts, 12 Architecture Invariants, and Cargo crate dependency DAG from sanitized build artifacts.",
+      "Return MonoHarness C4 layers, Waist-1/Waist-2 contracts, 15 Architecture Invariants, and Cargo crate dependency DAG from sanitized build artifacts.",
     inputSchema: {
       type: "object",
       properties: {

@@ -2,7 +2,7 @@
 title: "Alat & MCP Bridge"
 description: "Pasang dan konfigurasi plugin kapabilitas referensi resmi: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - docs/messaging-bodies.md
   - openspec/specs/capability-plugins-port/spec.md
   - openspec/specs/bodies/spec.md
-content_hash: "4bdb5a94319eced5fd9721ab757f9c85a173bd4b72d344f1aa44e14cb0cb141e"
+content_hash: "46980ee73b9bd4211b982dedf82f4af494c08e862143cb3c872a60170490950e"
 ---
 
 Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`). Plugin di bawah ini adalah plugin referensi resmi yang dipasang lewat `mono plugin install <id>` (atau TUI `/marketplace`); plugin Waist-2 komunitas/pihak ketiga mana pun bekerja identik lewat `mono plugin install --repo <owner/repo>`.
@@ -60,7 +60,7 @@ mono plugin install workspace
 - **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — pembacaan dan penyuntingan berkas di dalam sandbox.
 - **`workspace.grep`**, **`workspace.glob`** — pencarian pola dan jalur terbatas di direktori aktor.
 - **`workspace.run`** — eksekusi perintah terbatas di dalam sandbox ruang kerja.
-- **Dukungan PDF (`pdf.*`)**: Di registri preset bawaan, `workspace` juga melayani penanganan lampiran PDF untuk TUI (`/attach` pada PDF), sementara biner mandiri `plugin-pdf-reader` menyediakan pengindeksan dan pencarian RAG bersitasi halaman (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) menggunakan `lopdf` dan BM25 (serta cosine hybrid RRF saat endpoint embedding dikonfigurasi).
+- **Dukungan PDF (`pdf.*`)**: `plugin-workspace` itu sendiri (tempat `cap:workspace`) melayani baik penanganan lampiran `/attach` PDF di TUI maupun pengindeksan serta pencarian RAG bersitasi halaman (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) menggunakan `lopdf` dan BM25 (serta cosine hybrid RRF saat endpoint embedding dikonfigurasi), yang dikonfigurasi lewat `[pdf]` / `pdf_enabled` di `plugins/workspace.toml`—tidak ada biner terpisah `plugin-pdf-reader`.
 
 `plugin-workspace` mengelola sendiri `<config_dir>/plugins/workspace.toml` dan menyimpan status per aktor di `MONOHARNESS_PLUGIN_STATE_DIR`.
 

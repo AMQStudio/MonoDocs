@@ -2,7 +2,7 @@
 title: "Panduan Cepat"
 description: "Jalankan MonoHarness, selesaikan Setup Wizard pertama kali, atur penyedia serta model, dan jalankan pemeriksaan kesehatan sistem."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/tui/src/wizard.rs
   - crates/tui/src/doctor.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "b492b07d16b291f3914cac230da6f1608d50a43f52d8d3f8c9eb89a3a9cc3c91"
+content_hash: "c75ab3ebc654a7f44f4501441287e3dc09a97a0b1067e55c9a16b85a396a8a3b"
 ---
 
 Panduan 5 menit ini membawa Anda dari instalasi baru hingga agen MonoHarness siap digunakan di terminal.
@@ -44,7 +44,7 @@ Setup Wizard (`crates/tui/src/wizard.rs`) memandu Anda melewati empat langkah si
 3. **Pilih Model Default (`StepModel`):**
    Cari daftar model yang ditemukan secara langsung (atau ketik ID model kustom) lalu tekan `Enter`.
 4. **Pilih Plugin (`Step2Plugins`, Opsional):**
-   Aktifkan plugin bawaan (seperti `telegram`, `whatsapp`, `web-search`, `workspace`, atau `mcp-bridge`) atau lewati untuk dipasang nanti lewat `/plugins` maupun `mono plugin install`.
+   Aktifkan plugin Waist-2 referensi resmi (`AMQStudio/mono-*` — seperti `telegram`, `whatsapp`, `web-search`, `workspace`, atau `mcp-bridge`) atau lewati untuk memasang plugin resmi maupun pihak ketiga nanti lewat `/marketplace`, `/plugins`, `mono plugin install <id>`, atau `mono plugin install --repo <owner/repo>`.
 
 ## 3. Jalankan `/doctor` untuk Memeriksa Kesiapan
 

@@ -2,7 +2,7 @@
 title: "monoharness-tui"
 description: "Ratatui + Crossterm + TachyonFX terminal UI: GatewayClient parity (InProcessClient vs SocketClient), governance views, OverlayStack, slash commands, and 8-tab Settings."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -25,7 +25,9 @@ source_files:
   - crates/tui/src/views/activity.rs
   - crates/tui/src/views/events.rs
   - crates/tui/src/views/status.rs
-content_hash: "04b550c574b1834adc4f5f12bea19b480c215d2c7dca008174cbe74b39eeeebe"
+  - crates/tui/src/views/marketplace.rs
+  - crates/tui/src/views/rbac/mod.rs
+content_hash: "2412ecce223d2d0c12f209e6caaacf7e20c7536050e7f63f03650fec98eb78ec"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) is MonoHarness's interactive terminal UI built on **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, and **`tokio`**. It keeps zero policy or memory authority of its own; every operational query or mutation passes through `GatewayClient`.
@@ -39,7 +41,7 @@ content_hash: "04b550c574b1834adc4f5f12bea19b480c215d2c7dca008174cbe74b39eeeebe"
 
 ## Views (`views/`)
 
-`views/mod.rs` defines eight governance and observability `Panel` overlays driven by `GovState` and `GovRequest` / `GovResponse`:
+`views/mod.rs` defines nine governance and observability `Panel` overlays driven by `GovState` and `GovRequest` / `GovResponse`:
 
 | Slash Command | `Panel` Variant | Backing Module | Responsibility |
 | :--- | :--- | :--- | :--- |
@@ -51,6 +53,7 @@ content_hash: "04b550c574b1834adc4f5f12bea19b480c215d2c7dca008174cbe74b39eeeebe"
 | `/activity` | `Panel::Activity` | `views/activity.rs` | Read-only feed of adapter messages and soul actions |
 | `/events` | `Panel::Events` | `views/events.rs` | Filterable event log with `--explain` and `traceparent` inspection |
 | `/status` | `Panel::Status` | `views/status.rs` | Gateway owner, data dir, active model, plugins, queue, and budget |
+| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Browse official catalog and install official or GitHub plugins online |
 
 ## Overlay Stack & Effects (`core/overlay.rs`, `effects.rs`, `palette.rs`)
 
@@ -60,7 +63,7 @@ content_hash: "04b550c574b1834adc4f5f12bea19b480c215d2c7dca008174cbe74b39eeeebe"
 
 ## Slash Commands (`state.rs`)
 
-`TuiAppState::available_slash_commands` builds the `/` autocomplete list dynamically from core UI commands, `/lab`-only simulation commands (`/as`, `/group`, `/dm`, `/brain`), governance panels, conversation utilities (`/why`, `/export`, `/chat`, `/notify`, `/preview`), and plugin-contributed commands (`gateway_commands`). Core commands include `/chats`, `/souls`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, and `/exit`.
+`TuiAppState::available_slash_commands` builds the `/` autocomplete list dynamically from core UI commands, `/lab`-only simulation commands (`/as`, `/group`, `/dm`, `/brain`), governance panels, conversation utilities (`/why`, `/export`, `/chat`, `/notify`, `/preview`), and plugin-contributed commands (`gateway_commands`). Core commands include `/chats`, `/souls`, `/marketplace`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, and `/exit`.
 
 ## 8-Tab Settings & Setup Wizard (`settings.rs`, `wizard.rs`)
 

@@ -2,7 +2,7 @@
 title: "RBAC & Peran"
 description: "Konfigurasi tingkat peran, ketegasan persetujuan, penyaringan kapabilitas per tempat, basis izin, dan akses tamu dengan RBAC penyempit ketat MonoHarness."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "8b1e09b58a718fd4b9f490facd91368f35329ef4a380af03ee675bf0dd90a32c"
+content_hash: "b28eec1ac5a07b1ac6a2925fe5bdae7eaaab07465065ac8266818339ea380c61"
 ---
 
 MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
@@ -108,8 +108,8 @@ Saat memeriksa apakah `(actor, place, capability)` diizinkan:
 Apakah pesan masuk boleh membangunkan agen diatur oleh izin `agent.converse` bersama `valve.guest_access`:
 
 - **Pemilik:** Selalu diizinkan membangunkan agen.
-- **Orang terdaftar (`[[person]]`):** Diizinkan bila `valve.guest_access` bernilai `true` atau tabel RBAC mengizinkan `agent.converse` (tingkat minimum bawaan untuk orang terdaftar adalah `guest` jika `[permission_bases]` tidak menimpanya).
-- **Pengirim tak terdaftar (tamu):** Ditolak kecuali `valve.guest_access = true`. Ketika `valve.guest_access = true` dan tabel RBAC dikonfigurasi, pengirim tak terdaftar tetap membutuhkan minimal tingkat `member` untuk `agent.converse` (kecuali `[permission_bases]."agent.converse"` atau `roles.fallback` mengaturnya lain).
+- **Orang terdaftar/teratestasi (`[[person]]`):** Diizinkan kecuali ditolak oleh aturan RBAC, terlepas dari nilai `valve.guest_access` (ketika tabel RBAC dikonfigurasi, tingkat minimum bawaan untuk orang terdaftar adalah `guest` kecuali `[permission_bases]."agent.converse"` menimpanya; ketika tidak ada tabel RBAC yang dikonfigurasi, orang terdaftar selalu diizinkan).
+- **Pengirim tak terdaftar (tamu):** Memerlukan **keduanya**: `valve.guest_access = true` **dan** tabel RBAC terkonfigurasi yang mengizinkan `agent.converse` (secara bawaan mensyaratkan minimal tingkat `member` kecuali `[permission_bases]."agent.converse"` atau `roles.fallback` mengaturnya lain). Ketika tidak ada tabel RBAC yang dikonfigurasi, pengirim tamu tak terdaftar selalu ditolak—meskipun `valve.guest_access = true`.
 
 ## Mengelola RBAC
 

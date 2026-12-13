@@ -2,7 +2,7 @@
 title: "RBAC & Roles"
 description: "Configure role tiers, approval strictness, per-place capability filters, permission bases, and guest access using MonoHarness's strict-narrowing RBAC."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "148d60a709eb9139f84da45706fa72c2fe13f5d0b3bd9c6c39ff219480f0b22d"
+content_hash: "53786be8ea0adbff28786ba86278cbaa2b409524c9b1e76250bfb291f08becfa"
 ---
 
 MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
@@ -108,8 +108,8 @@ When checking whether `(actor, place, capability)` is permitted:
 Whether an incoming message may wake the agent is governed by the `agent.converse` permission together with `valve.guest_access`:
 
 - **Owner:** Always permitted to wake the agent.
-- **Registered person (`[[person]]`):** Permitted if `valve.guest_access` is `true` or an RBAC table grants `agent.converse` (default required tier for registered persons is `guest` when `[permission_bases]` has no override).
-- **Unregistered sender (guest):** Refused unless `valve.guest_access = true`. When `valve.guest_access = true` and an RBAC table is configured, unregistered senders still require at least tier `member` for `agent.converse` (unless `[permission_bases]."agent.converse"` or `roles.fallback` specifies otherwise).
+- **Registered/attested person (`[[person]]`):** Permitted unless denied by an RBAC rule, completely independent of `valve.guest_access` (when an RBAC table is configured, the default required tier for registered persons is `guest` unless `[permission_bases]."agent.converse"` overrides it; when no RBAC table is configured, registered persons are always permitted).
+- **Unregistered sender (guest):** Requires **both** `valve.guest_access = true` **and** a configured RBAC table permitting `agent.converse` (defaulting to minimum tier `member` unless `[permission_bases]."agent.converse"` or `roles.fallback` specifies otherwise). When no RBAC table is configured, unregistered guests are always refused—even if `valve.guest_access = true`.
 
 ## Managing RBAC
 

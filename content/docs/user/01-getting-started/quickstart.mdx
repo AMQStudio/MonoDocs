@@ -2,7 +2,7 @@
 title: "Quickstart"
 description: "Launch MonoHarness, complete the first-time Setup Wizard, configure a provider and model, and run a health check."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/tui/src/wizard.rs
   - crates/tui/src/doctor.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "8b6192d826a2dca4b62018c8631e9bd4230de1d05d32e926dfe92f7700bb050e"
+content_hash: "364a49b79cff07e7e7577d0ae179fab0b3c2a8249d7a24a43e27673bdfc81c59"
 ---
 
 This 5-minute guide walks you from a fresh install to a working MonoHarness agent in your terminal.
@@ -44,7 +44,7 @@ The Setup Wizard (`crates/tui/src/wizard.rs`) guides you through four quick step
 3. **Pick a Default Model (`StepModel`):**
    Search the live-discovered model list (or type a custom model ID) and press `Enter`.
 4. **Select Plugins (`Step2Plugins`, Optional):**
-   Toggle built-in plugins (such as `telegram`, `whatsapp`, `web-search`, `workspace`, or `mcp-bridge`) or skip and add them later via `/plugins` or `mono plugin install`.
+   Toggle official reference Waist-2 plugins (`AMQStudio/mono-*` — such as `telegram`, `whatsapp`, `web-search`, `workspace`, or `mcp-bridge`) or skip and install official or third-party plugins later via `/marketplace`, `/plugins`, `mono plugin install <id>`, or `mono plugin install --repo <owner/repo>`.
 
 ## 3. Run `/doctor` to Verify Your Setup
 

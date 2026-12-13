@@ -2,7 +2,7 @@
 title: "Arsitektur Multi-Soul"
 description: "Bagaimana MonoHarness menjalankan beberapa soul terisolasi dalam satu proses penyewa lengkap dengan pin model per-soul, isolasi config/RBAC/Valve/plugin, penghapusan hard_forget R-37 di semua soul dan UserMemoryStore, paritas Admin Socket/TUI, dan CLI."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -19,10 +19,8 @@ source_files:
   - crates/tui/src/views/marketplace.rs
   - crates/tui/src/views/promises.rs
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "a3e8f43c66a1633a6c918beb4c2261e023a46d2ac74160e6648df56f7f742282"
+content_hash: "758993559e6b6696ebd6969c69344c4c95dfa64400f8ee8e4a926f0d1b13e9d0"
 ---
-
-MonoHarness mendukung eksekusi **beberapa soul terisolasi di dalam satu proses Gateway penyewa tunggal** (sudah diimplementasikan dan diarsipkan di `openspec/changes/archive/2026-12-13-multi-soul-per-process/`). Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `SoulBundle` pemiliknya (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, dan `PluginSupervisor` per-soul).
 
 MonoHarness mendukung eksekusi **beberapa soul terisolasi di dalam satu proses Gateway penyewa tunggal** (`openspec/specs/multi-soul-complete-and-privacy/spec.md`, diarsipkan dari `multi-soul-per-process` dan `multi-soul-complete-and-privacy`). Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `SoulBundle` pemiliknya (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, rute model per-soul, dan `PluginSupervisor` per-soul).
 
@@ -34,7 +32,7 @@ MonoHarness mendukung eksekusi **beberapa soul terisolasi di dalam satu proses G
 |---|---|---|
 | **Registri Soul & Karantina Crash** | **Terimplementasi** | `SoulRegistry` (`crates/gateway/src/souls.rs`), jurnal append-only `souls.jsonl`, `SoulCreateIntent -> SoulCreated`, default Mono (`soul`, tak dapat dihapus `-32014`) |
 | **Runtime Multi-Bundle Dispatcher Tunggal** | **Terimplementasi** | `SoulBundle::Default` & `SoulBundle::Extra` di `crates/gateway/src/runtime.rs`, `SegmentedStore` per-soul (`souls/{soul_id}/`), swap `DoorsSlot`, `DailyBudgetTracker` & `WakeCoordinator` per-soul |
-| **Pin Model Per-Soul yang Berbeda & Penyegaran `config.apply`** | **Terimplementasi** | `LiveModel::set_soul_routes`, `LiveModel::replace_with_souls`, `require_soul_catalog_credentials` (`provider.rs`), perutean fail-closed ketat tanpa fallback diam-diam |
+| **Pin Model Per-Soul yang Berbeda & Penyegaran `config.apply`** | **Terimplementasi** | `LiveModel::set_soul_routes`, `LiveModel::replace_with_souls` (`provider.rs`), `require_soul_catalog_credentials` (`runtime.rs`), perutean fail-closed ketat tanpa fallback diam-diam |
 | **Konfigurasi Per-Soul Penuh, RBAC, Valve & `ReloadValve`** | **Terimplementasi** | `ensure_soul_bundle` menghormati `display_name`, `language`, `timezone`, `provider`, pengaturan/izin plugin per-soul, pintu RBAC/Valve; `ReloadValve` memuat ulang semua pintu `SoulBundle::Extra` aktif |
 | **Penghapusan `hard_forget` (`R-37`) Menyeluruh** | **Terimplementasi** | `ControlCommand::HardForget` via `handle_control_routed` menyapu store inti default, semua store `souls/{soul_id}/` aktif maupun dingin di disk, DAN `UserMemoryStore::hard_forget_actors` dengan bukti pemindaian byte |
 | **Paritas Admin Socket & `InProcessClient`** | **Terimplementasi** | `admin.rs` & `owner.rs` mendukung `soul_id` terdaftar pada `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, RPC tata kelola, `body.attach`, dan langganan (`logs/cues/preview/plugins/activity.subscribe`) |
@@ -139,8 +137,8 @@ MonoHarness memisahkan **Memori Pengguna Bersama** dari **Memori Privat Soul**:
 
 ## Perutean Model, Kepemilikan, & Penghentian Anggun
 
-- **Perutean Model & Penyegaran `config.apply` (`crates/gateway/src/provider.rs`):** Setiap soul dirutekan ke penyedia dan model yang disematkannya sendiri melalui `LiveModel::set_soul_routes` / `remove_soul_routes` dengan pemeriksaan kredensial ketat (`require_soul_catalog_credentials`) dan **nol fallback diam-diam** ke penyedia default. `LiveModel::replace_with_souls` dan `GatewayHandle::rebuild_model` menurunkan ulang atau mengusir `soul_routes` secara bersih saat `config.apply`, bersama `RenderRuntimeConfig` per-soul (`soul_render_cfgs`) dan `metered_classify_route_for_soul`.
-- **Penghapusan `hard_forget` Menyeluruh Across Souls & `UserMemoryStore`:** `ControlCommand::HardForget` menghapus event yang cocok secara atomik di store inti default, semua store `SoulBundle::Extra` aktif, semua store dingin `souls/{soul_id}/` di disk, DAN `UserMemoryStore::hard_forget_actors` dengan verifikasi pemindaian byte `raw_byte_scan_dir`.
+- **Perutean Model & Penyegaran `config.apply` (`crates/gateway/src/provider.rs`, `crates/gateway/src/runtime.rs`):** Setiap soul dirutekan ke penyedia dan model yang disematkannya sendiri melalui `LiveModel::set_soul_routes` / `remove_soul_routes` (`provider.rs`) dengan pemeriksaan kredensial ketat (`require_soul_catalog_credentials` di `runtime.rs`) dan **nol fallback diam-diam** ke penyedia default. `LiveModel::replace_with_souls` dan `GatewayHandle::rebuild_model` menurunkan ulang atau mengusir `soul_routes` secara bersih saat `config.apply`, bersama `RenderRuntimeConfig` per-soul (`soul_render_cfgs`) dan `metered_classify_route_for_soul`.
+- **Penghapusan `hard_forget` Menyeluruh di Seluruh Soul & `UserMemoryStore`:** `ControlCommand::HardForget` menghapus event yang cocok secara atomik di store inti default, semua store `SoulBundle::Extra` aktif, semua store dingin `souls/{soul_id}/` di disk, DAN `UserMemoryStore::hard_forget_actors` dengan verifikasi pemindaian byte `raw_byte_scan_dir`.
 - **Kepemilikan & Izin (Hanya Batas Perangkat Lunak):** Bot tidak pernah diperlakukan sebagai `owner`. Operasi `souls.create`, `souls.update`, `souls.delete`, atau `delegations.submit` oleh bot wajib menyertakan `GrantRecord` aktif dari pemilik (dibatasi oleh `bot_soul_id`, `operations`, `target_soul_id`, `diff_hash`, `max_creates`, `rate_per_hour`) atau `BoundApproval` terikat (`souls.approval_bind`). Di dalam proses, `delegations_submit_as` menegakkan bahwa prinsipal non-pemilik hanya boleh mengirim delegasi atas namanya sendiri.
 - **Batas OS & Penyimpanan:** Isolasi soul logis adalah batas perangkat lunak, bukan batas keamanan penyewa terhadap kode dengan UID yang sama. Deployment multi-penyewa produksi (`MonoSaaS`) wajib menjalankan **satu penyewa per UID/proses OS** dan menegakkan kuota penyimpanan akun (seperti batas 500 MB) di lapisan infrastruktur; MonoHarness tidak melakukan akuntansi kuota dan memunculkan error I/O sistem berkas mentah secara jujur. Sandboxing Landlock opt-in (`sandbox = true`) membatasi penulisan plugin anak ke direktori status instansnya serta memblokir akses jaringan, dan gagal tertutup jika LSM tidak tersedia.
 - **Integrasi TUI & CLI (`/souls`, `/marketplace`, `mono souls/delegations/user-memory`):** `SoulsPanelView` (`crates/tui/src/views/souls.rs`) serta Pengaturan / Pemilih Model TUI bekerja mulus dengan overlay `soul_config` dan sinkronisasi epoch di `InProcessClient` maupun `SocketClient`, `Panel::Marketplace` (`/marketplace`, `crates/tui/src/views/marketplace.rs`) memasang plugin resmi langsung via `marketplace.{catalog,info,install}`, dan CLI `mono souls`, `mono delegations`, serta `mono user-memory` menyediakan administrasi penuh dengan `--json`.

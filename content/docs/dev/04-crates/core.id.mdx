@@ -2,7 +2,7 @@
 title: "monoharness-core"
 description: "Inti kognitif deterministik Sans-IO: Core<S>, port Input/Effect, proyeksi CoreState, antrean 3 kelas, loop giliran 8 langkah, replay Trace-Pinned, dan buku status."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/expectations/mod.rs
   - crates/core/src/consolidation/mod.rs
-content_hash: "67a0bc1c9e73f939469754513c405606511ee4a6807054ba63cd2c5d13de4b8d"
+content_hash: "b6bb887610c416b449e152ad4a1e351d619e7bf3ec003aec5b95d82938dc6469"
 ---
 
 `monoharness-core` adalah pikiran kognitif sans-IO milik MonoHarness (`#![forbid(unsafe_code)]`). Crate ini hanya bergantung pada `monoharness-protocol` dan `serde`, serta tidak melakukan IO berkas, jaringan, jam OS, maupun proses secara langsung. Seluruh interaksi eksternal melewati dua trait sinkron pada `ports.rs`—`Store` dan `Doors`—dan menghasilkan nilai `Effect` sinkron untuk dijalankan Gateway secara asinkron.
@@ -94,4 +94,4 @@ Pada `Input::Tick` menganggur (`handle_tick_input` di `turn/wake.rs`), Core meme
 
 `replay_from_checkpoint` (`Core::replay_verify`) memverifikasi checksum `blake3` dari `SnapshotCheckpoint` opsional, mendekode `CoreState`, lalu memutar ulang setiap `EventRecord` berikutnya dalam urutan `LogSeq`. Untuk setiap `EventKind::Decision` tercatat (selain `DoorBlocked` dan `Processed`), fungsi ini memverifikasi `salience`, `probability`, `draw`, `outcome`, dan `reason` terhadap `DecisionTrace` yang terekam, lalu mengembalikan `ReplayReport` dengan `is_exact() == true` bila `mismatches` kosong.
 
-Lihat [Loop Event & Giliran](/id/docs/dev/01-architecture/event-turn-loop) dan [Arsitektur Memori](/id/docs/dev/03-memory-architecture/index) untuk spesifikasi perilaku lengkapnya.
+Lihat [Loop Event & Giliran](/id/docs/dev/01-architecture/event-turn-loop) dan [Arsitektur Memori](/id/docs/dev/03-memory-architecture) untuk spesifikasi perilaku lengkapnya.

@@ -2,7 +2,7 @@
 title: "Embedder"
 description: "Konfigurasi embedding vektor pra-antrean, sidecar lokal EmbeddingGemma 2, endpoint kompatibel OpenAI, dan isolasi partisi."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -13,10 +13,10 @@ source_files:
   - crates/reason/src/embed/embeddinggemma2.rs
   - crates/reason/src/embed/openai.rs
   - crates/reason/src/embed/hash.rs
-content_hash: "66fc56f6dc116cfedfc40bbea625c7e2819da90e1b9a2cae201cb2caea5dd1cb"
+content_hash: "5b508b9ef2cffabc20a0a006e690b25e16d9c9acb26c0557c2234417133fc09d"
 ---
 
-MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` pada `monoharness.toml` untuk pencarian memori semantik serta pengindeksan kapabilitas hybrid BM25 + vektor `256d` (**Tool RAG**).
+MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` pada `monoharness.toml` untuk pencarian memori semantik (memadukan embedding multibahasa EmbeddingGemma 2 berjendela konteks `8K` / `8192` token dalam recall hybrid BM25 + vektor) serta pengindeksan kapabilitas hybrid BM25 + vektor `256d` (**Tool RAG**).
 
 ## Backend `[embed]` yang Didukung
 
@@ -26,7 +26,7 @@ MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` p
 | `hash` | BLAKE3 dalam proses | `text`, `image`, `audio_voice` | Cadangan luring deterministik (`hash-blake3-v1`, bawaan `256d`); tanpa bobot model atau server |
 | `embeddinggemma2_http` | Sidecar HTTP lokal/eksternal | `text`, `image`, `audio_voice` | Memerlukan `endpoint_url` (atau `MONOHARNESS_EMBED_ENDPOINT`); memvalidasi `model_path` bila diisi |
 | `embeddinggemma2_stdio` | Sidecar JSON-lines stdio lokal | `text`, `image`, `audio_voice` | Memerlukan `program` (serta `args`) dan `model_path` lokal yang ada |
-| `embeddinggemma2_remote` | API jarak jauh kompatibel OpenAI | `text`, `image`, `audio_voice` | Memerlukan `endpoint_url`, `remote_model` opsional, dan `embed_api_key` |
+| `embeddinggemma2_remote` | API jarak jauh kompatibel OpenAI | `text` *(runtime)* | `OpenAiEmbedder` menolak input non-teks saat runtime; memerlukan `endpoint_url`, `remote_model` opsional, dan `embed_api_key` |
 | `openai_compatible` | HTTP `/v1/embeddings` jarak jauh | `text` | Endpoint embedding standar kompatibel OpenAI |
 
 <Callout type="info">

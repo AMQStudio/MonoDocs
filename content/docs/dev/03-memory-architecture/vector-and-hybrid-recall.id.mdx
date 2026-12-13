@@ -2,7 +2,7 @@
 title: "Indeks Vektor dan Recall Hibrida"
 description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d, penyaringan traversal usearch/hnsw_rs, penjaga jeda utas 1 jam, dan memory.recall."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "fd678199c27bcef8076f9adab4d6d199003a2fa5bd5efe77ffecc42257cfded4"
+content_hash: "caa995942ac09aeee526d0f3b8c6ec77847b73ef6d1e740a28d3dd69f5909c59"
 ---
 
 MonoHarness menggabungkan aktivasi dasar memori ACT-R, embedding semantik `256d` terpartisi, pencarian leksikal FTS5, dan verifikasi familiarity/recollection proses ganda—sembari menegakkan penyaringan privasi ketat sebelum skor apa pun dihitung.

@@ -1,8 +1,8 @@
 ---
 title: "monoharness-cli"
-description: "Parser Cli clap dan seluruh 13 varian Commands, mode global --config/--json, daemon serve, replay/log/inspector/conformance/plugin/pair/secret/update, serta export-learning."
+description: "Parser Cli clap dan seluruh 17 varian Commands, mode global --config/--json, daemon serve, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, serta export-learning."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -18,8 +18,10 @@ source_files:
   - crates/cli/src/commands/export_learning.rs
   - crates/cli/src/commands/plugin.rs
   - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/service.rs
+  - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
-content_hash: "00226cf269855a61e6ab7368842c043067da07f7a336dc78dcf4231009862b6f"
+content_hash: "99597ea568874b15084643d89799610bedea1e007b8383fcb2100a5c8c7a742a"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) membangun biner `monoharness` (`src/main.rs`) menggunakan `clap` (`4.6`, derive API) dan menyalurkan seluruh perintah operasional melalui `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
@@ -33,7 +35,7 @@ content_hash: "00226cf269855a61e6ab7368842c043067da07f7a336dc78dcf4231009862b6f"
 
 Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung meluncurkan TUI (`is_tui_invocation(&cli) == true`).
 
-## Seluruh 13 Varian `Commands`
+## Seluruh 17 Varian `Commands`
 
 | Subperintah | Struct / Argumen | Modul | Fungsi |
 | :--- | :--- | :--- | :--- |
@@ -50,6 +52,10 @@ Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung meluncurk
 | `pair` | `PairArgs` (`<plugin>`, `--phone`, `--db`, argumen tambahan) | `commands/plugin.rs` | Menjalankan alur pairing interaktif (mis. `monoharness pair whatsapp`) |
 | `secret` | `SecretArgs` (`list`, `set`, `unset`) | `commands/secret.rs` | Mengelola kunci `secrets.toml` (`--value`, `--from-env`, `--stdin`, `--env`) tanpa pernah mencetak nilainya |
 | `update` | `UpdateArgs` (`--check`, `--version`, `--from-source`) | `commands/update.rs` | Memeriksa atau memasang rilis MonoHarness terbaru |
+| `service` | `ServiceArgs` (`install`, `uninstall`, `status`, `print`, `--platform`, `--dry-run`, `--name`) | `commands/service.rs` | Mengelola definisi layanan OS latar belakang (`systemd`, `openrc`, `windows`) |
+| `souls` | `SoulsArgs` (`list`, `get`, `create`, `update`, `delete`, `grant`, `revoke`, `grants`) | `commands/souls.rs` | Mengelola soul terisolasi, grant kapabilitas, dan epoch |
+| `delegations` | `DelegationsArgs` (`list`, `get`, `submit`, `cancel`) | `commands/souls.rs` | Mengelola tugas delegasi lintas soul |
+| `user-memory` | `UserMemoryArgs` (`list`, `record`, `forget`) | `commands/souls.rs` | Memeriksa, mencatat, atau menghapus keras fakta memori pengguna bersama |
 
 ## Sorotan Operasional
 
@@ -58,4 +64,4 @@ Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung meluncurk
 - **Rahasia Bebas-Bocor (`commands/secret.rs`)**: `secret list` hanya mencetak nama kunci; `secret set` mendukung `--stdin` atau `--from-env` untuk kunci `[env].<key>` plugin maupun kunci tingkat atas tanpa menampilkan nilainya ke stdout atau log.
 - **Aksi Kritis Keamanan (`approvals.rs`, `link.rs`)**: `approvals list` menampilkan `canonical_h_act_details` (ID aksi, `H_act`, dan preimage JSON kanonik) untuk verifikasi luar-jalur. `link initiate` / `verify` menggerakkan protokol penautan bilateral dua-nonce (`--emit-nonces`, `--owner-confirmed`).
 
-Lihat [Referensi CLI Pengguna](/id/docs/user/08-cli-reference/index) untuk contoh pemakaian operator.
+Lihat [Referensi CLI Pengguna](/id/docs/user/08-cli-reference) untuk contoh pemakaian operator.

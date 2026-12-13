@@ -2,7 +2,7 @@
 title: "Multi-Soul & Multi-Bot Mode"
 description: "Run up to 8 isolated AI souls inside one MonoHarness process, manage them with /souls, delegate tasks, and share verified user facts safely."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime.rs
   - crates/tui/src/views/souls.rs
   - crates/tui/src/views/status.rs
-content_hash: "0d37ee4c9ad88eabddf63067fab39945bcfc092c70c6fea30326a4dabdb571ef"
+content_hash: "c0e21eb44984a8ba767fcf61b8ebfe6dfcaf9fd67eb64b570e536433e2bf386d"
 ---
 
 MonoHarness supports running **multiple isolated souls inside a single Gateway process** (`crates/gateway/src/souls.rs`). Each soul acts as its own independent persona/agent with its own private store (`souls/<soul_id>/`), event log, commitments, beliefs, plugin instances, and per-soul daily token budget — while sharing one host process and one verified user-identity layer.
@@ -20,6 +20,7 @@ MonoHarness supports running **multiple isolated souls inside a single Gateway p
 
 - **Up to 8 active souls per tenant (`MAX_SOULS_PER_TENANT = 8`):** Create additional specialist bots or personas alongside your primary agent (up to `CREATE_RATE_PER_HOUR = 6` new souls per hour).
 - **Protected default soul (`Mono` / `soul`):** The default soul (`DEFAULT_SOUL_ID = "soul"`) is always present and cannot be deleted (`ERR_DEFAULT_UNDELETABLE`).
+- **Per-soul provider & model routing:** Each soul can pin its own `provider` and `model` independently of the Gateway default via `LiveModel::set_soul_routes` (`crates/gateway/src/runtime.rs`), enforced with fail-closed credential checks (`require_soul_catalog_credentials`) if a soul pins an unconfigured provider.
 - **Isolated state & plugin instances:** Each secondary soul gets its own `SegmentedStore` under `<data_dir>/souls/<soul_id>/`, its own deterministic seed, its own language/timezone/display name, and separate plugin child processes filtered by its `plugins` and `plugin_secrets` allowlists.
 
 ## Managing Souls with `/souls` in the TUI
@@ -34,6 +35,30 @@ Run `/souls` in the Terminal UI to open the Multi-Soul management panel (`crates
 - **Send & cancel delegations (`t` / `x`):** Delegate a task from the currently selected soul to another soul (`Tab` cycles between **Souls**, **Tasks**, and **Grants**; `x` cancels an in-flight queued/dispatched/running task).
 
 You can also inspect per-soul state, epoch, queue depth, and budget usage inside `/status`.
+
+### Managing Souls from the CLI
+
+Every multi-soul operation is also scriptable via `mono` (`crates/cli/src/commands/souls.rs`):
+
+```sh
+# List registered souls and inspect one soul's redacted config & epoch
+mono souls list
+mono souls get <soul_id>
+
+# Create or update a soul with an explicit provider/model pin
+mono souls create --display-name "Researcher" --provider openai --model gpt-5.2
+mono souls update <soul_id> --provider anthropic --model claude-sonnet-4-6
+
+# Manage owner grants and cross-soul delegations
+mono souls grant --bot-soul-id <soul_id> --ops souls.create,delegations.submit
+mono delegations submit --sender soul --target <soul_id> --text "Summarize today's notes"
+mono delegations list
+
+# Inspect, record, or hard-forget shared user memory across all soul stores
+mono user-memory list --person-id owner
+mono user-memory record --person-id owner --category preference --text "Prefers concise summaries"
+mono user-memory forget <person_id>
+```
 
 ## Delegation & Owner Grants (`MAX_DELEGATION_DEPTH = 3`)
 
@@ -51,9 +76,9 @@ MonoHarness keeps **who a user is** cleanly separated from **each soul's private
 
 ## Current Limitations
 
-- **Per-soul model overrides fail closed:** Currently, all souls in one Gateway process share the global active model. If a secondary soul's config specifies a `model` different from the Gateway's global model, booting that soul bundle refuses cleanly (`soul model routing unavailable until per-soul executor keying lands` in `crates/gateway/src/runtime.rs`).
+- **Fail-closed provider credentials per soul:** If a secondary soul pins a catalog provider without a configured API key or credential, booting that soul bundle fails closed (`require_soul_catalog_credentials` in `crates/gateway/src/runtime.rs`) with no silent fallback to the default soul's model.
 - **Opt-in Landlock sandboxing:** Child plugin isolation via Linux Landlock (`sandbox = true` on `[plugins.<id>]`) is opt-in per plugin and fails closed if the host kernel does not support Landlock; soul IDs alone are a software boundary against same-UID plugin code.
 
 ## Going Deeper
 
-For the internal architecture of the `SoulRegistry`, per-soul `Core` bundles, `UserMemoryStore`, and the roadmap for per-soul model executor keying, see the [Developer Multi-Soul Architecture](/docs/dev/02-multi-soul) reference.
+For the internal architecture of the `SoulRegistry`, per-soul `Core` bundles, `UserMemoryStore`, and per-soul `LiveModel::set_soul_routes` routing, see the [Developer Multi-Soul Architecture](/docs/dev/02-multi-soul) reference.

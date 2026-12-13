@@ -2,7 +2,7 @@
 title: "Vector Indexing and Hybrid Recall"
 description: "Petrov 2006 bounded base-level activation sigmoid(B), Memory v4 RRF fusion over cosine + language-agnostic BM25 IDF, [YYYY-MM-DD] actor: text indexing, EmbeddingGemma 2 256d partitioning, usearch/hnsw_rs traversal filtering, 1h thread-blending guard, and memory.recall."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "89d80c521922bcf095daa54dce29c27cacbdccf5333520755b97467c1aa01876"
+content_hash: "311d2da75e6ea2d4aeb27869c08cbfec3a4e5abe8fadbb46678fea54cd30996e"
 ---
 
 MonoHarness combines ACT-R base-level memory activation, partitioned `256d` semantic embeddings, FTS5 lexical search, and dual-process familiarity/recollection verification—while enforcing strict privacy filtering before any score is computed.

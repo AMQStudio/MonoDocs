@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Single-owner async Tokio runtime: IngressQueue, SoulRegistry, UserMemoryStore, AdminServer socket, κ(b,a) IdentityResolver, XChaCha20Poly1305 AttachmentStore, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), and Marketplace."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -22,14 +22,14 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "0591b128bc557b5975c6d1091940d89396f472bc2f9e28893a02fc93901f54a9"
+content_hash: "ac586384374bf2c4163cb10eedc00de0fa0e85c905f47e3a1ed19c959cef8324"
 ---
 
 `monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a **single audited `#[allow(unsafe_code)]`** in `supervisor.rs` (`apply_sandbox_pre_exec`) for `Command::pre_exec` Landlock sandbox registration.
 
 ## Single-Owner Runtime & `IngressQueue` (`runtime.rs`, `waist2.rs`)
 
-`GatewayRuntime` / `GatewayHandle` runs a single dedicated owner task per Soul holding `Core<SegmentedStore>` and `Valve`, eliminating concurrent mutation of core state:
+`GatewayRuntime` / `GatewayHandle` runs a single serial owner/dispatcher task (`run_core_owner_task`) across all Souls (`SoulBundle::Default` + `SoulBundle::Extra`, preserving Invariant 12), holding each Soul's `Core<SegmentedStore>` and `Valve` to eliminate concurrent mutation of core state:
 
 - **`IngressQueue`**: Wraps `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`) under an unpoisoned mutex and `Notify`. Back-pressure fails explicitly with `GatewayError::QueueOverflow` (or bounded retries via `submit_with_retry`) rather than dropping events.
 - **Timer Driver**: Wakes strictly at `Core::next_due()` via injected `Clock` (`SystemClock` or `VirtualClock`) to emit `Input::Tick` without polling loops.
@@ -37,7 +37,7 @@ content_hash: "0591b128bc557b5975c6d1091940d89396f472bc2f9e28893a02fc93901f54a9"
 
 ## Multi-Soul Registry & Shared User Memory (`souls.rs`, `user_memory.rs`)
 
-- **`SoulRegistry` (`souls.rs`)**: Manages multi-soul lifecycle, per-tenant soul creation (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), `allowlist_patch` config validation, `DelegationTask` tracking (`MAX_DELEGATION_DEPTH = 3`), and owner grants/ACL checks (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). See [Multi-Soul Architecture](/docs/dev/02-multi-soul/index).
+- **`SoulRegistry` (`souls.rs`)**: Manages multi-soul lifecycle, per-tenant soul creation (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), `allowlist_patch` config validation, `DelegationTask` tracking (`MAX_DELEGATION_DEPTH = 3`), and owner grants/ACL checks (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). See [Multi-Soul Architecture](/docs/dev/02-multi-soul).
 - **`UserMemoryStore` (`user_memory.rs`)**: Append-only `SegmentedStore` under `{data_dir}/user_memory/` storing `UserFact` items across four categories (`profile`, `preference`, `fact`, `context`) keyed by verified person ID with `origin_soul_id` provenance—strictly isolated from each Soul's private `souls/{soul_id}/` store.
 
 ## Owner Admin Socket (`admin.rs`, `owner.rs`)
@@ -65,4 +65,4 @@ content_hash: "0591b128bc557b5975c6d1091940d89396f472bc2f9e28893a02fc93901f54a9"
 ## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
 
 - **`PluginSupervisor` (`supervisor.rs`)**: Autostarts enabled plugins in topological dependency order (`resolve_plugin_boot_order`), guards each plugin with `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), keeps a 20-line stderr tail (`STDERR_TAIL_LINES = 20`), restarts with `RestartPolicy` backoff (`1 s / 5 s / 30 s`, giving up at `4` failures within `10 min`), and sandboxes every spawned child pre-exec via Landlock ABI V5 (`CompatLevel::HardRequirement`: read/exec system trees, write only instance state dir + `/dev/null`, network denied; fail-closed if Landlock cannot enforce).
-- **`OfficialCatalog` (`marketplace.rs`)**: Loads embedded `official-catalog.json` (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) describing built-in presets, localized copy (`en`, `id`), `Waist2Compatibility` ranges, `RequestedAccess` (secret names only), and `ArtifactMetadata` (`ArtifactKind::LocalBuild`, `VerificationStatus::Unverified` while online downloads remain disabled).
+- **`OfficialCatalog` (`marketplace.rs`)**: Loads embedded `official-catalog.json` (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) describing built-in presets, localized copy (`en`, `id`), `Waist2Compatibility` ranges, `RequestedAccess` (secret names only), and `ArtifactMetadata` (embedded entries default to `ArtifactKind::LocalBuild` / `VerificationStatus::Unverified` for local builds, while `marketplace.rs` supports SHA-256-verified GitHub release and source installs for official plugins in `OFFICIAL_PLUGIN_RELEASE_REPOS` as well as third-party `--repo` targets).

@@ -2,7 +2,7 @@
 title: "Tools & MCP Bridge"
 description: "Install and configure official reference capability plugins: web-search, sandboxed workspace, PDF RAG, and MCP servers."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - docs/messaging-bodies.md
   - openspec/specs/capability-plugins-port/spec.md
   - openspec/specs/bodies/spec.md
-content_hash: "17386e87bde68a37a5323c016ee44d40f19dc3550724fa1ff0c9cbf15f415c8d"
+content_hash: "953a7c7f2b2e79658b55699f9e6512216e173beae686284fc11c6d721611eaef"
 ---
 
 Capability plugins (`kind = "capability"`) extend the agent with external tools while keeping network access, filesystem boundaries, and third-party protocols isolated behind Waist-2 (`monoharness.body.v1`). The plugins below are official reference plugins installed via `mono plugin install <id>` (or TUI `/marketplace`); any community or third-party Waist-2 plugin works identically via `mono plugin install --repo <owner/repo>`.
@@ -60,7 +60,7 @@ mono plugin install workspace
 - **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — sandboxed file inspection and editing.
 - **`workspace.grep`**, **`workspace.glob`** — bounded pattern and path search inside the actor's directory.
 - **`workspace.run`** — bounded command execution inside the workspace sandbox.
-- **PDF support (`pdf.*`)**: In the built-in preset registry, `workspace` also serves PDF attachment handling for the TUI (`/attach` on PDFs), while the standalone `plugin-pdf-reader` binary exposes RAG-first page-cited indexing and retrieval (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) backed by `lopdf` and BM25 (plus hybrid cosine RRF when an embedding endpoint is configured).
+- **PDF support (`pdf.*`)**: `plugin-workspace` itself (place `cap:workspace`) serves both TUI `/attach` PDF handling and RAG-first page-cited PDF indexing and retrieval (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) backed by `lopdf` and BM25 (plus hybrid cosine RRF when an embedding endpoint is configured), configured via `[pdf]` / `pdf_enabled` in `plugins/workspace.toml`—there is no separate `plugin-pdf-reader` binary.
 
 `plugin-workspace` self-manages `<config_dir>/plugins/workspace.toml` and stores per-actor state under `MONOHARNESS_PLUGIN_STATE_DIR`.
 

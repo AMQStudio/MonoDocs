@@ -2,7 +2,7 @@
 title: "Telegram"
 description: "Set up and run the official pure-Rust Telegram Bot API adapter (body-telegram)."
 version: "0.1.0"
-verified_commit: "b100f2394186a544be31ecfac31d7c9b25b40b44"
+verified_commit: "ffb2a471604b088b75d6eb035c0a915046c4cec8"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
-content_hash: "862309e7e1d05c78ce28bf8302fe749e16196ba1298f69e5e5e2b28677e0894c"
+content_hash: "ae6402888c739a66fe6f0f3abfdbd782f6dfb41c8004843f6a172cf958b784cf"
 ---
 
 `mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
@@ -80,9 +80,9 @@ accounts = [
 ]
 ```
 
-You can also inspect your resolved identity in chat using `/whoami`, or link accounts interactively via `/people` in the TUI or `monoharness link`.
+You can also inspect your resolved identity in chat using `/whoami`, or link accounts interactively via `/people` in the TUI or `mono link`.
 
-## 5. Self-Managed `plugins/telegram.toml`
+## 4. Self-Managed `plugins/telegram.toml`
 
 On first launch, Gateway injects `MONOHARNESS_PLUGIN_CONFIG=<config_dir>/plugins/telegram.toml` and `MONOHARNESS_PLUGIN_STATE_DIR=<data_dir>/plugins/telegram`. `body-telegram` auto-generates a commented `plugins/telegram.toml` where you can adjust adapter UX options such as:
 
@@ -93,10 +93,10 @@ On first launch, Gateway injects `MONOHARNESS_PLUGIN_CONFIG=<config_dir>/plugins
 
 You can edit these values directly in the TUI under `/settings` -> **Plugins** -> **telegram**.
 
-## 6. Start & Verify
+## 5. Start & Verify
 
 ```sh
-monoharness serve --plugin telegram
+mono serve --plugin telegram
 ```
 
 Send `/help` or `/whoami` to your bot in a private Telegram chat to confirm connectivity and RBAC command filtering with zero LLM calls.
