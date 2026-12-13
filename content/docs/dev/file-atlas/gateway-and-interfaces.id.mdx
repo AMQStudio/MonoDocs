@@ -9,7 +9,7 @@ source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "e17409f5a3020d61197c337305e682e58e96b091937e7ade315d65ecc6dc281d"
+content_hash: "1c2934da1e91b8644b5f62e3e71fd9d62bc5da329f18d4024ea0f4fe55ea2c72"
 ---
 
 Mencakup host runtime dan antarmuka operator: `crates/gateway`, `crates/tui`, dan `crates/cli`.
@@ -288,13 +288,13 @@ Total berkas terindeks pada grup ini: **208** (commit `da60533`).
 | `crates/cli/src/commands/export_learning.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/inspect.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/link.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
-| `crates/cli/src/commands/mod.rs` | `monoharness-cli` | rust-source | `mod approvals`, `mod export_learning`, `mod inspect`, `mod link`, `mod plugin`, `mod secret` (+2) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/mod.rs` | `monoharness-cli` | rust-source | `mod approvals`, `mod export_learning`, `mod inspect`, `mod link`, `mod plugin`, `mod secret` (+3) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/plugin.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/secret.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/serve.rs` | `monoharness-cli` | rust-source | `struct ServeBodyReport`, `struct ServeStartupReport`, `fn run_serve_with_provider` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/update.rs` | `monoharness-cli` | rust-source | `const DEFAULT_GITHUB_REPO`, `const CURRENT_VERSION`, `struct ReleaseInfo`, `fn parse_latest_release_json`, `fn is_newer_version`, `fn cmd_update` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/common.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
-| `crates/cli/src/lib.rs` | `monoharness-cli` | rust-source | `mod commands`, `struct Cli`, `enum Commands`, `struct UpdateArgs`, `struct TuiArgs`, `struct ServeArgs` (+20) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/lib.rs` | `monoharness-cli` | rust-source | `mod commands`, `struct Cli`, `enum Commands`, `struct UpdateArgs`, `enum ServicePlatformArg`, `struct ServiceArgs` (+24) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/src/main.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/tests/cli_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
 | `crates/cli/tests/marketplace_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
@@ -337,7 +337,7 @@ Total berkas terindeks pada grup ini: **208** (commit `da60533`).
 | `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod admin`, `mod attachments`, `mod capabilities`, `mod clock`, `mod commands`, `mod concierge` (+28) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/lock.rs` | `monoharness-gateway` | rust-source | `const GATEWAY_LOCK_FILENAME`, `struct LockHeld`, `enum LockError`, `struct FileLock`, `fn path`, `fn acquire_file_lock` (+4) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/logging.rs` | `monoharness-gateway` | rust-source | `enum LogLevel`, `struct DiagnosticRecord`, `struct DiagnosticSink`, `type DiagnosticMirror`, `fn new`, `fn set_mirror` (+9) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const OFFICIAL_CATALOG_SCHEMA_VERSION`, `const OFFICIAL_CATALOG_JSON`, `struct OfficialCatalog`, `struct OfficialCatalogEntry`, `struct Waist2Compatibility`, `fn is_compatible_with` (+18) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const OFFICIAL_CATALOG_SCHEMA_VERSION`, `const OFFICIAL_CATALOG_JSON`, `struct OfficialCatalog`, `struct OfficialCatalogEntry`, `struct Waist2Compatibility`, `fn is_compatible_with` (+33) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/notices.rs` | `monoharness-gateway` | rust-source | `const SUPPORTED_SOUL_LANGUAGES`, `const DEFAULT_SOUL_LANGUAGE`, `enum GatewayNoticeKind`, `fn normalize_soul_language`, `fn render_notice`, `fn render_owner_status` (+2) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/official-catalog.json` | `monoharness-gateway` | config-data | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `struct AdminError`, `fn new`, `fn invalid_params` (+70) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |

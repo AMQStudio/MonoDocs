@@ -10,6 +10,7 @@ source_files:
   - crates/cli/src/main.rs
   - crates/cli/src/common.rs
   - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/inspect.rs
   - crates/cli/src/commands/approvals.rs
   - crates/cli/src/commands/link.rs
@@ -18,7 +19,7 @@ source_files:
   - crates/cli/src/commands/secret.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "54a238d04e8d65fb69013e37968370aae59f5eb5c410082ca48b7b1521643d9a"
+content_hash: "0d0927de56d37e044bc2d03b9f2b7185119221acb16c279cb56956bdc4539521"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya. Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -225,7 +226,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 |---|---|---|
 | `list` | — | Menampilkan daftar plugin di `monoharness.toml` dan biner bawaan yang terdeteksi |
 | `catalog` | `[--locale <LOCALE>] [<ID>]` | Menampilkan katalog plugin resmi baca-saja (tanpa unduhan atau pemasangan) |
-| `install` | `<NAMES>... [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>]` | Memasang satu atau beberapa preset bawaan atau plugin kustom ke `monoharness.toml`. `--command` dan `--socket` saling eksklusif dan hanya berlaku untuk satu plugin |
+| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--from-source] [--no-download] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Memasang plugin terpublikasi resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) dari GitHub Releases (`SHA256SUMS.txt` fail-closed), repositori GitHub pihak ketiga (`--repo` atau `github:owner/repo` / `https://github.com/owner/repo`), atau biner/soket kustom. `--allow-unverified` hanya mengizinkan berkas checksum yang hilang pada rilis pihak ketiga (ketidakcocokan checksum selalu ditolak); mencatat asal (`source`: `official \| github-third-party \| local`) dan status integritas (`integrity`) |
 | `enable` | `<ID>` | Mengatur `enabled = true` pada `[plugins.<id>]` |
 | `disable` | `<ID>` | Mengatur `enabled = false` pada `[plugins.<id>]` |
 | `remove` | `<ID>` | Menghapus `[plugins.<id>]` dari `monoharness.toml` |
@@ -286,3 +287,29 @@ mono update [--check] [--version <TAG>] [--from-source]
 
 - **Penimpa lingkungan:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
 - **Integritas gagal-tertutup:** Pembaruan prabangun memverifikasi checksum melalui skrip installer dan keluar dengan status gagal tanpa diam-diam beralih ke `--from-source`.
+
+---
+
+## `service`
+
+Menghasilkan, memasang, mencopot, atau memeriksa status layanan latar belakang OS yang membungkus `monoharness serve` untuk **systemd** (`--user`), **OpenRC**, dan **Windows Task Scheduler**.
+
+```bash
+mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
+```
+
+| Subperintah | Keterangan |
+|---|---|
+| `install` | Menulis unit/skrip layanan (atau mendaftarkan tugas Windows Task Scheduler) lalu mengaktifkan dan menjalankannya |
+| `uninstall` | Menghentikan, menonaktifkan, dan menghapus unit/skrip atau tugas Windows Task Scheduler |
+| `status` | Memeriksa apakah layanan sudah terpasang dan sedang aktif (mendukung `--json`) |
+| `print` | Mencetak unit systemd, skrip OpenRC, atau skrip PowerShell ke stdout tanpa efek samping |
+
+| Flag | Default | Keterangan |
+|---|---|---|
+| `--platform <auto\|systemd\|openrc\|windows>` | `auto` | Target manajer layanan (`auto` mendeteksi Windows, OpenRC, atau systemd) |
+| `--dry-run` | `false` | Menampilkan rencana berkas, isi, dan perintah tanpa menulis disk atau memanggil utilitas layanan |
+| `--name <NAME>` | `monoharness` | Nama unit layanan atau tugas Task Scheduler (`1..=64` alfanumerik ASCII, `-`, `_`, `.`) |
+
+- Flag global `--config <PATH>` diteruskan ke `serve --config <PATH>` di dalam definisi layanan yang dihasilkan.
+- Flag global `--json` menghasilkan keluaran JSON terstruktur untuk `install`, `uninstall`, `status`, dan `print`.

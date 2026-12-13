@@ -13,14 +13,14 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "7e0126b543327565e721b67c7035c7692ed0a8288628b076b0d733d1cfc320a6"
+content_hash: "189d01808478ebfd4df78367a9c1cacafe3c48912d37e2068747576656403c23"
 ---
 
 MonoHarness separates **discovering official plugins** from **configuring and supervising local plugin processes**.
 
 ## Official Plugin Catalog (`monoharness plugin catalog`)
 
-Gateway embeds a versioned local catalog (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). In catalog schema v1, online binary downloads during `mono plugin install` are intentionally disabled until signed catalog metadata and artifact authenticity land (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`). Once enabled, online installs will fetch signed prebuilt GitHub Releases binaries directly (no crates.io hosting required); today, plugins are built locally from sibling `../mono-*` repositories and registered via `monoharness plugin install`.
+Gateway embeds a versioned local catalog (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). The catalog exposes read-only metadata (`artifact.kind`, `verification_status`, `release_repo`, and `approved_for_online_install`), while `mono plugin install` handles downloading, verifying, building, and wiring `[plugins.<id>]` in `monoharness.toml`.
 
 ```sh
 # List all official catalog entries (default locale: id)
@@ -37,14 +37,46 @@ Each entry displays beginner-friendly copy (`summary`, `description`, `setup_gui
 
 ## Installing & Managing Plugins
 
-Use `monoharness plugin` to manage `[plugins.<id>]` entries in `monoharness.toml` (edits create a backup automatically):
+Use `monoharness plugin` to install official published plugins, third-party GitHub plugins, or custom local binaries into `[plugins.<id>]` in `monoharness.toml` (edits create a `.bak` backup automatically):
+
+### Official Online & Local Installs
+
+For the **5 published official plugins** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` downloads the prebuilt release archive for your platform from GitHub Releases, verifies `SHA256SUMS.txt` **fail-closed**, installs the binary atomically to `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), and writes `[plugins.<id>]`:
+
+```sh
+# Install one or more published plugins from GitHub Releases (SHA-256 verified)
+mono plugin install telegram whatsapp web-search workspace mcp-bridge
+
+# Pin a specific release tag or build directly from source via Cargo
+mono plugin install whatsapp --version v0.1.0
+mono plugin install telegram --from-source
+
+# Configure the preset in monoharness.toml without downloading
+mono plugin install telegram --no-download
+```
+
+### Third-Party GitHub Plugins (`--repo`)
+
+You can also install unofficial / third-party plugins hosted on GitHub via `--repo <owner/repo>` (or positional `github:owner/repo` / `https://github.com/owner/repo`):
+
+```sh
+# Fail-closed by default (requires matching entry in SHA256SUMS.txt)
+mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
+
+# Positional GitHub target + build from source
+mono plugin install github:acme/mono-custom-tool --from-source
+
+# Opt-in when a third-party release lacks SHA256SUMS.txt (checksum mismatches STILL fail closed)
+mono plugin install --repo acme/mono-custom-tool --allow-unverified
+```
+
+CLI and `--json` outputs explicitly record provenance (`source`: `official` | `github-third-party` | `local`) and verification status (`integrity`: `sha256-verified` | `unverified-override` | `source-built` | `local`).
+
+### Custom Local Binaries, Sockets & Lifecycle
 
 ```sh
 # List configured plugins and discovered built-in binaries
 monoharness plugin list
-
-# Install one or more built-in presets
-monoharness plugin install telegram whatsapp web-search workspace
 
 # Install a custom stdio plugin or override a binary path
 monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict

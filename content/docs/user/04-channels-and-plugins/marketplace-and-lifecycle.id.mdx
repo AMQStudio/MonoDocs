@@ -13,14 +13,14 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "28ee452095b4d7b585c6a1576d8c99a5e7a8cbce326b4be0631421356fb88f79"
+content_hash: "79c7413ad19b0f9eee7a039a01cadfe516905bcf7cc8f0b58bb91559a96b2fa4"
 ---
 
 MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
 
 ## Katalog Plugin Resmi (`monoharness plugin catalog`)
 
-Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Pada skema katalog v1 ini, unduhan daring oleh `mono plugin install` sengaja dinonaktifkan sampai metadata katalog bertanda tangan dan verifikasi keaslian artefak tersedia (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`). Nantinya, instalasi daring akan mengambil biner prabangun bertanda tangan langsung dari GitHub Releases (tanpa perlu hosting di crates.io); saat ini, plugin dikompilasi secara lokal dari repositori saudara `../mono-*` lalu didaftarkan dengan `monoharness plugin install`.
+Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Katalog ini menampilkan metadata baca-saja (`artifact.kind`, `verification_status`, `release_repo`, dan `approved_for_online_install`), sementara `mono plugin install` menangani pengunduhan, verifikasi, kompilasi, dan penulisan `[plugins.<id>]` ke `monoharness.toml`.
 
 ```sh
 # Lihat seluruh entri katalog resmi (lokal bawaan: id)
@@ -37,14 +37,46 @@ Setiap entri menampilkan teks ramah pengguna (`summary`, `description`, `setup_g
 
 ## Memasang & Mengelola Plugin
 
-Gunakan `monoharness plugin` untuk mengelola entri `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan):
+Gunakan `monoharness plugin` untuk memasang plugin resmi terpublikasi, plugin GitHub pihak ketiga, atau biner lokal kustom ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan `.bak`):
+
+### Instalasi Daring Resmi & Lokal
+
+Untuk **5 plugin resmi terpublikasi** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` mengunduh arsip rilis prabangun sesuai platform Anda dari GitHub Releases, memverifikasi `SHA256SUMS.txt` secara **fail-closed**, memasang biner secara atomik ke `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), lalu menulis `[plugins.<id>]`:
+
+```sh
+# Pasang satu atau beberapa plugin terpublikasi dari GitHub Releases (terverifikasi SHA-256)
+mono plugin install telegram whatsapp web-search workspace mcp-bridge
+
+# Pilih tag rilis tertentu atau bangun dari source memakai Cargo
+mono plugin install whatsapp --version v0.1.0
+mono plugin install telegram --from-source
+
+# Konfigurasikan preset di monoharness.toml tanpa mengunduh dari GitHub Releases
+mono plugin install telegram --no-download
+```
+
+### Plugin GitHub Pihak Ketiga (`--repo`)
+
+Anda juga dapat memasang plugin tidak resmi / pihak ketiga dari GitHub melalui `--repo <owner/repo>` (atau argumen posisional `github:owner/repo` / `https://github.com/owner/repo`):
+
+```sh
+# Fail-closed secara bawaan (wajib ada entri cocok di SHA256SUMS.txt)
+mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
+
+# Target GitHub posisional + bangun dari source
+mono plugin install github:acme/mono-custom-tool --from-source
+
+# Opsi eksplisit jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum TETAP ditolak)
+mono plugin install --repo acme/mono-custom-tool --allow-unverified
+```
+
+Keluaran CLI dan `--json` secara eksplisit mencatat asal-usul (`source`: `official` | `github-third-party` | `local`) serta status integritas (`integrity`: `sha256-verified` | `unverified-override` | `source-built` | `local`).
+
+### Biner Lokal Kustom, Soket & Siklus Hidup
 
 ```sh
 # Daftar plugin terkonfigurasi dan biner bawaan yang terdeteksi
 monoharness plugin list
-
-# Pasang satu atau beberapa preset bawaan
-monoharness plugin install telegram whatsapp web-search workspace
 
 # Pasang plugin stdio kustom atau timpa jalur biner
 monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict

@@ -7,10 +7,11 @@ last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/service.rs
   - crates/gateway/src/lock.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-content_hash: "23ac4ebe3a0edc04e436065a79c825ff6dbdec39ba1118ed8df449ca8195f43d"
+content_hash: "899d9c0e7e219dd745b14a2d5daca2b6b85680158c2fafb3cc2fddb663de9ec6"
 ---
 
 When you want MonoHarness to stay online in the background—serving Telegram, WhatsApp, or other plugins without keeping a terminal open—run **`mono serve`** (or `monoharness serve`).
@@ -57,21 +58,32 @@ Because `mono serve` exposes the admin socket, you do **not** need to stop the d
 2. The TUI detects the active `gateway.lock` / `gateway.sock` and **attaches** to the running daemon (`body.attach`).
 3. You can chat, inspect `/approvals`, `/people`, `/policy`, `/activity`, `/doctor`, or change `/settings`, and then detach/quit the TUI while `mono serve` keeps running in the background.
 
-## Graceful Shutdown & Systemd Example
+## Graceful Shutdown & Background OS Service (`mono service`)
 
 `mono serve` shuts down cleanly on `SIGINT` (`Ctrl+C`), `SIGTERM`, or after `--exit-after-ms <MS>`, stopping all supervised plugins cleanly within `runtime.body_shutdown_grace_ms`, closing the admin socket, and flushing the store.
 
-```ini
-# Example ~/.config/systemd/user/monoharness.service
-[Unit]
-Description=MonoHarness Autonomous Agent Daemon
-After=network-online.target
+Instead of writing init scripts by hand, use **`mono service`** (`install`, `uninstall`, `status`, `print`) to generate and manage background services for **systemd** (`--user`), **OpenRC**, and **Windows Task Scheduler**:
 
-[Service]
-ExecStart=%h/.local/bin/monoharness serve --allow-empty
-Restart=on-failure
-RestartSec=5
+```bash
+# Auto-detect platform (or specify --platform systemd|openrc|windows) and install
+mono service install
 
-[Install]
-WantedBy=default.target
+# Preview the exact unit/script and commands without writing files or running service tools
+mono service install --platform systemd --dry-run
+
+# Print the generated unit or script directly to stdout
+mono service print --platform openrc --name my-mono
+
+# Pass an explicit config file path through to `serve --config`
+mono --config /etc/monoharness/monoharness.toml service install --name mono-prod
+
+# Query status or remove the service (supports global --json)
+mono service status --json
+mono service uninstall
 ```
+
+Supported flags on `mono service`:
+- `--platform <auto|systemd|openrc|windows>`: target service manager (default `auto` detects Windows vs. OpenRC vs. systemd).
+- `--name <service-name>`: unit/task name (default `monoharness`).
+- `--dry-run`: show planned files and commands with zero filesystem or service-manager side effects.
+- `--config <path>` and `--json`: global CLI flags forwarded to `serve --config` and JSON output.

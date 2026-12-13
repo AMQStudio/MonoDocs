@@ -2,7 +2,7 @@
   "build_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
   "commit_date": "2026-12-13",
   "version": "0.1.0",
-  "generated_at": "2026-12-13T15:03:56.113Z",
+  "generated_at": "2026-12-13T15:17:48.602Z",
   "eligible_file_count": 1195,
   "denied_excluded_count": 0,
   "excluded_patterns": [
@@ -296,6 +296,7 @@
       "crates/cli/src/commands/plugin.rs",
       "crates/cli/src/commands/secret.rs",
       "crates/cli/src/commands/serve.rs",
+      "crates/cli/src/commands/service.rs",
       "crates/cli/src/commands/update.rs"
     ],
     "commands": [
@@ -606,9 +607,47 @@
             "description": "Build directly from GitHub `main` using Cargo instead of downloading a prebuilt release."
           }
         ]
+      },
+      {
+        "name": "service",
+        "variant": "Service",
+        "args_struct": "ServiceArgs",
+        "description": "Manage background OS service definitions (`install`, `uninstall`, `status`, `print`).",
+        "flags": [
+          {
+            "field": "platform",
+            "flag": "--platform",
+            "type": "ServicePlatformArg",
+            "description": "Target service manager (`auto`, `systemd`, `openrc`, or `windows`)."
+          },
+          {
+            "field": "dry_run",
+            "flag": "--dry-run",
+            "type": "bool",
+            "description": "Print planned files and commands without writing files or invoking service tools."
+          },
+          {
+            "field": "name",
+            "flag": "--name",
+            "type": "String",
+            "description": "Service / task name (default `monoharness`)."
+          },
+          {
+            "field": "action",
+            "flag": null,
+            "type": "ServiceSubcommand",
+            "description": ""
+          }
+        ]
       }
     ],
     "subcommands": {
+      "ServiceSubcommand": [
+        "install",
+        "uninstall",
+        "status",
+        "print"
+      ],
       "ApprovalsSubcommand": [
         "list",
         "grant",
@@ -1464,7 +1503,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "generated",
-      "content_hash": "e17409f5a3020d61197c337305e682e58e96b091937e7ade315d65ecc6dc281d"
+      "content_hash": "1c2934da1e91b8644b5f62e3e71fd9d62bc5da329f18d4024ea0f4fe55ea2c72"
     },
     {
       "file": "content/docs/dev/file-atlas/gateway-and-interfaces.mdx",
@@ -1475,7 +1514,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "generated",
-      "content_hash": "3d11b96aa0acc07b36f722050365d7049e3a674ba88dc9923e119b42870246b6"
+      "content_hash": "01a8997ba59bdee833e8cfe2fd699695eb75f4eca41e8da52109488651d90fdb"
     },
     {
       "file": "content/docs/dev/file-atlas/index.id.mdx",
@@ -1486,7 +1525,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "generated",
-      "content_hash": "d219f706148cbd4f8e916931a4a78753f73a0cd47a9adf7c2fb7d8757ad59101"
+      "content_hash": "9ae20dac2fc1081ebe16fb10038c85a5d70bbb9fdc4142aba190ca2e869f9bc4"
     },
     {
       "file": "content/docs/dev/file-atlas/index.mdx",
@@ -1497,7 +1536,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "generated",
-      "content_hash": "f665479175a7d8ade2f8089a69140c805e0f36af6b55cb7857147b6fbfdee66d"
+      "content_hash": "62ed88a4d2767bafbb12da63ec875b50d7d836203f5fd1a0f96cfaae10689016"
     },
     {
       "file": "content/docs/dev/file-atlas/lab-and-conformance.id.mdx",
@@ -1904,7 +1943,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "28ee452095b4d7b585c6a1576d8c99a5e7a8cbce326b4be0631421356fb88f79"
+      "content_hash": "79c7413ad19b0f9eee7a039a01cadfe516905bcf7cc8f0b58bb91559a96b2fa4"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.mdx",
@@ -1915,7 +1954,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "7e0126b543327565e721b67c7035c7692ed0a8288628b076b0d733d1cfc320a6"
+      "content_hash": "189d01808478ebfd4df78367a9c1cacafe3c48912d37e2068747576656403c23"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/overview.id.mdx",
@@ -1992,7 +2031,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "f2ea0dc0edfbf9866aff9bb0c17a7fa991eaa8a1339fb5e22044c58bb1e3bd39"
+      "content_hash": "24541f9ca4b8deaec1358a80689b4da7206e0e2bc0d95c396ff1fae892155423"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.mdx",
@@ -2003,7 +2042,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "706f3c1f5d9e48da68510ef250e75b8aed387b0514e9e773a0fe713d85ab395f"
+      "content_hash": "a08d7408869074f20af703b7c109f34ee95f2e7b593c07cb32c3ecbc414294c7"
     },
     {
       "file": "content/docs/user/05-models-and-providers/embedders.id.mdx",
@@ -2234,7 +2273,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "75395eebfe75e381f2a93124adc40e656f2d9dfacb27756742c9f0c55ae446bc"
+      "content_hash": "c65fd0a9933f33921d244772c52dabb197e6a338e05996a8acd67fe3b3b4de4c"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/daemon-serve.mdx",
@@ -2245,7 +2284,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "23ac4ebe3a0edc04e436065a79c825ff6dbdec39ba1118ed8df449ca8195f43d"
+      "content_hash": "899d9c0e7e219dd745b14a2d5daca2b6b85680158c2fafb3cc2fddb663de9ec6"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/export-and-backup.id.mdx",
@@ -2366,7 +2405,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "54a238d04e8d65fb69013e37968370aae59f5eb5c410082ca48b7b1521643d9a"
+      "content_hash": "0d0927de56d37e044bc2d03b9f2b7185119221acb16c279cb56956bdc4539521"
     },
     {
       "file": "content/docs/user/08-cli-reference/index.mdx",
@@ -2377,7 +2416,7 @@
       "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "4116df7555e8737f7911c091e9d6827746a22c54e4581c4dd26da5f9b2c28fd7"
+      "content_hash": "750941ba02823467c9fb56f29e54cf87f84e2d10fee8d3ab6ad44982838a8b38"
     }
   ]
 }

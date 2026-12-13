@@ -7,10 +7,11 @@ last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/service.rs
   - crates/gateway/src/lock.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-content_hash: "75395eebfe75e381f2a93124adc40e656f2d9dfacb27756742c9f0c55ae446bc"
+content_hash: "c65fd0a9933f33921d244772c52dabb197e6a338e05996a8acd67fe3b3b4de4c"
 ---
 
 Jika Anda ingin MonoHarness tetap online di latar belakang—melayani Telegram, WhatsApp, atau plugin lain tanpa harus membiarkan jendela terminal terbuka—jalankan **`mono serve`** (atau `monoharness serve`).
@@ -57,21 +58,32 @@ Karena `mono serve` membuka soket admin, Anda **tidak perlu** menghentikan daemo
 2. TUI mendeteksi `gateway.lock` / `gateway.sock` aktif lalu **menempel** (*attach*) ke daemon yang sedang berjalan (`body.attach`).
 3. Anda dapat mengobrol, memeriksa `/approvals`, `/people`, `/policy`, `/activity`, `/doctor`, atau mengubah `/settings`, lalu keluar dari TUI sementara `mono serve` tetap berjalan di latar belakang.
 
-## Penghentian Halus & Contoh Systemd
+## Penghentian Halus & Layanan Latar Belakang OS (`mono service`)
 
 `mono serve` berhenti dengan rapi saat menerima `SIGINT` (`Ctrl+C`), `SIGTERM`, atau setelah `--exit-after-ms <MS>`, mematikan seluruh plugin terawasi dalam batas `runtime.body_shutdown_grace_ms`, menutup soket admin, dan menyiram penyimpanan.
 
-```ini
-# Contoh ~/.config/systemd/user/monoharness.service
-[Unit]
-Description=MonoHarness Autonomous Agent Daemon
-After=network-online.target
+Alih-alih menulis skrip layanan secara manual, gunakan **`mono service`** (`install`, `uninstall`, `status`, `print`) untuk menghasilkan dan mengelola layanan latar belakang bagi **systemd** (`--user`), **OpenRC**, dan **Windows Task Scheduler**:
 
-[Service]
-ExecStart=%h/.local/bin/monoharness serve --allow-empty
-Restart=on-failure
-RestartSec=5
+```bash
+# Deteksi platform otomatis (atau pilih --platform systemd|openrc|windows) lalu pasang
+mono service install
 
-[Install]
-WantedBy=default.target
+# Pratinjau file unit/skrip dan perintah tanpa menulis berkas atau menjalankan utilitas layanan
+mono service install --platform systemd --dry-run
+
+# Cetak unit atau skrip yang dihasilkan ke stdout tanpa efek samping
+mono service print --platform openrc --name my-mono
+
+# Teruskan path konfigurasi eksplisit ke `serve --config`
+mono --config /etc/monoharness/monoharness.toml service install --name mono-prod
+
+# Periksa status atau hapus layanan (mendukung flag global --json)
+mono service status --json
+mono service uninstall
 ```
+
+Flag yang didukung oleh `mono service`:
+- `--platform <auto|systemd|openrc|windows>`: manajer layanan target (default `auto` mendeteksi Windows, OpenRC, atau systemd).
+- `--name <service-name>`: nama unit atau tugas (default `monoharness`).
+- `--dry-run`: menampilkan berkas dan perintah yang direncanakan tanpa mengubah disk atau memanggil manajer layanan.
+- `--config <path>` dan `--json`: flag global CLI yang diteruskan ke `serve --config` serta keluaran JSON.

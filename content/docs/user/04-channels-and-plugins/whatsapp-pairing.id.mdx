@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "f2ea0dc0edfbf9866aff9bb0c17a7fa991eaa8a1339fb5e22044c58bb1e3bd39"
+content_hash: "24541f9ca4b8deaec1358a80689b4da7206e0e2bc0d95c396ff1fae892155423"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah adaptor multi-perangkat Waist-2 berbahasa Rust murni untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Adaptor ini tidak membutuhkan token API—cukup satu kali proses pairing perangkat dan sesinya tersimpan di disk.
@@ -31,19 +31,26 @@ content_hash: "f2ea0dc0edfbf9866aff9bb0c17a7fa991eaa8a1339fb5e22044c58bb1e3bd39"
 | `chat.delete` | `revoke_message` bawaan |
 | `approval.prompt` | Pesan permintaan persetujuan beserta pemantau reaksi emoji yang dapat dikonfigurasi (`approve_emojis` / `deny_emojis`) menuju `approval/resolve` |
 
-## 1. Kompilasi & Pasang Preset
+## 1. Pasang `body-whatsapp` (Daring atau Build Lokal)
 
-Pada skema katalog v1, unduhan biner daring saat `mono plugin install` sengaja dinonaktifkan hingga metadata katalog bertanda tangan dan verifikasi keaslian artefak tersedia (nantinya akan mengunduh biner prabangun bertanda tangan langsung dari GitHub Releases tanpa crates.io). Saat ini, kompilasi `body-whatsapp` secara lokal dari repositori saudara `../mono-whatsapp`:
+Pasang plugin `whatsapp` terpublikasi langsung dari GitHub Releases (diverifikasi SHA-256 terhadap `SHA256SUMS.txt` dan dipasang ke `~/.local/share/monoharness/plugins/whatsapp/body-whatsapp`), atau bangun dari source:
+
+```sh
+# Unduh rilis prabangun + daftarkan [plugins.whatsapp] (SHA-256 fail-closed)
+monoharness plugin install whatsapp
+
+# Opsional: pilih versi, bangun dari source, atau atur monoharness.toml tanpa mengunduh
+monoharness plugin install whatsapp --version v0.1.0
+monoharness plugin install whatsapp --from-source
+monoharness plugin install whatsapp --no-download
+```
+
+Jika Anda memilih mengompilasi manual dari repositori saudara `../mono-whatsapp`:
 
 ```sh
 source "$HOME/.cargo/env"
 cargo build --release --manifest-path ../mono-whatsapp/Cargo.toml
-```
-
-Daftarkan `[plugins.whatsapp]` ke `monoharness.toml`:
-
-```sh
-monoharness plugin install whatsapp
+monoharness plugin install whatsapp --no-download
 ```
 
 Konfigurasi bawaan yang ditulis ke `monoharness.toml`:

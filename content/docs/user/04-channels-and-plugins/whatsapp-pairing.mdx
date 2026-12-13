@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/official-catalog.json
   - crates/cli/src/commands/plugin.rs
   - crates/tui/src/pairing.rs
-content_hash: "706f3c1f5d9e48da68510ef250e75b8aed387b0514e9e773a0fe713d85ab395f"
+content_hash: "a08d7408869074f20af703b7c109f34ee95f2e7b593c07cb32c3ecbc414294c7"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is a pure-Rust Waist-2 multi-device adapter for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). It requires no API token—only a one-time device pairing whose session persists on disk.
@@ -31,19 +31,26 @@ content_hash: "706f3c1f5d9e48da68510ef250e75b8aed387b0514e9e773a0fe713d85ab395f"
 | `chat.delete` | Native `revoke_message` |
 | `approval.prompt` | Approval prompt message plus configurable emoji reaction watcher (`approve_emojis` / `deny_emojis`) resolving via `approval/resolve` |
 
-## 1. Build & Install the Preset
+## 1. Install `body-whatsapp` (Online or Local Build)
 
-In catalog schema v1, online binary downloads during `mono plugin install` are intentionally disabled until signed catalog metadata and artifact authenticity land (it will fetch signed prebuilt GitHub Releases binaries without crates.io hosting). Today, build `body-whatsapp` locally from the sibling `../mono-whatsapp` repository:
+Install the published `whatsapp` plugin directly from GitHub Releases (SHA-256 verified against `SHA256SUMS.txt` and installed to `~/.local/share/monoharness/plugins/whatsapp/body-whatsapp`), or build from source:
+
+```sh
+# Download prebuilt release + register [plugins.whatsapp] (fail-closed SHA-256)
+monoharness plugin install whatsapp
+
+# Optional: pin a version, build from source, or wire monoharness.toml without downloading
+monoharness plugin install whatsapp --version v0.1.0
+monoharness plugin install whatsapp --from-source
+monoharness plugin install whatsapp --no-download
+```
+
+If you prefer building manually from a local sibling `../mono-whatsapp` checkout:
 
 ```sh
 source "$HOME/.cargo/env"
 cargo build --release --manifest-path ../mono-whatsapp/Cargo.toml
-```
-
-Register `[plugins.whatsapp]` in `monoharness.toml`:
-
-```sh
-monoharness plugin install whatsapp
+monoharness plugin install whatsapp --no-download
 ```
 
 Default configuration written to `monoharness.toml`:

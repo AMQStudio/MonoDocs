@@ -10,6 +10,7 @@ source_files:
   - crates/cli/src/main.rs
   - crates/cli/src/common.rs
   - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/inspect.rs
   - crates/cli/src/commands/approvals.rs
   - crates/cli/src/commands/link.rs
@@ -18,7 +19,7 @@ source_files:
   - crates/cli/src/commands/secret.rs
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
-content_hash: "4116df7555e8737f7911c091e9d6827746a22c54e4581c4dd26da5f9b2c28fd7"
+content_hash: "750941ba02823467c9fb56f29e54cf87f84e2d10fee8d3ab6ad44982838a8b38"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh`. Every example below works identically with either `mono` or `monoharness`.
@@ -225,7 +226,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 |---|---|---|
 | `list` | — | List configured plugins in `monoharness.toml` and discovered built-in plugins |
 | `catalog` | `[--locale <LOCALE>] [<ID>]` | Show the read-only official plugin catalog (no downloads or installs) |
-| `install` | `<NAMES>... [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>]` | Install one or more built-in presets or a custom plugin into `monoharness.toml`. `--command` and `--socket` are mutually exclusive and apply only when installing a single plugin |
+| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--from-source] [--no-download] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Install built-in/official published plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) from GitHub Releases (fail-closed `SHA256SUMS.txt`), third-party GitHub repos (`--repo` or `github:owner/repo` / `https://github.com/owner/repo`), or custom binaries/sockets. `--allow-unverified` applies only to missing checksums on third-party releases (mismatches always fail closed); reports `source` (`official \| github-third-party \| local`) and `integrity` provenance |
 | `enable` | `<ID>` | Set `enabled = true` on `[plugins.<id>]` |
 | `disable` | `<ID>` | Set `enabled = false` on `[plugins.<id>]` |
 | `remove` | `<ID>` | Remove `[plugins.<id>]` from `monoharness.toml` |
@@ -286,3 +287,29 @@ mono update [--check] [--version <TAG>] [--from-source]
 
 - **Environment overrides:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
 - **Fail-closed integrity:** Prebuilt updates verify checksums via the installer script and exit non-zero on failure without silently falling back to `--from-source`.
+
+---
+
+## `service`
+
+Generate, install, uninstall, or inspect background OS service definitions wrapping `monoharness serve` for **systemd** (`--user`), **OpenRC**, and **Windows Task Scheduler**.
+
+```bash
+mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
+```
+
+| Subcommand | Description |
+|---|---|
+| `install` | Write the service unit/script (or create the Windows scheduled task) and enable/start it |
+| `uninstall` | Stop, disable, and remove the service unit/script or Windows scheduled task |
+| `status` | Query whether the service is installed and currently active (`--json` supported) |
+| `print` | Print the generated unit, OpenRC script, or PowerShell registration script to stdout with zero side effects |
+
+| Flag | Default | Description |
+|---|---|---|
+| `--platform <auto\|systemd\|openrc\|windows>` | `auto` | Target service manager (`auto` detects Windows vs. OpenRC vs. systemd) |
+| `--dry-run` | `false` | Show planned file paths, contents, and commands without writing files or invoking service tools |
+| `--name <NAME>` | `monoharness` | Service unit or Task Scheduler task name (`1..=64` ASCII alphanumeric, `-`, `_`, `.`) |
+
+- Global `--config <PATH>` is forwarded to `serve --config <PATH>` inside the generated service definition.
+- Global `--json` emits structured JSON across `install`, `uninstall`, `status`, and `print`.

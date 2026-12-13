@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "build_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
-  "generated_at": "2026-12-13T15:03:56.048Z",
+  "generated_at": "2026-12-13T15:17:48.571Z",
   "eligible_file_count": 1195,
   "files": [
     {
@@ -620,7 +620,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 138,
+      "size_bytes": 155,
       "symbols": [
         "mod approvals",
         "mod export_learning",
@@ -629,6 +629,7 @@
         "mod plugin",
         "mod secret",
         "mod serve",
+        "mod service",
         "mod update"
       ],
       "doc_url": "/docs/user/08-cli-reference"
@@ -639,7 +640,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 23534,
+      "size_bytes": 56470,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -700,12 +701,15 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16279,
+      "size_bytes": 18737,
       "symbols": [
         "mod commands",
         "struct Cli",
         "enum Commands",
         "struct UpdateArgs",
+        "enum ServicePlatformArg",
+        "struct ServiceArgs",
+        "enum ServiceSubcommand",
         "struct TuiArgs",
         "struct ServeArgs",
         "struct LogArgs",
@@ -721,6 +725,7 @@
         "struct InspectorArgs",
         "struct ExportLearningArgs",
         "struct PluginArgs",
+        "struct PluginInstallArgs",
         "enum PluginSubcommand",
         "struct PairArgs",
         "struct SecretArgs",
@@ -757,7 +762,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 10681,
+      "size_bytes": 33730,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -767,7 +772,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 21027,
+      "size_bytes": 21111,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -2790,7 +2795,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7673,
+      "size_bytes": 7958,
       "symbols": [
         "mod admin",
         "mod attachments",
@@ -2882,7 +2887,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 29168,
+      "size_bytes": 42636,
       "symbols": [
         "const OFFICIAL_CATALOG_SCHEMA_VERSION",
         "const OFFICIAL_CATALOG_JSON",
@@ -2896,6 +2901,21 @@
         "enum VerificationStatus",
         "struct ArtifactMetadata",
         "enum MarketplaceError",
+        "const OFFICIAL_PLUGIN_RELEASE_REPOS",
+        "fn official_release_repo",
+        "const SUPPORTED_RELEASE_TARGETS",
+        "fn release_target_for_platform",
+        "fn current_release_target",
+        "struct GitHubRepoSpec",
+        "fn slug",
+        "fn https_clone_url",
+        "fn default_plugin_id",
+        "fn looks_like_github_target",
+        "fn parse_github_repo_spec",
+        "fn parse_sha256sums_entry",
+        "fn verify_bytes_with_sha256sums",
+        "enum InstallProvenance",
+        "fn as_str",
         "fn is_approved_for_online_install",
         "fn verify_artifact_sha256",
         "fn copy_for_locale",
@@ -2936,7 +2956,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 6984,
+      "size_bytes": 7082,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
