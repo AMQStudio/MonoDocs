@@ -1,0 +1,89 @@
+---
+title: "Persetujuan HITL & Tingkat Risiko"
+description: "Bagaimana MonoHarness mengklasifikasikan tingkat risiko R0-R3, mengikat persetujuan pada hash H_act dan BLAKE3-MAC, menegakkan batas kelelahan, serta menyelesaikan penahanan lewat TUI atau CLI."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/valve.md
+  - crates/valve/src/approvals.rs
+  - crates/tui/src/views/approvals.rs
+  - crates/cli/src/commands/approvals.rs
+  - crates/gateway/src/secrets.rs
+content_hash: "f04bad4981dd2a2ddd45a11652f50b05078cbaa3222919d68831174c136d932f"
+---
+
+Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
+
+## Tingkat Risiko (`R0`–`R3`)
+
+`classify_action_risk` menempatkan setiap pemanggilan kapabilitas ke salah satu dari empat tingkat hanya berdasarkan flag deskriptor dan metadata cuplikan (tidak pernah dari teks model):
+
+| Tingkat | Kondisi Pemicu | Keputusan Valve |
+|---|---|---|
+| `R0` | Kapabilitas baca-saja atau komunikatif yang tidak permanen | Diizinkan (tunduk pada anggaran & jam tenang) |
+| `R1` | Kapabilitas yang dapat dibatalkan, tidak mengubah identitas, dan beranggaran | Diizinkan |
+| `R2` | `identity_changing` (pemilik), `irreversible`, finansial/kredensial, penulisan `procedure`, pemberian `DeclassToken`, atau aksi non-komunikatif di bawah taint `< Trusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R3` | `identity_changing` oleh bukan pemilik, aksi lintas audiens tanpa izin, atau `H_act` rusak/kedaluwarsa | Ditolak keras (`Refuse`) |
+
+### Persetujuan Wajib Pemilik untuk Mutasi Concierge
+
+Bahkan bagi pemilik `Trusted` dengan `Allow` di RBAC, perubahan konfigurasi sensitif melalui [System Concierge](/id/docs/user/07-configuration-and-ops/live-reload-and-concierge) secara deterministik memicu penahanan `PendingApproval` lengkap dengan ringkasan perubahan yang mudah dibaca:
+
+- `system.rbac_manage` (seluruh mutasi)
+- `system.people_manage` (seluruh mutasi)
+- `system.plugin_manage` untuk `enable`, `register`/`install`, dan `unregister`/`remove` (aksi baca/runtime seperti `discover`, `list`, `status`, `stop`, `restart`, `disable`, `setup`, `pair` berjalan tanpa penahanan)
+- `system.plugin_config` untuk `set` (mengubah `plugins/<id>.toml`)
+- `system.config_set` kapan pun ada kunci sensitif (gagal tertutup: segala sesuatu di luar daftar aman `soul.*`, `model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.output_limits.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, dan parameter tuning `embed.*`)
+
+## Pengikatan `H_act` & Pertahanan TOCTOU / Loopjacking
+
+Setiap aksi yang ditahan diikat secara kriptografis pada isi yang benar-benar diperiksa:
+
+- **Hash Aksi Kanonik (`H_act`)**: Dihitung sebagai `BLAKE3("monoharness.act.v1" || canonical_preimage)` atas `capability_id`, `actor`, `places` yang diurutkan dan dideduplikasi, `state_epoch`, serta byte payload JSON dengan kunci yang diurutkan rekursif (`canonical_json_bytes`).
+- **Verifikasi `I-HITL` di Luar Jalur**: Resolusi harus masuk melalui kanal pemilik di luar jalur (`out_of_band_channel: true`, seperti tampilan `/approvals` di TUI atau CLI `mono approvals`) dengan tanda tangan kunci `blake3-mac:<hex>` atas `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
+  - Atur kunci atestasi melalui `MONOHARNESS_APPROVAL_ATTESTATION_KEY` atau `[approvals].attestation_key` di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml).
+- **TTL Ketat & Pengikatan Epoch**:
+  - **Chat / tempat standar (`APPROVAL_TTL_CHAT_S`)**: `900 detik` (15 menit).
+  - **Aktuator fisik / embodied (`APPROVAL_TTL_EMBODIED_S`)**: `30 detik`.
+  - Jika payload berubah, `state_epoch` bergeser, izin diputar ulang, atau TTL habis, Valve menolak izin tersebut dengan `stale_or_mismatched_approval`.
+
+## Batas Anti-Kelelahan Persetujuan (*Anti-Fatigue Caps*)
+
+Untuk mencegah banjir permintaan persetujuan atau klik refleks (*rubber-stamp*, `RUBBER_STAMP_LATENCY_MS = 500 ms`):
+
+| Konstanta | Default | Fungsi |
+|---|---|---|
+| `MAX_PENDING_QUEUE` | `3` | Jumlah maksimum item bersamaan dalam antrean `PendingApproval` |
+| `MAX_PROMPTS_PER_HOUR` | `6` | Batas maksimum permintaan persetujuan dalam jendela geser 1 jam |
+| `MIN_TRUSTED_SLOTS_PER_HOUR` | `2` | Slot per jam yang dicadangkan khusus untuk rantai pemilik `Taint::Trusted` |
+| `MAX_UNTRUSTED_PROMPTS_PER_HOUR` | `2` | Batas maksimum permintaan per jam untuk rantai tak tepercaya (`Taint < Trusted` atau bukan pemilik) |
+| `DEDUP_COOLDOWN_S` | `600` dtk | Jeda sebelum meminta ulang `H_act` yang identik |
+
+Ketika antrean atau batas per jam tercapai, Valve menolak permintaan berlebih dengan `oversight_budget_exhausted`.
+
+## Menyelesaikan Persetujuan Tertunda
+
+### Di TUI (`/approvals`)
+
+Aksi yang ditahan muncul sebagai kartu persetujuan langsung di chat maupun di panel `/approvals`:
+
+- `Enter`: Buka/tutup detail lengkap (`action_id`, `taint`, `reason`, `state_epoch`, `places`, masa berlaku, `h_act`, `diff_summary`, `diff_hash`).
+- `g`: Minta **setujui** (*grant*) item terpilih (`y` konfirmasi, `n` batal).
+- `d`: Minta **tolak** (*deny*) item terpilih (`y` konfirmasi, `n` batal).
+- `r`: Segarkan daftar tertunda.
+
+### Di CLI (`mono approvals`)
+
+```bash
+# Lihat seluruh persetujuan tertunda beserta H_act dan state_epoch
+mono approvals list
+mono approvals --json
+
+# Setujui atau tolak action_id tertentu
+mono approvals grant <action_id>
+mono approvals deny <action_id>
+```
+
+Menolak suatu aksi mencatat tanda terima `Refused` secara eksplisit ke log peristiwa agar agen tahu tidak mengulanginya.

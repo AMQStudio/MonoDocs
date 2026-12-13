@@ -1,0 +1,61 @@
+---
+title: "Ringkasan Arsitektur Memori"
+description: "Arsitektur menyeluruh memori tanpa-sesi berbasis event-sourcing di MonoHarness: penyimpanan bersegmen, recall hibrida, penyusunan konteks kronologis, konsolidasi tidur asinkron, inferensi aktif, dan penghapusan keras yang menjaga privasi."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - RESEARCH.md
+  - crates/core/src/lib.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/config.rs
+  - crates/store/src/lib.rs
+content_hash: "628eee0a8f7317311775da745b41bd81702bb51f368351981e9e9dc2d702f0ea"
+---
+
+MonoHarness tidak mengorganisasi memori agen di sekitar sesi obrolan sekali pakai atau transkrip prompt yang terus membengkak. Sebaliknya, runtime ini menerapkan **satu substrat memori berkelanjutan berbasis event-sourcing** yang dipisahkan secara tegas di seluruh Hourglass Stack:
+
+- **`monoharness-protocol`**: Mendefinisikan enam fakta domain generik (`ActorId`, `PlaceId`, `Audience`, `EventId`, `CapabilityId`, `Receipt`), `Taint`, `VisibleScope`, `DeclassToken`, dan `ExpectKind`.
+- **`monoharness-core`** (`#![forbid(unsafe_code)]`): Memelihara proyeksi deterministik tanpa-IO (`CoreState`, `MemoryEntry`, `EpisodeBook`, `SkillBook`, `BeliefBook`, `ExpectationBook`, `PerceptionLedger`) dan menyusun deskriptor `ContextPlan` beranggaran hanya dari ID opaq, stempel waktu, serta fitur numerik—tanpa pernah membaca byte payload mentah.
+- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Menyimpan log peristiwa append-only dalam `hot.db` mode WAL, menyegel rentang lama ke shard temporal read-only, memelihara indeks teks penuh FTS5 dan backend `VectorIndex` terpartisi (`usearch`, `hnsw_rs`, `BruteForceFlat`), menulis snapshot `postcard` ber-checksum `blake3`, serta mengeksekusi penghapusan atomik `hard_forget`.
+- **`monoharness-reason`**: Meng-encode input multimodal melalui `EmbeddingGemma 2` (`256d`), merender prompt `ContextPlan` dengan Spotlighting ke format wire penyedia model, dan mem-parse laporan penalaran terkalibrasi (keyakinan `0..20`, motivasi `1..5`).
+
+## Alur Memori Ujung-ke-Ujung
+
+```mermaid
+flowchart TD
+    In["Percept Masuk (Gateway / Waist-2)"] --> Append["Store::append (hot.db WAL + FTS5 + VectorIndex)"]
+    Append --> Apply["CoreState::apply_event (MemoryEntry + EpisodeBook + Expectations)"]
+    Apply --> Gate["Gerbang Deterministik & Commitment Breaker"]
+    Gate -->|Silent / Note| EndIdle["Tunggu Event Berikutnya atau Tidur Idle"]
+    Gate -->|Go| Scope["Proyeksi VisibleScope Pra-Langkah-5 (Δ_NI = 0)"]
+    Scope --> Recall["run_recall (Vektor top-40 ∪ Teks top-20 + Petrov B)"]
+    Recall --> Context["assemble_full_context_plan (Spotlighting + Tool RAG + Anggaran)"]
+    Context --> Reason["Panggilan Model (Prefix Cache + Laporan Terkalibrasi)"]
+    Reason --> Actions["Penjaga: AnchorCheck, CommitCheck, Kontrol Laporan P_rc"]
+    Actions --> Out["Doors::action -> Receipt -> Pembaruan Ekspektasi & Keyakinan"]
+    EndIdle -->|unconsolidated >= N_min & idle >= T_idle| Sleep["Tidur Asinkron Terisolasi Snapshot"]
+    Sleep --> Consolidate["Episode 3W, Petrov Fade B < -3.29, Lesson, SkillBook"]
+```
+
+## Subsistem dalam Bagian Ini
+
+| Topik | Modul Core / Store | Panduan |
+|---|---|---|
+| **Log Event-Sourced & Segmented Store** | `crates/core/src/event/`, `crates/core/src/replay.rs`, `crates/store/src/{lib,log,shards,snapshots,schema}.rs` | [Log Event-Sourced dan Store](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) |
+| **Indeks Vektor & Recall Hibrida** | `crates/core/src/activation.rs`, `crates/core/src/recall/`, `crates/store/src/{vectors,text}.rs`, `crates/reason/src/embed/` | [Recall Vektor dan Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall) |
+| **Konteks Kronologis & Tool RAG** | `crates/core/src/context.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Penyusunan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly) |
+| **Tidur Asinkron & Skill Prosedural** | `crates/core/src/consolidation/{mod,episodes,fade,skills}.rs` | [Konsolidasi Tidur dan Skill](/id/docs/dev/03-memory-architecture/sleep-consolidation-and-skills) |
+| **Keyakinan, Agensi & Ekspektasi** | `crates/core/src/beliefs/credence.rs`, `crates/core/src/expectations/{mod,patience_sketch}.rs` | [Inferensi Aktif: Keyakinan dan Ekspektasi](/id/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations) |
+| **Proyeksi Privasi & Penghapusan Keras** | `crates/core/src/privacy/visible_scope.rs`, `crates/store/src/forget.rs`, `crates/protocol/src/facts.rs` | [Cakupan Privasi dan Penghapusan Keras](/id/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) |
+| **Tinjauan Literatur & Brain Map** | `RESEARCH.md`, `crates/core/src/config.rs`, `openspec/specs/slim-core-harness/spec.md` | [Fondasi Riset](/id/docs/dev/03-memory-architecture/research-foundations) |
+
+## Jaminan Arsitektural
+
+1. **Urutan Record-First:** Setiap percept, keputusan, thought, aksi, perubahan ekspektasi, dan receipt ditambahkan ke `Store` dan diberi `LogSeq` monotonik sebelum Core bertindak.
+2. **Core Buta-Konten:** `monoharness-core` tidak pernah mem-parse payload obrolan mentah untuk aturan semantik atau daftar kata; pencarian teks berjalan di balik port `Store` yang hanya mengembalikan ID (`candidates_by_text_partitioned`, `candidates_by_query_text`), dan embedding membawa tag partisi ketat `(embed_model_ver, dim_d, prompt_regime_id)`.
+3. **Non-Interferensi Privasi Pra-Langkah-5:** Penyaringan `VisibleScope` dijalankan *sebelum* penghitungan aktivasi, Feeling-of-Knowing, pemotongan top-`k`, atau pembaruan `MemoryUsed`—menjamin `Δ_NI = 0`.
+4. **Replay Deterministik Terkunci-Jejak:** Memutar ulang dari snapshot terverifikasi `blake3` (`SnapshotCheckpoint`) ditambah ekor `LogSeq` berikutnya mereproduksi setiap `DecisionTrace` dan proyeksi state secara deterministik.
+5. **Disiplin Slim Core V2:** `CoreConfig` (`crates/core/src/config.rs`) menggantikan `Prior` 184-field dari V1 dengan 19 field operasional (`format_version: 1`), mempertahankan invariansi keamanan, privasi, komitmen, supresi gema diri, dan provenans sembari memangkas permukaan heuristik yang redundan.

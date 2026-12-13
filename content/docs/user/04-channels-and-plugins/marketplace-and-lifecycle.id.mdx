@@ -1,0 +1,94 @@
+---
+title: "Marketplace & Siklus Hidup"
+description: "Periksa katalog plugin resmi, kelola pemasangan plugin, supervisi proses, sandbox Landlock, dan perintah slash RBAC."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/marketplace.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/gateway/src/supervisor.rs
+  - crates/gateway/src/readiness.rs
+  - crates/gateway/src/plugins.rs
+  - crates/gateway/src/commands.rs
+  - crates/cli/src/commands/plugin.rs
+content_hash: "c639f06372bd69bdabdde75074e1e7a1d9c49ead613c169ffd459866d6ee8f4b"
+---
+
+MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
+
+## Katalog Plugin Resmi (`monoharness plugin catalog`)
+
+Gateway menyertakan katalog lokal berversi (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). Pada rilis ini, katalog bersifat **baca-saja dan lokal**: setiap entri mendeskripsikan biner hasil kompilasi sumber (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`), dan unduhan biner daring dinonaktifkan hingga metadata katalog bertanda tangan tersedia.
+
+```sh
+# Lihat seluruh entri katalog resmi (lokal bawaan: id)
+monoharness plugin catalog
+
+# Lihat detail satu entri dalam bahasa Inggris
+monoharness plugin catalog telegram --locale en
+
+# Keluaran JSON terstruktur
+monoharness plugin catalog --json
+```
+
+Setiap entri menampilkan teks ramah pengguna (`summary`, `description`, `setup_guidance`, `permissions`, label kapabilitas) bersama metadata teknis (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
+
+## Memasang & Mengelola Plugin
+
+Gunakan `monoharness plugin` untuk mengelola entri `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan):
+
+```sh
+# Daftar plugin terkonfigurasi dan biner bawaan yang terdeteksi
+monoharness plugin list
+
+# Pasang satu atau beberapa preset bawaan
+monoharness plugin install telegram whatsapp web-search workspace
+
+# Pasang plugin stdio kustom atau timpa jalur biner
+monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+
+# Pasang plugin yang terhubung melalui soket domain Unix
+monoharness plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
+
+# Aktifkan, nonaktifkan, atau hapus plugin
+monoharness plugin enable telegram
+monoharness plugin disable telegram
+monoharness plugin remove telegram
+```
+
+Anda juga dapat memeriksa, menyalakan, menghentikan, memulai ulang, menyunting konfigurasi, dan menghapus plugin secara interaktif lewat TUI di `/settings` -> **Plugins**.
+
+## Supervisi, Urutan Boot & Kesiapan
+
+Saat `monoharness serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
+
+1. **Urutan dependensi topologis**: Plugin dijalankan berurutan sesuai `dependencies` dan `optional_dependencies` yang terpenuhi (termasuk fitur bawaan seperti `"rbac"`). Plugin yang nonaktif atau kekurangan dependensi wajib dilewati dengan aman tanpa mengganggu plugin lain.
+2. **Pemeriksaan kesiapan & `needs_setup`**: Sebelum menyalakan proses, Gateway menjalankan `<binary> status --json` (atau memeriksa flag `--*-env`). Jika pairing atau rahasia belum lengkap, plugin berstatus `needs_setup` dan Gateway melakukan polling setiap `2 s` untuk menyalakannya otomatis setelah selesai.
+3. **Kunci berkas penasihat**: Setiap plugin memegang `<data_dir>/plugins/<id>.lock`. Jika proses Gateway lain sudah menjalankan plugin tersebut, statusnya dilaporkan sebagai `running_elsewhere` tanpa menyalakan proses ganda.
+4. **Backoff saat gagal & log stderr**: Proses yang berhenti mendadak atau putus RPC dimulai ulang dengan jeda `1 s`, `5 s`, lalu `30 s`, dan berhenti mencoba setelah **kegagalan ke-4 dalam 10 menit** (status `failed`). Sebanyak `20` baris terakhir `stderr` disimpan di memori dan dicatat sebagai `plugin:<id>`.
+5. **Penghentian aman**: Saat keluar atau dinonaktifkan, Gateway mengirim `body/shutdown` dengan masa tenggang `2 s`.
+
+## Sandbox Landlock (`sandbox = true`)
+
+Atur `sandbox = true` pada tabel `[plugins.<id>]` mana pun untuk membatasi proses anak dengan mediasi **Landlock** Linux (penulisan dibatasi ke direktori state plugin) sebelum `exec`:
+
+```toml
+[plugins.web-search]
+enabled = true
+kind = "capability"
+command = "/path/to/plugin-web-search"
+sandbox = true
+```
+
+<Callout type="warn">
+Sandbox Landlock bersifat **fail-closed**: jika kernel host tidak menegakkan Landlock, plugin dengan `sandbox = true` akan ditolak untuk dijalankan alih-alih berjalan tanpa sandbox.
+</Callout>
+
+## Registri Perintah Slash Gateway
+
+Gateway memelihara registri perintah tersaring RBAC yang menggabungkan perintah bawaan dengan perintah yang dideklarasikan plugin lewat `body/discover` (`_meta.commands`, yang tidak dapat menimpa perintah bawaan):
+
+- **Perintah chat/admin bawaan**: `/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`
+- Eksekusi `/help` dan `/whoami` berjalan deterministik di Gateway dengan **nol panggilan LLM**, disaring menurut peran RBAC dan aturan tempat pemanggil.

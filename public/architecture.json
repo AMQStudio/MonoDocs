@@ -1,0 +1,538 @@
+{
+  "version": "0.1.0",
+  "build_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+  "generated_at": "2026-12-13T14:01:04.265Z",
+  "stack_model": "Hourglass Stack",
+  "c4_layers": [
+    {
+      "id": "plugins",
+      "name": "Plugins (Bodies & Capabilities)",
+      "layer": "edge",
+      "role": "Translate platform/device specifics into the six protocol facts; never decide.",
+      "boundary": "Waist-2"
+    },
+    {
+      "id": "gateway",
+      "name": "Gateway",
+      "layer": "runtime",
+      "role": "Runs plugins, routes actions, maps people across bodies, holds configuration and provider adapters.",
+      "boundary": "Waist-1 & Waist-2"
+    },
+    {
+      "id": "valve",
+      "name": "Valve",
+      "layer": "policy",
+      "role": "Deterministic policy enforcement inside Gateway doors (Cedar/RBAC, privacy, HITL, budget, quiet hours).",
+      "boundary": "Gateway Doors (Inbound, Context, Action)"
+    },
+    {
+      "id": "core",
+      "name": "Core",
+      "layer": "mind",
+      "role": "Deterministic event-sourced mind: opaque IDs, memory, expectations, salience, single gate loop.",
+      "boundary": "Waist-1"
+    },
+    {
+      "id": "lab",
+      "name": "Lab & Conformance",
+      "layer": "evaluation",
+      "role": "Beside-the-stack ablation, dataset converters, and black-box Waist-1/Waist-2 TCK.",
+      "boundary": "External Observer"
+    }
+  ],
+  "waists": [
+    {
+      "id": "waist-1",
+      "name": "Waist 1 (Core <-> Gateway)",
+      "description": "Events in, actions out, context through one door. Core knows only opaque IDs, numbers, and descriptions.",
+      "protocol_facts": [
+        "actor",
+        "place",
+        "audience",
+        "event",
+        "capability",
+        "receipt"
+      ]
+    },
+    {
+      "id": "waist-2",
+      "name": "Waist 2 (Gateway <-> Plugins)",
+      "description": "JSON-RPC / stdio / Unix socket boundary for built-in and out-of-process polyglot plugins.",
+      "receipt_outcomes": [
+        "done",
+        "refused",
+        "held",
+        "failed",
+        "unknown"
+      ]
+    }
+  ],
+  "invariants_count": 15,
+  "invariants": [
+    {
+      "id": "INV-01",
+      "section": "Protocol",
+      "statement": "the protocol is small, generic and stable. It changes only additively, and only by the owner. A fact that does not make sense for every kind of body does not belong in it."
+    },
+    {
+      "id": "INV-02",
+      "section": "Protocol",
+      "statement": "translation happens only at the edge. Everything specific to a platform, a device or a feature is translated by its plugin into the six facts. Nothing else crosses."
+    },
+    {
+      "id": "INV-03",
+      "section": "Core",
+      "statement": "the core knows only opaque ids, numbers and descriptions. It never reads an event's raw content or its labels, and has no notion of person, owner, group, role, platform, plugin or model provider. Speaking is a capability like any other, never hard-coded."
+    },
+    {
+      "id": "INV-04",
+      "section": "Core",
+      "statement": "the gate has a single deterministic path — a hard commitment breaker yields `Go`, everything else is neutral `Silent`. There is no alternate controller branch to keep in sync; the loop stays one loop."
+    },
+    {
+      "id": "INV-05",
+      "section": "Core",
+      "statement": "the inside of the core changes only with evidence from the Lab. A mechanism whose removal changes nothing measurable is removed."
+    },
+    {
+      "id": "INV-06",
+      "section": "Core",
+      "statement": "no emotions, moods or simulated feelings, and no hard-coded word lists for understanding language. Understanding belongs to reasoning."
+    },
+    {
+      "id": "INV-07",
+      "section": "Gateway",
+      "statement": "the gateway is as generic as the core. It knows no platform and translates nothing."
+    },
+    {
+      "id": "INV-08",
+      "section": "Gateway",
+      "statement": "the gateway never learns. Anything it must remember across a restart is kept as events, never as process memory."
+    },
+    {
+      "id": "INV-09",
+      "section": "Valve",
+      "statement": "the valve runs first and last in every door and always runs inside the process. Other rules may only narrow what it allows, never widen it."
+    },
+    {
+      "id": "INV-10",
+      "section": "Valve",
+      "statement": "the valve decides from facts, deterministically, never through the model."
+    },
+    {
+      "id": "INV-11",
+      "section": "Plugins",
+      "statement": "an adapter never thinks. It never decides for the soul whether something is worth perceiving, saying or doing. It senses, translates and carries out."
+    },
+    {
+      "id": "INV-12",
+      "section": "Plugins",
+      "statement": "one broken plugin never stops the soul. An installed plugin that fails is left out and the owner is told. Only a broken configuration or a broken built-in plugin stops start-up."
+    },
+    {
+      "id": "INV-13",
+      "section": "One turn of the loop",
+      "statement": "there is one queue and one consumer. Every source only puts events into the queue; only the loop processes them, one at a time, in order."
+    },
+    {
+      "id": "INV-14",
+      "section": "One turn of the loop",
+      "statement": "record first, then act. Incoming events are written before they are processed, and a decision to stay silent is written too."
+    },
+    {
+      "id": "INV-15",
+      "section": "Boundaries",
+      "statement": "dependencies point one way. The gateway builds on the core's contract, and plugins build on the gateway's. A lower layer never changes for a need of an upper one; a need from above enters as a plugin, never as a change to the skin."
+    }
+  ],
+  "crate_dag": [
+    {
+      "name": "monoharness-protocol",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/protocol/Cargo.toml",
+      "internal_dependencies": [],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_protocol",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/protocol/src/lib.rs"
+        },
+        {
+          "name": "monoharness-openrpc-gen",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/protocol/src/bin/gen_openrpc.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/protocol/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-core",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/core/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-protocol"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_core",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/core/src/lib.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/core/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-store",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/store/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_store",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/store/src/lib.rs"
+        },
+        {
+          "name": "store_suite",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/store/tests/store_suite.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-reason",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/reason/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_reason",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/reason/src/lib.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/reason/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-valve",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/valve/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_valve",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/valve/src/lib.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/valve/tests/it/main.rs"
+        },
+        {
+          "name": "door_verdict",
+          "kind": [
+            "bench"
+          ],
+          "src_path": "crates/valve/benches/door_verdict.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-gateway",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/gateway/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol",
+        "monoharness-reason",
+        "monoharness-store",
+        "monoharness-valve"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_gateway",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/gateway/src/lib.rs"
+        },
+        {
+          "name": "fake_plugin",
+          "kind": [
+            "example"
+          ],
+          "src_path": "crates/gateway/examples/fake_plugin.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/gateway/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-lab",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/lab/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol",
+        "monoharness-reason",
+        "monoharness-store"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_lab",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/lab/src/lib.rs"
+        },
+        {
+          "name": "monoharness-lab",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/lab/src/main.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/lab/tests/it/main.rs"
+        },
+        {
+          "name": "r40_scale",
+          "kind": [
+            "bench"
+          ],
+          "src_path": "crates/lab/benches/r40_scale.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-conformance",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/conformance/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-protocol",
+        "monoharness-store"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_conformance",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/conformance/src/lib.rs"
+        },
+        {
+          "name": "monoharness-conformance",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/conformance/src/main.rs"
+        },
+        {
+          "name": "tck-core-harness",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/conformance/tests/fixtures/core_harness.rs"
+        },
+        {
+          "name": "tck-mock-body",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/conformance/tests/fixtures/mock_body.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/conformance/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-tui",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/tui/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-gateway",
+        "monoharness-protocol",
+        "monoharness-reason",
+        "monoharness-store",
+        "monoharness-valve"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_tui",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/tui/src/lib.rs"
+        },
+        {
+          "name": "it",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/tui/tests/it/main.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-cli",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/cli/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-conformance",
+        "monoharness-core",
+        "monoharness-gateway",
+        "monoharness-protocol",
+        "monoharness-reason",
+        "monoharness-store",
+        "monoharness-tui",
+        "monoharness-valve"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_cli",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/cli/src/lib.rs"
+        },
+        {
+          "name": "monoharness",
+          "kind": [
+            "bin"
+          ],
+          "src_path": "crates/cli/src/main.rs"
+        },
+        {
+          "name": "cli_tests",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/cli_tests.rs"
+        },
+        {
+          "name": "marketplace_tests",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/marketplace_tests.rs"
+        },
+        {
+          "name": "plugin_ux_tests",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/plugin_ux_tests.rs"
+        },
+        {
+          "name": "serve_tests",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/serve_tests.rs"
+        },
+        {
+          "name": "tui_attach",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/tui_attach.rs"
+        },
+        {
+          "name": "tui_conversation_pty",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/tui_conversation_pty.rs"
+        },
+        {
+          "name": "tui_pty",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/cli/tests/tui_pty.rs"
+        }
+      ]
+    }
+  ],
+  "workspace_member_count": 10
+}

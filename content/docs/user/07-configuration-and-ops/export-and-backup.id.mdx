@@ -1,0 +1,65 @@
+---
+title: "Ekspor, Putar Ulang & Pencadangan"
+description: "Ekspor status pembelajaran agen ke Markdown terverifikasi checksum dengan mono export-learning, uji replay deterministik, dan cadangkan konfigurasi serta penyimpanan secara aman."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/governance/export.rs
+  - crates/cli/src/commands/export_learning.rs
+  - crates/cli/src/commands/inspect.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "2a48e59d8214f85738b9f4aa1cd736be8bb27d68d6cdb59c472a223ac9e650fb"
+---
+
+Karena MonoHarness berbasis log peristiwa (*event-sourced*), seluruh hal yang telah dipelajari agen—prosedur, pelajaran kontrastif, keyakinan, konvensi, episode, dan intisari—dapat diputar ulang secara luring dan diekspor menjadi berkas Markdown berverifikasi checksum tanpa menyentuh penyimpanan aktif maupun memanggil model.
+
+## Mengekspor Status Pembelajaran (`mono export-learning`)
+
+```bash
+# Ekspor status pembelajaran bersama/non-pribadi ke berkas Markdown
+mono export-learning --out ./learned-state.md
+
+# Sertakan item ber-audiens pribadi (seperti DM 1:1 — dikecualikan secara bawaan)
+mono export-learning --out ./learned-full.md --include-private
+
+# Saring menurut satu tempat tertentu atau baca dari berkas JSON peristiwa luring
+mono export-learning --out ./tg-learned.md --place "tg:group:-1001234567890"
+mono export-learning --out ./dump.md --log-json ./events.json --json
+```
+
+### Isi Dokumen Ekspor
+
+`export_learning` memutar ulang log peristiwa di memori (`ReplayMode::Unpinned`) dan menghasilkan lima bagian Markdown:
+
+1. **Audit & Reproducibility**: `log_seq`, `state_epoch`, `include_private`, `place_filter`, dan `export_blake3` (digest BLAKE3 dari bagian 2–5).
+2. **Learned Procedures**: ID prosedur, nama, status siklus hidup, keandalan Bayesian (`posterior_mean`), jumlah percobaan/keberhasilan, statistik CUSUM, kapabilitas wajib, langkah, dan audiens.
+3. **Contrastive Lessons**: ID pelajaran, pola, tanda tangan kegagalan, domain, kredibilitas, status aktif, dan ID peristiwa sumber.
+4. **Beliefs & Conventions**: Kunci klaim, dasar, kredibilitas, domain, taint, ID keyakinan pengganti, dan konvensi per tempat.
+5. **Consolidated Episodes & Gists**: ID episode, tempat, status, ID peristiwa, ID intisari, konsep, dan taint.
+
+Secara bawaan, item dengan audiens pribadi (kosong, hanya satu anggota non-soul, atau tempat `dm:*`) **tidak disertakan** kecuali Anda menambahkan `--include-private`.
+
+## Putar Ulang Deterministik Luring (`mono replay`)
+
+Anda dapat memverifikasi kapan saja bahwa mesin keputusan MonoHarness memproduksi ulang setiap keputusan historis secara identik bit-demi-bit tanpa panggilan model:
+
+```bash
+# Putar ulang pinned two-epoch bawaan pada penyimpanan Anda
+mono replay
+
+# Putar ulang penuh unpinned dari seq 0, atau dari dump JSON peristiwa
+mono replay --mode unpinned --seed 1 --json
+mono replay --log-json ./events.json --mode pinned
+```
+
+Jika ada keputusan yang menyimpang, `mono replay` keluar dengan kode `1` dan melaporkan `seq`, `decision_event_id`, `target_event_id`, dan `field` pertama yang berbeda.
+
+## Mencadangkan Instalasi MonoHarness
+
+| Berkas / Direktori | Fungsi | Catatan |
+|---|---|---|
+| `monoharness.toml` | Konfigurasi gateway | Cadangan otomatis `monoharness.toml.bak` dibuat setiap kali penulisan |
+| `secrets.toml` | Kunci penyedia, `[env]`, `attachment_master_key`, `attestation_key` | Pertahankan izin `0600`; **tanpa `attachment_master_key` / `attestation_key`**, lampiran terenkripsi atau persetujuan tertunda tidak dapat diverifikasi |
+| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Hentikan `mono serve` / TUI sebelum menyalin `hot.db` (atau pastikan WAL SQLite sudah di-checkpoint) agar salinan konsisten |

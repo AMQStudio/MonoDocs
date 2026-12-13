@@ -1,0 +1,74 @@
+---
+title: "Percakapan Pertama"
+description: "Kirim pesan pertama Anda, periksa proses di balik balasan, uji kontinuitas memori tanpa sesi antar-chat, dan coba ubah konfigurasi lewat chat."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/tui/src/state.rs
+  - crates/tui/src/conv.rs
+  - crates/tui/src/message_actions.rs
+  - crates/gateway/src/concierge.rs
+content_hash: "cee1dc38b6800a2c72fa7adfa825b09dec2e171ca69d9e205a552df1cc3226a3"
+---
+
+Sekarang MonoHarness sudah berjalan, mari coba beberapa interaksi harian yang menunjukkan perbedaan mendasar Mono dibanding aplikasi chat berbasis sesi biasa.
+
+## 1. Perkenalkan Diri Anda
+
+Di kotak input pada bagian bawah TUI, ketik pesan lalu tekan `Enter` (`Shift+Enter` untuk baris baru):
+
+```text
+Halo Mono! Ingat bahwa saya lebih suka jawaban poin-poin ringkas dan proyek utama saya bernama Atlas.
+```
+
+Saat agen sedang memproses:
+- Anda bisa menyalakan atau mematikan pratinjau draf langsung dengan `/preview on` atau `/preview off`.
+- Jika ingin membatalkan giliran yang sedang berjalan, tekan `Esc` dua kali dalam rentang 1,5 detik.
+- Jika suatu giliran gagal atau terhenti, tekan `F5` (atau `Alt+R` atau `/retry`) untuk mengulanginya.
+
+## 2. Periksa "Apa yang Terjadi" (`Ctrl+O` dan `/why`)
+
+Setiap balasan asisten memiliki baris ringkasan terlipat di bawahnya (`▸ N actions · valve allowed (Ctrl+O)`).
+
+- Tekan **`Ctrl+O`** untuk membuka atau menutup ringkasan aksi dan putusan Valve langsung di linimasa chat.
+- Atau jalankan **`/why`** untuk membuka overlay penjelasan Valve lengkap atas balasan terakhir (penjelasan yang sama dengan `mono log --explain <id>`).
+
+## 3. Uji Kontinuitas Tanpa Sesi (`/new`)
+
+Aplikasi chat biasa menghapus memori setiap kali Anda membuka utas baru. Mari uji [Memori Tanpa Sesi](/id/docs/user/02-concepts/sessionless-memory) milik MonoHarness:
+
+1. Jalankan `/new Uji Kontinuitas` untuk membuat utas chat lokal yang baru.
+2. Tanyakan:
+
+```text
+Apa nama proyek utama saya, dan format jawaban apa yang saya sukai?
+```
+
+Meskipun tampilan utas baru dimulai dari layar bersih, **soul persisten yang sama** akan menjawab menggunakan memori berkelanjutan berbasis log peristiwa (`Atlas`, poin-poin ringkas).
+
+Anda bisa berpindah antar-chat lokal kapan saja lewat `/chats` atau membuka/menutup bilah sisi dengan `Ctrl+B`.
+
+## 4. Atur Mono Cukup Lewat Chat (System Concierge)
+
+Anda tidak harus menghafal kunci TOML untuk mengubah pengaturan. Sebagai **owner**, Anda bisa meminta langsung kepada [System Concierge](/id/docs/user/02-concepts/system-concierge) bawaan di chat:
+
+```text
+Periksa status saya saat ini dan tampilkan zona waktu serta model yang sedang aktif.
+```
+
+Atau ajukan perubahan:
+
+```text
+Ubah zona waktu soul saya ke Asia/Jakarta.
+```
+
+Karena `system.config_set` bertanda `identity_changing = true`, Valve menahan perubahan yang sensitif secara keamanan untuk konfirmasi luar-jalur (*out-of-band* `PendingApproval`), yang bisa Anda setujui langsung di kartu inline atau melalui `/approvals`.
+
+## 5. Atur Model & Kedalaman Penalaran Kapan Saja
+
+- Jalankan `/model` untuk membuka pemilih model dua panel (cari di semua penyedia terkonfigurasi atau ketik ID model kustom).
+- Jalankan `/effort` (atau `/effort low|medium|high|max|auto`) untuk menyesuaikan kedalaman penalaran pada model yang mendukungnya.
+- Jalankan `/usage` untuk memantau pemakaian token hari ini dan sisa anggaran harian per tujuan (`reason`, `classify`, `consolidate`).

@@ -1,0 +1,89 @@
+---
+title: "HITL Approvals & Risk Tiers"
+description: "How MonoHarness classifies R0-R3 risk tiers, binds approvals to canonical H_act digests and BLAKE3 MACs, enforces anti-fatigue caps, and resolves holds via TUI or CLI."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/valve.md
+  - crates/valve/src/approvals.rs
+  - crates/tui/src/views/approvals.rs
+  - crates/cli/src/commands/approvals.rs
+  - crates/gateway/src/secrets.rs
+content_hash: "7e0023204e4afe727cd377cf7b2b7792c75617a129bb406f1341ed366f2db0ea"
+---
+
+When the agent wants to run an irreversible, identity-changing, financial, or tainted action, MonoHarness does not rely on the agent asking politely in text. The Policy Valve classifies the action deterministically from capability flags and snapshot facts, pauses execution as a `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), and waits for out-of-band cryptographic owner approval.
+
+## Risk Tiers (`R0`–`R3`)
+
+`classify_action_risk` assigns every capability invocation to one of four tiers strictly from descriptor flags and snapshot metadata (never from model text):
+
+| Tier | Trigger Conditions | Valve Disposition |
+|---|---|---|
+| `R0` | Read-only or communicative non-irreversible capability | Permitted (subject to budgets & quiet hours) |
+| `R1` | Reversible, non-identity-changing, budgeted capability | Permitted |
+| `R2` | `identity_changing` (owner), `irreversible`, financial/credential, `procedure` write, `DeclassToken` grant, or non-`Trusted` non-communicative action | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R3` | Non-owner `identity_changing`, unauthorized cross-audience act, or bad/stale `H_act` | Hard `Refuse` |
+
+### Mandatory Owner Approval for Concierge Mutations
+
+Even for a `Trusted` owner with RBAC `Allow`, sensitive configuration changes attempted through the [System Concierge](/docs/user/07-configuration-and-ops/live-reload-and-concierge) deterministically trigger a `PendingApproval` hold with a plain-language diff summary:
+
+- `system.rbac_manage` (all mutations)
+- `system.people_manage` (all mutations)
+- `system.plugin_manage` for `enable`, `register`/`install`, and `unregister`/`remove` (read-only/runtime ops like `discover`, `list`, `status`, `stop`, `restart`, `disable`, `setup`, `pair` proceed without an approval hold)
+- `system.plugin_config` for `set` (modifying `plugins/<id>.toml`)
+- `system.config_set` whenever any key is security-sensitive (fail-closed: anything outside the safe allowlist of `soul.*`, `model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.output_limits.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, and `embed.*` tuning fields)
+
+## Canonical `H_act` & TOCTOU / Loopjacking Defense
+
+Every held action is cryptographically bound to what was actually inspected:
+
+- **Canonical Action Hash (`H_act`)**: Computed as `BLAKE3("monoharness.act.v1" || canonical_preimage)` over `capability_id`, `actor`, sorted & deduplicated `places`, `state_epoch`, and recursively key-sorted JSON payload bytes (`canonical_json_bytes`).
+- **Out-of-Band `I-HITL` Verification**: Resolutions must arrive over an out-of-band owner channel (`out_of_band_channel: true`, such as the TUI `/approvals` view or `mono approvals` CLI) carrying a keyed `blake3-mac:<hex>` signature over `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
+  - Configure the attestation key via `MONOHARNESS_APPROVAL_ATTESTATION_KEY` or `[approvals].attestation_key` in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml).
+- **Strict TTL & Epoch Binding**:
+  - **Chat / standard places (`APPROVAL_TTL_CHAT_S`)**: `900 s` (15 minutes).
+  - **Embodied / physical actuators (`APPROVAL_TTL_EMBODIED_S`)**: `30 s`.
+  - If the payload changes, `state_epoch` drifts, a grant is replayed, or the TTL expires, Valve rejects the grant with `stale_or_mismatched_approval`.
+
+## Anti-Approval-Fatigue Sliding Caps
+
+To prevent prompt flooding or accidental "rubber-stamp" clicks (`RUBBER_STAMP_LATENCY_MS = 500 ms`):
+
+| Constant | Default | Purpose |
+|---|---|---|
+| `MAX_PENDING_QUEUE` | `3` | Maximum concurrent items in the `PendingApproval` queue |
+| `MAX_PROMPTS_PER_HOUR` | `6` | Maximum approval prompts emitted in a sliding 1-hour window |
+| `MIN_TRUSTED_SLOTS_PER_HOUR` | `2` | Hourly slots reserved exclusively for `Taint::Trusted` owner-originated chains |
+| `MAX_UNTRUSTED_PROMPTS_PER_HOUR` | `2` | Maximum hourly prompts allowed for untrusted (`Taint < Trusted` or non-owner) chains |
+| `DEDUP_COOLDOWN_S` | `600` s | Cooldown before re-prompting an identical `H_act` |
+
+When any queue or hourly cap is hit, Valve refuses excess requests with `oversight_budget_exhausted`.
+
+## Resolving Pending Approvals
+
+### In the TUI (`/approvals`)
+
+Pending holds appear both as inline approval cards in chat and in the `/approvals` view:
+
+- `Enter`: Expand/collapse full details (`action_id`, `taint`, `reason`, `state_epoch`, `places`, expiry, `h_act`, `diff_summary`, `diff_hash`).
+- `g`: Request to **grant** the selected approval (`y` confirms, `n` cancels).
+- `d`: Request to **deny** the selected approval (`y` confirms, `n` cancels).
+- `r`: Refresh the pending list.
+
+### In the CLI (`mono approvals`)
+
+```bash
+# List all pending approvals with canonical H_act and state_epoch
+mono approvals list
+mono approvals --json
+
+# Grant or deny a specific action_id
+mono approvals grant <action_id>
+mono approvals deny <action_id>
+```
+
+Denying an action persists an explicit `Refused` receipt in the event log so the agent knows not to retry it.

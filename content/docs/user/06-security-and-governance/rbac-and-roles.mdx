@@ -1,0 +1,117 @@
+---
+title: "RBAC & Roles"
+description: "Configure role tiers, approval strictness, per-place capability filters, permission bases, and guest access using MonoHarness's strict-narrowing RBAC."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/valve/src/rbac.rs
+  - crates/gateway/src/config/valve.rs
+  - crates/gateway/src/config/people.rs
+  - crates/gateway/src/concierge.rs
+content_hash: "d1b2afbebb24d3b75e4cd35c01954cacf22f1f006eefa5305d243b24a9ff20d6"
+---
+
+MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
+
+RBAC is strictly a **narrowing** layer: it can restrict who may wake the agent or call specific capabilities in specific rooms, but it **never widens** Cedar policies, [Absolute Line 1, Absolute Line 2, or taint quarantine](/docs/user/06-security-and-governance/two-absolute-lines).
+
+## Privilege Tiers (`RoleTier`)
+
+Every role inherits a base privilege tier ordered from lowest to highest:
+
+| Tier | Intended Use |
+|---|---|
+| `guest` | Lowest privilege tier; default tier for actors with no matching role |
+| `member` | Standard registered participant |
+| `trusted` | Trusted collaborator |
+| `admin` | Elevated operator (still cannot trigger owner-only `SelfModify` / `identity_changing` capabilities) |
+| `owner` | Full owner privilege tier (`Actor` matching the gateway owner) |
+
+When a person holds multiple roles, their effective tier is the **highest** `base` tier among their assigned roles.
+
+## Per-Role Approval Modes (`ApprovalMode`)
+
+Each role can optionally override approval strictness:
+
+| Mode | Behavior |
+|---|---|
+| `yolo` | Minimizes approval prompts for allowed capabilities (does **not** bypass Absolute Line 1, taint quarantine, or mandatory owner approvals) |
+| `default` | Standard Valve `R0..R3` approval rules |
+| `strict` | Holds every permitted capability as `PendingApproval` (`RbacDecision::Hold`) requiring explicit owner approval |
+
+When an actor holds multiple roles, **the narrowest approval mode wins** (`Strict > Default > Yolo`). Even the owner is held on `Strict` if explicitly assigned a role with `approval = "strict"` (the fallback role never applies to the owner).
+
+## Configuring RBAC in `monoharness.toml`
+
+RBAC lives across four sections in `monoharness.toml`: `[roles]`, `[[person]]`, `[places]`, and `[permission_bases]`.
+
+```toml
+[roles]
+fallback = "viewer"
+
+[roles.viewer]
+base = "guest"
+allow = ["agent.converse"]
+deny = ["shell.*", "workspace.write*"]
+approval = "default"
+label = "Viewer"
+context = "External viewer with read-only conversation access."
+
+[roles.collaborator]
+base = "trusted"
+allow = ["agent.converse", "web-search.*"]
+deny = ["system.*"]
+approval = "default"
+[roles.collaborator.settings]
+max_items = 10
+
+[places."tg:group:-1001234567890"]
+allow = ["agent.converse", "web-search.*"]
+deny = ["workspace.*"]
+
+[permission_bases]
+"agent.converse" = "member"
+"shell.exec" = "owner-only"
+```
+
+### Role Definition Fields (`[roles.<name>]`)
+
+- `base`: `"guest"`, `"member"`, `"trusted"`, `"admin"`, or `"owner"`. If omitted, `Valve` parses the role name as a tier if it matches (e.g., `[roles.trusted]`) or defaults to `"guest"`.
+- `allow`: List of capability/permission patterns explicitly allowed for this role.
+- `deny`: List of capability/permission patterns explicitly denied for this role (always overrides `allow`).
+- `approval`: Optional `"yolo"`, `"default"`, or `"strict"`.
+- `label` & `context`: Optional display label and short prompt note projected into context for actors holding this role.
+- `settings`: Optional key/value map merged in ascending tier order (`higher tier` wins on key collisions).
+
+### Pattern Matching Rules
+
+`allow` and `deny` lists in `[roles.<name>]` and `[places."<place_id>"]` support:
+- `"*"` — matches every capability or permission.
+- `"prefix.*"` or `"prefix*"` — matches any target starting with `prefix.` or `prefix`.
+- Exact capability IDs — e.g. `"agent.converse"`, `"system.config_inspect"`.
+
+## Evaluation Precedence
+
+When checking whether `(actor, place, capability)` is permitted:
+
+1. **Owner check**: If `actor` is the owner, RBAC permits unless an explicitly assigned role sets `approval = "strict"` (which returns `Hold`).
+2. **Owner-only permission base**: If `[permission_bases]` maps the capability to `"owner-only"`, non-owners are denied.
+3. **Per-place narrowing (`[places."<place_id>"]`)**: If the place defines `deny` matching the capability, non-owners are denied. If the place defines a non-empty `allow` list and the capability matches none, non-owners are denied.
+4. **Role `deny`**: If any effective role's `deny` list matches, the actor is denied.
+5. **Role `allow`**: If any effective role's `allow` list matches, the actor is allowed (or held if `approval = "strict"`).
+6. **Tier comparison against `[permission_bases]`**: If the actor's effective tier is `>=` the required tier in `[permission_bases]`, the actor is allowed (or held if `strict`). Otherwise, RBAC **denies by default**.
+
+## Guest Access & `agent.converse`
+
+Whether an incoming message may wake the agent is governed by the `agent.converse` permission together with `valve.guest_access`:
+
+- **Owner:** Always permitted to wake the agent.
+- **Registered person (`[[person]]`):** Permitted if `valve.guest_access` is `true` or an RBAC table grants `agent.converse` (default required tier for registered persons is `guest` when `[permission_bases]` has no override).
+- **Unregistered sender (guest):** Refused unless `valve.guest_access = true`. When `valve.guest_access = true` and an RBAC table is configured, unregistered senders still require at least tier `member` for `agent.converse` (unless `[permission_bases]."agent.converse"` or `roles.fallback` specifies otherwise).
+
+## Managing RBAC
+
+- **TUI:** Open `/settings -> RBAC` to edit `roles.fallback`, roles, per-place rules, and `[permission_bases]`, or `/people` to assign roles to people. Use `/policy` to inspect the active RBAC summary.
+- **System Concierge:** Ask the concierge in chat (which invokes `system.rbac_manage` with actions `upsert_role`, `delete_role`, `set_fallback_role`, `assign_roles`, `set_place_rule`, `delete_place_rule`, `set_permission_base`). All RBAC mutations by the concierge require mandatory out-of-band Owner Approval.

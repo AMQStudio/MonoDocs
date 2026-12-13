@@ -1,0 +1,36 @@
+---
+title: "Konteks Dinamis"
+description: "Bagaimana MonoHarness menyusun konteks kerja yang ringkas dan segar di setiap giliran, bukan menumpuk transkrip obrolan yang terus membesar."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/context.rs
+  - crates/core/src/recall/engine.rs
+content_hash: "9ba47b36c4755593275d657222d9eec3cf760134ecb2acabfc709d8e18697812"
+---
+
+Agen tradisional memperlakukan prompt LLM seperti pita rekaman: setiap pesan pengguna, keluaran alat, dan balasan asisten ditempel terus-menerus ke satu transkrip bergulir hingga jendela konteks penuh. Akibatnya biaya dan latensi terus membengkak, model mengalami penurunan fokus (*lost in the middle*), dan fakta lama mendadak hilang saat pemadatan riwayat (*compaction*).
+
+MonoHarness mengganti transkrip bergulir dengan **Perakitan Konteks Kerja Dinamis** (`ContextPlan`).
+
+## Cara Konteks Disusun di Setiap Giliran
+
+Setiap kali agen bangun, inti MonoHarness menyusun `ContextPlan` baru yang terukur dari slot-slot terstruktur (`crates/core/src/context.rs`):
+
+1. **Jangkar Identitas Slot 0 (`Slot0Anchor`):** Identitas soul dan prinsip utama bertanda tangan pemilik, terkunci di awal agar input chat tidak tepercaya tidak pernah bisa menulis ulang jati diri agen.
+2. **Tata Kelola & Kapabilitas Aktif (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`):** Pemilihan alat secara progresif (*Tool RAG*) hanya menyertakan kapabilitas yang relevan dengan giliran ini serta diizinkan di ruang/peran saat ini.
+3. **Penarikan Memori Hibrida (*Hybrid Recall*):** Sebelum memanggil model penalaran, MonoHarness menarik kandidat memori melalui gabungan:
+   - **Kemiripan vektor (`DEFAULT_VECTOR_TOP_K = 40`)** (jika [Embedder](/id/docs/user/05-models-and-providers/embedders) aktif),
+   - **Pencarian teks penuh FTS5 (`DEFAULT_TEXT_TOP_K = 20`)**, dan
+   - **Aktivasi menyebar terbatas** yang dibobot oleh skor dasar (`0.35`), kecocokan konteks bangun (`0.50` — tempat, orang, dan waktu), serta tingkat kepentingan (`0.15`).
+4. **Ekspektasi Aktif & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
+5. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks ditandai secara ketat berdasarkan asal-usulnya (`System`, `Anchor`, `Trusted`, atau `UntrustedQuoted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
+
+## Manfaatnya dalam Pemakaian Harian
+
+- **Latensi dan biaya stabil:** Giliran ke-500 tidak menghabiskan token 100× lebih banyak daripada giliran ke-1.
+- **Tidak ada lupa mendadak:** Fakta penting dari tiga bulan lalu tetap dipanggil saat relevan, bukan terdorong keluar oleh obrolan ringan kemarin.
+- **Permintaan model tanpa status (*stateless*):** MonoHarness mengirim permintaan `store: false` ke penyedia model — memori Anda tetap tinggal di perangkat Anda sendiri.

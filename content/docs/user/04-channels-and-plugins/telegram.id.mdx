@@ -1,0 +1,111 @@
+---
+title: "Telegram"
+description: "Pasang dan jalankan adaptor resmi Telegram Bot API berbahasa Rust (body-telegram)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/cli/src/commands/plugin.rs
+content_hash: "28e9e2e88f05940d94a4cb42016935b1d209bd2d6e0112bf0f5a1589e23a66ba"
+---
+
+`mono-telegram` (biner `body-telegram`) adalah adaptor pesan Waist-2 berbahasa Rust murni yang dibangun di atas Telegram Bot API (`reqwest` + `tokio`). Adaptor ini mendukung chat pribadi (`tg:dm:<chat_id>`) serta grup atau supergrup (`tg:group:<chat_id>`), dan lolos uji `monoharness-conformance body --level should`.
+
+## Kapabilitas
+
+| Kapabilitas | Implementasi Telegram |
+|---|---|
+| `chat.speak` | Balasan teks dengan `parse_mode`, `reply_to_message_id`, pemecahan gelembung (`4096` karakter), aksi `typing` otomatis, dan `buttons` opsional |
+| `chat.send_buttons` | `inline_keyboard` bawaan dengan konfirmasi `callback_query` otomatis dan persept masuk |
+| `chat.react` | `setMessageReaction` bawaan |
+| `chat.typing` | `sendChatAction` bawaan (`typing`, `upload_photo`, `upload_document`, `record_voice`, `upload_video`, `choose_sticker`) |
+| `chat.send_media` | Media tunggal (`sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio`, `sendVoice`) dan album multi-lampiran `sendMediaGroup` |
+| `chat.send_sticker` | `sendSticker` bawaan |
+| `chat.send_poll` | `sendPoll` bawaan (polling reguler dan kuis) |
+| `chat.edit` | `editMessageText` bawaan |
+| `chat.delete` | `deleteMessage` bawaan |
+| `approval.prompt` | Tombol `inline_keyboard` **Setujui / Tolak** yang terikat pada `action_id` dan diselesaikan melalui `approval/resolve` |
+
+## 1. Kompilasi Biner
+
+Jika Anda mengompilasi dari sumber di repositori saudara `../mono-telegram`:
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --release --manifest-path ../mono-telegram/Cargo.toml
+```
+
+Gateway mendeteksi `body-telegram` secara otomatis di sebelah biner `monoharness`, di `../mono-telegram/target/release/body-telegram`, atau melalui `PATH`.
+
+## 2. Buat Bot & Simpan `TELEGRAM_BOT_TOKEN`
+
+1. Buka `@BotFather` di Telegram, jalankan `/newbot`, lalu salin token bot Anda.
+2. Simpan token ke `secrets.toml` di bawah `[env]` (jangan pernah menaruhnya di `monoharness.toml`):
+
+```sh
+monoharness secret set TELEGRAM_BOT_TOKEN --env --stdin
+```
+
+Atau ekspor `TELEGRAM_BOT_TOKEN` di variabel lingkungan proses Gateway.
+
+<Callout type="warn">
+Jika Anda ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
+</Callout>
+
+## 3. Pasang & Konfigurasi Plugin
+
+Pasang preset bawaan `telegram`:
+
+```sh
+monoharness plugin install telegram
+```
+
+Perintah ini menambahkan blok `[plugins.telegram]` ke `monoharness.toml`:
+
+```toml
+[plugins.telegram]
+enabled = true
+kind = "adapter"
+transport = "stdio"
+command = "/path/to/body-telegram"
+args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
+```
+
+## 4. Ikat Akun Pemilik
+
+Petakan ID numerik pengguna Telegram Anda (`tg:user:<id>`) ke `actor_id = "owner"` di `monoharness.toml` agar tombol persetujuan inline `approval.prompt` dan perintah RBAC tingkat pemilik mengenali Anda:
+
+```toml
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-telegram", account_id = "tg:user:123456789" },
+]
+```
+
+Anda juga dapat memeriksa identitas yang terdeteksi di chat memakai `/whoami`, atau menautkan akun secara interaktif melalui `/people` di TUI atau `monoharness link`.
+
+## 5. Konfigurasi Mandiri `plugins/telegram.toml`
+
+Saat dijalankan pertama kali, Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG=<config_dir>/plugins/telegram.toml` dan `MONOHARNESS_PLUGIN_STATE_DIR=<data_dir>/plugins/telegram`. `body-telegram` otomatis membuat berkas `plugins/telegram.toml` lengkap dengan komentar untuk mengatur opsi UX seperti:
+
+- `default_parse_mode`
+- `poll_timeout_secs`
+- `approve_button_label`
+- `deny_button_label`
+
+Anda dapat mengubah nilai ini langsung dari TUI di menu `/settings` -> **Plugins** -> **telegram**.
+
+## 6. Jalankan & Verifikasi
+
+```sh
+monoharness serve --plugin telegram
+```
+
+Kirim `/help` atau `/whoami` ke bot Anda di chat pribadi Telegram untuk memastikan koneksi dan penyaringan perintah RBAC berjalan tanpa memanggil LLM.

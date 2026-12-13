@@ -1,0 +1,77 @@
+---
+title: "Keybindings & Overlays"
+description: "Default keyboard shortcuts, custom keybindings.toml remapping, the Command Palette, and the 8-tab Settings overlay."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/keybindings.rs
+  - crates/tui/src/palette.rs
+  - crates/tui/src/settings.rs
+  - crates/tui/src/core/overlay.rs
+content_hash: "d51d55568ad70651c163defb49d9482dfc1d326d8f44519ed9ea69a0ed4c8bef"
+---
+
+MonoHarness's TUI is keyboard-first with full mouse support (click, wheel scroll, scrollbar drag, and right-click context menus). Pressing `F1` (or `?` on an empty composer) opens the live key-help overlay generated directly from your active bindings.
+
+## Global & Chat Keybindings
+
+| Action ID | Default Key | Scope | Description | Rebindable |
+|---|---|---|---|---|
+| `ui.help` | `F1` (also `?` on empty composer) | Global | Show active keyboard shortcuts | Yes |
+| `ui.palette` | `Ctrl+K` | Global | Open fuzzy Command Palette (commands, settings, chats) | Yes |
+| `ui.sidebar` | `Ctrl+B` | Global | Toggle sidebar visibility | Yes |
+| `app.reset_display` | `Alt+L` | Global | Clear and repaint the terminal | Yes |
+| `app.suspend` | `Ctrl+Z` | Global | Suspend process to shell | Yes |
+| `app.quit` | `Ctrl+C` (also `Ctrl+Q`) | Global | Clear non-empty draft; quit when composer is empty | No |
+| `chat.send` | `Enter` | Chat | Send message or run slash command | No |
+| `chat.newline` | `Shift+Enter` | Chat | Insert newline in composer | No |
+| `chat.clear` | `Esc` | Chat | Clear composer text (saved for draft recall) | No |
+| `chat.paste` | `Ctrl+V` | Chat | Paste text or an image | No |
+| `chat.slash` | `/` | Chat | Open slash command autocomplete (`Tab` completes, `PgUp`/`PgDn` pages) | No |
+| `chat.unqueue` | `Alt+Up` | Chat | Pull last queued message back into composer | No |
+| `chat.interrupt` | `Esc` `Esc` | Chat | Interrupt a running turn (press `Esc` twice within 1.5 s) | No |
+| `chat.retry` | `F5` (also `Alt+R`) | Chat | Retry a failed or interrupted turn | No |
+| `chat.history_search` | `Ctrl+R` | Chat | Search sent message history (`Enter` picks, `Esc` closes) | No |
+| `chat.retry_boot` | `Ctrl+R` | Chat | Retry Gateway boot when config-error banner is shown | No |
+| `chat.editor` | `Ctrl+G` | Chat | Edit current draft in `$VISUAL` / `$EDITOR` | No |
+| `chat.select_message` | `Ctrl+Up` / `Ctrl+Down` | Chat | Select a message in timeline (`c` copy, `q` quote, `w` why) | No |
+| `chat.what_happened` | `Ctrl+O` | Chat | Expand/collapse `"what happened"` trace summary | No |
+| `chat.find` | `Ctrl+F` | Chat | Filter messages in the active chat | No |
+| `chat.restore_draft` | `Up` | Chat | Restore last cleared draft when composer is empty | No |
+
+## Customizing `keybindings.toml`
+
+You can rebind any action marked **Rebindable = Yes** by placing a `keybindings.toml` file in the same directory as `monoharness.toml` (`<config_dir>/keybindings.toml`):
+
+```toml
+"ui.palette" = "ctrl+p"
+"ui.sidebar" = "alt+b"
+"ui.help" = "f2"
+"app.reset_display" = "ctrl+l"
+```
+
+Accepted modifier prefixes are `ctrl` / `control`, `alt` / `meta` / `option`, and `shift` (for example `ctrl+k`, `alt+l`, `f1`, `shift+tab`). Unknown action IDs, unparseable key strings, or keys that clash with fixed chat shortcuts are logged as warnings in `/log` and safely ignored.
+
+## The Command Palette (`Ctrl+K`)
+
+Pressing `Ctrl+K` opens a fuzzy search modal over:
+- **Commands:** All available slash commands
+- **Settings:** Jump straight to any row inside `/settings`
+- **Chats:** Switch immediately to any local conversation
+
+## The 8-Tab Settings Overlay (`/settings`)
+
+`/settings` organizes every non-secret setting (plus masked secret management) into 8 tabs (`crates/tui/src/settings.rs`):
+
+1. **Appearance:** Theme & Layout, Motion & Shimmer, Chat & Status Line, Keybindings
+2. **Soul & Brain:** Soul Identity (`name`, `language`, `timezone`, `seed`, `core_config`) and Embeddings (`[embed]`)
+3. **Model:** Provider & Model, Output Limits, Budget & Headers, Usage Paths & Prices, Per-purpose Models
+4. **Valve:** Enforcement (`mode`, `max_chain_wakes`, `guest_access`) and the 8 Rule Toggles
+5. **RBAC:** Fallback & Roles, Actors, Places & Bases
+6. **Providers:** Providers (`secrets.toml`), Embeddings Key, Plugin `[env]` Secrets
+7. **Plugins:** Configured & Catalog plugins, live start/stop/restart, pairing, and per-plugin `plugins/<id>.toml` editor
+8. **Runtime:** Timeouts & Cues, Identity Linking, Storage (`data_dir`), Resolved Paths
+
+Navigation inside Settings: `Left`/`Right` switches tabs, `Tab` jumps sections, `Up`/`Down` moves rows, `Enter` edits (`Space` toggles booleans), typing filters rows, and `Esc` steps back one level.

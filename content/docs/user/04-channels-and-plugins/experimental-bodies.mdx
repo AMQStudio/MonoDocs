@@ -1,0 +1,64 @@
+---
+title: "Experimental Bodies"
+description: "Overview of experimental Waist-2 plugins: a2a-bridge, ros2-bridge, voice, and sim-actuator."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/plugin_presets.rs
+  - openspec/specs/bodies/spec.md
+  - crates/cli/src/lib.rs
+content_hash: "ee674459e9e4aeae4d3c480677bff2a2db915d2734fe5cd22fc6ac8950ab963d"
+---
+
+Alongside the 5 production presets, MonoHarness includes **4 experimental presets** (`tier = "experimental"`) for multi-agent federation, robotics, real-time voice, and hardware simulation. Each runs out-of-process over **Waist-2 (`monoharness.body.v1`)** so device drivers, RTOS loops, and external peer protocols remain outside Core.
+
+<Callout type="warn">
+Experimental bodies live in sibling repositories (`../mono-a2a-bridge`, `../mono-ros2-bridge`, `../mono-voice`, `../mono-sim-actuator`) and may require extra hardware, audio devices, or `--mock-in-memory` flags for local testing.
+</Callout>
+
+## Experimental Preset Summary
+
+| Preset ID | Kind | Binary | Purpose |
+|---|---|---|---|
+| `a2a-bridge` | `capability` | `plugin-a2a-bridge` | Agent-to-Agent (A2A `v1.0.1`) federation bridge |
+| `ros2-bridge` | `adapter` | `plugin-ros2-bridge` | ROS 2 (`Lyrical Luth`) robotics sensor and actuator adapter |
+| `voice` | `adapter` | `body-voice` | Real-time voice input/output adapter with barge-in |
+| `sim-actuator` | `adapter` | `body-sim-actuator` | Simulated actuator for hardware and motion testing |
+
+## `a2a-bridge` (Multi-Agent Federation)
+
+`plugin-a2a-bridge` bridges remote **A2A `v1.0.1`** peers as capabilities while preventing runaway agent-to-agent loops:
+
+- Valve tracks consecutive automated-actor turns per place and trips `PeerLoopBrake` when `consecutive_automated_turns >= max_consecutive_automated_turns` (default `4`), resetting on any non-automated turn.
+- Outbound `a2a.*` delegations enforce `max_a2a_hops` (default `3`) and `visited_agents` cycle detection, failing closed with `ERR_A2A_CYCLE` if a loop is detected.
+- Supports `--mock-in-memory` when built from `../mono-a2a-bridge` for offline testing.
+
+## `ros2-bridge` (Robotics Adapter)
+
+`plugin-ros2-bridge` connects **ROS 2 (`Lyrical Luth`)** sensors and actuators exclusively via `monoharness.body.v1`, keeping real-time RTOS control loops and device credentials outside Core. Supports `--mock-in-memory` for simulation without live ROS 2 hardware.
+
+## `voice` (Real-Time Voice & Barge-In)
+
+`body-voice` provides speech input and output with low-latency barge-in:
+
+- Combines **Silero VAD** (with `WebRTC VAD` fallback), acoustic echo cancellation (AEC), and causal z-scored `f_modal` modality slots (with zero emotion tags).
+- Non-AEC speech with `vad_prob >= 0.70` sustained for `>= 120 ms` mutes local playback in `< 30 ms` (`< 50 ms` total cutoff) and emits one `failed` receipt (`termination_reason = preempted_external`).
+
+## `sim-actuator` (Hardware Simulation)
+
+`body-sim-actuator` simulates continuous physical motion over Waist-2 for testing and conformance:
+
+- Exposes `sim.move` and `sim.reset` (which returns `position = 0.0`, `velocity = 0.0`, `stopped = true`, emits a `Done` receipt, and emits a `sim:encoder:position` sensor percept).
+- Supports Option A cancellation (`action/cancel`) and deterministic receipt reporting.
+
+## Installing & Running Conformance Checks
+
+```sh
+# Install an experimental preset into monoharness.toml
+monoharness plugin install sim-actuator
+
+# Run the Waist-2 Body TCK against any body binary
+monoharness conformance body --target /path/to/body-sim-actuator --level should
+```

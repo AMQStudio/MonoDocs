@@ -1,0 +1,72 @@
+---
+title: "Batas Waist-1 & Waist-2"
+description: "Bagaimana dua pinggang protokol sempit (Waist-1 core-gateway dan Waist-2 gateway-plugin) menegakkan ketergantungan satu arah dan isolasi proses."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - docs/waist2.md
+  - crates/protocol/src/facts.rs
+  - crates/protocol/src/waist2.rs
+  - crates/core/src/ports.rs
+  - crates/gateway/src/seams.rs
+  - crates/gateway/src/waist2.rs
+content_hash: "3274b2d67bdb8358999068e0deb34bb62b64001302dc7388c042f2d07f81f87e"
+---
+
+Tumpukan Hourglass memperoleh ketahanannya dari dua antarmuka sempit yang bertipe ketat bernama **Waist-1** dan **Waist-2**. Setiap interaksi lintas lapisan harus melewati salah satu dari dua kontrak ini—tidak ada jalan pintas, status bersama yang dapat dimutasi, atau abstraksi platform yang bocor.
+
+```mermaid
+flowchart LR
+    Core["Core (crates/core)"]
+    W1["Waist-1: Enam Fakta Domain + Port Store/Doors (crates/protocol + core::ports)"]
+    GW["Gateway + Valve (crates/gateway + crates/valve)"]
+    W2["Waist-2: monoharness.body.v1 NDJSON JSON-RPC 2.0 (12 metode)"]
+    Body["Body & Plugin Eksternal (Proses Anak / UDS)"]
+
+    Core <--> W1
+    W1 <--> GW
+    GW <--> W2
+    W2 <--> Body
+```
+
+## Waist-1: Core ↔ Gateway
+
+Waist-1 adalah **kontrak trait & data Rust di dalam proses** yang didefinisikan di `crates/protocol` dan `crates/core/src/ports.rs`. Ia menghubungkan `Core<S>` yang sans-IO dengan `GatewayRuntime` yang asinkron.
+
+### Enam Fakta Domain (`DomainFactKind`)
+
+Setiap *body*—aplikasi chat, terminal, sensor, robot, atau simulator—dideskripsikan ke `Core` secara eksklusif menggunakan enam fakta domain (`crates/protocol/src/facts.rs`):
+
+1. **`Actor` (`ActorId`, `OriginActor`):** Siapa yang menyebabkan event atau memulai rantai kausal.
+2. **`Place` (`PlaceId`):** Di mana event terjadi dan di mana aksi mendarat (mis. `wa:dm:...`, `tg:group:...`, `cli:terminal`).
+3. **`Audience` (`Audience`):** Himpunan aktor non-kosong yang dapat mengamati event (penegakan `VisibleScope` mewajibkan `audience` pada setiap `Percept` dan `Action`).
+4. **`Event` (`Percept`, `EventRecord`):** Apa yang terjadi, membawa byte `OpaquePayload`, `Time`, `Taint`, serta embedding/fitur opsional.
+5. **`Capability` (`CapabilityDescriptor`, `CapabilityFlags`):** Apa yang dapat dilakukan *body*, di-hash melalui `CapabilitySchemaHash`.
+6. **`Receipt` (`Receipt`, `ReceiptOutcome`):** Hasil jujur (`done`, `refused`, `held`, `failed`, `unknown`) dari sebuah aksi.
+
+### Port Core & Pintu Gateway
+
+- **Batas Input / Efek (`crates/core/src/lib.rs`):** Gateway menggerakkan Core secara eksklusif melalui `Core::open`, `Core::enqueue`, `Core::step`, `Core::step_queued`, `Core::next_due_with_sleep_floor`, dan `Core::take_snapshot`. Core tidak pernah melakukan I/O asinkron; ia mengembalikan `Vec<Effect>` (`Effect::Model` dan `Effect::Dispatch`).
+- **Port `Store` (`crates/core/src/ports.rs`):** Trait persistensi sinkron dan pencarian berbasis ID yang diimplementasikan oleh `SegmentedStore` (`crates/store`).
+- **Port `Doors` (`crates/core/src/ports.rs`):** Trait mediasi kebijakan sinkron (`inbound`, `context`, `action`) yang diimplementasikan oleh `ValveDoorController` (`crates/gateway/src/seams.rs`) membungkus `monoharness_valve::Valve`.
+- **Tuas Gateway:** Gateway memengaruhi Core semata-mata melalui `CoreConfig`, `Input::Identity`, `Input::BodyState`, `Input::ActorFacts`, dan callback `Doors`—ia tidak pernah membungkus atau memutasi buku internal Core secara langsung.
+
+## Waist-2: Gateway ↔ Plugin & Body
+
+Waist-2 (`monoharness.body.v1`) adalah **protokol kabel NDJSON JSON-RPC 2.0 nir-status** di atas `stdio` atau soket domain Unix lokal, dispesifikasikan secara normatif di `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` dan 70+ JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`.
+
+### Jaminan Utama
+
+- **Penahanan Kegagalan Proses:** Plugin terinstal berjalan sebagai proses anak OS terpisah (atau daemon terpisah melalui UDS). Panic, OOM, atau `SIGKILL` pada body eksternal tidak pernah menjatuhkan Gateway atau Core.
+- **Dua Belas Metode Tetap (`Waist2Method`):**
+  - Siklus hidup: `body/discover`, `body/heartbeat`, `body/shutdown`
+  - Penginderaan & Aksi: `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`
+  - Pengawasan & Pemulihan: `approval/resolve`, `question/answer`, `state/query`
+  - Media Out-of-Band: `blob/put`, `blob/get` (dipakai kapan pun lampiran melebihi `MAX_INLINE_ATTACHMENT_BYTES = 256 KiB`)
+- **Negosiasi Versi Ketat:** `Waist2Headers::validate_version` menegakkan `M_msg == M_gw && m_msg <= m_gw`, dan mengembalikan `-32004 ERR_UNSUPPORTED_VERSION` jika melanggar.
+- **Kompatibilitas Multi-Soul:** Sebagaimana ditetapkan dalam Keputusan 9 `multi-soul-per-process` (2026-12-13), Waist-2 tidak berubah di kabel; isolasi plugin per-soul dan pengikatan *place→soul* ditegakkan di dalam supervisor Gateway dan konstruksi `SoulExecutionContext`, tidak pernah dari klaim kabel yang tidak tepercaya.
+
+Untuk skema kabel lengkap, kode error (`-32001..-32006`), dan panduan SDK, lihat [Spesifikasi Protokol Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) dan [OpenRPC & Soket Admin](/id/docs/dev/06-api-and-protocol/openrpc-and-admin-socket).

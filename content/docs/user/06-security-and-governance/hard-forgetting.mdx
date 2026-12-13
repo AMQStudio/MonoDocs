@@ -1,0 +1,48 @@
+---
+title: "Hard Forgetting & Memory Reset (/reset)"
+description: "How MonoHarness performs atomic, cryptographically verified memory erasure across SQLite, FTS5, sealed shards, vector indices, attachments, and snapshots."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/store/src/forget.rs
+  - crates/tui/src/reset_modal.rs
+  - crates/gateway/src/governance/mod.rs
+content_hash: "0b846faef906229d0d29bf054606e65321ba212ac6770b749c58543f48fe1d9a"
+---
+
+Deleting data in an event-sourced AI runtime is notoriously hard: a naive SQL `DELETE` leaves deleted text behind in SQLite B-tree freelists, WAL files, FTS5 full-text indices, HNSW/vector caches, sealed archive shards, attachments, and state snapshots.
+
+MonoHarness implements true **Hard Forgetting (`execute_hard_forget`)**—an atomic erasure pipeline finished with a raw byte scan across disk to prove zero residue survives.
+
+## What `hard_forget` Actually Erases
+
+When you trigger a memory reset for one or more actors (or the entire store), `execute_hard_forget` executes the following sequence:
+
+1. **Identifies matching events**: Scans `hot.db` and all sealed shards for every event where `event_id` matches or `actor` / `origin_actor` belongs to the target actor set (including all transitively linked accounts from `identity_events.jsonl`).
+   - *Note:* `ConfigLoaded` prior events are structural configuration anchors and are never erased.
+2. **Rewrites or deletes sealed shards**: Any sealed shard containing erased events is rewritten without them—or deleted completely if empty—and shard BLAKE3 checksums and sequence bounds are updated.
+3. **Atomically scrubs `hot.db` & bumps `epoch`**: Inside a single `IMMEDIATE` SQLite transaction, deletes matching rows from `events`, `hot_fts` (FTS5 full-text index), `event_vectors`, and `event_attachments`, and increments the store `epoch`.
+4. **Rebuilds `VectorIndex` partitions**: Removes erased vectors and rebuilds affected vector partitions exclusively from surviving rows in `hot.db`.
+5. **Purges SQLite freelist & WAL residue**: Runs `PRAGMA secure_delete = ON; VACUUM; PRAGMA secure_delete = ON; PRAGMA wal_checkpoint(TRUNCATE);` so freed SQLite pages and WAL frames are overwritten and truncated.
+6. **Cascades attachment custody erasure**: Removes encrypted attachment payloads associated with erased events and actors (`cascade_hard_forget`).
+7. **Rebuilds a clean snapshot**: Replays surviving shards and hot events from scratch to emit a clean post-erasure `SnapshotCheckpoint` anchored to the new `epoch`, deletes older snapshots, and optionally appends a payload-free `HardForget` tombstone event carrying only target IDs and the new epoch.
+8. **Runs a raw disk byte scan (`raw_byte_scan_dir`)**: Scans `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, and `snapshots/` for any distinct erased payload bytes (`>= 4` bytes that do not appear in surviving records). If any residue is found, the operation reports an error instead of claiming success.
+
+## Using `/reset` in the TUI
+
+The safest way to run Hard Forgetting is the **`/reset`** command in the MonoHarness TUI (requires a running gateway).
+
+1. Type `/reset` in chat to open the **Reset memory** modal.
+2. Choose one of three server-resolved scopes (the TUI displays live event counts fetched from `memory.inventory`):
+
+| Scope | What Gets Erased | Required Confirmation String | Local TUI Chats Cleared? |
+|---|---|---|---|
+| **All** | All erasable events across every actor in the store | `RESET` | Yes |
+| **Your Data** | All events for the owner actor and every account linked to it | `YOUR DATA` | Yes |
+| **A person's data** | Choose a configured person from `[[person]]`; erases all events for that person and their linked accounts | That person's exact `name` (or `actor_id` if unnamed) | No |
+
+3. Type the exact confirmation string (case-sensitive) and press `Enter` or click **[ Reset ]**.
+
+Once complete, the TUI reports the count of erased events and the new `epoch` (for example, `Memory erased: 142 events (epoch 3)`). Erasure is permanent and cannot be undone.

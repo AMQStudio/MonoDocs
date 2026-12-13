@@ -1,0 +1,70 @@
+---
+title: "Quickstart"
+description: "Launch MonoHarness, complete the first-time Setup Wizard, configure a provider and model, and run a health check."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/cli/src/lib.rs
+  - crates/tui/src/wizard.rs
+  - crates/tui/src/doctor.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "3b1a891dafb39ac7a99486d8efc0cf777e1544ba6877a4251a1ea2aa75874674"
+---
+
+This 5-minute guide walks you from a fresh install to a working MonoHarness agent in your terminal.
+
+## 1. Launch the Terminal UI
+
+Run `mono` (or `monoharness`) inside a terminal:
+
+```bash
+mono
+```
+
+On the very first run:
+- MonoHarness initializes a default `monoharness.toml` (`version = 1`, zero secrets) in your config directory (`~/.config/monoharness/monoharness.toml` on Linux, or under `$MONOHARNESS_HOME` / `--config`).
+- Data and event logs live in `~/.local/share/monoharness` (or `$XDG_DATA_HOME/monoharness`).
+- Because no AI provider key is configured yet, the **Setup Wizard** opens automatically.
+
+> You can re-open the Setup Wizard anytime by typing `/setup` in chat.
+
+## 2. Walk Through the Setup Wizard
+
+The Setup Wizard (`crates/tui/src/wizard.rs`) guides you through four quick steps:
+
+1. **Choose a Provider (`Step1Provider`):**
+   Search and select from 26+ built-in providers (such as OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Groq, Ollama, LM Studio, or vLLM) or choose a **Custom** endpoint (`openai_chat`, `messages_api`, or `generate_content_api`).
+2. **Enter Endpoint (Custom Only) & API Key (`StepEndpoint`, `StepKey`):**
+   - For cloud providers, paste your API key (masked as you type) and press `Enter`. MonoHarness tests the connection live against the provider's model-listing endpoint before continuing.
+   - Keys are saved securely to `secrets.toml` with `0600` permissions — never written into `monoharness.toml`.
+   - Local keyless providers (`ollama`, `lm-studio`, `llama-cpp`, `vllm`) skip key entry.
+3. **Pick a Default Model (`StepModel`):**
+   Search the live-discovered model list (or type a custom model ID) and press `Enter`.
+4. **Select Plugins (`Step2Plugins`, Optional):**
+   Toggle built-in plugins (such as `telegram`, `whatsapp`, `web-search`, `workspace`, or `mcp-bridge`) or skip and add them later via `/plugins` or `mono plugin install`.
+
+## 3. Run `/doctor` to Verify Your Setup
+
+Once the wizard finishes and the chat composer appears, run:
+
+```text
+/doctor
+```
+
+`/doctor` checks seven components without spending any LLM tokens:
+- `config`: parses and validates `monoharness.toml`
+- `secrets`: confirms `secrets.toml` exists and has `0600` permissions
+- `provider`: verifies TCP reachability to your selected provider endpoint
+- `plugins`: checks configured plugin binaries/sockets
+- `embedder`: verifies your `[embed]` backend (if enabled)
+- `data_dir`: confirms your store directory is writable
+- `lock`: shows whether this TUI is `hosting` the Gateway or `attached` to a background daemon
+
+## 4. Essential Next Steps
+
+- Ready to talk? Continue to [First Conversation](/docs/user/01-getting-started/first-conversation).
+- Want to run Telegram or WhatsApp in the background? See [Daemon Mode (`mono serve`)](/docs/user/07-configuration-and-ops/daemon-serve).
+- Want to change your theme, timezone, or notice language (`en` / `id`)? Press `Ctrl+K` or run `/settings`.

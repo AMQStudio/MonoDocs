@@ -1,0 +1,2383 @@
+{
+  "build_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+  "commit_date": "2026-12-13",
+  "version": "0.1.0",
+  "generated_at": "2026-12-13T14:01:04.299Z",
+  "eligible_file_count": 1195,
+  "denied_excluded_count": 0,
+  "excluded_patterns": [
+    "lab/scenarios/sealed/**",
+    "key.txt",
+    ".env*",
+    "*.key",
+    "*.pem"
+  ],
+  "crates_count": 10,
+  "openspec_domain_count": 7,
+  "openspec_spec_count": 54,
+  "openspec_domains": [
+    {
+      "id": "core-loop-and-memory",
+      "declared_count": 4,
+      "description": "Core event loop, replay/state transitions, chronological context assembly, and active-inference memory consolidation.",
+      "specs": [
+        {
+          "name": "slim-core-harness",
+          "path": "openspec/specs/slim-core-harness/spec.md"
+        },
+        {
+          "name": "context-chronological-recall-and-hygiene",
+          "path": "openspec/specs/context-chronological-recall-and-hygiene/spec.md"
+        },
+        {
+          "name": "proactive-group-embed-s1",
+          "path": "openspec/specs/proactive-group-embed-s1/spec.md"
+        },
+        {
+          "name": "v3-synaptic-active-inference",
+          "path": "openspec/specs/v3-synaptic-active-inference/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "valve-rbac-and-approvals",
+      "declared_count": 4,
+      "description": "Four-door Valve enforcement, Cedar/RBAC default-deny authorization, HITL approval governance, and guest access policies.",
+      "specs": [
+        {
+          "name": "hitl-governance",
+          "path": "openspec/specs/hitl-governance/spec.md"
+        },
+        {
+          "name": "rbac-default-deny-and-discovery",
+          "path": "openspec/specs/rbac-default-deny-and-discovery/spec.md"
+        },
+        {
+          "name": "guest-access",
+          "path": "openspec/specs/guest-access/spec.md"
+        },
+        {
+          "name": "guest-dm-converse",
+          "path": "openspec/specs/guest-dm-converse/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "gateway-runtime-and-config",
+      "declared_count": 8,
+      "description": "Single-owner Gateway runtime, multi-body daemon orchestration, TOML configuration & live reload, declarative `config.schema` registry, agent config concierge capabilities, people/identity stability, and runtime hardening.",
+      "specs": [
+        {
+          "name": "gateway-multi-body-daemon",
+          "path": "openspec/specs/gateway-multi-body-daemon/spec.md"
+        },
+        {
+          "name": "config-reload",
+          "path": "openspec/specs/config-reload/spec.md"
+        },
+        {
+          "name": "config-schema-registry",
+          "path": "openspec/specs/config-schema-registry/spec.md"
+        },
+        {
+          "name": "agent-config-concierge",
+          "path": "openspec/specs/agent-config-concierge/spec.md"
+        },
+        {
+          "name": "runtime-hotfixes",
+          "path": "openspec/specs/runtime-hotfixes/spec.md"
+        },
+        {
+          "name": "people-editor",
+          "path": "openspec/specs/people-editor/spec.md"
+        },
+        {
+          "name": "adapter-identity-stability",
+          "path": "openspec/specs/adapter-identity-stability/spec.md"
+        },
+        {
+          "name": "adapter-readiness",
+          "path": "openspec/specs/adapter-readiness/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "providers-and-embedders",
+      "declared_count": 5,
+      "description": "Model provider catalog, multi-dialect wire adapters, per-provider secrets, model picker/login, and purpose-based routing & usage tracking.",
+      "specs": [
+        {
+          "name": "model-picker-login",
+          "path": "openspec/specs/model-picker-login/spec.md"
+        },
+        {
+          "name": "model-provider-catalog",
+          "path": "openspec/specs/model-provider-catalog/spec.md"
+        },
+        {
+          "name": "model-purposes-and-usage",
+          "path": "openspec/specs/model-purposes-and-usage/spec.md"
+        },
+        {
+          "name": "provider-config-cleanup",
+          "path": "openspec/specs/provider-config-cleanup/spec.md"
+        },
+        {
+          "name": "provider-key-scope",
+          "path": "openspec/specs/provider-key-scope/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "plugins-and-messaging",
+      "declared_count": 5,
+      "description": "Capability plugin ports, canonical Waist-2 bodies (`bodies`, slated to move to `protocol-and-waist2` in Phase B), Telegram & WhatsApp messaging bodies, unified plugin RBAC/approval routing, and multi-agent coordination.",
+      "specs": [
+        {
+          "name": "bodies",
+          "path": "openspec/specs/bodies/spec.md"
+        },
+        {
+          "name": "capability-plugins-port",
+          "path": "openspec/specs/capability-plugins-port/spec.md"
+        },
+        {
+          "name": "messaging-bodies-telegram-whatsapp",
+          "path": "openspec/specs/messaging-bodies-telegram-whatsapp/spec.md"
+        },
+        {
+          "name": "unified-plugins-rbac-approvals",
+          "path": "openspec/specs/unified-plugins-rbac-approvals/spec.md"
+        },
+        {
+          "name": "multi-agent-coordination",
+          "path": "openspec/specs/multi-agent-coordination/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "cli-and-tui",
+      "declared_count": 25,
+      "description": "Interactive CLI chat, plugin lifecycle UX, and the full interactive terminal UI (`interactive-tui` + 22 `tui-*` specifications).",
+      "specs": [
+        {
+          "name": "cli-interactive-chat",
+          "path": "openspec/specs/cli-interactive-chat/spec.md"
+        },
+        {
+          "name": "cli-plugin-lifecycle-and-ux",
+          "path": "openspec/specs/cli-plugin-lifecycle-and-ux/spec.md"
+        },
+        {
+          "name": "interactive-tui",
+          "path": "openspec/specs/interactive-tui/spec.md"
+        },
+        {
+          "name": "tui-activity-feed",
+          "path": "openspec/specs/tui-activity-feed/spec.md"
+        },
+        {
+          "name": "tui-approvals-panel",
+          "path": "openspec/specs/tui-approvals-panel/spec.md"
+        },
+        {
+          "name": "tui-chat-management",
+          "path": "openspec/specs/tui-chat-management/spec.md"
+        },
+        {
+          "name": "tui-config-without-files",
+          "path": "openspec/specs/tui-config-without-files/spec.md"
+        },
+        {
+          "name": "tui-contract-test-harness",
+          "path": "openspec/specs/tui-contract-test-harness/spec.md"
+        },
+        {
+          "name": "tui-conversation-ux",
+          "path": "openspec/specs/tui-conversation-ux/spec.md"
+        },
+        {
+          "name": "tui-draft-preview",
+          "path": "openspec/specs/tui-draft-preview/spec.md"
+        },
+        {
+          "name": "tui-friendly-labels-and-settings",
+          "path": "openspec/specs/tui-friendly-labels-and-settings/spec.md"
+        },
+        {
+          "name": "tui-gateway-ownership",
+          "path": "openspec/specs/tui-gateway-ownership/spec.md"
+        },
+        {
+          "name": "tui-mouse-and-scrolling",
+          "path": "openspec/specs/tui-mouse-and-scrolling/spec.md"
+        },
+        {
+          "name": "tui-observability-views",
+          "path": "openspec/specs/tui-observability-views/spec.md"
+        },
+        {
+          "name": "tui-overlay-and-input-core",
+          "path": "openspec/specs/tui-overlay-and-input-core/spec.md"
+        },
+        {
+          "name": "tui-people-and-links",
+          "path": "openspec/specs/tui-people-and-links/spec.md"
+        },
+        {
+          "name": "tui-plugin-management",
+          "path": "openspec/specs/tui-plugin-management/spec.md"
+        },
+        {
+          "name": "tui-policy-inspector",
+          "path": "openspec/specs/tui-policy-inspector/spec.md"
+        },
+        {
+          "name": "tui-rbac-editor",
+          "path": "openspec/specs/tui-rbac-editor/spec.md"
+        },
+        {
+          "name": "tui-rbac-toggle-matrix",
+          "path": "openspec/specs/tui-rbac-toggle-matrix/spec.md"
+        },
+        {
+          "name": "tui-runtime-fixes",
+          "path": "openspec/specs/tui-runtime-fixes/spec.md"
+        },
+        {
+          "name": "tui-runtime-reliability",
+          "path": "openspec/specs/tui-runtime-reliability/spec.md"
+        },
+        {
+          "name": "tui-settings-interaction",
+          "path": "openspec/specs/tui-settings-interaction/spec.md"
+        },
+        {
+          "name": "tui-turn-control",
+          "path": "openspec/specs/tui-turn-control/spec.md"
+        },
+        {
+          "name": "tui-verification-harness",
+          "path": "openspec/specs/tui-verification-harness/spec.md"
+        }
+      ]
+    },
+    {
+      "id": "lab-evaluation",
+      "declared_count": 3,
+      "description": "Offline & live evaluation harnesses, conversation samples, and multi-day lab benchmarks.",
+      "specs": [
+        {
+          "name": "lab-e2e-conversation-samples",
+          "path": "openspec/specs/lab-e2e-conversation-samples/spec.md"
+        },
+        {
+          "name": "lab-live-eval-hygiene",
+          "path": "openspec/specs/lab-live-eval-hygiene/spec.md"
+        },
+        {
+          "name": "multiday-chat-lab",
+          "path": "openspec/specs/multiday-chat-lab/spec.md"
+        }
+      ]
+    }
+  ],
+  "cli_commands": {
+    "binary_names": [
+      "monoharness",
+      "mono"
+    ],
+    "command_files": [
+      "crates/cli/src/commands/approvals.rs",
+      "crates/cli/src/commands/export_learning.rs",
+      "crates/cli/src/commands/inspect.rs",
+      "crates/cli/src/commands/link.rs",
+      "crates/cli/src/commands/mod.rs",
+      "crates/cli/src/commands/plugin.rs",
+      "crates/cli/src/commands/secret.rs",
+      "crates/cli/src/commands/serve.rs",
+      "crates/cli/src/commands/update.rs"
+    ],
+    "commands": [
+      {
+        "name": "tui",
+        "variant": "Tui",
+        "args_struct": "TuiArgs",
+        "description": "Launch the interactive terminal chat TUI (also the default when running `monoharness` in a TTY).",
+        "flags": [
+          {
+            "field": "data_dir",
+            "flag": "--data-dir",
+            "type": "Option<PathBuf>",
+            "description": "Optional data/store directory override for this session."
+          },
+          {
+            "field": "lab",
+            "flag": "--lab",
+            "type": "bool",
+            "description": "Start directly in `/lab` simulation mode."
+          },
+          {
+            "field": "with_plugins",
+            "flag": "--with-plugins",
+            "type": "bool",
+            "description": "Auto-start configured enabled plugins on TUI launch."
+          }
+        ]
+      },
+      {
+        "name": "serve",
+        "variant": "Serve",
+        "args_struct": "ServeArgs",
+        "description": "Run a long-lived Gateway daemon connected to configured plugins (`[plugins.<id>]` / `[[bodies]]`).",
+        "flags": [
+          {
+            "field": "data_dir",
+            "flag": "--data-dir",
+            "type": "Option<PathBuf>",
+            "description": "Optional data/store directory override for this daemon."
+          },
+          {
+            "field": "bodies",
+            "flag": "--plugin",
+            "type": "Vec<String>",
+            "description": "Connect only the specified `[plugins.<id>]` / `[[bodies]]` config id(s); repeatable."
+          },
+          {
+            "field": "allow_empty",
+            "flag": "--allow-empty",
+            "type": "bool",
+            "description": "Allow starting the daemon with zero configured or selected plugins/`[[bodies]]`."
+          },
+          {
+            "field": "exit_after_ms",
+            "flag": "--exit-after-ms",
+            "type": "Option<u64>",
+            "description": "Optional bounded runtime duration in milliseconds before graceful shutdown."
+          }
+        ]
+      },
+      {
+        "name": "log",
+        "variant": "Log",
+        "args_struct": "LogArgs",
+        "description": "Query event logs or explain a single gate decision (`--explain <id>`).",
+        "flags": [
+          {
+            "field": "place",
+            "flag": "--place",
+            "type": "Option<String>",
+            "description": "Filter events by place id."
+          },
+          {
+            "field": "source",
+            "flag": "--source",
+            "type": "Option<String>",
+            "description": "Filter events by source/actor id."
+          },
+          {
+            "field": "kind",
+            "flag": "--kind",
+            "type": "Option<String>",
+            "description": "Filter events by canonical EventKind snake_case name (e.g. decision, percept, door_verdict)."
+          },
+          {
+            "field": "since",
+            "flag": "--since",
+            "type": "Option<u64>",
+            "description": "Filter events with timestamp_ms >= since."
+          },
+          {
+            "field": "until",
+            "flag": "--until",
+            "type": "Option<u64>",
+            "description": "Filter events with timestamp_ms <= until."
+          },
+          {
+            "field": "explain",
+            "flag": "--explain",
+            "type": "Option<u64>",
+            "description": "Explain a single decision event (or decision targeting event id)."
+          }
+        ]
+      },
+      {
+        "name": "replay",
+        "variant": "Replay",
+        "args_struct": "ReplayArgs",
+        "description": "Replay a recorded log offline with zero model calls and verify bit-identical decisions.",
+        "flags": [
+          {
+            "field": "seed",
+            "flag": "--seed",
+            "type": "Option<u64>",
+            "description": "Override PRNG seed (defaults to `soul.seed` in config, or 1)."
+          },
+          {
+            "field": "mode",
+            "flag": "--mode",
+            "type": "ReplayModeArg",
+            "description": "Replay mode (`pinned` or `unpinned`; legacy aliases `two-epoch` and `full` accepted)."
+          },
+          {
+            "field": "log_json",
+            "flag": "--log-json",
+            "type": "Option<PathBuf>",
+            "description": "Optional JSON file containing an array of EventRecord values to replay offline."
+          }
+        ]
+      },
+      {
+        "name": "approvals",
+        "variant": "Approvals",
+        "args_struct": "ApprovalsArgs",
+        "description": "Inspect pending approvals (with canonical `H_act`) or attempt resolution.",
+        "flags": [
+          {
+            "field": "action",
+            "flag": null,
+            "type": "Option<ApprovalsSubcommand>",
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "link",
+        "variant": "Link",
+        "args_struct": "LinkArgs",
+        "description": "Manage canonical `κ(b, a)` cross-body identity links and bilateral challenges.",
+        "flags": [
+          {
+            "field": "action",
+            "flag": null,
+            "type": "LinkSubcommand",
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "conformance",
+        "variant": "Conformance",
+        "args_struct": "ConformanceArgs",
+        "description": "Run black-box Waist-1/Waist-2 conformance suites (`monoharness-conformance`).",
+        "flags": [
+          {
+            "field": "target",
+            "flag": null,
+            "type": "ConformanceSubcommand",
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "inspector",
+        "variant": "Inspector",
+        "args_struct": "InspectorArgs",
+        "description": "Inspect `traceparent` traces and active Cedar Valve policy rules/toggles.",
+        "flags": [
+          {
+            "field": "traceparent",
+            "flag": "--traceparent",
+            "type": "Option<String>",
+            "description": "Optional `traceparent` filter when inspecting trace records."
+          }
+        ]
+      },
+      {
+        "name": "export-learning",
+        "variant": "ExportLearning",
+        "args_struct": "ExportLearningArgs",
+        "description": "Deterministically replay state offline and export learned tables to canonical Markdown.",
+        "flags": [
+          {
+            "field": "out",
+            "flag": "--out",
+            "type": "PathBuf",
+            "description": "Output Markdown file path."
+          },
+          {
+            "field": "data_dir",
+            "flag": "--data-dir",
+            "type": "Option<PathBuf>",
+            "description": "Optional data/store directory override."
+          },
+          {
+            "field": "log_json",
+            "flag": "--log-json",
+            "type": "Option<PathBuf>",
+            "description": "Optional JSON file containing an array of EventRecord values to replay offline."
+          },
+          {
+            "field": "place",
+            "flag": "--place",
+            "type": "Option<String>",
+            "description": "Optional place ID filter."
+          },
+          {
+            "field": "include_private",
+            "flag": "--include-private",
+            "type": "bool",
+            "description": "Include private-audience (e.g. DM) learned items (excluded by default)."
+          }
+        ]
+      },
+      {
+        "name": "plugin",
+        "variant": "Plugin",
+        "args_struct": "PluginArgs",
+        "description": "Manage plugins in `monoharness.toml` (`list`, `install`, `enable`, `disable`, `remove`).",
+        "flags": [
+          {
+            "field": "action",
+            "flag": null,
+            "type": "PluginSubcommand",
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "pair",
+        "variant": "Pair",
+        "args_struct": "PairArgs",
+        "description": "Run interactive pairing for a plugin (e.g. `monoharness pair whatsapp`).",
+        "flags": [
+          {
+            "field": "plugin",
+            "flag": null,
+            "type": "String",
+            "description": "Plugin id to pair (e.g. `whatsapp`)."
+          },
+          {
+            "field": "phone",
+            "flag": "--phone",
+            "type": "Option<String>",
+            "description": "Phone number for phone-number pairing code flow instead of QR code."
+          },
+          {
+            "field": "db",
+            "flag": "--db",
+            "type": "Option<PathBuf>",
+            "description": "Override session database path (defaults to `<data_dir>/plugins/<id>/session.db`)."
+          },
+          {
+            "field": "extra_args",
+            "flag": null,
+            "type": "Vec<String>",
+            "description": "Extra trailing arguments forwarded to the plugin binary."
+          }
+        ]
+      },
+      {
+        "name": "secret",
+        "variant": "Secret",
+        "args_struct": "SecretArgs",
+        "description": "Manage secrets in `secrets.toml` (`list`, `set`, `unset`) without printing secret values.",
+        "flags": [
+          {
+            "field": "action",
+            "flag": null,
+            "type": "SecretSubcommand",
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "update",
+        "variant": "Update",
+        "args_struct": "UpdateArgs",
+        "description": "Check for or install the latest MonoHarness release (`mono update`).",
+        "flags": [
+          {
+            "field": "check",
+            "flag": "--check",
+            "type": "bool",
+            "description": "Only check whether a newer release is available without installing."
+          },
+          {
+            "field": "version",
+            "flag": "--version",
+            "type": "Option<String>",
+            "description": "Install a specific release tag (e.g. `v0.1.0`)."
+          },
+          {
+            "field": "from_source",
+            "flag": "--from-source",
+            "type": "bool",
+            "description": "Build directly from GitHub `main` using Cargo instead of downloading a prebuilt release."
+          }
+        ]
+      }
+    ],
+    "subcommands": {
+      "ApprovalsSubcommand": [
+        "list",
+        "grant",
+        "deny"
+      ],
+      "LinkSubcommand": [
+        "list",
+        "resolve",
+        "initiate",
+        "verify",
+        "unlink"
+      ],
+      "ConformanceSubcommand": [
+        "body",
+        "core"
+      ],
+      "PluginSubcommand": [
+        "list",
+        "catalog",
+        "install",
+        "enable",
+        "disable",
+        "remove"
+      ],
+      "SecretSubcommand": [
+        "list",
+        "set",
+        "unset"
+      ]
+    }
+  },
+  "doc_inventory": [
+    {
+      "file": "content/docs/dev/01-architecture/boundaries-and-waists.id.mdx",
+      "url": "/id/docs/dev/01-architecture/boundaries-and-waists",
+      "locale": "id",
+      "title": "Batas Waist-1 & Waist-2",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "3274b2d67bdb8358999068e0deb34bb62b64001302dc7388c042f2d07f81f87e"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/boundaries-and-waists.mdx",
+      "url": "/docs/dev/01-architecture/boundaries-and-waists",
+      "locale": "en",
+      "title": "Waist-1 & Waist-2 Boundaries",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "5512110a1eb3870b271e3b5a87360d78b2c0c6438ccda59ce7ade38f97997c65"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/c4-context-and-containers.id.mdx",
+      "url": "/id/docs/dev/01-architecture/c4-context-and-containers",
+      "locale": "id",
+      "title": "C4 Konteks, Kontainer, dan Komponen",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "245abffe35d2f4933fe1c688fea3fabd629d0c8021d9b4cbbef9883d94776eaa"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/c4-context-and-containers.mdx",
+      "url": "/docs/dev/01-architecture/c4-context-and-containers",
+      "locale": "en",
+      "title": "C4 Context, Containers, and Components",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "172863caa091892d4eb826f23dd7e95834455500ace9992bcb02ad22e261621e"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/event-turn-loop.id.mdx",
+      "url": "/id/docs/dev/01-architecture/event-turn-loop",
+      "locale": "id",
+      "title": "Loop Event & Turn 8-Langkah",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1ce9970632981b05e966bcce12e8b23d34ee8a30279765b301cf07b7b105bafc"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/event-turn-loop.mdx",
+      "url": "/docs/dev/01-architecture/event-turn-loop",
+      "locale": "en",
+      "title": "The 8-Step Event & Turn Loop",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "c20c158996a3ff31ee4b72c7ea6f83bb16185cd43ae308bb2663d24309c9aad6"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/index.id.mdx",
+      "url": "/id/docs/dev/01-architecture",
+      "locale": "id",
+      "title": "Tumpukan Hourglass & Ringkasan Sistem",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "74ec23e9140db3aaa23b33555afd5311efb7d1cbf1f7baaf4c41bdfeca17432d"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/index.mdx",
+      "url": "/docs/dev/01-architecture",
+      "locale": "en",
+      "title": "The Hourglass Stack & System Overview",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2e1c386e5249f7ce1589ab627bd04e7c89d3b4f2844872e4e7a539b02246b7a2"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/invariants.id.mdx",
+      "url": "/id/docs/dev/01-architecture/invariants",
+      "locale": "id",
+      "title": "Invarian Arsitektur",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f1ac23b3c61fa35ceef54e4a795a9a93783485876b15828cb71cc036ccee5a18"
+    },
+    {
+      "file": "content/docs/dev/01-architecture/invariants.mdx",
+      "url": "/docs/dev/01-architecture/invariants",
+      "locale": "en",
+      "title": "Architecture Invariants",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "05aaec4ddb4ba48bb5742523a2915b0ce3c15c75c0292ca939c2173d4e24b59e"
+    },
+    {
+      "file": "content/docs/dev/02-multi-soul/index.id.mdx",
+      "url": "/id/docs/dev/02-multi-soul",
+      "locale": "id",
+      "title": "Arsitektur Multi-Soul (Terimplementasi vs. Peta Jalan)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2285ac9141dfe0701e8eaf8e7b836a6af4714bccab10a5560a13726c73e0ecd9"
+    },
+    {
+      "file": "content/docs/dev/02-multi-soul/index.mdx",
+      "url": "/docs/dev/02-multi-soul",
+      "locale": "en",
+      "title": "Multi-Soul Architecture (Implemented vs. Roadmap)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "3c56dc20f8acc0030924101e76344bbd619ff9bcdd5244d1cf8163a64a92e35e"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations",
+      "locale": "id",
+      "title": "Inferensi Aktif: Keyakinan, Agensi, dan Ekspektasi",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "18ef4515d6fa9e8ac34655c9bb7658c5d1953e3d9691ab48ce1d712982810bdb"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations.mdx",
+      "url": "/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations",
+      "locale": "en",
+      "title": "Active Inference: Beliefs, Agency, and Expectations",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1f31115396aa3ab32dfd189662cdd9b1e314d478941430a53ee71ddc54014a36"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/chronological-context-assembly.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/chronological-context-assembly",
+      "locale": "id",
+      "title": "Penyusunan Konteks Kronologis",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a113a3353654295a74666fbed16d89ae3fa972de7ceab731522c364ebbdf5ced"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/chronological-context-assembly.mdx",
+      "url": "/docs/dev/03-memory-architecture/chronological-context-assembly",
+      "locale": "en",
+      "title": "Chronological Context Assembly",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "47682492d027742b174bb3f15e579391c60c1919d15062a33ac883a8fdd890c9"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/event-sourced-log-and-store.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/event-sourced-log-and-store",
+      "locale": "id",
+      "title": "Log Event-Sourced dan Segmented Store",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d3359523ae5324c05053816226b83b901a83a846654292ac23f47d544644c3c0"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/event-sourced-log-and-store.mdx",
+      "url": "/docs/dev/03-memory-architecture/event-sourced-log-and-store",
+      "locale": "en",
+      "title": "Event-Sourced Log and Segmented Store",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "012b93c3839dc447c7dcfac18049575faef855c1b3cc8649c279b384c5f691d5"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/index.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture",
+      "locale": "id",
+      "title": "Ringkasan Arsitektur Memori",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "628eee0a8f7317311775da745b41bd81702bb51f368351981e9e9dc2d702f0ea"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/index.mdx",
+      "url": "/docs/dev/03-memory-architecture",
+      "locale": "en",
+      "title": "Memory Architecture Overview",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "47652bc81acb22abed7291b85fc7e97526d22aedaab160d3168bab33e4c37a4b"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting",
+      "locale": "id",
+      "title": "Cakupan Privasi dan Penghapusan Keras",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "34824937273328ea9c261466cded2096718dc961c1ae6e81d2450d4d0fcf1fff"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting.mdx",
+      "url": "/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting",
+      "locale": "en",
+      "title": "Privacy Scoping and Hard Forgetting",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "e42ed0120f824e94937822bbdd779f4b4a6e62359bcfb4e8b848c0d0267962ac"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/research-foundations.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/research-foundations",
+      "locale": "id",
+      "title": "Fondasi Riset dan Pemetaan Brain Map",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "af89d1095ab5f9bdf4037efdc4e2675ef374bcf174eb074bb7c33bcc10b530c0"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/research-foundations.mdx",
+      "url": "/docs/dev/03-memory-architecture/research-foundations",
+      "locale": "en",
+      "title": "Research Foundations and Brain Map Crosswalk",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "67bc9d1366b27171d0ca9217ed56d175f390c5e4dccc7cea365604b45008bea8"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/sleep-consolidation-and-skills.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/sleep-consolidation-and-skills",
+      "locale": "id",
+      "title": "Konsolidasi Tidur dan Skill Prosedural",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "c6de534ae64612a76146de25c325298275793bca62327b92571f98d06ae2dbc3"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/sleep-consolidation-and-skills.mdx",
+      "url": "/docs/dev/03-memory-architecture/sleep-consolidation-and-skills",
+      "locale": "en",
+      "title": "Sleep Consolidation and Procedural Skills",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "83ee8617ece4a493631479824fe10a42ba1a89255d49fb709f828e031b8a426f"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/vector-and-hybrid-recall.id.mdx",
+      "url": "/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall",
+      "locale": "id",
+      "title": "Indeks Vektor dan Recall Hibrida",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "27e53220c17baeed67e7f62fb1c06e15ab6db270178beea93c08933fa6a2544f"
+    },
+    {
+      "file": "content/docs/dev/03-memory-architecture/vector-and-hybrid-recall.mdx",
+      "url": "/docs/dev/03-memory-architecture/vector-and-hybrid-recall",
+      "locale": "en",
+      "title": "Vector Indexing and Hybrid Recall",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7646f57eb36a6eb5f2e47844a8e2c31c3a13bcaddd6365379084152438420084"
+    },
+    {
+      "file": "content/docs/dev/04-crates/cli.id.mdx",
+      "url": "/id/docs/dev/04-crates/cli",
+      "locale": "id",
+      "title": "monoharness-cli",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2d374f0ddb17868b2867c2945435fee2d574c33584bd15605195e9fa9d0dff3b"
+    },
+    {
+      "file": "content/docs/dev/04-crates/cli.mdx",
+      "url": "/docs/dev/04-crates/cli",
+      "locale": "en",
+      "title": "monoharness-cli",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "cc2ebd19ac4d8cba8adac75160541e8f6197ed1d87add5ea12181d2019c4095f"
+    },
+    {
+      "file": "content/docs/dev/04-crates/conformance.id.mdx",
+      "url": "/id/docs/dev/04-crates/conformance",
+      "locale": "id",
+      "title": "monoharness-conformance",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "ab01db81394f7d51236959fc7c0429d0cf6c947ad54867984cbd71291a508d28"
+    },
+    {
+      "file": "content/docs/dev/04-crates/conformance.mdx",
+      "url": "/docs/dev/04-crates/conformance",
+      "locale": "en",
+      "title": "monoharness-conformance",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "91d7423b846f3b1d2bde3769e72cf4b3bc7a72acf6be694a4143abfa75e11af7"
+    },
+    {
+      "file": "content/docs/dev/04-crates/core.id.mdx",
+      "url": "/id/docs/dev/04-crates/core",
+      "locale": "id",
+      "title": "monoharness-core",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "524b638c96c064ad8a791040fffc420d90fc40902715b75c5b511bb7ca3e15e2"
+    },
+    {
+      "file": "content/docs/dev/04-crates/core.mdx",
+      "url": "/docs/dev/04-crates/core",
+      "locale": "en",
+      "title": "monoharness-core",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7ed55899567c14d1756b3f906f32c1b9f77428e1bad132c4495464a486d36a63"
+    },
+    {
+      "file": "content/docs/dev/04-crates/gateway.id.mdx",
+      "url": "/id/docs/dev/04-crates/gateway",
+      "locale": "id",
+      "title": "monoharness-gateway",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2aab55692d0921194ee2cbc61a149c5d3c910cb041a89f148d1620c6a06f6e3c"
+    },
+    {
+      "file": "content/docs/dev/04-crates/gateway.mdx",
+      "url": "/docs/dev/04-crates/gateway",
+      "locale": "en",
+      "title": "monoharness-gateway",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f122c0a4abbde45189cfcb8582f48103690aec1cd290ee8cf427e910a11e0025"
+    },
+    {
+      "file": "content/docs/dev/04-crates/index.id.mdx",
+      "url": "/id/docs/dev/04-crates",
+      "locale": "id",
+      "title": "Ringkasan Crate Workspace",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2d4463c2fd232e30c507ae8e33b9b1959d61410d0990d74c022f120f8c288acf"
+    },
+    {
+      "file": "content/docs/dev/04-crates/index.mdx",
+      "url": "/docs/dev/04-crates",
+      "locale": "en",
+      "title": "Workspace Crates Overview",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "35153299985e57c51c768a01a2086ca0228dc5cf81452ae11a346589b3b3977d"
+    },
+    {
+      "file": "content/docs/dev/04-crates/lab.id.mdx",
+      "url": "/id/docs/dev/04-crates/lab",
+      "locale": "id",
+      "title": "monoharness-lab",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1eb7c1bf9dd495e3670487bcbd07b568748bf172158db8f7dca5e1dc0b4729d6"
+    },
+    {
+      "file": "content/docs/dev/04-crates/lab.mdx",
+      "url": "/docs/dev/04-crates/lab",
+      "locale": "en",
+      "title": "monoharness-lab",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d21856f2b6ee21af55057c5dca37473d878cb8f9c0ebcf510ac3c68508804217"
+    },
+    {
+      "file": "content/docs/dev/04-crates/protocol.id.mdx",
+      "url": "/id/docs/dev/04-crates/protocol",
+      "locale": "id",
+      "title": "monoharness-protocol",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "8c5584be563293de05de248a41a8784973531f082fa4474b4f741956881d4bdf"
+    },
+    {
+      "file": "content/docs/dev/04-crates/protocol.mdx",
+      "url": "/docs/dev/04-crates/protocol",
+      "locale": "en",
+      "title": "monoharness-protocol",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "808cd1256edc818b946001f865d7bdd4425c2bbb2f6577d4ae6ab2210d888dad"
+    },
+    {
+      "file": "content/docs/dev/04-crates/reason.id.mdx",
+      "url": "/id/docs/dev/04-crates/reason",
+      "locale": "id",
+      "title": "monoharness-reason",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "b7d48f9fa25eced753d9b830c110fd015462bb92b08187eefae81203a28dd459"
+    },
+    {
+      "file": "content/docs/dev/04-crates/reason.mdx",
+      "url": "/docs/dev/04-crates/reason",
+      "locale": "en",
+      "title": "monoharness-reason",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2f3ef7982caf281ad6d31eac46e33dc0ed6ae7a0da109487940e4795176eb1cb"
+    },
+    {
+      "file": "content/docs/dev/04-crates/store.id.mdx",
+      "url": "/id/docs/dev/04-crates/store",
+      "locale": "id",
+      "title": "monoharness-store",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "12bee760958f2bba489453a4a7ce53614bd7df268b2f33bc398ffb0af5c7fed2"
+    },
+    {
+      "file": "content/docs/dev/04-crates/store.mdx",
+      "url": "/docs/dev/04-crates/store",
+      "locale": "en",
+      "title": "monoharness-store",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "087c1b60c999e5b0a6a1be54925d795d116f878cb0d2b6aeeca833fd08cb97a6"
+    },
+    {
+      "file": "content/docs/dev/04-crates/tui.id.mdx",
+      "url": "/id/docs/dev/04-crates/tui",
+      "locale": "id",
+      "title": "monoharness-tui",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "b14fbef4fea92a44966485e0d743e03f7ed900de184571af5a2a970613aa3a5d"
+    },
+    {
+      "file": "content/docs/dev/04-crates/tui.mdx",
+      "url": "/docs/dev/04-crates/tui",
+      "locale": "en",
+      "title": "monoharness-tui",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d130a0c4c4df21173e10d710f37a6c1493f1ba7c0e2e22a26d8b0f216f1729c2"
+    },
+    {
+      "file": "content/docs/dev/04-crates/valve.id.mdx",
+      "url": "/id/docs/dev/04-crates/valve",
+      "locale": "id",
+      "title": "monoharness-valve",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "afb53779ae6dd55fdb28d514303e0780b0b4e426fe79648c25db045144a480c3"
+    },
+    {
+      "file": "content/docs/dev/04-crates/valve.mdx",
+      "url": "/docs/dev/04-crates/valve",
+      "locale": "en",
+      "title": "monoharness-valve",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "0bebacd5db90f648e598c2f58bcb957f3e49985f499631092cf6d71a23ce9d93"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks.id.mdx",
+      "url": "/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks",
+      "locale": "id",
+      "title": "Cleanroom Body & SDK Multi-Bahasa",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f5f37e5cbf754cd7b71d5173f6c38930a31a033f4fca3370e62249f7fa50ff90"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks.mdx",
+      "url": "/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks",
+      "locale": "en",
+      "title": "Cleanroom Body & Multi-Language SDKs",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "b8ab069d4ffb73959eab564263b74c5a872e9008eb29f99a706ec848e449f98a"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/messaging-bodies.id.mdx",
+      "url": "/id/docs/dev/05-plugins-and-waist2/messaging-bodies",
+      "locale": "id",
+      "title": "Messaging Bodies & Integrasi Lintas Platform",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "3a177741263b240f9ec2ccb930f474967a863a8076f8853e350a33ea95966c38"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/messaging-bodies.mdx",
+      "url": "/docs/dev/05-plugins-and-waist2/messaging-bodies",
+      "locale": "en",
+      "title": "Messaging Bodies & Cross-Platform Integration",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "cc7ce89acd35378714027aba147d3976192cc4a210382abac7ecb6b919eaf783"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/waist2-spec.id.mdx",
+      "url": "/id/docs/dev/05-plugins-and-waist2/waist2-spec",
+      "locale": "id",
+      "title": "Protokol Waist-2 (monoharness.body.v1)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1b63f8ea6107edf3689f39ebe91f2eeeae38bb5694bbb70710c361b351aa4f1d"
+    },
+    {
+      "file": "content/docs/dev/05-plugins-and-waist2/waist2-spec.mdx",
+      "url": "/docs/dev/05-plugins-and-waist2/waist2-spec",
+      "locale": "en",
+      "title": "Waist-2 Protocol (monoharness.body.v1)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "dccdb18d2ae7f49570cbc3e5ef75496f8304e94442e19e36316979ba406d6f6e"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/ai-agent-interface.id.mdx",
+      "url": "/id/docs/dev/06-api-and-protocol/ai-agent-interface",
+      "locale": "id",
+      "title": "Antarmuka Agen AI (llms.txt, MCP, & Artifak)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "aa52a63fc2311a5c2640c85f1b4e761163b1ba56a767494c7d075136004b0b32"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/ai-agent-interface.mdx",
+      "url": "/docs/dev/06-api-and-protocol/ai-agent-interface",
+      "locale": "en",
+      "title": "AI Agent Interface (llms.txt, MCP, & Artifacts)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "9f2e1b63b93f261e63b6f6c25817cee6806a7352ed132beaeb08a71a35340d05"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/openrpc-and-admin-socket.id.mdx",
+      "url": "/id/docs/dev/06-api-and-protocol/openrpc-and-admin-socket",
+      "locale": "id",
+      "title": "Spesifikasi OpenRPC & Soket Admin Gateway",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "8e1849950a366908bea8237e7647ffa97f4cfa32e5ce3825a43285d28b70b334"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/openrpc-and-admin-socket.mdx",
+      "url": "/docs/dev/06-api-and-protocol/openrpc-and-admin-socket",
+      "locale": "en",
+      "title": "OpenRPC Spec & Gateway Admin Socket",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "56d6a668b12d5b8e2fc5e9b18a0fc6c579c240eeacecadddb591b5c0acef3b34"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/waist1-and-cedar.id.mdx",
+      "url": "/id/docs/dev/06-api-and-protocol/waist1-and-cedar",
+      "locale": "id",
+      "title": "Waist-1 & Katup Kebijakan Cedar",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "37185ebceb9a90f2e899d67c503892f84819bdbf432f1fb810600943e3b340f8"
+    },
+    {
+      "file": "content/docs/dev/06-api-and-protocol/waist1-and-cedar.mdx",
+      "url": "/docs/dev/06-api-and-protocol/waist1-and-cedar",
+      "locale": "en",
+      "title": "Waist-1 & Cedar Policy Valve",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a536a133b354f15dcefafb94187f56b4d69d4dca0c8ca18f91365eb090dc61b5"
+    },
+    {
+      "file": "content/docs/dev/07-openspec/index.id.mdx",
+      "url": "/id/docs/dev/07-openspec",
+      "locale": "id",
+      "title": "Registri OpenSpec & Alur Kerja Berbasis Spesifikasi",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1aed28a98fdd31b78677d161788d50adc11a28be5d4b7dda783e5fe3660ab8e9"
+    },
+    {
+      "file": "content/docs/dev/07-openspec/index.mdx",
+      "url": "/docs/dev/07-openspec",
+      "locale": "en",
+      "title": "OpenSpec Registry & Spec-Driven Workflow",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "86f2a61c0afad55bc5ff90287289a6864f27bc8c4e30830772ee1d11e8f367d1"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark.id.mdx",
+      "url": "/id/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark",
+      "locale": "id",
+      "title": "Tolok Ukur Efektivitas Agen (Protokol A/B MonoDocs)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "71be1719b5af2f3ac3603a81f89c76ab1df4a95f129541d90e922bd96ae8e536"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark.mdx",
+      "url": "/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark",
+      "locale": "en",
+      "title": "Agent Effectiveness Benchmark (MonoDocs A/B Protocol)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6f9ff26465e15a6d9ccc6f5eca2a2a6e6e1331e78577f94585e83a5a08bdccaa"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks.id.mdx",
+      "url": "/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks",
+      "locale": "id",
+      "title": "Dataset Lab & Suite Tolok Ukur",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "274ac16f07d934a1bec11aabca794313e0ede4eac83ec0ed2505062d1b416192"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks.mdx",
+      "url": "/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks",
+      "locale": "en",
+      "title": "Lab Datasets & Benchmark Suites",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "bbebda05cd1c3b8a251a2d7f3910e5a6acca54b1df1e4ffe40fd2c1c48487430"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/research-archive.id.mdx",
+      "url": "/id/docs/dev/08-research-and-benchmarks/research-archive",
+      "locale": "id",
+      "title": "Arsip Riset & Indeks Rumus Utama",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "62fd2a1158adca00240320b4664e1db37038ad00780359395b3a4da3bc233a76"
+    },
+    {
+      "file": "content/docs/dev/08-research-and-benchmarks/research-archive.mdx",
+      "url": "/docs/dev/08-research-and-benchmarks/research-archive",
+      "locale": "en",
+      "title": "Research Archive & Master Formula Index",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "23f585f8fa7dba1e199819ac9a34beb0f4298b1aacd0719d72ea60c4cdc042e3"
+    },
+    {
+      "file": "content/docs/dev/09-contributing/index.id.mdx",
+      "url": "/id/docs/dev/09-contributing",
+      "locale": "id",
+      "title": "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a2c6882d755ce160d04f7f5941577725ca6c0513a685a431f65ecfe065e4e668"
+    },
+    {
+      "file": "content/docs/dev/09-contributing/index.mdx",
+      "url": "/docs/dev/09-contributing",
+      "locale": "en",
+      "title": "Contributing, Testing & Docs-as-Code Sync",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f9c3701d7db54ddf4443f5ece83f181367fe1be09e34c3a42ef6ab93ab54a4a7"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/core-runtime.id.mdx",
+      "url": "/id/docs/dev/file-atlas/core-runtime",
+      "locale": "id",
+      "title": "Crate Runtime Inti",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "d568f9b8ddc7d148447dac746351ccbb0e7e4b6a4fceeb566e4bc5c004e9c6ee"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/core-runtime.mdx",
+      "url": "/docs/dev/file-atlas/core-runtime",
+      "locale": "en",
+      "title": "Core Runtime Crates",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "ca545e755eaeb9dc48c83eb137ada651301d5660720116b46c846b0cc16b4baa"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/gateway-and-interfaces.id.mdx",
+      "url": "/id/docs/dev/file-atlas/gateway-and-interfaces",
+      "locale": "id",
+      "title": "Gateway, TUI & CLI",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "e17409f5a3020d61197c337305e682e58e96b091937e7ade315d65ecc6dc281d"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/gateway-and-interfaces.mdx",
+      "url": "/docs/dev/file-atlas/gateway-and-interfaces",
+      "locale": "en",
+      "title": "Gateway, TUI & CLI",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "3d11b96aa0acc07b36f722050365d7049e3a674ba88dc9923e119b42870246b6"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/index.id.mdx",
+      "url": "/id/docs/dev/file-atlas",
+      "locale": "id",
+      "title": "Atlas Berkas",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "d219f706148cbd4f8e916931a4a78753f73a0cd47a9adf7c2fb7d8757ad59101"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/index.mdx",
+      "url": "/docs/dev/file-atlas",
+      "locale": "en",
+      "title": "File Atlas",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "f665479175a7d8ade2f8089a69140c805e0f36af6b55cb7857147b6fbfdee66d"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/lab-and-conformance.id.mdx",
+      "url": "/id/docs/dev/file-atlas/lab-and-conformance",
+      "locale": "id",
+      "title": "Lab, Konformansi, Fuzz & Contoh",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "a750d9dd182637b9a32ee07af95791fdc612e663afc650a489346f55af4d935e"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/lab-and-conformance.mdx",
+      "url": "/docs/dev/file-atlas/lab-and-conformance",
+      "locale": "en",
+      "title": "Lab, Conformance, Fuzz & Examples",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "0e3ce28151258aee7638c7a8276134a9a610ec2f80c0e8b086111b53ac03e677"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/openspec-and-docs.id.mdx",
+      "url": "/id/docs/dev/file-atlas/openspec-and-docs",
+      "locale": "id",
+      "title": "OpenSpec & Dokumen Desain",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "593d5cf07f8fe22f6de70b63eff39f3cee29547700e9686f30ef48d9027803f1"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/openspec-and-docs.mdx",
+      "url": "/docs/dev/file-atlas/openspec-and-docs",
+      "locale": "en",
+      "title": "OpenSpec & Design Docs",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "54ab5f744e8e4845190d9c97a67f87c80d1bc4852585cc6ed55b2595af7c4104"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/research-and-repo.id.mdx",
+      "url": "/id/docs/dev/file-atlas/research-and-repo",
+      "locale": "id",
+      "title": "Riset, Skrip & Akar Repositori",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "8e5f12ef3a89d80f41a3f2108c20301e63f64c30f960d269b54f6a4811dd495a"
+    },
+    {
+      "file": "content/docs/dev/file-atlas/research-and-repo.mdx",
+      "url": "/docs/dev/file-atlas/research-and-repo",
+      "locale": "en",
+      "title": "Research, Scripts & Repo Root",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "generated",
+      "content_hash": "f9af26bb5d59897da1bd4be30a79c33b4a1df1b0cd5510ec3b9dd625099e8c1c"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/first-conversation.id.mdx",
+      "url": "/id/docs/user/01-getting-started/first-conversation",
+      "locale": "id",
+      "title": "Percakapan Pertama",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "cee1dc38b6800a2c72fa7adfa825b09dec2e171ca69d9e205a552df1cc3226a3"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/first-conversation.mdx",
+      "url": "/docs/user/01-getting-started/first-conversation",
+      "locale": "en",
+      "title": "First Conversation",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "141c47b62167283b5f1b456592754f6cff8053b5e12e72e2ffa3869bff5f3b73"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/index.id.mdx",
+      "url": "/id/docs/user/01-getting-started",
+      "locale": "id",
+      "title": "Ringkasan Panduan Pengguna",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6180e20924358b80aaee1fadb6079327628c02cd66f0d68707d75f56353d924b"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/index.mdx",
+      "url": "/docs/user/01-getting-started",
+      "locale": "en",
+      "title": "User Guide Overview",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1803126fb737805b96d5d98ccbaa216a65f0fb06c4e9fbc831ecad105c292a02"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/installation.id.mdx",
+      "url": "/id/docs/user/01-getting-started/installation",
+      "locale": "id",
+      "title": "Instalasi",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6a415f0c7d8105476d879a7978efbc68b702e5d7b0cb19de68d399421ba2b6f8"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/installation.mdx",
+      "url": "/docs/user/01-getting-started/installation",
+      "locale": "en",
+      "title": "Installation",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6a096b325bb8a09fa77111973833b386e8897be812d80c24fb8165654ddd1861"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/quickstart.id.mdx",
+      "url": "/id/docs/user/01-getting-started/quickstart",
+      "locale": "id",
+      "title": "Panduan Cepat",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f346c79f5896eb1d390a862b63e5f3e0d2c959edea0e35a61936a7e494036340"
+    },
+    {
+      "file": "content/docs/user/01-getting-started/quickstart.mdx",
+      "url": "/docs/user/01-getting-started/quickstart",
+      "locale": "en",
+      "title": "Quickstart",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "3b1a891dafb39ac7a99486d8efc0cf777e1544ba6877a4251a1ea2aa75874674"
+    },
+    {
+      "file": "content/docs/user/02-concepts/dynamic-context.id.mdx",
+      "url": "/id/docs/user/02-concepts/dynamic-context",
+      "locale": "id",
+      "title": "Konteks Dinamis",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "9ba47b36c4755593275d657222d9eec3cf760134ecb2acabfc709d8e18697812"
+    },
+    {
+      "file": "content/docs/user/02-concepts/dynamic-context.mdx",
+      "url": "/docs/user/02-concepts/dynamic-context",
+      "locale": "en",
+      "title": "Dynamic Context",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "348c055ab459f12ea9024daf5b5ee05892c68e12d6071f7a962676195ff39eea"
+    },
+    {
+      "file": "content/docs/user/02-concepts/privacy-and-audiences.id.mdx",
+      "url": "/id/docs/user/02-concepts/privacy-and-audiences",
+      "locale": "id",
+      "title": "Privasi & Audiens",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "4f57a181978f2a4d9332909e9de2d8d33bbe84d01e7be60970db3ed27caa8f2c"
+    },
+    {
+      "file": "content/docs/user/02-concepts/privacy-and-audiences.mdx",
+      "url": "/docs/user/02-concepts/privacy-and-audiences",
+      "locale": "en",
+      "title": "Privacy & Audiences",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a053e2db12653a553f6078a0b75f58fcd081406c00f2a346874ad921923aa159"
+    },
+    {
+      "file": "content/docs/user/02-concepts/sessionless-memory.id.mdx",
+      "url": "/id/docs/user/02-concepts/sessionless-memory",
+      "locale": "id",
+      "title": "Memori Tanpa Sesi",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a95961abce7f5a64864ff1eb3f52cc252638f4a287ea4a4e3a2d41c818a42ab2"
+    },
+    {
+      "file": "content/docs/user/02-concepts/sessionless-memory.mdx",
+      "url": "/docs/user/02-concepts/sessionless-memory",
+      "locale": "en",
+      "title": "Sessionless Memory",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "b96eb2e7ccafb845d1f2b23cb400ab7a1d62c3d0ba21f01db3750eae0eb06701"
+    },
+    {
+      "file": "content/docs/user/02-concepts/silence-and-patience.id.mdx",
+      "url": "/id/docs/user/02-concepts/silence-and-patience",
+      "locale": "id",
+      "title": "Diam, Kesabaran & Debounce Pesan Beruntun",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "0d117b206b6d4d7c4b7ab0f804e3b94693fb8834d7af810f30f381eaf84658f3"
+    },
+    {
+      "file": "content/docs/user/02-concepts/silence-and-patience.mdx",
+      "url": "/docs/user/02-concepts/silence-and-patience",
+      "locale": "en",
+      "title": "Silence, Patience & Burst Debouncing",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "34e128699057d2d53b4c04d716ecec68404291ebfcd71627f15a67ca5b845384"
+    },
+    {
+      "file": "content/docs/user/02-concepts/system-concierge.id.mdx",
+      "url": "/id/docs/user/02-concepts/system-concierge",
+      "locale": "id",
+      "title": "System Concierge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "de398d97984d35ed694bf122614f85bb29d2a607833a17015bb7b17e4864076f"
+    },
+    {
+      "file": "content/docs/user/02-concepts/system-concierge.mdx",
+      "url": "/docs/user/02-concepts/system-concierge",
+      "locale": "en",
+      "title": "System Concierge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "1d52f424744827f09e1af631da0397e8ac34acb838b92f97f0eb753d8615ddea"
+    },
+    {
+      "file": "content/docs/user/02-concepts/why-monoharness.id.mdx",
+      "url": "/id/docs/user/02-concepts/why-monoharness",
+      "locale": "id",
+      "title": "Mengapa MonoHarness?",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "e217cb10fe8cb3be2d3e13c5817ad94e7a39a2f106cf66a08342f495640337ce"
+    },
+    {
+      "file": "content/docs/user/02-concepts/why-monoharness.mdx",
+      "url": "/docs/user/02-concepts/why-monoharness",
+      "locale": "en",
+      "title": "Why MonoHarness?",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2354971ddc61ef3e3000c92d1134162ef0539e43faf16265f667e4f25d1a76f6"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/keybindings-and-overlays.id.mdx",
+      "url": "/id/docs/user/03-interfaces/keybindings-and-overlays",
+      "locale": "id",
+      "title": "Pintasan Keyboard & Overlay",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2a186dadfbbfc67848393ceecbe02cf0d6abdc3ec3e11d071137b34b2eec716f"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/keybindings-and-overlays.mdx",
+      "url": "/docs/user/03-interfaces/keybindings-and-overlays",
+      "locale": "en",
+      "title": "Keybindings & Overlays",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d51d55568ad70651c163defb49d9482dfc1d326d8f44519ed9ea69a0ed4c8bef"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/observability-and-explain.id.mdx",
+      "url": "/id/docs/user/03-interfaces/observability-and-explain",
+      "locale": "id",
+      "title": "Keteramatan & Penjelasan Keputusan",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "77100a55520df3d437c5ced94af3161ef0ff9b1e30df09051d226c01f6db08b4"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/observability-and-explain.mdx",
+      "url": "/docs/user/03-interfaces/observability-and-explain",
+      "locale": "en",
+      "title": "Observability & Explain",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "81e051a19e9144a722c26da26b0c9bd1edd4b168844302c7185bc660cf805754"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/slash-commands.id.mdx",
+      "url": "/id/docs/user/03-interfaces/slash-commands",
+      "locale": "id",
+      "title": "Perintah Slash",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a9aa791428c1ee48a1a40803f12a2cb7d4e2592124ba8e9c5cec0e90459afc98"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/slash-commands.mdx",
+      "url": "/docs/user/03-interfaces/slash-commands",
+      "locale": "en",
+      "title": "Slash Commands",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f9a111796bbf25136ce2d71aa709f59513c119637f57b3e18dae47ec6ca5bffc"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/terminal-ui.id.mdx",
+      "url": "/id/docs/user/03-interfaces/terminal-ui",
+      "locale": "id",
+      "title": "Terminal UI (TUI)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "ba5706f36f6332953a7d68a4617244a216a27225a9b08fd9640a8590fa48221e"
+    },
+    {
+      "file": "content/docs/user/03-interfaces/terminal-ui.mdx",
+      "url": "/docs/user/03-interfaces/terminal-ui",
+      "locale": "en",
+      "title": "Terminal UI (TUI)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "636aa59b57e261ddd4d352c663511b9e0ae05149bcea1f326be201ef93b03224"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/experimental-bodies.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/experimental-bodies",
+      "locale": "id",
+      "title": "Body Eksperimental",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "5c12c6c97952a5c68831d53eb044aa064befb30c966c3ac21d9f3cc9fcb16b11"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/experimental-bodies.mdx",
+      "url": "/docs/user/04-channels-and-plugins/experimental-bodies",
+      "locale": "en",
+      "title": "Experimental Bodies",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "ee674459e9e4aeae4d3c480677bff2a2db915d2734fe5cd22fc6ac8950ab963d"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle",
+      "locale": "id",
+      "title": "Marketplace & Siklus Hidup",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "c639f06372bd69bdabdde75074e1e7a1d9c49ead613c169ffd459866d6ee8f4b"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.mdx",
+      "url": "/docs/user/04-channels-and-plugins/marketplace-and-lifecycle",
+      "locale": "en",
+      "title": "Marketplace & Lifecycle",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "62c67db0ca8232f11cba6aa43246cacc30ac0979f06a189a7e842ca573d2e3c4"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/overview.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/overview",
+      "locale": "id",
+      "title": "Ringkasan Kanal & Plugin",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a57006b4fd36e0d9728eea28e0ca44311c27a46c196ba8b3c38c01d26da56130"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/overview.mdx",
+      "url": "/docs/user/04-channels-and-plugins/overview",
+      "locale": "en",
+      "title": "Channels & Plugins Overview",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7972a3a7e247debb5a853e5dbd45022a9cf0ecfcf42bd30f43342fe30667d1e0"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/telegram.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/telegram",
+      "locale": "id",
+      "title": "Telegram",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "28e9e2e88f05940d94a4cb42016935b1d209bd2d6e0112bf0f5a1589e23a66ba"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/telegram.mdx",
+      "url": "/docs/user/04-channels-and-plugins/telegram",
+      "locale": "en",
+      "title": "Telegram",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "124b81793343fbe92cb79fa30272ad71873f9a8dffc8dc01b9e2d5cde72138da"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/tools-and-mcp.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/tools-and-mcp",
+      "locale": "id",
+      "title": "Alat & MCP Bridge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "796c178c9ef7f1f277abcde558a0396216a9fb905cde22ba36703d0ad1acd1ca"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/tools-and-mcp.mdx",
+      "url": "/docs/user/04-channels-and-plugins/tools-and-mcp",
+      "locale": "en",
+      "title": "Tools & MCP Bridge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "29027d9d1d1825d0952e42453beb018228ae7dab6c4f07eb8d510d4d1d6fbedd"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.id.mdx",
+      "url": "/id/docs/user/04-channels-and-plugins/whatsapp-pairing",
+      "locale": "id",
+      "title": "Pairing WhatsApp",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "370f51294d133fbfb76065ed9405177b1fa18649ebab5b78ef4496f3371a730a"
+    },
+    {
+      "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.mdx",
+      "url": "/docs/user/04-channels-and-plugins/whatsapp-pairing",
+      "locale": "en",
+      "title": "WhatsApp Pairing",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "04bdf55b855ce46824170b443b47598b469f52f5ffcf8d85c87e14ac60026432"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/embedders.id.mdx",
+      "url": "/id/docs/user/05-models-and-providers/embedders",
+      "locale": "id",
+      "title": "Embedder",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6e8195ca69c67b3c1ccc5a96fb3d8af3bcd9d515b8bce920e8190ff50f505126"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/embedders.mdx",
+      "url": "/docs/user/05-models-and-providers/embedders",
+      "locale": "en",
+      "title": "Embedders",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "cb83ac18ef0862d104515022a64dee2d7217f299f382cddd1ce4b07e104c090d"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/model-and-effort.id.mdx",
+      "url": "/id/docs/user/05-models-and-providers/model-and-effort",
+      "locale": "id",
+      "title": "Model & Upaya Penalaran",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f07d6ee6c97ee51fa50a05a36f9da482890b7df7255630450d444ef6311ac5e7"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/model-and-effort.mdx",
+      "url": "/docs/user/05-models-and-providers/model-and-effort",
+      "locale": "en",
+      "title": "Model & Reasoning Effort",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "153d57e5b5167a601082aa627a94e545b614aadb1bfad34458b2e9f1f8295246"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/providers-catalog.id.mdx",
+      "url": "/id/docs/user/05-models-and-providers/providers-catalog",
+      "locale": "id",
+      "title": "Katalog Penyedia",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "108adb005d675b7e570dab83dc506deae784cc55282e1c867b10113c8b7c15fc"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/providers-catalog.mdx",
+      "url": "/docs/user/05-models-and-providers/providers-catalog",
+      "locale": "en",
+      "title": "Providers Catalog",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "a47c9cc091fc723c3377781ec78b3176200c6f4b1fd52766a1462285a4aa4ae5"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/purpose-routing-and-usage.id.mdx",
+      "url": "/id/docs/user/05-models-and-providers/purpose-routing-and-usage",
+      "locale": "id",
+      "title": "Routing Tujuan & Penggunaan",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "795c34eecf8f03334101308dccb76b6847b1a9d220a5bf1ff56a1da751963adc"
+    },
+    {
+      "file": "content/docs/user/05-models-and-providers/purpose-routing-and-usage.mdx",
+      "url": "/docs/user/05-models-and-providers/purpose-routing-and-usage",
+      "locale": "en",
+      "title": "Purpose Routing & Usage",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7330cffe4d191010d41b315a85a353fccb735f7cc5f62795ab515c0944575d73"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/hard-forgetting.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/hard-forgetting",
+      "locale": "id",
+      "title": "Penghapusan Keras & Reset Memori (/reset)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7bc7a319d65ab095a4f4969fd575cb4ccfd4e0ad233840cbaad0ddc9486ffde7"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/hard-forgetting.mdx",
+      "url": "/docs/user/06-security-and-governance/hard-forgetting",
+      "locale": "en",
+      "title": "Hard Forgetting & Memory Reset (/reset)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "0b846faef906229d0d29bf054606e65321ba212ac6770b749c58543f48fe1d9a"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/hitl-approvals.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/hitl-approvals",
+      "locale": "id",
+      "title": "Persetujuan HITL & Tingkat Risiko",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f04bad4981dd2a2ddd45a11652f50b05078cbaa3222919d68831174c136d932f"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/hitl-approvals.mdx",
+      "url": "/docs/user/06-security-and-governance/hitl-approvals",
+      "locale": "en",
+      "title": "HITL Approvals & Risk Tiers",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "7e0023204e4afe727cd377cf7b2b7792c75617a129bb406f1341ed366f2db0ea"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/people-and-links.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/people-and-links",
+      "locale": "id",
+      "title": "Orang & Tautan Identitas Lintas Body",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "ecd24e71c915d270eee910c4942dafe6a74b5ad7dd608ed30fb3d8faee18ed63"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/people-and-links.mdx",
+      "url": "/docs/user/06-security-and-governance/people-and-links",
+      "locale": "en",
+      "title": "People & Cross-Body Identity Links",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "8f7bb45e68b5a83371c13811459b9a67ab9e35c7e41c5f1a40b54d1f9a9d24e1"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/quiet-hours.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/quiet-hours",
+      "locale": "id",
+      "title": "Jam Tenang, Ringkasan Proaktif & Rem Rantai",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "e23a6acf498c20739794ed803aa6feb0e0225d5f9a45a819787be653ddac74b8"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/quiet-hours.mdx",
+      "url": "/docs/user/06-security-and-governance/quiet-hours",
+      "locale": "en",
+      "title": "Quiet Hours, Proactive Digests & Chain Brakes",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "f4cff30ac03f5ffbc62dfacc8ccce35109f467a300e1d3d2fe63b7785eeaf1ac"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/rbac-and-roles.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/rbac-and-roles",
+      "locale": "id",
+      "title": "RBAC & Peran",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "050f58852f1fa12b6adf9e453684057a652cc0ce24b53d8a83efd59a5feec7d9"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/rbac-and-roles.mdx",
+      "url": "/docs/user/06-security-and-governance/rbac-and-roles",
+      "locale": "en",
+      "title": "RBAC & Roles",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d1b2afbebb24d3b75e4cd35c01954cacf22f1f006eefa5305d243b24a9ff20d6"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/two-absolute-lines.id.mdx",
+      "url": "/id/docs/user/06-security-and-governance/two-absolute-lines",
+      "locale": "id",
+      "title": "Dua Garis Mutlak & Policy Valve",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "b5ce7c206d9f63bbdf9973b23807b1506fd3badcd190fd9e6f8e9e0e0e856be2"
+    },
+    {
+      "file": "content/docs/user/06-security-and-governance/two-absolute-lines.mdx",
+      "url": "/docs/user/06-security-and-governance/two-absolute-lines",
+      "locale": "en",
+      "title": "The Two Absolute Lines & Policy Valve",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d15789e71d5503165f2f9299e50f8e5836dd3f1b1e538e357ba4b99a1e80758f"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/daemon-serve.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/daemon-serve",
+      "locale": "id",
+      "title": "Menjalankan sebagai Daemon (mono serve)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "75395eebfe75e381f2a93124adc40e656f2d9dfacb27756742c9f0c55ae446bc"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/daemon-serve.mdx",
+      "url": "/docs/user/07-configuration-and-ops/daemon-serve",
+      "locale": "en",
+      "title": "Running as a Daemon (mono serve)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "23ac4ebe3a0edc04e436065a79c825ff6dbdec39ba1118ed8df449ca8195f43d"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/export-and-backup.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/export-and-backup",
+      "locale": "id",
+      "title": "Ekspor, Putar Ulang & Pencadangan",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2a48e59d8214f85738b9f4aa1cd736be8bb27d68d6cdb59c472a223ac9e650fb"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/export-and-backup.mdx",
+      "url": "/docs/user/07-configuration-and-ops/export-and-backup",
+      "locale": "en",
+      "title": "Export, Replay & Backups",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "12cf58ac2aea0f2212fb1409ff89ef317f685d7455e884ef5d5d8a84c12e15b4"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/live-reload-and-concierge.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/live-reload-and-concierge",
+      "locale": "id",
+      "title": "Muat Ulang Langsung & System Concierge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "83f469a960b65e813cc7671fd24ae3b82b87f76c2c3334dfa79af3c32f5b17bd"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/live-reload-and-concierge.mdx",
+      "url": "/docs/user/07-configuration-and-ops/live-reload-and-concierge",
+      "locale": "en",
+      "title": "Live Reload & System Concierge",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "c6909bc79f0dab470a66ac4300af1229bd1c5669d84a08cf868d6e10fee92db5"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/monoharness-toml.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/monoharness-toml",
+      "locale": "id",
+      "title": "Referensi monoharness.toml",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "fff2450f4e70b24cfb1daebe507e8bad383ad9183a5d5cf1c852481e70376987"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/monoharness-toml.mdx",
+      "url": "/docs/user/07-configuration-and-ops/monoharness-toml",
+      "locale": "en",
+      "title": "monoharness.toml Reference",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "9b2c074c70d6f3d407b85b0083dd2fa85d27bcb08bafc857a40eea27e799b05d"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/secrets-toml.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/secrets-toml",
+      "locale": "id",
+      "title": "secrets.toml & Isolasi Rahasia",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "5b0cf275c3173e7500b7421cff8c97d931eb7376aec48595640be4a5f97792e0"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/secrets-toml.mdx",
+      "url": "/docs/user/07-configuration-and-ops/secrets-toml",
+      "locale": "en",
+      "title": "secrets.toml & Secret Isolation",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "d80ee245b0ebfbb65db9ee5efaca07a2c42500ae5f9f207f82a080c83ce48a67"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/troubleshooting.id.mdx",
+      "url": "/id/docs/user/07-configuration-and-ops/troubleshooting",
+      "locale": "id",
+      "title": "Pemecahan Masalah & Diagnostik",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "2381c33cc64b6f90bc3a40c531b12592df0dbabc17416e4f3da12b408a7581c9"
+    },
+    {
+      "file": "content/docs/user/07-configuration-and-ops/troubleshooting.mdx",
+      "url": "/docs/user/07-configuration-and-ops/troubleshooting",
+      "locale": "en",
+      "title": "Troubleshooting & Diagnostics",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "6255ae3d36243a7b3491baac51d6d10c02c0f585f05fa17202e7cfb897735137"
+    },
+    {
+      "file": "content/docs/user/08-cli-reference/index.id.mdx",
+      "url": "/id/docs/user/08-cli-reference",
+      "locale": "id",
+      "title": "Referensi CLI (mono / monoharness)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "54a238d04e8d65fb69013e37968370aae59f5eb5c410082ca48b7b1521643d9a"
+    },
+    {
+      "file": "content/docs/user/08-cli-reference/index.mdx",
+      "url": "/docs/user/08-cli-reference",
+      "locale": "en",
+      "title": "CLI Reference (mono / monoharness)",
+      "version": "0.1.0",
+      "verified_commit": "da6053316992842e0e59d946158def0fc5a1dac6",
+      "last_verified": "2026-12-13",
+      "status": "stable",
+      "content_hash": "4116df7555e8737f7911c091e9d6827746a22c54e4581c4dd26da5f9b2c28fd7"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+---
+title: "Troubleshooting & Diagnostics"
+description: "Use /doctor, mono log --explain, and mono inspector to diagnose startup, permissions, lock, SMT solver, provider, and plugin issues."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/doctor.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/secrets.rs
+  - crates/gateway/src/lock.rs
+  - crates/cli/src/commands/inspect.rs
+content_hash: "6255ae3d36243a7b3491baac51d6d10c02c0f585f05fa17202e7cfb897735137"
+---
+
+When something prevents MonoHarness from starting, connecting to a provider, or launching a plugin, start with **`/doctor`** in the TUI and the CLI inspection commands below.
+
+## Running `/doctor` in the TUI
+
+`/doctor` runs seven independent local health checks without making any paid model API calls:
+
+1. **`config`**: Parses and validates `monoharness.toml` (reports syntax, type, range, or inline-secret errors).
+2. **`secrets`**: Checks that `secrets.toml` exists (unless using `scripted`) and has Unix permissions **`0600`**.
+3. **`provider`**: Opens a 3-second TCP connection to the configured provider's `host:port` (skipped for `scripted`).
+4. **`plugin:<id>`**: For each enabled plugin, checks that its `stdio` command is executable (`+x`) in `PATH`/path or its `unix_socket` path exists.
+5. **`embedder`**: For local embedder backends, verifies that `embed.model_path` exists.
+6. **`data dir`**: Probes `<data_dir>` write permissions.
+7. **`lock`**: Reports whether `<data_dir>/gateway.lock` is held by the current TUI (`hosting`), another gateway (`attached`), or idle.
+
+## Common Errors & Fixes
+
+### `first run: wrote default configuration ... add provider credentials`
+On first run, MonoHarness writes a clean default `monoharness.toml` without secrets and exits cleanly so you can set credentials:
+- Launch `mono` (the TUI onboarding wizard walks you through `/provider` login), or
+- Configure a key via `mono secret set` or environment variables (e.g. `OPENAI_API_KEY`) and select a catalog provider in `monoharness.toml`.
+
+### `inline secret found in config file 'monoharness.toml'`
+You placed a forbidden key (`api_key`, `secret`, `password`, `auth_token`, etc.) or a `Bearer ...` / `sk-...` token inside `monoharness.toml`. Move it into `secrets.toml` (via `mono secret set` or `/provider`) and remove it from `monoharness.toml`.
+
+### `secrets.toml has mode 0644` (or similar permission error)
+Restrict permissions on `secrets.toml` to owner read/write only:
+```bash
+chmod 600 ~/.config/monoharness/secrets.toml
+```
+
+### `data dir '...' is already hosted by pid <PID>`
+Another `mono serve` or TUI process already holds `<data_dir>/gateway.lock`.
+- If you meant to open the TUI alongside a running `mono serve`, run `mono` (without `serve`) to attach to it.
+- Otherwise, stop the process holding `<PID>` before starting a new daemon on the same `data_dir`.
+
+### `valve policy verification failed` / missing `cvc5`
+MonoHarness's Policy Valve verifies Cedar policies at startup using `cedar-policy-symcc` + `/usr/bin/cvc5` and fails closed if `cvc5` is missing. Install `cvc5` on the host so `cvc5` is available in `/usr/bin/cvc5` (or on `PATH`).
+
+### Plugin shows `needs_setup` or `running_elsewhere`
+- **`needs_setup`**: Run `mono pair <plugin>` (for WhatsApp QR/phone pairing) or configure required `[env]` secrets with `mono secret set --env <KEY>`. You can also ask the concierge to run `setup`.
+- **`running_elsewhere`**: Another MonoHarness process holds `<data_dir>/plugins/<id>.lock`. Stop the duplicate process.
+
+## Tracing & Explaining Decisions
+
+- **In chat:** Run `/why` (or press `Ctrl+O`) to inspect why the last turn responded, stayed quiet, or held an action.
+- **In the CLI:**
+  ```bash
+  # Query recent door verdicts or failures
+  mono log --kind door_verdict
+  mono log --kind failure
+
+  # Explain a single decision event by ID
+  mono log --explain <event_id>
+
+  # Inspect active Cedar rules, cvc5 proof status, and traceparent records
+  mono inspector --traceparent <trace_id>
+  ```

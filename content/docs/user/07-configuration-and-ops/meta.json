@@ -1,0 +1,11 @@
+{
+  "title": "Configuration & Operations",
+  "pages": [
+    "monoharness-toml",
+    "secrets-toml",
+    "live-reload-and-concierge",
+    "daemon-serve",
+    "export-and-backup",
+    "troubleshooting"
+  ]
+}

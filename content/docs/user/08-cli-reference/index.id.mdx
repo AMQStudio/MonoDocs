@@ -1,0 +1,288 @@
+---
+title: "Referensi CLI (mono / monoharness)"
+description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/cli/src/lib.rs
+  - crates/cli/src/main.rs
+  - crates/cli/src/common.rs
+  - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/inspect.rs
+  - crates/cli/src/commands/approvals.rs
+  - crates/cli/src/commands/link.rs
+  - crates/cli/src/commands/export_learning.rs
+  - crates/cli/src/commands/plugin.rs
+  - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/update.rs
+  - scripts/install.sh
+content_hash: "54a238d04e8d65fb69013e37968370aae59f5eb5c410082ca48b7b1521643d9a"
+---
+
+Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya. Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
+
+## Flag Global & Perilaku Bawaan
+
+```bash
+mono [--config <PATH>] [--json] [PERINTAH]
+```
+
+| Flag | Cakupan | Keterangan |
+|---|---|---|
+| `--config <PATH>` | Global | Menimpa path `monoharness.toml` (mengungguli `MONOHARNESS_HOME` dan direktori XDG) |
+| `--json` | Global | Mengeluarkan JSON yang ramah mesin di stdout (tidak didukung pada TUI interaktif) |
+| `-h`, `--help` | Global / Subperintah | Menampilkan bantuan |
+| `-V`, `--version` | Global | Menampilkan versi CLI |
+
+### Menjalankan Tanpa Subperintah
+
+- Jika `stdin` dan `stdout` keduanya adalah TTY interaktif dan `--json` **tidak** diberikan, menjalankan `mono` saja membuka antarmuka terminal interaktif (`tui`).
+- Jika tidak (pipa non-TTY/CI atau memakai `--json`), `mono` mencetak galat ke stderr dan keluar dengan kode **`1`**.
+
+### Kode Keluar Umum
+
+- **`0`**: Perintah berhasil.
+- **`1`** (atau kode keluar anak `0..=255` untuk `pair`): Perintah gagal, validasi/kesiapan gagal, atau replay/conformance menemukan penyimpangan/kegagalan (`error: <msg>` ditulis ke stderr).
+
+---
+
+## `tui`
+
+Meluncurkan TUI obrolan terminal interaktif.
+
+```bash
+mono tui [--data-dir <PATH>] [--lab] [--with-plugins]
+```
+
+| Flag | Default | Keterangan |
+|---|---|---|
+| `--data-dir <PATH>` | Dari konfigurasi / XDG | Menimpa direktori data/penyimpanan untuk sesi ini |
+| `--lab` | `false` | Memulai langsung dalam mode simulasi `/lab` |
+| `--with-plugins` | `false` | Menyalakan plugin aktif yang terkonfigurasi otomatis saat TUI dibuka |
+
+- Menolak `--json` dengan kode keluar `1`.
+- Otomatis menempel (*attach*) ke daemon `mono serve` yang sedang berjalan via `<data_dir>/gateway.sock` jika `gateway.lock` sedang dipegang.
+
+---
+
+## `serve`
+
+Menjalankan daemon Gateway jangka panjang yang terhubung ke plugin terkonfigurasi (`[plugins.<id>]` / `[[bodies]]`) dan melayani soket Unix admin khusus pemilik.
+
+```bash
+mono serve [--data-dir <PATH>] [--plugin <ID>]... [--allow-empty] [--exit-after-ms <MS>]
+```
+
+| Flag | Alias | Keterangan |
+|---|---|---|
+| `--data-dir <PATH>` | — | Menimpa direktori data/penyimpanan untuk daemon ini |
+| `--plugin <ID>` | `--body <ID>` | Hanya hubungkan ID konfigurasi `[plugins.<id>]` / `[[bodies]]` tertentu; dapat diulang. Memaksa `enabled = true` untuk plugin yang disebut |
+| `--allow-empty` | — | Mengizinkan daemon berjalan dengan nol plugin/`[[bodies]]` |
+| `--exit-after-ms <MS>` | — | Durasi jalan terbatas opsional dalam milidetik sebelum berhenti halus |
+
+**Perilaku keluar:**
+- Keluar `0` saat berhenti halus (`SIGINT`, `SIGTERM`, atau durasi `--exit-after-ms` selesai).
+- Keluar `1` jika penyiapan awal belum selesai, kredensial penyedia hilang, `<data_dir>/gateway.lock` sedang dipegang proses lain, atau tidak ada plugin tanpa `--allow-empty`.
+
+---
+
+## `log`
+
+Mengueri log peristiwa atau menjelaskan satu keputusan gerbang. Membaca penyimpanan secara baca-saja dan tidak pernah memanggil model.
+
+```bash
+mono log [--place <PLACE_ID>] [--source <ACTOR_ID>] [--kind <KIND>] [--since <MS>] [--until <MS>] [--explain <EVENT_ID>]
+```
+
+| Flag | Keterangan |
+|---|---|
+| `--place <PLACE_ID>` | Saring peristiwa menurut `PlaceId` persis |
+| `--source <ACTOR_ID>` | Saring peristiwa menurut `ActorId` persis |
+| `--kind <KIND>` | Saring peristiwa menurut nama snake_case kanonik `EventKind` (daftar lengkap di bawah) |
+| `--since <MS>` | Saring peristiwa dengan `timestamp_ms >= <MS>` (milidetik epoch Unix) |
+| `--until <MS>` | Saring peristiwa dengan `timestamp_ms <= <MS>` (milidetik epoch Unix) |
+| `--explain <EVENT_ID>` | Jelaskan satu peristiwa keputusan (atau keputusan yang menargetkan `<EVENT_ID>`) |
+
+**Nilai `--kind` yang valid (ke-30 `EventKind` kanonik):**
+`percept`, `decision`, `wake_started`, `model_call`, `thought`, `withheld`, `action`, `action_feedback`, `receipt`, `expectation_opened`, `expectation_changed`, `verdict`, `memory_used`, `belief_changed`, `evidence`, `episode_closed`, `sleep_run`, `domains_updated`, `vector_released`, `timing_updated`, `learning_change`, `rollback`, `door_verdict`, `identity_changed`, `body_state`, `actor_facts`, `tick`, `failure`, `hard_forget`, `config_loaded`.
+
+---
+
+## `replay`
+
+Memutar ulang log rekaman secara luring tanpa panggilan model dan memverifikasi keputusan identik bit-demi-bit.
+
+```bash
+mono replay [--seed <U64>] [--mode <MODE>] [--log-json <PATH>]
+```
+
+| Flag | Default | Alias / Nilai | Keterangan |
+|---|---|---|---|
+| `--seed <U64>` | `soul.seed` (atau `1`) | — | Menimpa seed PRNG |
+| `--mode <MODE>` | `pinned` | `pinned` (`two-epoch`), `unpinned` (`full`) | Mode putar ulang |
+| `--log-json <PATH>` | Log penyimpanan | — | Berkas JSON berisi larik `EventRecord` untuk diputar ulang luring |
+
+**Perilaku keluar:**
+- Keluar `0` bila seluruh keputusan terproduksi ulang secara identik bit-demi-bit.
+- Keluar `1` pada penyimpangan pertama (mencetak detail penyimpangan ke stderr, dan JSON `"status": "diverged"` ke stdout bila memakai `--json`).
+
+---
+
+## `approvals`
+
+Memeriksa persetujuan `Held` yang tertunda (beserta `H_act` kanonik) atau menyelesaikannya di luar jalur.
+
+```bash
+mono approvals [list | grant <ACTION_ID> | deny <ACTION_ID>]
+```
+
+| Subperintah | Argumen | Keterangan |
+|---|---|---|
+| `list` *(bawaan jika dikosongkan)* | — | Menampilkan daftar aksi `Held` tertunda beserta `H_act` kanonik dan `state_epoch` |
+| `grant` | `<ACTION_ID>` | Menandatangani persetujuan `I-HITL` di luar jalur (`blake3-mac`) dan menyetujui aksi |
+| `deny` | `<ACTION_ID>` | Menandatangani penolakan di luar jalur dan mencatat tanda terima `Refused` |
+
+---
+
+## `link`
+
+Mengelola tautan identitas lintas body `κ(b, a)` kanonik dan tantangan bilateral dua nonce.
+
+```bash
+mono link <list | resolve | initiate | verify | unlink> ...
+```
+
+| Subperintah | Flag Wajib / Opsional | Keterangan |
+|---|---|---|
+| `list` | — | Menampilkan daftar `[[person]]` terkonfigurasi dan tautan `actor_linked` aktif |
+| `resolve` | `--body <BODY_ID> --account <ACCOUNT_ID>` | Menyelesaikan `(body_id, account_id)` melalui `[[person]] -> E_link -> κ(b, a)` |
+| `initiate` | `--primary-body <B1> --primary-account <A1> --secondary-body <B2> --secondary-account <A2> [--emit-nonces]` | Memulai `actor_link_challenge`; tambahkan `--emit-nonces` untuk menampilkan `nonce_1` dan `nonce_2` |
+| `verify` | `--challenge <ID> --nonce1 <N1> --nonce2 <N2> [--owner-confirmed]` | Memverifikasi tantangan bilateral dan mencatat `actor_linked` |
+| `unlink` | `--body <BODY_ID> --account <ACCOUNT_ID> [--reason <TEKS>]` | Mencabut tautan aktif (`actor_unlinked`; `--reason` bawaannya `"owner_unlinked"`) |
+
+---
+
+## `conformance`
+
+Menjalankan rangkaian uji kesesuaian kotak hitam Waist-1/Waist-2 (`monoharness-conformance`).
+
+```bash
+mono conformance <body | core> --target <BIN> [--target-arg <ARG>]... [--level <LEVEL>] [--json-report <PATH>]
+```
+
+| Subperintah | Flag | Default | Keterangan |
+|---|---|---|---|
+| `body` | `--target <BIN>` (wajib), `--target-arg <ARG>` (dapat diulang), `--level <must\|should\|may>`, `--json-report <PATH>` | `--level must` | Menjalankan Body TCK (`B-MUST-01..07`, dll.) pada biner body |
+| `core` | `--target <BIN>` (wajib), `--target-arg <ARG>` (dapat diulang), `--level <must\|should\|may>`, `--json-report <PATH>` | `--level must` | Menjalankan Core TCK (`C-MUST-01..04`, dll.) pada biner harness Core |
+
+**Perilaku keluar:** Keluar `0` jika laporan kesesuaian lulus, `1` jika gagal.
+
+---
+
+## `inspector`
+
+Memeriksa jejak `traceparent`, aturan kebijakan Cedar Valve aktif, status bukti SMT `cvc5`, dan toggle aturan.
+
+```bash
+mono inspector [--traceparent <TRACE_ID>]
+```
+
+| Flag | Keterangan |
+|---|---|
+| `--traceparent <TRACE_ID>` | Filter `traceparent` opsional saat memeriksa rekaman jejak dari `<data_dir>` |
+
+---
+
+## `export-learning`
+
+Memutar ulang status secara deterministik di luar jalur (`ReplayMode::Unpinned`) dan mengekspor prosedur, pelajaran, keyakinan, konvensi, episode, dan intisari ke Markdown ber-checksum.
+
+```bash
+mono export-learning --out <PATH> [--data-dir <PATH>] [--log-json <PATH>] [--place <PLACE_ID>] [--include-private]
+```
+
+| Flag | Keterangan |
+|---|---|
+| `--out <PATH>` | **(Wajib)** Path berkas Markdown keluaran |
+| `--data-dir <PATH>` | Penimpa direktori data/penyimpanan opsional |
+| `--log-json <PATH>` | Berkas JSON berisi larik `EventRecord` opsional untuk diputar ulang luring |
+| `--place <PLACE_ID>` | Saring item yang diekspor berdasarkan `PlaceId` |
+| `--include-private` | Sertakan item ber-audiens pribadi (seperti DM 1:1 — dikecualikan secara bawaan) |
+
+---
+
+## `plugin`
+
+Memeriksa katalog resmi dan mengelola entri `[plugins.<id>]` di `monoharness.toml` (dengan cadangan `.bak` sebelum setiap penulisan).
+
+```bash
+mono plugin <list | catalog | install | enable | disable | remove> ...
+```
+
+| Subperintah | Argumen & Flag | Keterangan |
+|---|---|---|
+| `list` | — | Menampilkan daftar plugin di `monoharness.toml` dan biner bawaan yang terdeteksi |
+| `catalog` | `[--locale <LOCALE>] [<ID>]` | Menampilkan katalog plugin resmi baca-saja (tanpa unduhan atau pemasangan) |
+| `install` | `<NAMES>... [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>]` | Memasang satu atau beberapa preset bawaan atau plugin kustom ke `monoharness.toml`. `--command` dan `--socket` saling eksklusif dan hanya berlaku untuk satu plugin |
+| `enable` | `<ID>` | Mengatur `enabled = true` pada `[plugins.<id>]` |
+| `disable` | `<ID>` | Mengatur `enabled = false` pada `[plugins.<id>]` |
+| `remove` | `<ID>` | Menghapus `[plugins.<id>]` dari `monoharness.toml` |
+
+---
+
+## `pair`
+
+Menjalankan pemasangan interaktif untuk plugin stdio (misalnya `mono pair whatsapp`).
+
+```bash
+mono pair <PLUGIN> [--phone <NOMOR>] [--db <PATH>] [-- <EXTRA_ARGS>...]
+```
+
+| Argumen / Flag | Default | Keterangan |
+|---|---|---|
+| `<PLUGIN>` | Wajib | ID plugin yang akan dipasangkan |
+| `--phone <NOMOR>` | Alur kode QR | Nomor telepon untuk alur kode pemasangan nomor telepon |
+| `--db <PATH>` | `<data_dir>/plugins/<id>/session.db` | Menimpa path basis data sesi |
+| `[EXTRA_ARGS]...` | — | Argumen tambahan yang diteruskan langsung ke `<binary> pair` (mendukung flag bertanda hubung) |
+
+- Menolak plugin bertipe transport `unix_socket`.
+- Meneruskan `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, serta rahasia `[env]` dari `secrets.toml`, dan mengembalikan kode keluar proses anak (`0..=255`).
+
+---
+
+## `secret`
+
+Mengelola rahasia di `secrets.toml` (mode `0600`) tanpa pernah mencetak nilai rahasia.
+
+```bash
+mono secret <list | set | unset> ...
+```
+
+| Subperintah | Argumen & Flag | Keterangan |
+|---|---|---|
+| `list` | — | Menampilkan nama kunci tingkat atas dan `[env]` yang terkonfigurasi (tidak pernah mencetak nilai) |
+| `set` | `<KEY> (--value <VAL> \| --from-env <VAR> \| --stdin) [--env]` | Menulis rahasia ke `secrets.toml`. Tepat satu dari `--value`, `--from-env`, atau `--stdin` wajib diisi. Tambahkan `--env` untuk menyimpan di bawah `[env].<KEY>` bagi plugin |
+| `unset` | `<KEY> [--env]` | Menghapus `<KEY>` dari `secrets.toml` (atau dari `[env].<KEY>` bila `--env` disetel) |
+
+- `<KEY>` tidak boleh mengandung spasi atau `.` (kunci tingkat atas `"env"` dicadangkan; gunakan `--env`).
+
+---
+
+## `update`
+
+Memeriksa atau memasang rilis MonoHarness terbaru.
+
+```bash
+mono update [--check] [--version <TAG>] [--from-source]
+```
+
+| Flag | Keterangan |
+|---|---|
+| `--check` | Memeriksa GitHub Releases untuk versi lebih baru tanpa memasang |
+| `--version <TAG>` | Memasang tag rilis tertentu (misalnya `v0.1.0`) |
+| `--from-source` | Membangun langsung dari cabang `main` GitHub memakai Cargo alih-alih mengunduh rilis prabangun |
+
+- **Penimpa lingkungan:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
+- **Integritas gagal-tertutup:** Pembaruan prabangun memverifikasi checksum melalui skrip installer dan keluar dengan status gagal tanpa diam-diam beralih ke `--from-source`.

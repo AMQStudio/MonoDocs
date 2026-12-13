@@ -1,0 +1,76 @@
+---
+title: "monoharness-tui"
+description: "Ratatui + Crossterm + TachyonFX terminal UI: GatewayClient parity (InProcessClient vs SocketClient), governance views, OverlayStack, slash commands, and 8-tab Settings."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/Cargo.toml
+  - crates/tui/src/lib.rs
+  - crates/tui/src/client.rs
+  - crates/tui/src/runtime.rs
+  - crates/tui/src/state.rs
+  - crates/tui/src/render.rs
+  - crates/tui/src/effects.rs
+  - crates/tui/src/palette.rs
+  - crates/tui/src/settings.rs
+  - crates/tui/src/core/overlay.rs
+  - crates/tui/src/views/mod.rs
+  - crates/tui/src/views/souls.rs
+  - crates/tui/src/views/promises.rs
+  - crates/tui/src/views/approvals.rs
+  - crates/tui/src/views/people.rs
+  - crates/tui/src/views/policy.rs
+  - crates/tui/src/views/activity.rs
+  - crates/tui/src/views/events.rs
+  - crates/tui/src/views/status.rs
+content_hash: "d130a0c4c4df21173e10d710f37a6c1493f1ba7c0e2e22a26d8b0f216f1729c2"
+---
+
+`monoharness-tui` (`#![forbid(unsafe_code)]`) is MonoHarness's interactive terminal UI built on **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, and **`tokio`**. It keeps zero policy or memory authority of its own; every operational query or mutation passes through `GatewayClient`.
+
+## `GatewayClient` Trait: `InProcessClient` vs `SocketClient` Parity (`client.rs`)
+
+`TuiAppState` interacts with the runtime strictly through the object-safe `GatewayClient` trait (`Fut<'a, ClientResult<T>>`), receiving pushed updates via an `mpsc` stream of `RuntimeEvent` variants (`AssistantReply`, `ApprovalPrompt`, `PluginState`, `Cue`, `Gov`, `Conv`, `Settings`, `Souls`, `Promises`, `OwnerGone`):
+
+- **`InProcessClient`**: Used when the TUI acquires `DataDirLock`. It hosts `GatewayOwner` + `GatewayRuntime` directly in-process and starts `AdminServer` so secondary TUIs can attach simultaneously.
+- **`SocketClient`**: Used when `monoharness serve` (or another TUI) already holds `DataDirLock`. All admin calls travel over `<data_dir>/gateway.sock`, and the TUI's own chat body (`TUI_BODY_ID = "body-tui"`, `TUI_PLACE = "cli:terminal"`) attaches over the same Unix socket via `body.attach`.
+
+## Views (`views/`)
+
+`views/mod.rs` defines eight governance and observability `Panel` overlays driven by `GovState` and `GovRequest` / `GovResponse`:
+
+| Slash Command | `Panel` Variant | Backing Module | Responsibility |
+| :--- | :--- | :--- | :--- |
+| `/souls` | `Panel::Souls` | `views/souls.rs` | List, switch, create, configure, delete souls, grants, and delegations |
+| `/promises` | `Panel::Promises` | `views/promises.rs` | Active `PromiseListItem` expectations sorted by due time |
+| `/approvals` | `Panel::Approvals` | `views/approvals.rs` | Pending `Held` actions (grant/deny with `H_act` & state epoch) |
+| `/people` | `Panel::People` | `views/people.rs` | Persons, accounts, RBAC roles, and bilateral `links.*` management |
+| `/policy` | `Panel::Policy` | `views/policy.rs` | Read-only Valve toggles, Absolute Lines, Cedar rules, and RBAC matrix |
+| `/activity` | `Panel::Activity` | `views/activity.rs` | Read-only feed of adapter messages and soul actions |
+| `/events` | `Panel::Events` | `views/events.rs` | Filterable event log with `--explain` and `traceparent` inspection |
+| `/status` | `Panel::Status` | `views/status.rs` | Gateway owner, data dir, active model, plugins, queue, and budget |
+
+## Overlay Stack & Effects (`core/overlay.rs`, `effects.rs`, `palette.rs`)
+
+- **`OverlayStack` (`core/overlay.rs`)**: Manages `OverlayId` layers (`Help`, `Palette`, `Log`, `Catalog`, `Governance`, `Settings`, `Wizard`, `ConvModal`, `ContextMenu`, `ResetModal`) and computes `FocusScope` (`ChatComposer`, `Overlay(OverlayId)`, `OverlaySubInput(OverlayId)`). `HitMap` (`core/hitmap.rs`) handles mouse click/scroll routing across backdrops and scroll viewports.
+- **`TuiEffects` (`effects.rs`)**: Drives `tachyonfx` `EffectManager<EffectKey>` animations (`MessageFadeIn` 160 ms, `ModalDissolve` 120 ms, `ToastFade` 2.5 s), braille spinners (`MotionMode::Full | Reduced | Off`), and status-line shimmer (`ShimmerMode::Classic | Subtle | Off`), automatically respecting `NO_COLOR`.
+- **`Palette` (`palette.rs`)**: `Ctrl+K` fuzzy command palette searching across commands, settings rows, local chats, and reasoning effort presets.
+
+## Slash Commands (`state.rs`)
+
+`TuiAppState::available_slash_commands` builds the `/` autocomplete list dynamically from core UI commands, `/lab`-only simulation commands (`/as`, `/group`, `/dm`, `/brain`), governance panels, conversation utilities (`/why`, `/export`, `/chat`, `/notify`, `/preview`), and plugin-contributed commands (`gateway_commands`). Core commands include `/chats`, `/souls`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, and `/exit`.
+
+## 8-Tab Settings & Setup Wizard (`settings.rs`, `wizard.rs`)
+
+`/settings` renders a two-pane hub modal (`SettingsTab::ALL`) backed live by `GatewayConfig` (`ConfigSchema`) and `TuiPreferences` (`tui_settings_schema`):
+
+1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`)
+2. `Soul & Brain` (`Soul Identity`, `Embeddings`)
+3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`)
+4. `Valve` (`Enforcement`, `Rule Toggles`)
+5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`)
+6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`)
+7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, inline `pairing.rs` QR/code flows)
+8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`)

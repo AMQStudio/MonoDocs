@@ -1,0 +1,133 @@
+---
+title: "Messaging Bodies & Integrasi Lintas Platform"
+description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/identity.rs
+  - crates/gateway/src/config/plugins.rs
+  - crates/gateway/src/plugins.rs
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/waist2.rs
+content_hash: "3a177741263b240f9ec2ccb930f474967a863a8076f8853e350a33ea95966c38"
+---
+
+Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas pihak pertama berada di repositori saudara (`../mono-telegram`, `../mono-whatsapp`, dll.), bukan di dalam repositori `MonoHarness`, sedangkan metadata preset bawaan serta injeksi environment berada di `crates/gateway/src/plugin_presets.rs` dan `crates/gateway/src/plugins.rs`.
+
+## 1. Konvensi `PlaceId` Kanonik
+
+String `PlaceId` yang deterministik dan berawalan platform menjaga memori episodik, segmentasi topik, serta batas `VisibleScope` tetap terpartisi rapi antara DM dan grup (`docs/messaging-bodies.md`):
+
+| Platform & Jenis Ruang | Format `PlaceId` Kanonik | Contoh |
+|---|---|---|
+| DM 1:1 WhatsApp | `wa:dm:<jid>` | `wa:dm:628123456789@s.whatsapp.net` |
+| Grup WhatsApp | `wa:group:<jid>` | `wa:group:120363012345678901@g.us` |
+| DM 1:1 Telegram | `tg:dm:<chat_id>` | `tg:dm:123456789` |
+| Grup / Supergroup Telegram | `tg:group:<chat_id>` | `tg:group:-1001234567890` |
+
+Jangan pernah menyatukan DM dan grup ke dalam `PlaceId` yang sama, dan jangan pernah menghilangkan awalan platform (`wa:`, `tg:`).
+
+## 2. Prioritas `ActorId` Kanonik (`HEURISTIC_MERGE_ENABLED = false`)
+
+`crates/gateway/src/identity.rs` menyelesaikan setiap pasangan `(body_id, account_id)` secara deterministik dengan penggabungan heuristik lintas-body dinonaktifkan permanen (`pub const HEURISTIC_MERGE_ENABLED: bool = false`, `HEURISTIC_MERGE_THRESHOLD_MU: f64 = f64::INFINITY`):
+
+```mermaid
+flowchart LR
+    Pair["(body_id, account_id)"] --> CPerson{"1. [[person]] Statis (C_person)?"}
+    CPerson -- "Cocok" --> ActorOut["actor_id terkonfigurasi (mis. owner)"]
+    CPerson -- "Tidak ada" --> ELink{"2. E_link Aktif (actor_linked)?"}
+    ELink -- "Cocok" --> LinkedOut["ActorId kanonik tertaut"]
+    ELink -- "Tidak ada" --> Fallback["3. Alias guest atau kappa(b, a) deterministik"]
+```
+
+1. **`[[person]]` statis (`C_person`) di `monoharness.toml`:** Prioritas tertinggi. Mengikat akun WhatsApp, Telegram, dan CLI Anda ke `actor_id = "owner"` (`owner = true`) agar Garis Mutlak 1 (`SelfModify`) dan `PendingApproval` mengenali Anda secara konsisten di semua kanal.
+2. **Tautan bilateral append-only aktif (`E_link`):** Dikelola saat runtime melalui `monoharness link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) dengan komitmen dual-nonce (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
+3. **Pengirim belum terpetakan vs `kappa(b, a)` deterministik:**
+   - Pada `percept/emit` langsung, pengirim tak terpetakan masuk sebagai tamu (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) yang dicatat di `guest_aliases.jsonl` di luar `hot.db` agar pemilik dapat meninjau dan mempromosikan tamu lewat `/people` atau `/link`.
+   - Resolusi mandiri (`derive_per_actor_id` / `monoharness link resolve`) menurunkan fallback kanonik bebas-tabrakan:
+
+```text
+kappa(b, a) = u32_le(|b|) || b || u32_le(|a|) || a
+ActorId     = per_<hex32(BLAKE3("monoharness.actor.v1" || kappa(b, a)))>
+```
+
+Awalan panjang pada `canonical_kappa` mencegah tabrakan delimiter pada MXID Matrix, DID, JID WhatsApp, titik, Unicode, maupun string kosong.
+
+## 3. Aturan Audiens `VisibleScope`
+
+- **`audience` wajib tak-kosong:** Baik `percept/emit` maupun `action/execute` menolak audiens yang hilang atau kosong dengan `-32006 ERR_UNDECLARED_AUDIENCE`.
+- **Soul adalah `"soul"`:** Agen selalu hadir di `audience` sebagai `"soul"`, bukan akun bot platform (`tg:bot:<id>` atau JID bot WhatsApp). Seseorang yang ditautkan lintas adapter lewat `[[person]]` berbagi memori DM pribadinya di adapter-adapter tertaut tanpa bocor ke pihak ketiga.
+- **DM 1:1:** Isi `audience` tepat dengan `[sender_account_id, "soul"]`. Non-interferensi `VisibleScope` (`Delta_NI == 0`) menjamin memori DM pribadi tidak pernah masuk ke prompt grup.
+- **Grup:** Isi `audience` dengan anggota grup yang sedang aktif (tanpa akun bot) ditambah `"soul"`. Keluarkan anggota yang meninggalkan grup dari giliran berikutnya.
+- **Jangan memalsukan tag peran:** Adapter tidak boleh menyintesis `owner`, `room_present`, atau `physically_present` dari teks pesan.
+
+## 4. Higienitas UX Chat
+
+- **Penekanan self-echo:** Bridge mencatat ID pesan keluar platform (`pid_1..pid_M`, melalui `EchoRegistry` di `monoharness-body-kit` pada repo saudara `mono-sdk`) dan membuang echo webhook/socket masuk yang cocok agar soul tidak memicu loop umpan balik terhadap balasannya sendiri.
+- **Indikator mengetik jujur (`working_cue`):** Penundaan buatan nol (`d_art = 0 ms`). Saat penantian nyata melewati `working_cue_ms` (default `1_000 ms`), adapter meneruskan `working_cue` ke presence `composing` WhatsApp atau `sendChatAction("typing")` Telegram.
+- **Pengiriman split-bubble:** Balasan panjang yang melebihi batas platform (`4096` karakter) dipecah rapi di batas spasi/baris baru (`split_text_chunks` / `deliver_split_bubbles` di `monoharness-body-kit`), menghitung `delivered_units`, mendukung pembatalan tengah jalan (`action/cancel`), dan menyelesaikan satu `Receipt` gabungan.
+- **Lampiran `> 256 KiB`:** Media besar dikirim lewat `blob/put` / `blob/get` dengan TTL staging `60 dtk` dan verifikasi SHA-256 (`-32005 ERR_HASH_MISMATCH` bila tidak cocok).
+
+## 5. Plugin Pesan Saudara (`mono-telegram` & `mono-whatsapp`)
+
+`crates/gateway/src/plugin_presets.rs` mendaftarkan kedua adapter pesan pihak pertama tersebut di bawah `PluginTier::Production` (`kind = PluginKind::Adapter`):
+
+| Kapabilitas | `body-telegram` (`../mono-telegram`) | `body-whatsapp` (`../mono-whatsapp`) |
+|---|---|---|
+| `chat.speak` | Teks, `parse_mode`, `reply_to_message_id`, split-bubble (`4096`), `typing` otomatis, `buttons` opsional | Teks, quote-reply (`reply_to_message_id`), `mentions`, split-bubble (`4096`), `composing`/`paused` otomatis |
+| `chat.send_buttons` | `inline_keyboard` native + auto-ack `callback_query` masuk & percept | — |
+| `chat.react` | `setMessageReaction` native | `ReactionMessage` native (`""` menghapus reaksi) |
+| `chat.typing` | `sendChatAction` (`typing`, `upload_photo`, `upload_document`, `record_voice`, `upload_video`, `choose_sticker`) | `chatstate` (`composing`, `recording`, `paused`) |
+| `chat.send_media` | Tunggal (`sendPhoto`/`sendDocument`/`sendVideo`/`sendAudio`/`sendVoice`) + album `sendMediaGroup` | Batch tunggal & multi-lampiran (`image`, `video`, `document`, `audio`, `voice`/PTT) |
+| `chat.send_sticker` | `sendSticker` native | `StickerMessage` WebP native |
+| `chat.send_poll` | `sendPoll` native (regular / quiz) | `PollCreationMessage` native + dekripsi suara terenkripsi |
+| `chat.mark_read` | — | Tanda baca `mark_as_read` native |
+| `chat.edit` | `editMessageText` native | `edit_message` native |
+| `chat.delete` | `deleteMessage` native | `revoke_message` native |
+| `approval.prompt` | Tombol Setuju/Tolak `inline_keyboard` (`callback_data` terikat ke `action_id`) -> `approval/resolve` | Pesan prompt + pemantau reaksi emoji terkonfigurasi (`approve_emojis` / `deny_emojis`) -> `approval/resolve` |
+
+Kedua adapter lolos `monoharness-conformance body --level should` (`10/10`, `capabilities=10`), dan pairing WhatsApp dijalankan lewat `body-whatsapp pair --db ...`.
+
+## 6. `[plugins.<id>]` Terpadu & Konfigurasi Plugin Mandiri
+
+`crates/gateway/src/config/plugins.rs` mem-parse tabel `[plugins.<id>]` (sambil tetap menerima entri `[[bodies]]` lama sebagai alias `kind = "adapter"`) dengan `kind = "adapter" | "capability"`, `enabled`, `display_name`, `transport` (`stdio` atau `unix_socket`, disimpulkan otomatis bila hanya `command` atau `socket_path` yang diisi), `dependencies`, `optional_dependencies`, dan `sandbox`.
+
+Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), empat variabel environment standar beserta secret `[env]` disuntikkan:
+
+- `MONOHARNESS_PLUGIN_CONFIG`: `<config_dir>/plugins/<id>.toml` — konfigurasi mandiri milik plugin (mis. `plugins/telegram.toml` dan `plugins/whatsapp.toml` dibuat otomatis saat startup pertama)
+- `MONOHARNESS_PLUGIN_STATE_DIR`: `<data_dir>/plugins/<id>`
+- `MONOHARNESS_BODY_STATE_DIR`: `<data_dir>/plugins/<id>` (alias kompatibel-mundur untuk `body-kit`)
+- `MONOHARNESS_RBAC_ENABLED`: `"1"` atau `"0"`
+
+Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`.
+
+```toml
+version = 1
+
+[plugins.telegram]
+kind = "adapter"
+command = "/path/to/mono-telegram/target/release/body-telegram"
+args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
+
+[plugins.whatsapp]
+kind = "adapter"
+command = "/path/to/mono-whatsapp/target/release/body-whatsapp"
+args = ["--live"]
+
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
+  { body_id = "body-telegram", account_id = "tg:user:123456789" },
+]
+```
+
+## Bacaan Terkait
+
+- [Spesifikasi Protokol Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) — 12 metode RPC, aturan SemVer, blob, dan pemulihan `SIGKILL`
+- [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) — Penelusuran `examples/cleanroom-body/src/main.rs` serta kontrak SDK Rust/TS/Python

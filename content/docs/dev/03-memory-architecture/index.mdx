@@ -1,0 +1,61 @@
+---
+title: "Memory Architecture Overview"
+description: "End-to-end architecture of MonoHarness sessionless, event-sourced memory: storage, hybrid recall, chronological context assembly, async sleep consolidation, active inference, and privacy-preserving hard forgetting."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - RESEARCH.md
+  - crates/core/src/lib.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/config.rs
+  - crates/store/src/lib.rs
+content_hash: "47652bc81acb22abed7291b85fc7e97526d22aedaab160d3168bab33e4c37a4b"
+---
+
+MonoHarness does not organize agent memory around disposable chat sessions or append-only prompt transcripts. Instead, it implements **one continuous, event-sourced memory substrate** split cleanly across the Hourglass Stack:
+
+- **`monoharness-protocol`**: Defines the six generic domain facts (`ActorId`, `PlaceId`, `Audience`, `EventId`, `CapabilityId`, `Receipt`), `Taint`, `VisibleScope`, `DeclassToken`, and `ExpectKind`.
+- **`monoharness-core`** (`#![forbid(unsafe_code)]`): Maintains deterministic, sans-IO projections (`CoreState`, `MemoryEntry`, `EpisodeBook`, `SkillBook`, `BeliefBook`, `ExpectationBook`, `PerceptionLedger`) and builds budgeted `ContextPlan` descriptors using only opaque IDs, timestamps, and numeric features—never reading raw payload bytes.
+- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Persists the append-only event log in WAL-mode `hot.db`, seals older ranges into read-only temporal shards, maintains FTS5 full-text indexes and partitioned `VectorIndex` backends (`usearch`, `hnsw_rs`, `BruteForceFlat`), writes `blake3`-checksummed `postcard` state snapshots, and executes atomic `hard_forget` erasure.
+- **`monoharness-reason`**: Encodes multimodal inputs via `EmbeddingGemma 2` (`256d`), renders Spotlighted `ContextPlan` prompts into provider wire payloads, and parses calibrated reasoning reports (`0..20` confidence, `1..5` motivation).
+
+## End-to-End Memory Flow
+
+```mermaid
+flowchart TD
+    In["Inbound Percept (Gateway / Waist-2)"] --> Append["Store::append (hot.db WAL + FTS5 + VectorIndex)"]
+    Append --> Apply["CoreState::apply_event (MemoryEntry + EpisodeBook + Expectations)"]
+    Apply --> Gate["Deterministic Gate & Commitment Breaker"]
+    Gate -->|Silent / Note| EndIdle["Wait for Next Event or Idle Sleep"]
+    Gate -->|Go| Scope["Pre-Step-5 VisibleScope Projection (Δ_NI = 0)"]
+    Scope --> Recall["run_recall (Vector top-40 ∪ Text top-20 + Petrov B)"]
+    Recall --> Context["assemble_full_context_plan (Spotlighting + Tool RAG + Budget)"]
+    Context --> Reason["Model Call (Prompt Cache Prefix + Calibrated Report)"]
+    Reason --> Actions["Guards: AnchorCheck, CommitCheck, P_rc Report Control"]
+    Actions --> Out["Doors::action -> Receipt -> Expectation & Belief Update"]
+    EndIdle -->|unconsolidated >= N_min & idle >= T_idle| Sleep["Snapshot-Isolated Async Sleep"]
+    Sleep --> Consolidate["3W Episodes, Petrov Fade B < -3.29, Lessons, SkillBook"]
+```
+
+## Subsystems in This Section
+
+| Topic | Core / Store Modules | Guide |
+|---|---|---|
+| **Event-Sourced Log & Segmented Store** | `crates/core/src/event/`, `crates/core/src/replay.rs`, `crates/store/src/{lib,log,shards,snapshots,schema}.rs` | [Event-Sourced Log and Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) |
+| **Vector Indexing & Hybrid Recall** | `crates/core/src/activation.rs`, `crates/core/src/recall/`, `crates/store/src/{vectors,text}.rs`, `crates/reason/src/embed/` | [Vector and Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall) |
+| **Chronological Context & Tool RAG** | `crates/core/src/context.rs`, `crates/core/src/turn/{context_emit,actions}.rs`, `crates/reason/src/{render,tools}.rs` | [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly) |
+| **Async Sleep & Procedural Skills** | `crates/core/src/consolidation/{mod,episodes,fade,skills}.rs` | [Sleep Consolidation and Skills](/docs/dev/03-memory-architecture/sleep-consolidation-and-skills) |
+| **Beliefs, Agency & Expectations** | `crates/core/src/beliefs/credence.rs`, `crates/core/src/expectations/{mod,patience_sketch}.rs` | [Active Inference: Beliefs and Expectations](/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations) |
+| **Privacy Projection & Erasure** | `crates/core/src/privacy/visible_scope.rs`, `crates/store/src/forget.rs`, `crates/protocol/src/facts.rs` | [Privacy Scoping and Hard Forgetting](/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) |
+| **Literature & Brain Map Crosswalk** | `RESEARCH.md`, `crates/core/src/config.rs`, `openspec/specs/slim-core-harness/spec.md` | [Research Foundations](/docs/dev/03-memory-architecture/research-foundations) |
+
+## Architectural Guarantees
+
+1. **Record-First Ordering:** Every percept, decision, thought, action, expectation change, and receipt is appended to `Store` and assigned a monotonic `LogSeq` before Core acts on it.
+2. **Content-Blind Core:** `monoharness-core` never parses raw chat payloads for semantic rules or wordlists; text matching runs behind `Store` ID-returning ports (`candidates_by_text_partitioned`, `candidates_by_query_text`), and embeddings carry strict `(embed_model_ver, dim_d, prompt_regime_id)` partition tags.
+3. **Pre-Step-5 Privacy Non-Interference:** `VisibleScope` filtering executes *before* activation scoring, Feeling-of-Knowing, top-`k` truncation, or `MemoryUsed` updates—guaranteeing `Δ_NI = 0`.
+4. **Trace-Pinned Deterministic Replay:** Replaying from any `blake3`-verified snapshot (`SnapshotCheckpoint`) plus the subsequent `LogSeq` tail reproduces every `DecisionTrace` and state projection deterministically.
+5. **Slim Core V2 Discipline:** `CoreConfig` (`crates/core/src/config.rs`) replaces V1's 184-field `Prior` with 19 operational fields (`format_version: 1`), preserving hard safety, privacy, commitments, self-echo suppression, and provenance invariants while pruning redundant heuristic surfaces.

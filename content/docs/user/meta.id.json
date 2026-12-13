@@ -1,0 +1,14 @@
+{
+  "title": "Panduan Pengguna",
+  "root": true,
+  "pages": [
+    "01-getting-started",
+    "02-concepts",
+    "03-interfaces",
+    "04-channels-and-plugins",
+    "05-models-and-providers",
+    "06-security-and-governance",
+    "07-configuration-and-ops",
+    "08-cli-reference"
+  ]
+}

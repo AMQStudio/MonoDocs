@@ -1,0 +1,72 @@
+---
+title: "Keteramatan & Penjelasan Keputusan"
+description: "Periksa setiap keputusan agen, alasan diam, lalu lintas adapter, jejak log peristiwa, dan aturan Valve lewat panel TUI dan CLI."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/message_actions.rs
+  - crates/tui/src/log.rs
+  - crates/tui/src/views/activity.rs
+  - crates/tui/src/views/events.rs
+  - crates/tui/src/views/policy.rs
+  - crates/tui/src/views/status.rs
+  - crates/tui/src/views/promises.rs
+  - crates/cli/src/commands/inspect.rs
+content_hash: "77100a55520df3d437c5ced94af3161ef0ff9b1e30df09051d226c01f6db08b4"
+---
+
+MonoHarness dibangun **tanpa kotak hitam**. Baik saat agen membalas, menjalankan alat, menahan aksi untuk persetujuan, maupun memilih diam di grup chat, setiap langkah dicatat di log peristiwa dan dapat diperiksa dalam hitungan detik.
+
+## 1. Ringkasan Per-Giliran (`Ctrl+O`) & `/why`
+
+Langsung di dalam percakapan chat:
+- **`Ctrl+O`:** Membuka atau melipat blok `"what happened"` di bawah pesan asisten (`▸ N actions · valve allowed (Ctrl+O)`), menampilkan aksi non-rutin, pemeriksaan `door_verdict`, alasan ditahan, dan kegagalan.
+- **`/why` (atau `w` pada pesan terpilih):** Mengambil `events.explain` untuk giliran tersebut dan membuka overlay penjelasan keputusan Valve secara lengkap.
+- **Setara di CLI:**
+  ```bash
+  mono log --explain <event_id>
+  ```
+
+## 2. `/activity` — Umpan Adapter Baca-Saja
+
+Jalankan `/activity` untuk memantau lalu lintas adapter eksternal (`replied`, `held`, `denied`, `silent`, `failed`):
+- `p`: ganti filter berdasarkan plugin
+- `l`: ganti filter berdasarkan ruang (`PlaceId`)
+- `o`: ganti filter berdasarkan hasil (`replied`, `held`, `denied`, `silent`, `failed`)
+- `/`: cari teks di seluruh kolom
+- `x`: hapus semua filter
+- `r`: segarkan daftar
+- `Enter`: buka `events.explain` untuk baris yang disorot
+
+## 3. `/events` — Kueri Log Peristiwa & Jejak
+
+Jalankan `/events` untuk menelusuri log peristiwa persisten (`events.query`, 200 entri per halaman):
+- `p`: saring berdasarkan `place`
+- `s`: saring berdasarkan `source` (aktor)
+- `k`: saring berdasarkan `kind` (nama snake_case `EventKind`, mis. `percept`, `decision`, `door_verdict`, `action`, `receipt`)
+- `w`: saring rentang waktu (`1h`, `1h..10m`, atau milidetik epoch)
+- `t`: telusuri jejak peristiwa terpilih (`events.trace`)
+- `T`: lompat ke jejak berdasarkan ID peristiwa atau teks
+- `Enter`: jelaskan peristiwa terpilih (`events.explain`)
+- `n`: muat halaman berikutnya (`next_cursor`)
+- `x`: hapus filter; `r`: segarkan
+- `R` *(dalam mode `/lab`)*: jalankan replay offline
+
+Di CLI, gunakan `mono log --place <id> --source <actor> --kind <kind> --since <ms> --until <ms>` atau `mono inspector --traceparent <tp>`.
+
+## 4. `/log` — Cincin Log Runtime Langsung
+
+Jalankan `/log` untuk melihat cincin log runtime langsung yang sudah disensor rahasianya (hingga 5.000 entri dari Gateway dan stderr plugin):
+- `1` / `2` / `3` / `4`: level log minimum (`Debug`, `Info`, `Warn`, `Error`)
+- `s`: ganti filter sumber log (mis. `gateway`, `plugin:telegram`)
+- `/`: cari teks log
+- `f`: aktifkan/matikan mode ikuti otomatis (*follow*)
+- `c`: salin baris log yang terlihat ke papan klip
+
+## 5. `/policy`, `/promises`, dan `/status`
+
+- **`/policy`:** Tampilan baca-saja untuk `valve.mode`, status pembuktian `cedar-policy-symcc` (`cvc5`) dan contoh penyangkal, 8 toggle aturan, Dua Garis Mutlak, aturan Cedar aktif, dan ringkasan RBAC (selaras dengan `mono inspector`).
+- **`/promises`:** Menampilkan komitmen dan pengingat aktif yang dikelompokkan menjadi **Overdue**, **Due Today**, **Upcoming**, dan **Recently Resolved** (10 terakhir).
+- **`/status`:** Menampilkan PID & mode pemilik Gateway (`hosting` vs `attached`), `data_dir`, lokasi `gateway.lock`, penyedia/model/embedder aktif, kedalaman antrean, pemakaian/sisa anggaran token harian, status per-soul, dan status plugin.

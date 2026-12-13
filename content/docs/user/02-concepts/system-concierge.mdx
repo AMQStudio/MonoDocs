@@ -1,0 +1,46 @@
+---
+title: "System Concierge"
+description: "Configure settings, manage plugins, inspect status, and adjust RBAC or people simply by chatting with MonoHarness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/gateway/src/concierge.rs
+  - crates/tui/src/interaction_ui.rs
+content_hash: "1d52f424744827f09e1af631da0397e8ac34acb838b92f97f0eb753d8615ddea"
+---
+
+You do not need to memorize TOML syntax or edit config files by hand to operate MonoHarness. Every running Gateway includes a built-in, in-process capability body called the **System Concierge** (`builtin-concierge` on `system:gateway`).
+
+When you ask the agent in chat to inspect status, change settings, install plugins, or manage roles, it invokes the System Concierge — protected by Valve's owner-only rules and out-of-band approval cards.
+
+## What the System Concierge Can Do
+
+The System Concierge exposes eight schema-driven capabilities (`crates/gateway/src/concierge.rs`):
+
+| Capability | Purpose | Security Guard |
+|---|---|---|
+| `system.config_inspect` | Inspect current non-secret `monoharness.toml` values merged with `config.schema` labels, types, and secret presence (`set` / `unset`, never plaintext) | Read-only, default owner-only |
+| `system.status_diagnose` | Diagnose plugin states, readiness gaps, Valve mode & 8 toggles, daily token budget, RBAC summary, and soul settings | Read-only, default owner-only |
+| `system.config_set` | Validate and apply non-secret updates to `monoharness.toml` with `.bak` backup, live reload, and honest `restart_required` reporting | `identity_changing = true` (owner approval on sensitive keys) |
+| `system.plugin_manage` | Discover, register/install, unregister/remove, run setup steps, enable, disable, start, stop, or restart plugins | `identity_changing = true` |
+| `system.plugin_config` | Inspect or update per-plugin `plugins/<id>.toml` configuration (redacts secrets) | `identity_changing = true` |
+| `system.interaction_request` | Present an interactive inline card (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) directly on your active chat surface | `identity_changing = true` |
+| `system.rbac_manage` | Create/update/delete RBAC roles, set fallback role, assign actor roles, and configure per-place rules or permission bases | `identity_changing = true` |
+| `system.people_manage` | List/upsert/delete known people, manage platform accounts, and run bilateral identity link challenges | `identity_changing = true` |
+
+## Zero-Leak Secrets Protection
+
+A critical rule of the System Concierge is that **plaintext secret values never enter LLM prompts, chat timelines, or logs**:
+- `system.config_set` and `system.plugin_config` refuse any key that looks like a secret.
+- When a plugin or provider needs an API key, `system.interaction_request` displays an out-of-band **`secret_input` card** directly in your UI (`crates/tui/src/interaction_ui.rs`). What you type is masked (`•`, toggleable with `Ctrl+R`) and written straight to `secrets.toml` via Gateway's `interactions.submit` RPC — the LLM never sees a single character of your key.
+
+## Examples of Things You Can Say in Chat
+
+- *"Check why the WhatsApp plugin isn't running."*
+- *"Switch my soul notice language to Indonesian."*
+- *"Install and enable the web-search plugin."*
+- *"Give the `trusted` role to Alex."*
+- *"Show my current daily token budget and Valve toggles."*

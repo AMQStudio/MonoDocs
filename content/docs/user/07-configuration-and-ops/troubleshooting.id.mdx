@@ -1,0 +1,73 @@
+---
+title: "Pemecahan Masalah & Diagnostik"
+description: "Gunakan /doctor, mono log --explain, dan mono inspector untuk mendiagnosis masalah startup, izin berkas, kunci direktori, solver SMT, penyedia model, dan plugin."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/doctor.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/secrets.rs
+  - crates/gateway/src/lock.rs
+  - crates/cli/src/commands/inspect.rs
+content_hash: "2381c33cc64b6f90bc3a40c531b12592df0dbabc17416e4f3da12b408a7581c9"
+---
+
+Ketika ada kendala yang menghambat MonoHarness berjalan, terhubung ke penyedia model, atau menyalakan plugin, mulailah dengan **`/doctor`** di TUI serta perintah inspeksi CLI di bawah ini.
+
+## Menjalankan `/doctor` di TUI
+
+`/doctor` menjalankan tujuh pemeriksaan kesehatan lokal secara independen tanpa memanggil API model berbayar:
+
+1. **`config`**: Mem-parse dan memvalidasi `monoharness.toml` (melaporkan galat sintaks, tipe, rentang, atau rahasia sebaris).
+2. **`secrets`**: Memastikan `secrets.toml` ada (kecuali memakai `scripted`) dan berizin Unix **`0600`**.
+3. **`provider`**: Membuka koneksi TCP 3 detik ke `host:port` penyedia yang terkonfigurasi (dilewati untuk `scripted`).
+4. **`plugin:<id>`**: Untuk setiap plugin aktif, memastikan perintah `stdio` dapat dieksekusi (`+x`) atau path `unix_socket` tersedia.
+5. **`embedder`**: Untuk backend embedding lokal, memverifikasi keberadaan `embed.model_path`.
+6. **`data dir`**: Menguji izin tulis pada `<data_dir>`.
+7. **`lock`**: Melaporkan apakah `<data_dir>/gateway.lock` dipegang TUI saat ini (`hosting`), gateway lain (`attached`), atau kosong.
+
+## Galat Umum & Solusinya
+
+### `first run: wrote default configuration ... add provider credentials`
+Pada eksekusi pertama, MonoHarness menulis `monoharness.toml` bawaan tanpa rahasia lalu keluar agar Anda dapat menyetel kredensial:
+- Buka `mono` (wizard TUI memandu login `/provider`), atau
+- Setel kunci via `mono secret set` atau variabel lingkungan (mis. `OPENAI_API_KEY`) dan pilih penyedia katalog di `monoharness.toml`.
+
+### `inline secret found in config file 'monoharness.toml'`
+Anda menaruh kunci terlarang (`api_key`, `secret`, `password`, `auth_token`, dll.) atau token `Bearer ...` / `sk-...` di dalam `monoharness.toml`. Pindahkan ke `secrets.toml` (lewat `mono secret set` atau `/provider`) lalu hapus dari `monoharness.toml`.
+
+### `secrets.toml has mode 0644` (atau galat izin serupa)
+Batasi izin `secrets.toml` hanya untuk baca/tulis pemilik:
+```bash
+chmod 600 ~/.config/monoharness/secrets.toml
+```
+
+### `data dir '...' is already hosted by pid <PID>`
+Proses `mono serve` atau TUI lain sedang memegang `<data_dir>/gateway.lock`.
+- Jika ingin membuka TUI bersama `mono serve` yang sedang berjalan, jalankan `mono` (tanpa `serve`) untuk menempel (*attach*) ke sana.
+- Jika tidak, hentikan proses pemegang `<PID>` sebelum menyalakan daemon baru pada `data_dir` yang sama.
+
+### `valve policy verification failed` / `cvc5` tidak ditemukan
+Policy Valve memverifikasi kebijakan Cedar saat startup memakai `cedar-policy-symcc` + `/usr/bin/cvc5` dan gagal tertutup jika `cvc5` tidak tersedia. Pasang `cvc5` di host agar tersedia di `/usr/bin/cvc5` (atau di `PATH`).
+
+### Plugin berstatus `needs_setup` atau `running_elsewhere`
+- **`needs_setup`**: Jalankan `mono pair <plugin>` (untuk pemasangan QR/nomor telepon WhatsApp) atau setel rahasia `[env]` wajib via `mono secret set --env <KEY>`. Anda juga bisa meminta concierge menjalankan `setup`.
+- **`running_elsewhere`**: Proses MonoHarness lain sedang memegang `<data_dir>/plugins/<id>.lock`. Hentikan proses duplikatnya.
+
+## Melacak & Menjelaskan Keputusan
+
+- **Di chat:** Jalankan `/why` (atau tekan `Ctrl+O`) untuk melihat alasan giliran terakhir menjawab, memilih diam, atau menahan aksi.
+- **Di CLI:**
+  ```bash
+  # Cari putusan pintu atau kegagalan terbaru
+  mono log --kind door_verdict
+  mono log --kind failure
+
+  # Jelaskan satu peristiwa keputusan berdasarkan ID
+  mono log --explain <event_id>
+
+  # Periksa aturan Cedar aktif, status bukti cvc5, dan catatan traceparent
+  mono inspector --traceparent <trace_id>
+  ```

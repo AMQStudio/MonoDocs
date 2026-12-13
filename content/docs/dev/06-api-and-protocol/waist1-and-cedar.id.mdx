@@ -1,0 +1,83 @@
+---
+title: "Waist-1 & Katup Kebijakan Cedar"
+description: "Referensi mendalam tentang fakta domain Waist-1, skema Cedar ABAC, bukti SMT cedar-policy-symcc cvc5, mediasi Empat Pintu, RiskTier R0..R3, dan pengikatan persetujuan H_act."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/valve.md
+  - crates/protocol/src/facts.rs
+  - crates/valve/policies/default.cedar
+  - crates/valve/policies/default.cedarschema
+  - crates/valve/src/policy.rs
+  - crates/valve/src/valve.rs
+  - crates/valve/src/approvals.rs
+  - crates/valve/src/taint.rs
+  - crates/valve/src/quiet_hours.rs
+  - crates/valve/src/reason_tags.rs
+content_hash: "37185ebceb9a90f2e899d67c503892f84819bdbf432f1fb810600943e3b340f8"
+---
+
+Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.
+
+---
+
+## Skema Cedar & Bukti SMT `cedar-policy-symcc`
+
+`crates/valve/policies/default.cedarschema` mendefinisikan model entitas dan permukaan aksi yang dievaluasi oleh `PolicyBundle`:
+
+- **Entitas:** `Role`, `Actor in [Role]`, `Place`, `Capability { identity_changing: Bool, irreversible: Bool, communicative: Bool }`, `MemoryItem { is_procedure: Bool, owner_signed: Bool, trusted: Bool }`.
+- **Aksi:** `InboundPercept`, `ContextAssemble`, `InvokeCapability`, `SelfModify`, `WriteMemory`.
+- **Verifikasi SMT Statis (`crates/valve/src/policy.rs`):** Pada setiap startup atau pemuatan ulang kebijakan, `PolicyBundle` mengompilasi kebijakan dengan `cedar-policy-symcc` dan membuktikan melalui `LocalSolver::cvc5()` (`/usr/bin/cvc5`) bahwa:
+  1. Tidak ada prinsipal non-pemilik yang dapat memenuhi `Action::"SelfModify"` (`SPEC_SELF_MODIFY_OWNER_ONLY`).
+  2. Tidak ada prinsipal non-pemilik yang dapat memenuhi `Action::"InvokeCapability"` saat `resource.identity_changing == true` (`SPEC_INVOKE_CAPABILITY_OWNER_ONLY`).
+  Jika `cvc5` tidak tersedia atau mengembalikan contoh penyangkal (`ProofStatus` bukan `Unsat`), startup **berhenti fail-closed**.
+
+---
+
+## Empat Pintu & Urutan Hook Pertama-dan-Terakhir
+
+Diimplementasikan di `crates/valve/src/valve.rs` dan `crates/valve/src/hooks.rs`:
+
+```mermaid
+flowchart LR
+    Call["Panggilan Pintu Core"] --> Open["Lintasan Pembuka Valve"]
+    Open --> Hooks["SecondaryDoorHooks (Hanya Mempersempit)"]
+    Hooks --> Close["Lintasan Penutup Valve (reconcile_first_and_last)"]
+    Close --> Verdict["Allow -> Strip -> Hold -> Refuse"]
+```
+
+1. **`inbound` (`InboundPercept`):** Mewajibkan audiens yang dideklarasikan tidak kosong dan aktor teratestasi/dikenal (`owner`, `known_actor`, `room_present`, atau `physically_present`).
+2. **`context` (`ContextAssemble`):** Menegakkan Garis Mutlak 2 `VisibleScope` (`Line2ScopeStripped` jika item tidak memiliki keanggotaan audiens atau `DeclassToken` valid) dan menghitung taint giliran `tau_turn`.
+3. **`action` (`InvokeCapability` / `SelfModify`):** Mengevaluasi Cedar ABAC, penyempitan RBAC, anggaran token harian (`daily_token_budget = 100_000`), rem rantai kausal (`max_chain_wakes = 8`), jam tenang aman-DST, batas proaktif harian (`PROACTIVE_DAILY_CAP = 8`), karantina taint, dan tingkat risiko `R0..R3`.
+4. **`memory_write` (`WriteMemory`):** Memblokir penulisan tercemar dan penulisan prosedur tidak tertandatangani (`TaintedProcedureWrite`).
+
+`reconcile_first_and_last` menjamin bahwa hook sekunder hanya dapat menggeser keputusan ke mediasi yang lebih ketat (`Allow -> Strip -> Hold -> Refuse`). Upaya pelebaran ditimpa dan ditandai `ValveReasonTag::HookWideningOverridden`.
+
+---
+
+## Tingkat Risiko (`R0..R3`) & Pengikatan Anti-TOCTOU `H_act`
+
+Didefinisikan di `crates/valve/src/approvals.rs`:
+
+| Tingkat | Kondisi Pemicu | Disposisi Valve |
+|---|---|---|
+| **`R0`** | Kapabilitas baca-saja atau komunikatif yang tidak ireversibel | Diizinkan (tunduk pada anggaran/jam tenang) |
+| **`R1`** | Kapabilitas reversibel, tidak mengubah identitas, beranggaran | Diizinkan |
+| **`R2`** | `identity_changing` (pemilik), `irreversible`, finansial/kredensial, tulis `procedure`, hibah `DeclassToken`, atau aksi non-komunikatif non-`Trusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R3`** | `identity_changing` non-pemilik, aksi lintas-audiens tanpa izin, atau `H_act` buruk/basi | `Refuse` Keras |
+
+- **Hash Kanonik `H_act`:** Dihitung lewat `compute_h_act` atas JSON kanonik berurutan kunci rekursif (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, sehingga invarian terhadap urutan `places`.
+- **Batas Anti-Loopjacking & Anti-Kelelahan:**
+  - `APPROVAL_TTL_CHAT_S = 900` (15 menit) / `APPROVAL_TTL_EMBODIED_S = 30` (30 detik)
+  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+  - Penyelesaian memverifikasi kecocokan `action_id`, `h_act`, `state_epoch`, dan `now <= expires_at_ms`; ketidakcocokan mengembalikan `StaleOrMismatchedApproval`.
+
+---
+
+## Karantina Taint, Jam Tenang, & `ValveReasonTag` Lengkap
+
+- **Karantina Taint Tiga Pintu (`crates/valve/src/taint.rs`):** `Taint` mematuhi urutan kisi `Untrusted < Provisional < Trusted` melalui `combine_taint` (`min`). Di bawah `tau_turn < Trusted`, balasan `R0` tetap diizinkan, sedangkan `>= R2`, penulisan `procedure`, atau aksi `identity_changing` pemilik memerlukan `ApprovalGrant(H_act)` eksplisit.
+- **Jam Tenang Aman-DST (`crates/valve/src/quiet_hours.rs`):** Mengevaluasi zona waktu IANA melalui `jiff::tz::TimeZone` melintasi `[22:00, 07:00)`. Notifikasi non-mendesak dikumpulkan menjadi `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), sedangkan urgensi `>= EMERGENCY_URGENCY_CUTOFF (0.90)` melewati jam tenang dan batas harian.
+- **15 Varian Kanonik `ValveReasonTag` (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, dan `PeerLoopBrake`. Ke-15 varian dipetakan secara lengkap ke isyarat `ValveGuideEntry` yang tidak membocorkan aturan di dalam `[SELF_GUIDE]`.

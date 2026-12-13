@@ -1,0 +1,74 @@
+---
+title: "Tumpukan Hourglass & Ringkasan Sistem"
+description: "Bagaimana MonoHarness memisahkan translasi, perutean, mediasi kebijakan, dan kognisi sans-IO dalam tumpukan empat lapis Hourglass serta Lab."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - Cargo.toml
+  - crates/protocol/src/lib.rs
+  - crates/core/src/lib.rs
+  - crates/gateway/src/lib.rs
+  - crates/valve/src/lib.rs
+content_hash: "74ec23e9140db3aaa23b33555afd5311efb7d1cbf1f7baaf4c41bdfeca17432d"
+---
+
+MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
+
+Arsitektur ini menyusun sistem menjadi **empat lapisan runtime** yang bertumpuk menyerupai jam pasir (*hourglass*), ditambah **lapisan evaluasi kelima (Lab)** di samping tumpukan untuk mengukur setiap mekanisme.
+
+## Tumpukan Hourglass
+
+```mermaid
+flowchart TD
+    Plugins["Plugin dan Body (Repo saudara, adapter MCP/A2A/ROS2/Chat)"]
+    Waist2["Waist-2: monoharness.body.v1 (NDJSON JSON-RPC 2.0, 12 metode)"]
+    Gateway["Gateway dan Valve (crates/gateway, crates/valve, crates/reason, crates/store)"]
+    Waist1["Waist-1: Enam Fakta Domain + Port Store/Doors (crates/protocol)"]
+    Core["Core: Pikiran Kognitif Sans-IO (crates/core)"]
+    Lab["Lab dan Conformance (crates/lab, crates/conformance) - Di Samping Tumpukan"]
+
+    Plugins <--> Waist2
+    Waist2 <--> Gateway
+    Gateway <--> Waist1
+    Waist1 <--> Core
+    Lab -. "Ablasi, TCK, Replay" .-> Core
+    Lab -. "Body TCK via stdio" .-> Plugins
+```
+
+Pembagian tanggung jawab antar lapisan mengikuti satu aturan utama dari [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md):
+
+> **Plugin menerjemahkan, gateway merutekan, valve memutuskan berdasarkan fakta, core mencatat dan mengeksekusi.**
+
+### Mengapa Jam Pasir?
+
+Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ketergantungan hanya mengarah ke dalam/bawah:
+
+1. **Plugin (Tepi Luar):** Segala sesuatu di luar `Core` dan `Gateway`. Satu paket plugin dapat menyumbangkan adapter (sebuah *body* dan dunianya), *tools*, *hooks*, *commands*, *skills*, atau offset kenop. Plugin eksternal berjalan sebagai proses anak terisolasi melalui **Waist-2**, sehingga crash pada plugin tidak pernah menjatuhkan soul.
+2. **Gateway & Valve (Rumah Tengah):** `monoharness-gateway` menjalankan plugin, memetakan identitas lintas platform (`κ(b, a)`), mengelola lampiran (`BLAKE3` + `XChaCha20Poly1305`), menjalankan pengayaan pra-antrean (`EmbeddingGemma 2` + Tool RAG), berkomunikasi dengan penyedia model melalui `monoharness-reason`, dan menyimpan event melalui `monoharness-store`. Di dalam pintu Gateway duduk **`monoharness-valve`**, menegakkan kebijakan Cedar ABAC (`cedar-policy` + pembuktian `cedar-policy-symcc` `cvc5`), Garis Mutlak 1 & 2, karantina taint, tingkat risiko (`R0..R3`), dan jam tenang (*quiet hours*).
+3. **Core (Pikiran Dalam):** `monoharness-core` bersifat sans-IO ketat (`#![forbid(unsafe_code)]`, hanya bergantung pada `monoharness-protocol` dan `serde`). Ia bekerja murni atas ID buram (*opaque IDs*), stempel waktu dari jam yang disuntikkan, penarikan PRNG berbenih, dan fitur numerik. Core tidak pernah membaca byte pesan mentah, nama platform, atau detail penyedia model.
+4. **Lab & Conformance (Di Samping Tumpukan):** `monoharness-lab` menjalankan ablasi jam virtual deterministik dan tolok ukur 5-domain pada skenario tersembunyi, sementara `monoharness-conformance` menjalankan suite TCK *black-box* melalui NDJSON `stdio` nyata terhadap *body* eksternal dan harness Core.
+
+## Peta Crate Workspace
+
+| Lapisan | Crate | Kebijakan `unsafe` | Peran |
+|---|---|---|---|
+| **Kontrak Waist-1 & Waist-2** | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Enam fakta domain, `Waist2Method`, `ThoughtAct`, OpenRPC & JSON Schema |
+| **Core Kognitif** | `monoharness-core` | `#![forbid(unsafe_code)]` | `Core<S>` berbasis event, antrean 3-kelas, gate, memori, replay, buku |
+| **Port Penyimpanan** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shard, FTS5, `usearch`/`hnsw_rs`, `hard_forget`) |
+| **Katup Kebijakan (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Cedar ABAC, bukti `symcc`/`cvc5`, 4 pintu, persetujuan `H_act`, taint, jam tenang |
+| **Penalaran & Embedding** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ dialek penyedia, renderer Spotlighting `ContextPlan`, `EmbeddingGemma 2`, Tool RAG |
+| **Runtime Gateway** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Dispatcher pemilik tunggal, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |
+| **Antarmuka Operator** | `monoharness-tui`, `monoharness-cli` | `#![forbid(unsafe_code)]` | TUI Ratatui (`InProcessClient`/`SocketClient`) dan CLI `clap` daemon/inspektor |
+| **Verifikasi** | `monoharness-lab`, `monoharness-conformance` | `#![forbid(unsafe_code)]` | Ablasi peristiwa diskret, 23+ spesifikasi tolok ukur, TCK *black-box* Body/Core |
+
+*(Catatan: `monoharness-gateway` memakai `#![deny(unsafe_code)]` alih-alih `forbid` semata-mata agar `crates/gateway/src/supervisor.rs` dapat mendaftarkan sandbox pra-eksekusi Landlock melalui blok `#[allow(unsafe_code)]` yang diaudit lokal.)*
+
+## Langkah Berikutnya
+
+- Periksa batas sistem dan struktur komponen pada [C4 Context & Containers](/id/docs/dev/01-architecture/c4-context-and-containers).
+- Tinjau seluruh 12 aturan yang ditegakkan pada [Invarian Arsitektur](/id/docs/dev/01-architecture/invariants).
+- Telusuri satu giliran dari antrean hingga resi pada [Loop Event & Turn 8-Langkah](/id/docs/dev/01-architecture/event-turn-loop).
+- Pahami antarmuka sempit pada [Batas Waist-1 & Waist-2](/id/docs/dev/01-architecture/boundaries-and-waists).

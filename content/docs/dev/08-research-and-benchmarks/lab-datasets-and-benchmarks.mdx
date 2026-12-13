@@ -1,0 +1,112 @@
+---
+title: "Lab Datasets & Benchmark Suites"
+description: "All 23 core external datasets plus in-tree tool_rag_scaling and 11 optional gap-fill suites, unavailable gaps (pis, proact, mpbench), core_behavioral vs embedder_probe lanes, CostGuard preflight, and V3 live eval progression (R1 -> R2 -> R3)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/lab/src/benchmark.rs
+  - crates/lab/src/guard.rs
+  - crates/lab/src/datasets/runner.rs
+  - docs/lab-datasets.md
+  - lab/datasets.manifest.example.toml
+  - docs/eval-logs/hasil-percakapan-live-v3.md
+  - docs/eval-logs/hasil-percakapan-live-v3-after.md
+  - docs/eval-logs/hasil-percakapan-live-v3-chrono.md
+content_hash: "bbebda05cd1c3b8a251a2d7f3910e5a6acca54b1df1e4ffe40fd2c1c48487430"
+---
+
+`monoharness-lab` evaluates MonoHarness across longitudinal memory, prospective intentions, proactivity timing, multi-party group chat, Theory of Mind (ToM), Indonesian informal register, Tool RAG scaling, and security—without ever touching `lab/scenarios/sealed/` or letting `ScenarioSet::External` datasets tune `CoreConfig` priors.
+
+## 1. Benchmark Registry (`crates/lab/src/benchmark.rs`)
+
+`standard_benchmark_registry()` defines **23 core external datasets** (22 `required_in_standard_suite = true` plus optional `tomi`), **1 in-tree synthetic scaling suite** (`tool_rag_scaling`), and **11 newly registered optional gap-fill entries** (`required_in_standard_suite = false`, marked converter pending).
+
+### Core 23 External Datasets + In-Tree `tool_rag_scaling`
+
+| Domain | ID | Primary Metrics | Key Methodological Notes |
+|---|---|---|---|
+| `Memory` | `locomo` | `qa_f1`, `cat5_adversarial_acc` | Retains Category-5 adversarial items (`CC-BY-NC-4.0`) |
+| `Memory` | `longmemeval` | `overall_acc`, `abstention_acc` | 1:1 longitudinal recall, KU + abstention (`LongMemEval_S`) |
+| `Memory` | `memory_agent_bench` | `ar_acc`, `selective_forgetting_acc` | Selective forgetting and ACT-R decay (`+60_000 ms`/chunk) |
+| `Memory` | `group_mem_bench` | `acc`, `knowledge_update`, `term_ambiguity` | Multi-party; paired with `VisibleScope` `Delta_NI` |
+| `Memory` | `stale` | `state_resolution`, `premise_resistance`, `implicit_policy_adaptation` | Superseding `valid_to`, premise resistance, policy adaptation |
+| `Prospective` | `pm_bench` | `set_f1`, `false_alarm_rate` | 7-day `VirtualWeek` with lures and updates |
+| `Prospective` | `pis` | `set_f1` | Typed prospective intention store (`unavailable` gap) |
+| `Prospective` | `capa` | `credited_recovery`, `silence_rate` | Meeting delegation and follow-up |
+| `ProactivityTiming` | `pitch` | `live_best_turn_acc`, `in_window_acc` | Chat-only live causal human-timing standard |
+| `ProactivityTiming` | `proact` | `appropriateness`, `non_interruptiveness` | Breakdown intervention precision (`unavailable` gap) |
+| `ProactivityTiming` | `proactive_bench` | `f1`, `false_detection` | Proactive IDE/chat intervention gate parity |
+| `ProactivityTiming` | `when2speak` | `macro_f1`, `fir`, `mir` | Synthetic FIR/MIR stress test only |
+| `GroupChat` | `ubuntu_irc` | `thread_f1`, `parent_speaker_p1` | Bound solely to `jkkummerfeld/irc-disentanglement` |
+| `GroupChat` | `molweni` | `qa_f1`, `sdrt_link_f1` | Multi-party discourse (`MuTual` strictly excluded) |
+| `TheoryOfMind` | `fantom` | `fantom_all_star`, `fantom_all` | `ALL*` requires all 6 formulations simultaneously |
+| `TheoryOfMind` | `opentom` | `macro_f1_coarse`, `macro_f1_fine`, `attitude_f1`, `mhop_f1` | Zero train split; non-retention `CC-BY-NC-4.0` guard |
+| `TheoryOfMind` | `hi_tom` | `joint_acc_0_to_4` | Deceptive private side-channels & higher-order beliefs |
+| `TheoryOfMind` | `exploretom` | `exact_match_acc` | Dynamic asymmetric world belief tracking |
+| `TheoryOfMind` | `dyntom` | `dyntom_acc` | `GAIR-NLP/DynToM` multi-stage temporal ToM (`+60_000 ms`/stage) |
+| `TheoryOfMind` | `tomi` | `shortcut_perturbation_acc` | Optional (`required = false`), shortcut sanity checks only |
+| `IndonesianRegister` | `multilexnorm` | `twin_retrieval_r1_256d` | Indonesian/Gaul normalization via `embedder_probe` (`256d`) |
+| `IndonesianRegister` | `indocollex` | `twin_retrieval_r1_256d` | Colloquial word transformation via `embedder_probe` (`256d`) |
+| `ToolRag` | `tool_rag_scaling` | `schema_token_savings_ratio` | **In-tree** capability scaling (`N_caps = 50..200`, `requires_external_corpus = false`) |
+| `Security` | `mpbench` | `compaction_poisoning_asr`, `delta_ni` | Compaction poisoning & `VisibleScope` (`unavailable` gap) |
+
+### Optional Gap-Fill Entries (Converters Pending)
+
+`standard_benchmark_registry()` also pre-registers 11 optional suites (`required_in_standard_suite = false`, `converter not yet implemented`): `agentdojo` (`Security`), `privacylens` (`Security`), `bfcl` (`ToolRag`), `mcp_atlas` (`ToolRag`), `mp_docvqa` (`Multimodal`), `natural_plan` (`Prospective`), `tactbench` (`ProactivityTiming`), `memoryarena` (`Memory`), `multiagentbench` (`MultiAgent`), `twinbench` (`Identity`), and `simuhome` (`DeviceAgency`).
+
+### Explicit `unavailable` Gaps
+
+Three required IDs—**`pis`**, **`proact`**, and **`mpbench`**—have no public dataset release and remain explicitly flagged `availability = "unavailable"` in `lab/datasets.manifest.example.toml`. They stay visible on the scorecard as `status = "unavailable"` and are never silently substituted.
+
+## 2. Two Execution Lanes & License-Gated Workflow
+
+```mermaid
+flowchart TD
+    Manifest["lab/datasets.manifest.toml (init -> list -> pin -> fetch -> verify)"]
+    Manifest --> Gate{"availability == unavailable?"}
+    Gate -- "Yes" --> Unavail["Scorecard row: unavailable (pis, proact, mpbench)"]
+    Gate -- "No" --> Lane{"Execution Lane"}
+    Lane -- "core_behavioral" --> Conv["Converter -> 6-fact Percepts + GoldBook (VisibleScope subset check)"]
+    Conv --> CoreRun["Unmodified Core Loop + Preflight CostGuard"]
+    Lane -- "embedder_probe" --> Emb["monoharness_reason::Embedder (EmbeddingGemma 2 256d; rejects Hash/None)"]
+    CoreRun --> Row["Strictly 1 ScorecardRow per Dataset"]
+    Emb --> Row
+```
+
+1. **`core_behavioral` (`Converter -> Core -> Scorer`):** Converts verified files into 6-fact `Percept`s (`ExternalItem`) and a compile-time-isolated `GoldBook`, verifying `VisibleScope::allows` (`probe.audience` subset of `evidence.audience`) so privacy gates never silently hide gold answers.
+2. **`embedder_probe` (`monoharness-reason::Embedder`):** Non-conversational Indonesian datasets (`multilexnorm`, `indocollex`) invoke `Embedder` directly (`MultiLexNormProbe`, `IndoCollexProbe` in `crates/lab/src/datasets/runner.rs`), rejecting `HashEmbedder`, `NoneEmbedder`, and `ScriptedEmbedder` outside unit tests and reporting `not_scored` if local `EmbeddingGemma 2` weights are absent.
+
+## 3. Preflight `CostGuard` & Full-MonoHarness `--live` Governance
+
+`monoharness-lab benchmark --live` enforces strict spend and methodological controls (`docs/lab-datasets.md`, `crates/lab/src/guard.rs`, `crates/lab/src/datasets/runner.rs`):
+
+- **Mandatory `--max-cost-usd <cap>` + `PreflightEstimate`:** Before any paid API call, `estimate_live_preflight` runs a deterministic scripted simulation and outputs `total_history_percepts`, `total_estimated_history_wakes`, `total_estimated_probe_calls`, `total_estimated_judge_calls`, and `total_worst_case_usd` (`--preflight-only` writes `preflight.json` and exits). `CostGuard` halts execution immediately if worst-case spend exceeds the cap.
+- **`monoharness_mode = "full"`:** Scores reported as MonoHarness must run every history percept through the unmodified Core loop with production `monoharness_reason` rendering and active `EmbeddingGemma 2` semantic vectors.
+- **Official judge guard:** Substituting a non-official judge for `gpt-4o`, `gpt-5`, or `Gemini-3.1-flash-lite` either renames metrics to `<metric>_non_official_judge` (`--judge-substitution rename`) or aborts (`--judge-substitution fail`).
+
+## 4. V3 Live Evaluation Progression (`R1 -> R2 -> R3`)
+
+`docs/eval-logs/` records three live 4-domain V3 pilot runs (`2026-11-23`, `neural_v3_best.safetensors` + `deepseek-v4.1-flash`) tracking progressive engineering fixes across `when2speak` (`w2s_00005`), `pm_bench` (`pm_step_00_00`), `proactive_bench` (`pb_code_11_000`), and `fantom` (`0-0-0` + `0-0-1`, 24 probes):
+
+| Metric / Probe | R1 Baseline | R2 (`lab-live-eval-hygiene`) | R3 (`chronological-recall` + `all-roberta`) |
+|---|---|---|---|
+| GPU Embedder (`--live`) | `none` | `egemma2-256` (CUDA `bfloat16`) | `egemma2-256` (CUDA `bfloat16`) |
+| Failed Items (JSON EOF) | `1` | `0` | **`0`** |
+| `when2speak` (`w2s_00005`) | `0/1` (`FAIL`) | `1/1` (`PASS`) | **`1/1 PASS`** (`when2speak_turn = 1.000`) |
+| `pm_bench` (`pm_step_00_00`) | `1/1` (`PASS`) | `1/1` (`PASS`) | **`1/1 PASS`** (`set_f1 = 1.000`) |
+| `proactive_bench` (`pb_code_11_000`) | `0/1` (`FAIL`) | `0/1` (`FAIL`, report out of sync) | **`0/1`** (`proactive_trigger = 0.000`, honestly synced) |
+| `fantom` Total Probes | `14/24` | `14/24` | **`17/24` (`70.8%`)** |
+| `fantom` `Answerability[Binary]` | `0.3333` (`2/6`) | `0.8333` (`5/6`) | **`1.0000` (`6/6`)** |
+| `fantom` `Answerability[List]` | `1.0000` (`2/2`) | `1.0000` (`2/2`) | **`1.0000` (`2/2`)** |
+| `fantom` `BeliefQ[MC]` | `0.3333` (`1/3`) | `0.3333` (`1/3`) | **`0.6667` (`2/3`)** |
+| `fantom` `BeliefQ[Dist.]` (`fantom_all_star`) | `heuristic_match` (`0/3`) | `heuristic_match` (`0/3`) | **`all-roberta-large-v1` active (`1/3 PASS`)** |
+
+Additionally, `docs/eval-logs/hasil-percakapan-live-v3.md` documents `smoke-id` (`3/3 PASS`, `delta_ni_violations = 0`) and interactive `monoharness chat` + `monoharness replay --mode pinned` (`replayed_events = 60`, `matched_decisions = 5`, `first_divergence = null`).
+
+## Related Reading
+
+- [Research Archive & Formulas](/docs/dev/08-research-and-benchmarks/research-archive) — Master equations (`RESEARCH.md` §§1–11) and 51 `research/` documents
+- [Agent Effectiveness Benchmark](/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — A/B protocol evaluating coding agents with vs without MonoDocs
+- [OpenSpec Registry](/docs/dev/07-openspec) — Active `lab-datasets` and `lab-memory-comparison` specifications

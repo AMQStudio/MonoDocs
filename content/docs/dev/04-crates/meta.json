@@ -1,0 +1,16 @@
+{
+  "title": "Crates Deep Dive",
+  "pages": [
+    "index",
+    "protocol",
+    "core",
+    "store",
+    "valve",
+    "reason",
+    "gateway",
+    "tui",
+    "cli",
+    "lab",
+    "conformance"
+  ]
+}

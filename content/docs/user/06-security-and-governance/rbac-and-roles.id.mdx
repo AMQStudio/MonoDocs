@@ -1,0 +1,117 @@
+---
+title: "RBAC & Peran"
+description: "Konfigurasi tingkat peran, ketegasan persetujuan, penyaringan kapabilitas per tempat, basis izin, dan akses tamu dengan RBAC penyempit ketat MonoHarness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/valve/src/rbac.rs
+  - crates/gateway/src/config/valve.rs
+  - crates/gateway/src/config/people.rs
+  - crates/gateway/src/concierge.rs
+content_hash: "050f58852f1fa12b6adf9e453684057a652cc0ce24b53d8a83efd59a5feec7d9"
+---
+
+MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
+
+RBAC bekerja murni sebagai lapisan **penyempitan** (*narrowing*): ia dapat membatasi siapa yang boleh membangunkan agen atau memanggil kapabilitas tertentu di ruang tertentu, tetapi **tidak pernah memperlonggar** kebijakan Cedar, [Garis Mutlak 1, Garis Mutlak 2, maupun karantina taint](/id/docs/user/06-security-and-governance/two-absolute-lines).
+
+## Tingkat Hak Istimewa (`RoleTier`)
+
+Setiap peran mewarisi satu tingkat dasar yang berurutan dari terendah hingga tertinggi:
+
+| Tingkat | Penggunaan Umum |
+|---|---|
+| `guest` | Tingkat hak terendah; tingkat bawaan bagi aktor tanpa peran yang cocok |
+| `member` | Anggota terdaftar standar |
+| `trusted` | Kolaborator tepercaya |
+| `admin` | Operator tingkat lanjut (tetap tidak dapat memicu kapabilitas khusus pemilik `SelfModify` / `identity_changing`) |
+| `owner` | Hak pemilik penuh (aktor yang cocok dengan pemilik gateway) |
+
+Jika seseorang memiliki beberapa peran, tingkat efektifnya adalah tingkat `base` **tertinggi** di antara peran-peran tersebut.
+
+## Mode Persetujuan Per Peran (`ApprovalMode`)
+
+Setiap peran dapat mengatur ketegasan persetujuan secara opsional:
+
+| Mode | Perilaku |
+|---|---|
+| `yolo` | Meminimalkan permintaan persetujuan untuk kapabilitas yang diizinkan (**tidak** melewati Garis Mutlak 1, karantina taint, atau persetujuan wajib pemilik) |
+| `default` | Mengikuti aturan persetujuan standar Valve `R0..R3` |
+| `strict` | Menahan setiap kapabilitas yang diizinkan sebagai `PendingApproval` (`RbacDecision::Hold`) sehingga membutuhkan persetujuan eksplisit pemilik |
+
+Jika seorang aktor memiliki lebih dari satu peran, **mode persetujuan yang paling ketat selalu menang** (`Strict > Default > Yolo`). Bahkan pemilik akan ditahan oleh `Strict` jika secara eksplisit diberi peran dengan `approval = "strict"` (peran fallback tidak pernah berlaku untuk pemilik).
+
+## Mengatur RBAC di `monoharness.toml`
+
+Konfigurasi RBAC tersebar pada empat bagian di `monoharness.toml`: `[roles]`, `[[person]]`, `[places]`, dan `[permission_bases]`.
+
+```toml
+[roles]
+fallback = "viewer"
+
+[roles.viewer]
+base = "guest"
+allow = ["agent.converse"]
+deny = ["shell.*", "workspace.write*"]
+approval = "default"
+label = "Viewer"
+context = "Peninjau eksternal dengan akses percakapan baca-saja."
+
+[roles.collaborator]
+base = "trusted"
+allow = ["agent.converse", "web-search.*"]
+deny = ["system.*"]
+approval = "default"
+[roles.collaborator.settings]
+max_items = 10
+
+[places."tg:group:-1001234567890"]
+allow = ["agent.converse", "web-search.*"]
+deny = ["workspace.*"]
+
+[permission_bases]
+"agent.converse" = "member"
+"shell.exec" = "owner-only"
+```
+
+### Kolom Definisi Peran (`[roles.<name>]`)
+
+- `base`: `"guest"`, `"member"`, `"trusted"`, `"admin"`, atau `"owner"`. Jika dikosongkan, `Valve` mem-parse nama peran sebagai tingkat jika cocok (misalnya `[roles.trusted]`) atau memakai `"guest"`.
+- `allow`: Daftar pola kapabilitas/izin yang secara eksplisit diizinkan untuk peran ini.
+- `deny`: Daftar pola kapabilitas/izin yang secara eksplisit ditolak untuk peran ini (selalu menimpa `allow`).
+- `approval`: Opsional `"yolo"`, `"default"`, atau `"strict"`.
+- `label` & `context`: Label tampilan opsional dan catatan konteks singkat yang diproyeksikan ke prompt untuk aktor dengan peran ini.
+- `settings`: Peta kunci/nilai opsional yang digabungkan dalam urutan tingkat naik (tingkat lebih tinggi menang jika kunci bertabrakan).
+
+### Pencocokan Pola (*Pattern Matching*)
+
+Daftar `allow` dan `deny` di `[roles.<name>]` dan `[places."<place_id>"]` mendukung:
+- `"*"` — cocok dengan semua kapabilitas atau izin.
+- `"prefix.*"` atau `"prefix*"` — cocok dengan target yang diawali `prefix.` atau `prefix`.
+- ID kapabilitas persis — misalnya `"agent.converse"`, `"system.config_inspect"`.
+
+## Urutan Evaluasi
+
+Saat memeriksa apakah `(actor, place, capability)` diizinkan:
+
+1. **Pemeriksaan pemilik**: Jika `actor` adalah pemilik, RBAC mengizinkan kecuali ada peran eksplisit yang menetapkan `approval = "strict"` (yang mengembalikan `Hold`).
+2. **Basis izin khusus pemilik**: Jika `[permission_bases]` memetakan kapabilitas ke `"owner-only"`, bukan pemilik ditolak.
+3. **Penyempitan per tempat (`[places."<place_id>"]`)**: Jika tempat mendefinisikan `deny` yang cocok, bukan pemilik ditolak. Jika tempat mendefinisikan daftar `allow` yang tidak kosong dan kapabilitas tidak cocok dengan satu pun, bukan pemilik ditolak.
+4. **Aturan `deny` peran**: Jika ada peran efektif yang daftar `deny`-nya cocok, aktor ditolak.
+5. **Aturan `allow` peran**: Jika ada peran efektif yang daftar `allow`-nya cocok, aktor diizinkan (atau ditahan jika `approval = "strict"`).
+6. **Perbandingan tingkat terhadap `[permission_bases]`**: Jika tingkat efektif aktor `>=` tingkat yang disyaratkan di `[permission_bases]`, aktor diizinkan (atau ditahan jika `strict`). Selain itu, RBAC **menolak secara bawaan (*default-deny*)**.
+
+## Akses Tamu & `agent.converse`
+
+Apakah pesan masuk boleh membangunkan agen diatur oleh izin `agent.converse` bersama `valve.guest_access`:
+
+- **Pemilik:** Selalu diizinkan membangunkan agen.
+- **Orang terdaftar (`[[person]]`):** Diizinkan bila `valve.guest_access` bernilai `true` atau tabel RBAC mengizinkan `agent.converse` (tingkat minimum bawaan untuk orang terdaftar adalah `guest` jika `[permission_bases]` tidak menimpanya).
+- **Pengirim tak terdaftar (tamu):** Ditolak kecuali `valve.guest_access = true`. Ketika `valve.guest_access = true` dan tabel RBAC dikonfigurasi, pengirim tak terdaftar tetap membutuhkan minimal tingkat `member` untuk `agent.converse` (kecuali `[permission_bases]."agent.converse"` atau `roles.fallback` mengaturnya lain).
+
+## Mengelola RBAC
+
+- **TUI:** Buka `/settings -> RBAC` untuk mengedit `roles.fallback`, peran, aturan per tempat, dan `[permission_bases]`, atau `/people` untuk menetapkan peran ke orang. Gunakan `/policy` untuk melihat ringkasan RBAC aktif.
+- **System Concierge:** Minta concierge di chat (memanggil `system.rbac_manage` dengan aksi `upsert_role`, `delete_role`, `set_fallback_role`, `assign_roles`, `set_place_rule`, `delete_place_rule`, `set_permission_base`). Seluruh mutasi RBAC oleh concierge wajib melewati Persetujuan Pemilik di luar jalur (*out-of-band*).

@@ -1,0 +1,143 @@
+---
+title: "Protokol Waist-2 (monoharness.body.v1)"
+description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, 12 metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/waist2.md
+  - crates/protocol/src/waist2.rs
+  - crates/protocol/src/version.rs
+  - crates/protocol/src/facts.rs
+  - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
+  - crates/gateway/src/waist2.rs
+  - crates/gateway/src/attachments.rs
+  - crates/gateway/src/cues.rs
+content_hash: "1b63f8ea6107edf3689f39ebe91f2eeeae38bb5694bbb70710c361b351aa4f1d"
+---
+
+**Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.
+
+## 1. Transport NDJSON, Framing, dan Aturan SemVer
+
+Setiap pesan Waist-2 merupakan satu objek **JSON-RPC 2.0** yang diakhiri baris baru (`\n`) di atas `stdio` atau Unix domain socket lokal (`BodyTransportConfig::Stdio` atau `BodyTransportConfig::UnixSocket` pada `crates/gateway/src/config/plugins.rs`). Tidak ada jalur pintas shared-memory.
+
+Setiap objek parameter request wajib membawa struct `headers: Waist2Headers` (`crates/protocol/src/waist2.rs`):
+
+| Field | Tipe | Fungsi |
+|---|---|---|
+| `idempotency_key` | `string` | Kunci deduplikasi lintas percobaan ulang dan restart setelah crash |
+| `protocol_version` | `{ major: u16, minor: u16 }` | Saat ini `CURRENT_PROTOCOL_VERSION = { major: 1, minor: 0 }` |
+| `traceparent` | `string` (opsional) | Header propagasi jejak terdistribusi |
+| `_meta` | `Record<string, MetaValue>` (opsional) | Peta ekstensi reverse-DNS; kunci tak dikenal diabaikan demi kompatibilitas maju |
+
+### Aturan Kompatibilitas SemVer
+
+Diimplementasikan di `crates/protocol/src/version.rs` (`ProtocolVersion::is_compatible_with` dan `check_version`) dan ditegakkan melalui `Waist2Headers::validate_version`:
+
+```text
+compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
+```
+
+- Versi minor yang lebih lama dalam mayor yang sama diterima (`m_msg <= m_gw`).
+- Setiap ketidakcocokan mayor (`M_msg != M_gw`) atau versi minor yang lebih baru (`m_msg > m_gw`) langsung ditolak dengan **`-32004 ERR_UNSUPPORTED_VERSION`**, mengembalikan `Waist2ErrorData` yang mencantumkan `received_version` dan `supported_version`.
+
+## 2. Dua Belas Metode Waist-2
+
+`Waist2Method` (`crates/protocol/src/waist2.rs`) mendefinisikan tepat 12 metode JSON-RPC 2.0 stateless:
+
+| Metode | Arah | Tujuan |
+|---|---|---|
+| `body/discover` | Gateway ke Body | Handshake yang mengembalikan `body_id`, `protocol_version`, daftar `places`, dan `capabilities` yang diurutkan deterministik (`sort_capabilities`) lengkap dengan `capability_schema_hash` |
+| `body/heartbeat` | Gateway ke Body | Probe keaktifan membawa `body_id`, `BodyStatus` (`ready`, `busy`, `degraded`, `stopped`), dan `timestamp_ms` monotonik |
+| `body/shutdown` | Gateway ke Body | Permintaan shutdown anggun sebelum `stdio` ditutup |
+| `percept/emit` | Body ke Gateway | Mengirim sensasi masuk untuk `place` dan `audience` tak-kosong (`-32006` bila kosong/hilang), membawa actor, payload, `f_modal` opsional, dan `AttachmentHandle` |
+| `action/execute` | Gateway ke Body | Mengirim aksi terotorisasi (`action_id`, `capability_id`, `places`, `audience` tak-kosong, `payload`, `timeout_ms` opsional, `h_act`) |
+| `action/cancel` | Gateway ke Body | Menghentikan aksi yang sedang berjalan; mengembalikan `{ cancelled, receipt }` (`canceled_by_core` atau `preempted_external`) |
+| `action/receipt` | Body ke Gateway | Mengirim `Receipt` asinkron (`done`/`held`/dll.) untuk aksi yang diterima; dicatat paling banyak sekali |
+| `approval/resolve` | Gateway ke Body / Kontrol OOB ke Gateway | Menyelesaikan aksi `Held` satu kali (`{ action_id, h_act, state_epoch, approved, resolver, resolved_at_ms }`); mengembalikan `{ applied }`. Panggilan masuk ke Gateway menolak body chat in-band dan hanya menerima body kontrol out-of-band teratestasi (`register_out_of_band_control_body`) |
+| `question/answer` | Dua arah | Bertukar jawaban pertanyaan klarifikasi |
+| `state/query` | Gateway ke Body | Probe pemulihan crash yang mengembalikan `{ action_id, status }` dengan `status` berupa `in_flight`, `terminal { receipt }`, atau `unknown` |
+| `blob/put` | Dua arah | Menitipkan byte lampiran out-of-band di atas batas inline `256 KiB` dengan verifikasi `byte_len` dan SHA-256; mengembalikan `{ blob_ref, sha256, expires_at_ms }` |
+| `blob/get` | Dua arah | Mengambil byte blob bertahap dengan verifikasi `expected_sha256` opsional (`-32005` jika tidak cocok) |
+
+## 3. Alur Sekuens: Handshake, Percept, Aksi, Persetujuan & Pemulihan
+
+```mermaid
+sequenceDiagram
+    participant G as Gateway
+    participant B as Body Eksternal
+    G->>B: body/discover (protocol_version 1.0)
+    B-->>G: body_id, places, sorted capabilities
+    B->>G: percept/emit (place, audience tak-kosong, payload)
+    G-->>B: accepted true (place dinamis diikat bila baru)
+    G->>B: action/execute (action_id, h_act, idempotency_key)
+    B-->>G: accepted true, receipt Held
+    G->>B: approval/resolve (action_id, h_act, state_epoch, approved true)
+    B-->>G: applied true
+    Note over G,B: Proses menerima SIGKILL lalu dimulai ulang
+    G->>B: body/discover (handshake ulang)
+    B-->>G: body_id, places, capabilities
+    G->>B: state/query (action_id)
+    B-->>G: status terminal beserta Receipt
+```
+
+## 4. Kepemilikan Place Dinamis, Idempotensi & Pemulihan `SIGKILL`
+
+### Kepemilikan Place Dinamis (`percept/emit`)
+
+Adapter statis mendeklarasikan ruang tetap di `body/discover.places`, sedangkan bridge chat dinamis (seperti WhatsApp atau Telegram) mengembalikan `places: []` saat startup. Ketika body terautentikasi mengirim `percept/emit` untuk `place` baru, Gateway (`crates/gateway/src/waist2.rs`) mengikat `place -> body_id` di `place_to_body`.
+
+- **Anti-pembajakan:** Jika `place` sudah terikat ke `body_id` aktif lain, body lain tidak dapat mengambil alih kepemilikan tersebut.
+- **Pembersihan saat putus:** Saat koneksi terputus atau crash (`handle_body_disconnect`), Gateway menghapus seluruh ikatan statis maupun dinamis milik body tersebut (`st.place_to_body.retain(|_, owner| owner != body_id)`).
+
+### Idempotensi & Pemulihan Crash `SIGKILL`
+
+- **Cache idempotensi:** Body menyimpan respons `(method, headers.idempotency_key)` di disk pada `MONOHARNESS_BODY_STATE_DIR` (atau `MONOHARNESS_PLUGIN_STATE_DIR`) sehingga pengulangan `action/execute` mengembalikan hasil identik tanpa mengeksekusi ulang efek samping.
+- **Batas pemulihan 5 detik (`B-MUST-03`):** Setelah crash `SIGKILL`, Gateway menghidupkan ulang body, menjalankan `body/discover`, dan mengirim `state/query` dalam batas `5000 ms`, lalu menerima `in_flight`, `terminal { receipt }`, atau `unknown`.
+- **Jaminan penyelesaian tunggal:** `ActionSettlementTracker` milik Gateway (`crates/gateway/src/waist2.rs`) menyelesaikan setiap `ActionId` paling banyak satu kali (`receipt_cardinality == 1`). Saat crash atau timeout, Gateway mencatat `ReceiptOutcome::Unknown` sekali dan menolak receipt terlambat yang bertentangan.
+
+## 5. Strip Media Inline (`256 KiB`) & `blob/put` / `blob/get` (`TTL 60 dtk`)
+
+`MAX_INLINE_ATTACHMENT_BYTES` di `crates/protocol/src/waist2.rs` (dan `crates/protocol/src/facts.rs`) membatasi payload pesan inline hingga **`256 KiB` (`262_144` byte)**.
+
+Payload di atas `256 KiB` dilepas sebelum memasuki `Core` dan dipindahkan out-of-band melalui `blob/put` dan `blob/get` (`crates/gateway/src/attachments.rs`):
+
+- **TTL staging:** `STAGING_TTL_MS = 60_000` (`60 detik`) sebelum blob bertahap yang belum direferensikan kedaluwarsa.
+- **Kustodi terenkripsi:** Gateway mengenkripsi blob lampiran yang disimpan dengan kunci `XChaCha20Poly1305` terikat cakupan (`AEAD_FILE_MAGIC = b"MAGA1"`), mengindeks metadata di `attachments.db`, dan menghapusnya secara sinkron saat `hard_forget`.
+- **Verifikasi digest:** Kedua ujung memverifikasi `byte_len` dan digest heksadesimal SHA-256 huruf kecil sebelum menyimpan atau mereferensikan handle blob; ketidakcocokan langsung gagal dengan `-32005 ERR_HASH_MISMATCH`.
+
+## 6. Kode Error Bertipe (`-32001` .. `-32006`)
+
+`Waist2ErrorCode` (`crates/protocol/src/waist2.rs`) menetapkan enam kode error JSON-RPC bertipe domain di samping error framing standar JSON-RPC (`-32700` parse error, `-32601` method not found, `-32602` invalid params, `-32099` backpressure):
+
+| Kode | Simbol | Arti |
+|---|---|---|
+| `-32001` | `ERR_UNKNOWN_CAPABILITY` | Aksi menyebut kapabilitas yang tidak dideklarasikan body target (`B-MUST-07`) |
+| `-32002` | `ERR_DUPLICATE_IDEMPOTENCY` | Penggunaan ulang `idempotency_key` dengan muatan yang bertentangan |
+| `-32003` | `ERR_INVALID_RECEIPT_TRANSITION` | Parameter cacat atau transisi siklus hidup receipt tidak valid |
+| `-32004` | `ERR_UNSUPPORTED_VERSION` | Versi protokol di luar `(M_msg == M_gw) && (m_msg <= m_gw)` |
+| `-32005` | `ERR_HASH_MISMATCH` | Kegagalan verifikasi SHA-256 atau `byte_len` pada `blob/put` atau `blob/get` (`B-MUST-06`) |
+| `-32006` | `ERR_UNDECLARED_AUDIENCE` | `percept/emit` atau `action/execute` tidak menyertakan `audience` atau mengirim `[]` (`B-SHOULD-03`) |
+
+## 7. Receipt Opsi A & Isyarat Siklus Hidup Jujur
+
+Setiap `Receipt` (`crates/protocol/src/facts.rs`) mempertahankan lima hasil kanonik—`done`, `refused`, `held`, `failed`, `unknown`—dengan field tambahan Opsi A untuk preemption dan pengiriman parsial:
+
+- `termination_reason`: opsional `normal | canceled_by_core | preempted_external | timed_out`
+- `progress`: `f32` terhingga opsional yang divalidasi pada rentang `[0.0, 1.0]`
+- `delivered_units`: jumlah `u64` opsional untuk potongan pesan atau langkah terkirim
+- `h_act`, `reason_code`, `detail`, dan `timestamp_ms`
+
+### Waktu Pengiriman Jujur (`d_art = 0 ms`)
+
+`CueRecorder` dan `WaitCueGuard` di Gateway (`crates/gateway/src/cues.rs`) menegakkan penundaan mengetik buatan nol (`d_art = 0 ms`). Eksekusi cepat tidak memancarkan isyarat; hanya penantian nyata yang memancarkan `LifecycleCueEvent`:
+
+- **`working_cue`** pada `DEFAULT_WORKING_CUE_MS = 1_000` (`1 detik`)
+- **`progress_note`** pada `DEFAULT_PROGRESS_NOTE_MS = 10_000` (`10 detik`)
+
+## Bacaan Terkait
+
+- [Integrasi Messaging Bodies](/id/docs/dev/05-plugins-and-waist2/messaging-bodies) — Konvensi `PlaceId`, prioritas `ActorId`, `VisibleScope`, dan bridge saudara Telegram/WhatsApp
+- [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) — Penelusuran `examples/cleanroom-body/src/main.rs` dan kontrak `mono-sdk`

@@ -1,0 +1,31 @@
+---
+title: "Why MonoHarness?"
+description: "How MonoHarness compares to traditional session-based and Markdown-memory AI agent harnesses."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+content_hash: "2354971ddc61ef3e3000c92d1134162ef0539e43faf16265f667e4f25d1a76f6"
+---
+
+Most agent harnesses are built around **disposable chat sessions**, **rolling raw transcripts**, and **flat Markdown memory files**. That pattern works well for short one-off coding tasks, but breaks down as soon as you want **one long-lived agent** that works across your terminal, private DMs, shared group chats, and real-world tools.
+
+## Side-by-Side Comparison
+
+| What matters in daily use | Traditional session & file-based harnesses | MonoHarness |
+|---|---|---|
+| **Persistence model** | Session-centric — opening a new chat resets working state unless manually summarized or dumped into global files (`MEMORY.md`) | **Truly self-persistent (sessionless).** One continuous event-sourced memory across all chats and platforms; never loses continuity on `/new`. |
+| **Context management** | Rolling chat-history window (token cost grows every turn, early facts scroll off, quality degrades on long threads) | **Dynamic working-context assembly.** Builds a fresh, bounded `ContextPlan` per turn from recalled memories, open commitments, and recent room activity. |
+| **Configuring & operating the agent** | Manual config edits or separate CLI setup scripts | **Conversational self-administration.** Ask the built-in [System Concierge](/docs/user/02-concepts/system-concierge) directly in chat to change settings, manage plugins, or configure RBAC — gated by owner approvals. |
+| **Private DM vs. group chat privacy** | Global memory files are shared across chats unless you maintain separate profiles or external memory services | **Scoped per audience & room at the runtime layer.** One agent serves both private DMs and group chats with structural isolation (`VisibleScope`) so DM facts never leak into shared rooms. |
+| **Group chat behavior** | Relies strictly on `@mention` / command triggers or wakes the LLM on every message | **Adaptive wake & silence gating.** Decides deterministically when to stay quiet, when to wait, and when to step in naturally — saving tokens and avoiding noise. |
+| **Permissions & safety** | Relies mainly on command approval prompts, regex allowlists, or system-prompt rules | **Four-door policy valve outside the LLM.** Combines Cedar ABAC, SMT verification (`cvc5`) on load, RBAC narrowing, risk-tiered approvals (`R0..R3`), quiet hours, and 3-door taint quarantine. |
+| **Extensibility & footprint** | Often ties tools into one heavy Python/Node runtime | **Single native Rust binary + open JSON-RPC protocol.** Fast startup, low memory, `mono update`, and isolated plugins writable in Rust, TypeScript, or Python. |
+
+## When MonoHarness Shines
+
+- You want **one companion or operator agent** you can reach from terminal, Telegram, and WhatsApp without fragmented memory.
+- You need **verifiable safety boundaries** outside the LLM prompt — especially around group chats, tools, and prompt injection.
+- You want **full observability and determinism** — the ability to press `Ctrl+O` or run `mono replay` offline to prove why any decision happened.

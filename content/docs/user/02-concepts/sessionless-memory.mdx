@@ -1,0 +1,45 @@
+---
+title: "Sessionless Memory"
+description: "Why MonoHarness replaces disposable chat sessions with one continuous, event-sourced memory across every channel."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/recall/engine.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/consolidation/episodes.rs
+  - crates/core/src/consolidation/skills.rs
+content_hash: "b96eb2e7ccafb845d1f2b23cb400ab7a1d62c3d0ba21f01db3750eae0eb06701"
+---
+
+Most AI chat apps force your assistant into **disposable sessions**. Every time you click "New Chat", open a different platform, or exceed a thread's context window, the assistant starts over from zero (or relies on brittle flat files like `MEMORY.md`).
+
+MonoHarness uses a **sessionless, event-sourced memory architecture**.
+
+## One Continuous Agent Everywhere
+
+Whether you speak to Mono in:
+- a brand-new `/new` thread in the Terminal UI (`mono`),
+- a 1:1 DM on Telegram (`tg:dm:<chat_id>`),
+- a shared WhatsApp group (`wa:group:<jid>`), or
+- an external capability plugin,
+
+every interaction appends to one unified, append-only event log in your local store (`hot.db` + sealed shards). There is no "session boundary" that resets who the agent is or what it knows.
+
+## What Persists Across Time
+
+MonoHarness organizes experience into structured memory projections derived deterministically from the event log:
+
+- **Episodes & Gists:** Conversations are segmented into episodes with semantic gists, timestamps, places, and participants.
+- **Beliefs & Credences:** Long-term facts and preferences are tracked with provenance and superseded cleanly when updated (`RecallTimeMode::CurrentOnly` filters out superseded facts during live chat wakes).
+- **Promises & Expectations (`ExpectKind`):** Commitments (`Promise`), expected replies (`Response`), physical/tool effects (`Effect`), and recurring checks (`Monitor`) are tracked by due date and viewable in `/promises`.
+- **Contrastive Lessons & Procedures (`SkillBook`):** Repeated successes and failures consolidate into reusable procedures and contrastive lessons with reliability tracking.
+
+## Local-First & Inspectable
+
+Because the state is event-sourced:
+- **Zero-API offline replay:** `mono replay` can deterministically reconstruct and verify past decisions from the event log without calling any LLM.
+- **Clean erasure:** If you ask Mono to forget a person or scope via `/reset` ([Hard Forgetting](/docs/user/06-security-and-governance/hard-forgetting)), it scrubs SQLite, FTS5 text indexes, vector embeddings, and sealed shards atomically — instead of leaving stale fragments in old session files.
+- **Portable learning export:** `mono export-learning --out learned.md` exports learned procedures, lessons, beliefs, and episodes to clean Markdown.

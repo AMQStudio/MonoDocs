@@ -1,0 +1,133 @@
+---
+title: "Messaging Bodies & Cross-Platform Integration"
+description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/identity.rs
+  - crates/gateway/src/config/plugins.rs
+  - crates/gateway/src/plugins.rs
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/waist2.rs
+content_hash: "cc7ce89acd35378714027aba147d3976192cc4a210382abac7ecb6b919eaf783"
+---
+
+External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). First-party messaging and capability plugins live in sibling repositories (`../mono-telegram`, `../mono-whatsapp`, etc.) rather than inside the `MonoHarness` repository, while built-in preset metadata and environment injection live in `crates/gateway/src/plugin_presets.rs` and `crates/gateway/src/plugins.rs`.
+
+## 1. Canonical `PlaceId` Conventions
+
+Deterministic, platform-prefixed `PlaceId` strings keep episodic memory, topic segmentation, and `VisibleScope` boundaries strictly partitioned between DMs and groups (`docs/messaging-bodies.md`):
+
+| Platform & Room Type | Canonical `PlaceId` Format | Example |
+|---|---|---|
+| WhatsApp 1:1 DM | `wa:dm:<jid>` | `wa:dm:628123456789@s.whatsapp.net` |
+| WhatsApp Group | `wa:group:<jid>` | `wa:group:120363012345678901@g.us` |
+| Telegram 1:1 DM | `tg:dm:<chat_id>` | `tg:dm:123456789` |
+| Telegram Group / Supergroup | `tg:group:<chat_id>` | `tg:group:-1001234567890` |
+
+Never merge a DM and a group into the same `PlaceId`, and never omit the platform prefix (`wa:`, `tg:`).
+
+## 2. Canonical `ActorId` Precedence (`HEURISTIC_MERGE_ENABLED = false`)
+
+`crates/gateway/src/identity.rs` resolves every `(body_id, account_id)` pair deterministically with heuristic cross-body merging permanently disabled (`pub const HEURISTIC_MERGE_ENABLED: bool = false`, `HEURISTIC_MERGE_THRESHOLD_MU: f64 = f64::INFINITY`):
+
+```mermaid
+flowchart LR
+    Pair["(body_id, account_id)"] --> CPerson{"1. Static [[person]] (C_person)?"}
+    CPerson -- "Match" --> ActorOut["Configured actor_id (e.g. owner)"]
+    CPerson -- "Miss" --> ELink{"2. Active E_link (actor_linked)?"}
+    ELink -- "Match" --> LinkedOut["Linked canonical ActorId"]
+    ELink -- "Miss" --> Fallback["3. Guest alias or deterministic kappa(b, a)"]
+```
+
+1. **Static `[[person]]` (`C_person`) in `monoharness.toml`:** Highest precedence. Binds your WhatsApp, Telegram, and CLI accounts to `actor_id = "owner"` (`owner = true`) so Absolute Line 1 (`SelfModify`) and `PendingApproval` recognize you consistently across channels.
+2. **Active append-only bilateral link (`E_link`):** Managed at runtime via `monoharness link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) with dual-nonce commitments (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
+3. **Unmapped senders vs deterministic `kappa(b, a)`:**
+   - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db` so the owner can inspect and promote guests via `/people` or `/link`.
+   - Standalone resolution (`derive_per_actor_id` / `monoharness link resolve`) derives the collision-free canonical fallback:
+
+```text
+kappa(b, a) = u32_le(|b|) || b || u32_le(|a|) || a
+ActorId     = per_<hex32(BLAKE3("monoharness.actor.v1" || kappa(b, a)))>
+```
+
+Length-prefixing in `canonical_kappa` eliminates delimiter collisions across Matrix MXIDs, DIDs, WhatsApp JIDs, dots, Unicode, and empty strings.
+
+## 3. `VisibleScope` Audience Rules
+
+- **Non-empty `audience` required:** Both `percept/emit` and `action/execute` reject omitted or empty audiences with `-32006 ERR_UNDECLARED_AUDIENCE`.
+- **The soul is `"soul"`:** The agent always appears in `audience` as `"soul"`, never as the bot's platform account (`tg:bot:<id>` or the bot's WhatsApp JID). When a person is linked across adapters via `[[person]]`, private DM memories remain accessible across those linked adapters without leaking to third parties.
+- **1:1 DMs:** Populate `audience` with `[sender_account_id, "soul"]`. `VisibleScope` non-interference (`Delta_NI == 0`) ensures private DM memories never enter group prompts.
+- **Groups:** Populate `audience` with current active group members (excluding the bot account) plus `"soul"`. Remove departing members immediately from subsequent turns.
+- **Never spoof role tags:** Adapters must never synthesize `owner`, `room_present`, or `physically_present` from raw chat text.
+
+## 4. Chat UX Hygiene
+
+- **Self-echo suppression:** Bridges record outbound platform message IDs (`pid_1..pid_M`, via `EchoRegistry` in sibling `mono-sdk`'s `monoharness-body-kit`) and drop matching inbound webhook/socket echoes so the soul never triggers feedback loops on its own messages.
+- **Honest typing indicators (`working_cue`):** Zero artificial delay (`d_art = 0 ms`). When a genuine turn wait crosses `working_cue_ms` (`1_000 ms` default), adapters map `working_cue` to WhatsApp `composing` presence or Telegram `sendChatAction("typing")`.
+- **Split-bubble delivery:** Long replies exceeding platform limits (`4096` chars) split cleanly across whitespace/newline boundaries (`split_text_chunks` / `deliver_split_bubbles` in `monoharness-body-kit`), counting `delivered_units`, supporting mid-stream `action/cancel`, and settling one combined `Receipt`.
+- **Attachments `> 256 KiB`:** Large media transfers via `blob/put` / `blob/get` with `60 s` staging TTL and SHA-256 verification (`-32005 ERR_HASH_MISMATCH` on mismatch).
+
+## 5. Sibling Messaging Plugins (`mono-telegram` & `mono-whatsapp`)
+
+`crates/gateway/src/plugin_presets.rs` registers both first-party messaging adapters under `PluginTier::Production` (`kind = PluginKind::Adapter`):
+
+| Capability | `body-telegram` (`../mono-telegram`) | `body-whatsapp` (`../mono-whatsapp`) |
+|---|---|---|
+| `chat.speak` | Text, `parse_mode`, `reply_to_message_id`, split-bubble (`4096`), auto `typing`, optional `buttons` | Text, quote-reply (`reply_to_message_id`), `mentions`, split-bubble (`4096`), auto `composing`/`paused` |
+| `chat.send_buttons` | Native `inline_keyboard` + inbound `callback_query` auto-ack & percept | — |
+| `chat.react` | Native `setMessageReaction` | Native `ReactionMessage` (`""` clears reaction) |
+| `chat.typing` | `sendChatAction` (`typing`, `upload_photo`, `upload_document`, `record_voice`, `upload_video`, `choose_sticker`) | `chatstate` (`composing`, `recording`, `paused`) |
+| `chat.send_media` | Single (`sendPhoto`/`sendDocument`/`sendVideo`/`sendAudio`/`sendVoice`) + multi-attachment `sendMediaGroup` album | Single & multi-attachment batch (`image`, `video`, `document`, `audio`, `voice`/PTT) |
+| `chat.send_sticker` | Native `sendSticker` | Native WebP `StickerMessage` |
+| `chat.send_poll` | Native `sendPoll` (regular / quiz) | Native `PollCreationMessage` + encrypted vote decryption |
+| `chat.mark_read` | — | Native `mark_as_read` read receipts |
+| `chat.edit` | Native `editMessageText` | Native `edit_message` |
+| `chat.delete` | Native `deleteMessage` | Native `revoke_message` |
+| `approval.prompt` | `inline_keyboard` Approve/Deny buttons (`callback_data` bound to `action_id`) -> `approval/resolve` | Prompt message + configurable emoji reaction watcher (`approve_emojis` / `deny_emojis`) -> `approval/resolve` |
+
+Both adapters pass `monoharness-conformance body --level should` (`10/10`, `capabilities=10`), and WhatsApp pairing uses `body-whatsapp pair --db ...`.
+
+## 6. Unified `[plugins.<id>]` & Self-Managed Plugin Config
+
+`crates/gateway/src/config/plugins.rs` parses `[plugins.<id>]` tables (while accepting legacy `[[bodies]]` entries as `kind = "adapter"` aliases) with `kind = "adapter" | "capability"`, `enabled`, `display_name`, `transport` (`stdio` or `unix_socket`, inferred automatically when only `command` or `socket_path` is set), `dependencies`, `optional_dependencies`, and `sandbox`.
+
+When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), it injects four standard environment variables plus `[env]` secrets:
+
+- `MONOHARNESS_PLUGIN_CONFIG`: `<config_dir>/plugins/<id>.toml` — self-managed plugin settings (e.g., `plugins/telegram.toml` and `plugins/whatsapp.toml` auto-created on first run)
+- `MONOHARNESS_PLUGIN_STATE_DIR`: `<data_dir>/plugins/<id>`
+- `MONOHARNESS_BODY_STATE_DIR`: `<data_dir>/plugins/<id>` (backward-compatible `body-kit` alias)
+- `MONOHARNESS_RBAC_ENABLED`: `"1"` or `"0"`
+
+Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`.
+
+```toml
+version = 1
+
+[plugins.telegram]
+kind = "adapter"
+command = "/path/to/mono-telegram/target/release/body-telegram"
+args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
+
+[plugins.whatsapp]
+kind = "adapter"
+command = "/path/to/mono-whatsapp/target/release/body-whatsapp"
+args = ["--live"]
+
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
+  { body_id = "body-telegram", account_id = "tg:user:123456789" },
+]
+```
+
+## Related Reading
+
+- [Waist-2 Protocol Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) — 12 RPC methods, SemVer rule, blobs, and `SIGKILL` recovery
+- [Cleanroom Body & SDKs](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) — Reference Rust/TS/Python SDK contracts and conformance TCK

@@ -1,0 +1,288 @@
+---
+title: "CLI Reference (mono / monoharness)"
+description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/cli/src/lib.rs
+  - crates/cli/src/main.rs
+  - crates/cli/src/common.rs
+  - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/inspect.rs
+  - crates/cli/src/commands/approvals.rs
+  - crates/cli/src/commands/link.rs
+  - crates/cli/src/commands/export_learning.rs
+  - crates/cli/src/commands/plugin.rs
+  - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/update.rs
+  - scripts/install.sh
+content_hash: "4116df7555e8737f7911c091e9d6827746a22c54e4581c4dd26da5f9b2c28fd7"
+---
+
+The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh`. Every example below works identically with either `mono` or `monoharness`.
+
+## Global Flags & Default Behavior
+
+```bash
+mono [--config <PATH>] [--json] [COMMAND]
+```
+
+| Flag | Scope | Description |
+|---|---|---|
+| `--config <PATH>` | Global | Override path to `monoharness.toml` (takes precedence over `MONOHARNESS_HOME` and XDG directories) |
+| `--json` | Global | Emit machine-readable JSON on stdout (not supported with interactive TUI) |
+| `-h`, `--help` | Global / Subcommand | Print help information |
+| `-V`, `--version` | Global | Print CLI version |
+
+### Running Without a Subcommand
+
+- If both `stdin` and `stdout` are interactive TTYs and `--json` is **not** set, bare `mono` launches the interactive terminal UI (`tui`).
+- Otherwise (non-TTY pipe/CI or `--json` set), bare `mono` prints an error to stderr and exits with code **`1`**.
+
+### General Exit Codes
+
+- **`0`**: Command succeeded.
+- **`1`** (or child exit code `0..=255` for `pair`): Command failed, validation/readiness failed, or replay/conformance detected a divergence/failure (`error: <msg>` written to stderr).
+
+---
+
+## `tui`
+
+Launch the interactive terminal chat TUI.
+
+```bash
+mono tui [--data-dir <PATH>] [--lab] [--with-plugins]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--data-dir <PATH>` | From config / XDG | Override data/store directory for this session |
+| `--lab` | `false` | Start directly in `/lab` simulation mode |
+| `--with-plugins` | `false` | Auto-start configured enabled plugins on TUI launch |
+
+- Rejects `--json` with exit code `1`.
+- Automatically attaches to an already-running `mono serve` daemon via `<data_dir>/gateway.sock` if `gateway.lock` is held.
+
+---
+
+## `serve`
+
+Run a long-lived Gateway daemon connected to configured plugins (`[plugins.<id>]` / `[[bodies]]`) and serving the owner-only admin Unix socket.
+
+```bash
+mono serve [--data-dir <PATH>] [--plugin <ID>]... [--allow-empty] [--exit-after-ms <MS>]
+```
+
+| Flag | Alias | Description |
+|---|---|---|
+| `--data-dir <PATH>` | — | Override data/store directory for this daemon |
+| `--plugin <ID>` | `--body <ID>` | Connect only the specified `[plugins.<id>]` / `[[bodies]]` config ID(s); repeatable. Forces `enabled = true` for named plugins |
+| `--allow-empty` | — | Allow starting the daemon with zero configured or selected plugins/`[[bodies]]` |
+| `--exit-after-ms <MS>` | — | Optional bounded runtime duration in milliseconds before graceful shutdown |
+
+**Exit behavior:**
+- Exits `0` on graceful shutdown (`SIGINT`, `SIGTERM`, or `--exit-after-ms` elapsed).
+- Exits `1` if first-run setup is incomplete, provider credentials are missing, `<data_dir>/gateway.lock` is held by another process, or zero plugins are configured without `--allow-empty`.
+
+---
+
+## `log`
+
+Query event logs or explain a single gate decision. Reads the store read-only and never invokes a model.
+
+```bash
+mono log [--place <PLACE_ID>] [--source <ACTOR_ID>] [--kind <KIND>] [--since <MS>] [--until <MS>] [--explain <EVENT_ID>]
+```
+
+| Flag | Description |
+|---|---|
+| `--place <PLACE_ID>` | Filter events by exact `PlaceId` |
+| `--source <ACTOR_ID>` | Filter events by exact `ActorId` |
+| `--kind <KIND>` | Filter events by canonical `EventKind` snake_case name (see list below) |
+| `--since <MS>` | Filter events with `timestamp_ms >= <MS>` (Unix epoch milliseconds) |
+| `--until <MS>` | Filter events with `timestamp_ms <= <MS>` (Unix epoch milliseconds) |
+| `--explain <EVENT_ID>` | Explain a single decision event (or the decision targeting `<EVENT_ID>`) |
+
+**Valid `--kind` values (all 30 canonical `EventKind`s):**
+`percept`, `decision`, `wake_started`, `model_call`, `thought`, `withheld`, `action`, `action_feedback`, `receipt`, `expectation_opened`, `expectation_changed`, `verdict`, `memory_used`, `belief_changed`, `evidence`, `episode_closed`, `sleep_run`, `domains_updated`, `vector_released`, `timing_updated`, `learning_change`, `rollback`, `door_verdict`, `identity_changed`, `body_state`, `actor_facts`, `tick`, `failure`, `hard_forget`, `config_loaded`.
+
+---
+
+## `replay`
+
+Replay a recorded log offline with zero model calls and verify bit-identical decisions.
+
+```bash
+mono replay [--seed <U64>] [--mode <MODE>] [--log-json <PATH>]
+```
+
+| Flag | Default | Aliases / Values | Description |
+|---|---|---|---|
+| `--seed <U64>` | `soul.seed` (or `1`) | — | Override PRNG seed |
+| `--mode <MODE>` | `pinned` | `pinned` (`two-epoch`), `unpinned` (`full`) | Replay mode |
+| `--log-json <PATH>` | Store log | — | JSON file containing an array of `EventRecord` objects to replay offline |
+
+**Exit behavior:**
+- Exits `0` when all decisions reproduce bit-identically.
+- Exits `1` on the first divergence (printing divergence details to stderr, and JSON `"status": "diverged"` to stdout if `--json`).
+
+---
+
+## `approvals`
+
+Inspect pending `Held` approvals (with canonical `H_act`) or resolve them out of band.
+
+```bash
+mono approvals [list | grant <ACTION_ID> | deny <ACTION_ID>]
+```
+
+| Subcommand | Arguments | Description |
+|---|---|---|
+| `list` *(default if omitted)* | — | List pending `Held` actions with canonical `H_act` and `state_epoch` |
+| `grant` | `<ACTION_ID>` | Sign out-of-band `I-HITL` approval (`blake3-mac`) and grant the pending action |
+| `deny` | `<ACTION_ID>` | Sign out-of-band denial and append a `Refused` receipt |
+
+---
+
+## `link`
+
+Manage canonical `κ(b, a)` cross-body identity links and dual-nonce bilateral challenges.
+
+```bash
+mono link <list | resolve | initiate | verify | unlink> ...
+```
+
+| Subcommand | Required / Optional Flags | Description |
+|---|---|---|
+| `list` | — | List configured `[[person]]` accounts and active `actor_linked` links |
+| `resolve` | `--body <BODY_ID> --account <ACCOUNT_ID>` | Resolve `(body_id, account_id)` via `[[person]] -> E_link -> κ(b, a)` |
+| `initiate` | `--primary-body <B1> --primary-account <A1> --secondary-body <B2> --secondary-account <A2> [--emit-nonces]` | Issue an `actor_link_challenge`; pass `--emit-nonces` to output `nonce_1` and `nonce_2` |
+| `verify` | `--challenge <ID> --nonce1 <N1> --nonce2 <N2> [--owner-confirmed]` | Verify a bilateral challenge and record `actor_linked` |
+| `unlink` | `--body <BODY_ID> --account <ACCOUNT_ID> [--reason <TEXT>]` | Revoke an active link (`actor_unlinked`; `--reason` defaults to `"owner_unlinked"`) |
+
+---
+
+## `conformance`
+
+Run black-box Waist-1/Waist-2 conformance suites (`monoharness-conformance`).
+
+```bash
+mono conformance <body | core> --target <BIN> [--target-arg <ARG>]... [--level <LEVEL>] [--json-report <PATH>]
+```
+
+| Subcommand | Flags | Default | Description |
+|---|---|---|---|
+| `body` | `--target <BIN>` (required), `--target-arg <ARG>` (repeatable), `--level <must\|should\|may>`, `--json-report <PATH>` | `--level must` | Run Body TCK (`B-MUST-01..07`, etc.) against a body binary |
+| `core` | `--target <BIN>` (required), `--target-arg <ARG>` (repeatable), `--level <must\|should\|may>`, `--json-report <PATH>` | `--level must` | Run Core TCK (`C-MUST-01..04`, etc.) against a Core harness binary |
+
+**Exit behavior:** Exits `0` if the conformance report passes, `1` otherwise.
+
+---
+
+## `inspector`
+
+Inspect `traceparent` traces and active Cedar Valve policy rules, `cvc5` SMT proof status, and rule toggles.
+
+```bash
+mono inspector [--traceparent <TRACE_ID>]
+```
+
+| Flag | Description |
+|---|---|
+| `--traceparent <TRACE_ID>` | Optional `traceparent` filter when inspecting trace records from `<data_dir>` |
+
+---
+
+## `export-learning`
+
+Deterministically replay state offline (`ReplayMode::Unpinned`) and export learned procedures, lessons, beliefs, conventions, episodes, and gists to checksum-verified Markdown.
+
+```bash
+mono export-learning --out <PATH> [--data-dir <PATH>] [--log-json <PATH>] [--place <PLACE_ID>] [--include-private]
+```
+
+| Flag | Description |
+|---|---|
+| `--out <PATH>` | **(Required)** Output Markdown file path |
+| `--data-dir <PATH>` | Optional data/store directory override |
+| `--log-json <PATH>` | Optional JSON file containing an array of `EventRecord` objects to replay offline |
+| `--place <PLACE_ID>` | Filter exported items by `PlaceId` |
+| `--include-private` | Include private-audience (e.g. 1:1 DM) learned items (excluded by default) |
+
+---
+
+## `plugin`
+
+Inspect the official catalog and manage `[plugins.<id>]` entries in `monoharness.toml` (with `.bak` backup before every write).
+
+```bash
+mono plugin <list | catalog | install | enable | disable | remove> ...
+```
+
+| Subcommand | Arguments & Flags | Description |
+|---|---|---|
+| `list` | — | List configured plugins in `monoharness.toml` and discovered built-in plugins |
+| `catalog` | `[--locale <LOCALE>] [<ID>]` | Show the read-only official plugin catalog (no downloads or installs) |
+| `install` | `<NAMES>... [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>]` | Install one or more built-in presets or a custom plugin into `monoharness.toml`. `--command` and `--socket` are mutually exclusive and apply only when installing a single plugin |
+| `enable` | `<ID>` | Set `enabled = true` on `[plugins.<id>]` |
+| `disable` | `<ID>` | Set `enabled = false` on `[plugins.<id>]` |
+| `remove` | `<ID>` | Remove `[plugins.<id>]` from `monoharness.toml` |
+
+---
+
+## `pair`
+
+Run interactive pairing for a stdio plugin (for example `mono pair whatsapp`).
+
+```bash
+mono pair <PLUGIN> [--phone <NUMBER>] [--db <PATH>] [-- <EXTRA_ARGS>...]
+```
+
+| Argument / Flag | Default | Description |
+|---|---|---|
+| `<PLUGIN>` | Required | Plugin ID to pair |
+| `--phone <NUMBER>` | QR code flow | Phone number for phone-number pairing code flow |
+| `--db <PATH>` | `<data_dir>/plugins/<id>/session.db` | Override session database path |
+| `[EXTRA_ARGS]...` | — | Trailing arguments forwarded verbatim to `<binary> pair` (allows hyphenated flags) |
+
+- Rejects plugins configured with `unix_socket` transport.
+- Forwards `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `[env]` secrets from `secrets.toml`, and returns the child process's exit code (`0..=255`).
+
+---
+
+## `secret`
+
+Manage secrets in `secrets.toml` (mode `0600`) without ever printing secret values.
+
+```bash
+mono secret <list | set | unset> ...
+```
+
+| Subcommand | Arguments & Flags | Description |
+|---|---|---|
+| `list` | — | List configured top-level and `[env]` secret key names (never prints values) |
+| `set` | `<KEY> (--value <VAL> \| --from-env <VAR> \| --stdin) [--env]` | Write a secret to `secrets.toml`. Exactly one of `--value`, `--from-env`, or `--stdin` is required. Pass `--env` to store under `[env].<KEY>` for plugins |
+| `unset` | `<KEY> [--env]` | Remove `<KEY>` from `secrets.toml` (or from `[env].<KEY>` when `--env` is set) |
+
+- `<KEY>` must not contain whitespace or `.` (top-level key `"env"` is reserved; pass `--env`).
+
+---
+
+## `update`
+
+Check for or install the latest MonoHarness release.
+
+```bash
+mono update [--check] [--version <TAG>] [--from-source]
+```
+
+| Flag | Description |
+|---|---|
+| `--check` | Check GitHub Releases for a newer version without installing |
+| `--version <TAG>` | Install a specific release tag (e.g. `v0.1.0`) |
+| `--from-source` | Build directly from GitHub `main` using Cargo instead of downloading a prebuilt release |
+
+- **Environment overrides:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
+- **Fail-closed integrity:** Prebuilt updates verify checksums via the installer script and exit non-zero on failure without silently falling back to `--from-source`.

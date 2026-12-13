@@ -1,0 +1,84 @@
+---
+title: "Active Inference: Beliefs, Agency, and Expectations"
+description: "BetaCredence reputation and decay, basis verification (Observed/Told/Inferred/SelfCaused), k_corrob corroboration, R-32 convention discounting, 7 ExpectKind subtypes, Response vs Effect predictions with self_caused echo suppression, LatencySketch, and CommitCheck."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/beliefs/mod.rs
+  - crates/core/src/beliefs/credence.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/expectations/patience_sketch.rs
+  - crates/core/src/turn/actions.rs
+  - crates/protocol/src/thought.rs
+content_hash: "1f31115396aa3ab32dfd189662cdd9b1e314d478941430a53ee71ddc54014a36"
+---
+
+MonoHarness models epistemic certainty, social conventions, grounding, physical agency, and prospective obligations deterministically inside `crates/core/src/beliefs/` and `crates/core/src/expectations/`.
+
+## `BetaCredence` & Source Monitoring (`crates/core/src/beliefs/credence.rs`)
+
+### Anchored Beta-Bernoulli Credence
+
+`BetaCredence` maintains `(alpha_0, beta_0, alpha, beta, last_updated_ms)` with continuous-time relaxation back toward the Gateway-supplied prior `(alpha_0, beta_0)`:
+
+- **Expected Probability:** `E = alpha / (alpha + beta)` (`BetaCredence::expected`), with variance `alpha * beta / (n^2 * (n + 1))`.
+- **Prior Relaxation (`decay_toward_prior`):**
+```text
+alpha(t) = alpha_0 + (alpha - alpha_0) * lambda^(dt / period)
+```
+  using `CREDENCE_LAMBDA_DOMAIN = 0.98` per day (`CREDENCE_PERIOD_MS = 86_400_000`) for long-horizon domain reliability and `CREDENCE_LAMBDA_FAST = 0.80` for short-horizon preference drift.
+- **Log-Rebuildability:** Every belief and evidence update is recorded in `BeliefBook::log_entries` (`BeliefLogEntry::BeliefRecorded` and `EvidenceApplied`) so `hard_forget` recomputes `(alpha, beta)` solely from surviving evidence.
+
+### Basis Verification (`Observed` / `Told` / `Inferred` / `SelfCaused`)
+
+When reasoning asserts a belief with a requested `MemoryBasis` (`crates/core/src/recall/recollection.rs`), `verify_claimed_basis` walks up to `128` causal `source_ids` in `MemoryEntry`:
+- If `is_mind_inference` is `true`, the basis is forced to `MemoryBasis::Inferred`.
+- If `requested == MemoryBasis::Observed`, Core verifies at least one reachable, non-erased source entry has `basis == Observed` or soul-authored `basis == SelfCaused`; otherwise it downgrades to `MemoryBasis::Inferred` and sets `basis_downgraded = true`.
+
+### `k_corrob` Corroboration & `R-32` Convention Discounting
+
+- **Corroboration Guard (`DEFAULT_K_CORROB = 2`):** Uncorroborated `Told` claims (`taint != Taint::Trusted || corroborating_actors.len() < k_corrob`) cannot silently overwrite an active `Observed` or `SelfCaused` belief (`is_uncorroborated_stranger_claim`).
+- **Vicarious Convention Discounting (`R-32`, `convention_bias_at`):** Place conventions stored in `BeliefBook::conventions` (`(PlaceId, pattern_id) -> BetaCredence`) relax at `CONV_LAMBDA = 0.95`/day from prior `(1.0, 1.0)`. When observed via a peer (`source_actor.is_some()`), evidence weight is discounted by:
+```text
+w_obs = 0.25 * clamp(peer_rel, 0.2, 1.0)
+```
+  (`CONV_VICARIOUS_DISCOUNT = 0.25`, `CONV_PEER_FLOOR = 0.2`), and convention preference bias is `clamp(nu * ln(mu / (1 - mu)), -0.5, +0.5)` with `nu = n_eff / (n_eff + 4.0)` (`CONV_TAU = 4.0`, `CONV_BIAS_MAX = 0.5`).
+
+## The 7 `ExpectKind` Subtypes
+
+`ExpectKind` (`crates/protocol/src/thought.rs`) defines seven code-managed expectation subtypes tracked in `ExpectationBook` (`crates/core/src/expectations/mod.rs`):
+
+| Subtype | Role | Timer / Lifecycle |
+|---|---|---|
+| `Effect` | Agency prediction (`self_caused` comparator) | Expires at `expiry_ms` |
+| `Response` | Grounding / conditional relevance / judged silence | Wakes on reply via breaker; expires as noticed absence |
+| `Wait` | Shrinkage patience hold before speaking | Cancels cleanly if third party replies first |
+| `Promise` | Explicit commitment with `PromiseMeta` (`conflict_key`, `depends_on`, `hard_deadline`) | `due_ms` wakeup, retry, and `expiry_ms` |
+| `Goal` | Multi-step objective (`GoalProgress` / `ConditionMet`) | Expires at `expiry_ms` |
+| `Monitor` | Recurring schedule (`RecurrenceSpec`, `miss_policy`) | Reschedules next `due_ms`; excluded from `promise_debt` |
+| `PendingApproval` | Halted `R_2`/tainted action pinned to canonical `H_act` | Never auto-retried (`next_timer_ms() == None`) |
+
+## `Response` vs. `Effect` Predictions & `self_caused` Suppression
+
+```mermaid
+flowchart TD
+    Percept["Inbound Percept"] --> Strong{"Matching correlation_id or actor == soul_id?"}
+    Strong -->|Yes| SelfCaused["Mark self_caused = true (Suppress Re-appraisal)"]
+    Strong -->|No| RespCheck{"Answers open Response prediction?"}
+    RespCheck -->|Yes| Grounding["Route to Response Grounding (NEVER self_caused)"]
+    RespCheck -->|No| SensorCheck{"Matches Effect (channel, [lat_min, lat_max], |Δ_obs - Δ_pred| <= 2.5*σ)?"}
+    SensorCheck -->|Yes| SelfCaused
+    SensorCheck -->|No| External["Treat as External World Percept"]
+```
+
+`ExpectationBook::match_self_caused_effect` enforces three strict rules (`R-09`, `R-17`):
+1. **Strong Self-Signals:** Matching `correlation_id` or `percept.actor == soul_id` matches open `Effect` predictions immediately.
+2. **Response Protection:** Any percept matching `matches_any_response_prediction` (e.g., an addressee replying in chat) is **never** marked `self_caused`—it routes through the circuit breaker as grounding/repair feedback.
+3. **Physical Sensor Comparator:** When `declared_sensor == true` and `numeric_features.delta_obs` is finite within `[created_at_ms + lat_min_ms, created_at_ms + lat_max_ms]` and `|delta_obs - delta_pred| <= 2.5 * sigma_channel` (`DEFAULT_AGENCY_TOLERANCE_K = 2.5`), the percept is tagged `self_caused` so the agent does not re-trigger on its own actuator echoes.
+
+## `LatencySketch` & Pre-Utterance `CommitCheck`
+
+- **`LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`):** A 242-bucket log-spaced DDSketch (`[1 ms, 365 d]`, `PATIENCE_ALPHA_LAT = 0.05`, `gamma = 1.05 / 0.95`) maintaining separate `events` (observed replies) and `censored` (expired waits) histograms with exponential forgetting `rho`, computing a discrete Kaplan-Meier survival CDF (`kaplan_meier_cdf`) for adaptive `wait` patience.
+- **`CommitCheck` (`ExpectationBook::check_conflict` + `crates/core/src/turn/actions.rs` Guard 4):** Before emitting any action linked to an exclusive/conflicting `PromiseMeta`, Core scans active `Promise` and `PendingApproval` records for overlapping `places` or matching `conflict_key`. Conflicts increment `contradiction_flags` and `principle_beta`, emit a refusal (`commit_check`), and block impossible commitments before utterance.

@@ -1,0 +1,8 @@
+{
+  "title": "API & Protocol",
+  "pages": [
+    "openrpc-and-admin-socket",
+    "waist1-and-cedar",
+    "ai-agent-interface"
+  ]
+}

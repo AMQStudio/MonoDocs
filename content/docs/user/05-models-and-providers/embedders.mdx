@@ -1,0 +1,108 @@
+---
+title: "Embedders"
+description: "Configure pre-queue vector embeddings, local EmbeddingGemma 2 sidecars, OpenAI-compatible endpoints, and partition isolation."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/config/embed.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/prequeue.rs
+  - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/embeddinggemma2.rs
+  - crates/reason/src/embed/openai.rs
+  - crates/reason/src/embed/hash.rs
+content_hash: "cb83ac18ef0862d104515022a64dee2d7217f299f382cddd1ce4b07e104c090d"
+---
+
+MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval and hybrid BM25 + `256d` **Tool RAG** capability indexing.
+
+## Supported `[embed]` Backends
+
+| Backend (`embed.backend`) | Transport | Modalities | Notes |
+|---|---|---|---|
+| `none` *(default)* | Disabled | — | Disables pre-queue vector embedding |
+| `hash` | In-process BLAKE3 | `text`, `image`, `audio_voice` | Deterministic offline fallback (`hash-blake3-v1`, `256d` default); requires no weights or server |
+| `embeddinggemma2_http` | Local/external HTTP sidecar | `text`, `image`, `audio_voice` | Requires `endpoint_url` (or `MONOHARNESS_EMBED_ENDPOINT`); validates `model_path` when supplied |
+| `embeddinggemma2_stdio` | Local stdio JSON-lines sidecar | `text`, `image`, `audio_voice` | Requires `program` (plus `args`) and existing local `model_path` |
+| `embeddinggemma2_remote` | Remote OpenAI-compatible API | `text`, `image`, `audio_voice` | Requires `endpoint_url`, optional `remote_model` and `embed_api_key` |
+| `openai_compatible` | Remote `/v1/embeddings` HTTP | `text` | Standard OpenAI-compatible embeddings endpoint |
+
+<Callout type="info">
+Model weights are never vendored inside MonoHarness binaries. If you use `embeddinggemma2_stdio`, you must supply a valid local `model_path`.
+</Callout>
+
+## Configuration Examples (`monoharness.toml` & `secrets.toml`)
+
+<Tabs items={["Local HTTP Sidecar", "Local Stdio Sidecar", "Remote OpenAI-Compatible", "Deterministic Hash"]}>
+  <Tab value="Local HTTP Sidecar">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "embeddinggemma2_http"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    timeout_ms = 2000
+    endpoint_url = "http://127.0.0.1:8090/embed"
+    ```
+  </Tab>
+  <Tab value="Local Stdio Sidecar">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "embeddinggemma2_stdio"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    timeout_ms = 2000
+    program = "/path/to/embed-sidecar"
+    args = ["--serve-stdio"]
+    model_path = "/path/to/embeddinggemma-2"
+    ```
+  </Tab>
+  <Tab value="Remote OpenAI-Compatible">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "openai_compatible"
+    model_ver = "text-embedding-3-small"
+    dim_d = 256
+    timeout_ms = 15000
+    endpoint_url = "https://api.openai.com/v1/embeddings"
+    remote_model = "text-embedding-3-small"
+    ```
+
+    Store the key in `secrets.toml` or `MONOHARNESS_EMBED_API_KEY`:
+
+    ```sh
+    monoharness secret set embed_api_key --stdin
+    ```
+  </Tab>
+  <Tab value="Deterministic Hash">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "hash"
+    model_ver = "hash-blake3-v1"
+    dim_d = 256
+    ```
+  </Tab>
+</Tabs>
+
+### `[embed]` Field Limits & Defaults
+
+- `backend`: `"none"` (default), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, or `"openai_compatible"`.
+- `model_ver`: Non-empty version tag recorded on every stored vector (default `"egemma2-256"`).
+- `dim_d`: Output vector dimensionality in `1..=8192` (default `256`).
+- `timeout_ms`: Request timeout in `1..=600_000` ms (default `2_000`).
+
+## Task Prefixes & Strict Partition Isolation
+
+Every vector emitted by MonoHarness is L2-normalized and tagged with a three-part partition tuple: `(embed_model_ver, dim_d, prompt_regime_id)`.
+
+1. **Mandatory task instruction prefixes**:
+   - `t_clf` (`Clf`): `"task: classification | query: "`
+   - `t_sts` (`Sts`): `"task: sentence similarity | query: "`
+   - `t_q` (`Query`): `"task: search result | query: "`
+   - `t_d` (`Document`): `"title: none | text: "`
+2. **Never mix incompatible vectors**: Similarity search strictly filters to vectors matching `(embed_model_ver, dim_d, prompt_regime_id)` (or matches `t_q` queries asymmetrically against `t_d` documents with the same `embed_model_ver` and `dim_d`). Incompatible stored vectors are skipped and reported explicitly rather than silently producing corrupt cosine scores.

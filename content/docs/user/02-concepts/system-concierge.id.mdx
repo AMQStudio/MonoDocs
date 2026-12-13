@@ -1,0 +1,46 @@
+---
+title: "System Concierge"
+description: "Atur konfigurasi, kelola plugin, periksa status, dan ubah RBAC atau daftar orang cukup lewat percakapan dengan MonoHarness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/gateway/src/concierge.rs
+  - crates/tui/src/interaction_ui.rs
+content_hash: "de398d97984d35ed694bf122614f85bb29d2a607833a17015bb7b17e4864076f"
+---
+
+Anda tidak perlu menghafal sintaks TOML atau mengedit berkas konfigurasi secara manual untuk mengoperasikan MonoHarness. Setiap Gateway yang berjalan sudah menyertakan bodi kapabilitas internal bernama **System Concierge** (`builtin-concierge` di `system:gateway`).
+
+Saat Anda meminta agen di dalam chat untuk memeriksa status, mengubah pengaturan, memasang plugin, atau mengatur peran, agen memanggil System Concierge — tetap dilindungi oleh aturan khusus pemilik di Valve dan kartu persetujuan luar-jalur.
+
+## Kemampuan System Concierge
+
+System Concierge menyediakan delapan kapabilitas berbasis skema (`crates/gateway/src/concierge.rs`):
+
+| Kapabilitas | Fungsi | Pengaman |
+|---|---|---|
+| `system.config_inspect` | Memeriksa nilai non-rahasia `monoharness.toml` bersama label, tipe, dan status kunci rahasia (`set`/`unset`, tanpa nilai asli) | Baca-saja, default khusus pemilik |
+| `system.status_diagnose` | Mendiagnosis status plugin, kekurangan kesiapan, mode Valve & 8 toggle aturan, kuota token harian, ringkasan RBAC, dan pengaturan soul | Baca-saja, default khusus pemilik |
+| `system.config_set` | Memvalidasi dan menerapkan perubahan non-rahasia ke `monoharness.toml` lengkap dengan cadangan `.bak`, muat ulang langsung, dan laporan `restart_required` | `identity_changing = true` (persetujuan pemilik untuk kunci sensitif) |
+| `system.plugin_manage` | Menemukan, mendaftarkan/memasang, menghapus, menjalankan setup, mengaktifkan, menonaktifkan, memulai, menghentikan, atau me-restart plugin | `identity_changing = true` |
+| `system.plugin_config` | Memeriksa atau mengubah konfigurasi per-plugin `plugins/<id>.toml` (rahasia disensor) | `identity_changing = true` |
+| `system.interaction_request` | Menampilkan kartu interaktif inline (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) langsung di permukaan chat aktif Anda | `identity_changing = true` |
+| `system.rbac_manage` | Membuat/mengubah/menghapus peran RBAC, mengatur peran fallback, menetapkan peran aktor, serta aturan per-ruang dan basis izin | `identity_changing = true` |
+| `system.people_manage` | Mengelola daftar orang, akun platform (menjaga invarian pemilik tunggal), dan tantangan tautan identitas bilateral | `identity_changing = true` |
+
+## Proteksi Rahasia Tanpa Kebocoran
+
+Prinsip ketat System Concierge adalah **nilai rahasia asli tidak pernah masuk ke prompt LLM, linimasa chat, ataupun log**:
+- `system.config_set` dan `system.plugin_config` menolak setiap kunci yang menyerupai rahasia.
+- Ketika sebuah plugin atau penyedia membutuhkan kunci API, `system.interaction_request` memunculkan kartu **`secret_input`** langsung di antarmuka Anda (`crates/tui/src/interaction_ui.rs`). Teks yang Anda ketik disamarkan (`•`, bisa diintip dengan `Ctrl+R`) dan dikirim langsung ke `secrets.toml` melalui RPC `interactions.submit` — LLM tidak pernah melihat satu huruf pun dari kunci Anda.
+
+## Contoh Perintah yang Bisa Anda Ucapkan di Chat
+
+- *"Cek kenapa plugin WhatsApp belum jalan."*
+- *"Ubah bahasa notifikasi soul saya ke Bahasa Indonesia."*
+- *"Pasang dan aktifkan plugin web-search."*
+- *"Berikan peran `trusted` ke Alex."*
+- *"Tampilkan sisa anggaran token harian dan toggle Valve saat ini."*

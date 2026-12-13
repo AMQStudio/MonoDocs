@@ -1,0 +1,148 @@
+---
+title: "monoharness.toml Reference"
+description: "Complete reference for path resolution, sections, defaults, valid ranges, and reload behavior in monoharness.toml."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/config/model.rs
+  - crates/gateway/src/config/valve.rs
+  - crates/gateway/src/config/plugins.rs
+  - crates/gateway/src/config/embed.rs
+  - crates/gateway/src/config/people.rs
+  - crates/gateway/src/config/migrate.rs
+  - crates/gateway/src/config_keys.rs
+  - crates/gateway/src/config_schema.rs
+content_hash: "9b2c074c70d6f3d407b85b0083dd2fa85d27bcb08bafc857a40eea27e799b05d"
+---
+
+`monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
+
+## File Path Resolution Precedence
+
+MonoHarness resolves `monoharness.toml`, `secrets.toml`, and `data_dir` in strict precedence order:
+
+1. **`--config <path>`** (or `--config=<path>`): Uses `<path>` for `monoharness.toml`, `<parent>/secrets.toml`, and `<parent>/data` (unless `MONOHARNESS_HOME` or `data_dir` in the config overrides `data_dir`).
+2. **`MONOHARNESS_HOME`**: Uses `$MONOHARNESS_HOME/monoharness.toml`, `$MONOHARNESS_HOME/secrets.toml`, and `$MONOHARNESS_HOME/data`.
+3. **XDG Base Directories (default)**:
+   - Config: `$XDG_CONFIG_HOME/monoharness/monoharness.toml` (or `~/.config/monoharness/monoharness.toml`).
+   - Secrets: `$XDG_CONFIG_HOME/monoharness/secrets.toml` (or `~/.config/monoharness/secrets.toml`).
+   - Data directory: `$XDG_DATA_HOME/monoharness` (or `~/.local/share/monoharness`).
+
+Setting `data_dir = "/custom/path"` at the top level of `monoharness.toml` overrides the resolved data directory (unless `--data-dir` is passed on the CLI).
+
+## Top-Level Keys
+
+| Key | Type | Default | Apply | Description |
+|---|---|---|---|---|
+| `version` | integer | `1` | — | Required schema version (only `1` is supported) |
+| `data_dir` | path | XDG data dir | Restart | Directory holding `hot.db`, shards, snapshots, sockets, and logs |
+
+## `[soul]` — Soul Identity & Notices
+
+| Key | Type | Default | Apply | Description |
+|---|---|---|---|---|
+| `soul.name` | string | `"MonoHarness"` | Live | Display name used by the agent |
+| `soul.language` | enum | `"en"` | Live | Gateway user-notice language: `"en"` or `"id"` |
+| `soul.timezone` | string | `"UTC"` | Live | IANA timezone name (e.g. `"UTC"`, `"Asia/Jakarta"`) for prompt times and quiet hours |
+| `soul.seed` | integer | `1` | Restart | Deterministic PRNG seed (`0..=9223372036854775807`) |
+| `soul.core_config` | path | unset | Restart | Optional `CoreConfig` JSON file overriding built-in core parameters |
+
+## `[runtime]` — Timeouts, Cues & Batching
+
+All `[runtime]` keys require a gateway restart to take effect (`[Restart required]`).
+
+| Key | Default | Valid Range | Constraint | Description |
+|---|---|---|---|---|
+| `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Body handshake and hook timeout (ms) |
+| `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Action execution timeout (ms) |
+| `runtime.model_timeout_ms` | `30000` | `1..=600000` | — | Model HTTP request timeout (ms) |
+| `runtime.model_max_retries` | `2` | `0..=10` | — | Max transient HTTP retries per model call (`0` disables) |
+| `runtime.working_cue_ms` | `2000` | `1..=60000` | — | Delay before emitting an honest working cue (ms) |
+| `runtime.progress_note_ms` | `12000` | `1..=600000` | `>= working_cue_ms` | Delay before emitting a progress note (ms) |
+| `runtime.body_shutdown_grace_ms` | `5000` | `1..=60000` | — | Grace period when shutting down plugin bodies (ms) |
+| `runtime.burst_debounce_ms` | `2500` | `0..=10000` | — | Sliding pre-wake debounce for stacked external messages (`0` disables) |
+| `runtime.burst_max_wait_ms` | `8000` | `0..=30000` | `>= burst_debounce_ms` (if `> 0`) | Max total wait cap when batching rapid messages (ms) |
+
+## `[model]` & `[providers]` — Providers, Routing & Budgets
+
+All `[model]` and `[providers]` settings hot-reload `[Live]`.
+
+| Key | Type / Range | Default | Description |
+|---|---|---|---|
+| `model.provider` | string | `"openai_compatible"` | Catalog provider ID, custom provider name, or `"scripted"` |
+| `model.model` | string | `"gpt-4o-mini"` | Primary model identifier for reasoning turns |
+| `model.daily_token_budget` | `1..=100000000` | `100000` | UTC-day token budget cap enforced by Valve |
+| `model.provider_options.base_url` | string | unset | Base URL override for the active provider |
+| `model.temperature` | `0.0..=2.0` | unset | Sampling temperature override |
+| `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"` |
+| `model.max_output_tokens` | `1..=1000000` | unset | Hard cap on output tokens across all purposes |
+| `model.output_limits.classify` | `1..=1000000` | `OutputLimitProfile` default | Output token limit for `classify` calls |
+| `model.output_limits.reason` | `1..=1000000` | `OutputLimitProfile` default | Output token limit for `reason` calls |
+| `model.output_limits.consolidate` | `1..=1000000` | `OutputLimitProfile` default | Output token limit for `consolidate` calls |
+| `model.output_limit_param` | string | `"max_tokens"` | Wire field name (`"max_tokens"` or `"max_completion_tokens"`) |
+| `model.extra_headers.<name>` | string | `{}` | Extra HTTP headers (cannot override `Authorization`, `Content-Type`, `Content-Length`, or `Host`) |
+| `model.usage_paths.{input_tokens,output_tokens,cached_tokens,reasoning_tokens,total_tokens,cost}` | string | provider default | JSON paths for extracting usage & cost from provider responses |
+| `model.prices."<provider>/<model>".{input_per_mtok,output_per_mtok}` | float `>= 0` | unset | Custom USD per million token pricing for cost display |
+| `model.purposes.<purpose>.{provider,model}` | string | unset | Per-purpose (`reason`, `classify`, `consolidate`) overrides |
+| `providers.enabled` | `string[]` | `[]` | Enabled local keyless providers (e.g. Ollama, LM Studio) |
+| `providers.custom.<name>.base_url` | string | required | Base API URL for a custom provider (`1..=64` chars `[A-Za-z0-9_-]`) |
+| `providers.custom.<name>.dialect` | enum | `"openai_chat"` | `"openai_chat"`, `"messages_api"`, or `"generate_content_api"` |
+| `providers.custom.<name>.keyless` | bool | `false` | Whether the custom provider requires no API key |
+
+> **Legacy migration:** If your config uses the removed `openai_compatible` provider with legacy `model_endpoint` / `model_api_key` secrets, MonoHarness automatically migrates it once on startup into a matching catalog entry or `[providers.custom.<name>]` and writes `.bak` backups first.
+
+## `[valve]`, `[roles]`, `[places]`, `[permission_bases]`
+
+All `[valve]` and RBAC sections reload `[Live]`. See [Two Absolute Lines](/docs/user/06-security-and-governance/two-absolute-lines) and [RBAC & Roles](/docs/user/06-security-and-governance/rbac-and-roles).
+
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `guest_access` (`true`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[roles]`: `fallback = "<role>"` and `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`, `settings`).
+- `[places."<place_id>"]`: `allow`, `deny`.
+- `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.
+
+## `[[person]]` & `[identity]`
+
+See [People & Identity Links](/docs/user/06-security-and-governance/people-and-links) for details.
+
+- `[[person]]`: `actor_id` (Live), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `accounts` (Live array of `{ body_id, account_id }`), or `body_id` + `account_id` (Live).
+- `[identity]` (Restart required): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (invariant-locked `false`), `owner_escalation_guard` (invariant-locked `true`), `retroactive_merge` (excluded/unwired).
+
+## `[embed]` — Pre-Queue Embeddings
+
+All `[embed]` settings require a restart (`[Restart required]`).
+
+| Key | Default | Description |
+|---|---|---|
+| `embed.backend` | `"none"` | `"none"`, `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, or `"openai_compatible"` |
+| `embed.model_ver` | EmbeddingGemma 2 ver | Model version tag stored with vectors |
+| `embed.dim_d` | EmbeddingGemma 2 dim | Vector dimensionality (`1..=8192`) |
+| `embed.timeout_ms` | `2000` | Pre-queue embedding timeout (`1..=600000` ms) |
+| `embed.model_path` | unset | Local directory containing embedding model weights |
+| `embed.endpoint_url` | unset | HTTP URL for sidecar or remote embeddings endpoint |
+| `embed.program` | unset | Executable path for `embeddinggemma2_stdio` |
+| `embed.args` | `[]` | Command-line arguments for stdio embedder |
+| `embed.remote_model` | unset | Model ID sent to a remote embeddings API |
+
+## `[plugins.<id>]` (and Legacy `[[bodies]]`)
+
+Plugins reload `[Live]` via the plugin supervisor.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `plugins.<id>.display_name` | string | unset | Human-readable label |
+| `plugins.<id>.enabled` | bool | `true` | Auto-start when the gateway boots |
+| `plugins.<id>.kind` | enum | `"adapter"` | `"adapter"` (messaging/embodied body) or `"capability"` (tool/skill plugin) |
+| `plugins.<id>.transport` | enum | inferred | `"stdio"` or `"unix_socket"` |
+| `plugins.<id>.command` | path | required for `stdio` | Executable path or binary name |
+| `plugins.<id>.args` | `string[]` | `[]` | CLI arguments passed to the plugin process |
+| `plugins.<id>.socket_path` | path | required for `unix_socket` | Unix domain socket path for an externally hosted plugin |
+| `plugins.<id>.dependencies` | `string[]` | `[]` | Plugins that must be running before this one starts |
+| `plugins.<id>.optional_dependencies` | `string[]` | `[]` | Plugins started first if configured |
+| `plugins.<id>.sandbox` | bool | `false` | Run under Landlock mediation (writes confined to plugin state dir, network denied; fails closed if unavailable) |
+
+## Inline Secret Guard
+
+Startup and `config.apply` recursively scan `monoharness.toml` and reject any forbidden secret key (`api_key`, `secret`, `password`, `auth_token`, `attestation_key`, `attachment_master_key`, etc.) or literal token (`Bearer ...`, `sk-...`, `sk-proj-...`). Keep all secrets in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml).

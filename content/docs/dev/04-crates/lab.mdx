@@ -1,0 +1,64 @@
+---
+title: "monoharness-lab"
+description: "Discrete-event VirtualClock simulator, Waist-2 TestBody, ScenarioSet with sealed isolation, BaselineAdapter, 35 BenchmarkDatasetSpec entries, CostGuard preflight, and Convex Pareto / Holm-Bonferroni statistics."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/lab/Cargo.toml
+  - crates/lab/src/lib.rs
+  - crates/lab/src/main.rs
+  - crates/lab/src/clock.rs
+  - crates/lab/src/test_body.rs
+  - crates/lab/src/scenario.rs
+  - crates/lab/src/driver.rs
+  - crates/lab/src/checks.rs
+  - crates/lab/src/baseline.rs
+  - crates/lab/src/benchmark.rs
+  - crates/lab/src/datasets/mod.rs
+  - crates/lab/src/datasets/runner.rs
+  - crates/lab/src/guard.rs
+  - crates/lab/src/metrics.rs
+  - crates/lab/src/pareto.rs
+content_hash: "d21856f2b6ee21af55057c5dca37473d878cb8f9c0ebcf510ac3c68508804217"
+---
+
+`monoharness-lab` (`#![forbid(unsafe_code)]`) is the discrete-event evaluation harness sitting beside the runtime stack (`crates/lab`). It builds its own `monoharness-lab` binary and depends only on `core`, `protocol`, `store`, and `reason`—never on `gateway` or `tui`.
+
+## Discrete-Event `VirtualClock` & `TestBody` (`clock.rs`, `test_body.rs`)
+
+- **`VirtualClock<T>` (`clock.rs`)**: Deterministic min-heap scheduler ordered by `(Time, seq)` (`schedule_at`, `schedule_after`, `pop_next`, `advance_to`). Advances directly between scripted timestamps and `Core::next_due()` with zero wall-clock sleeps.
+- **`TestBody` (`test_body.rs`)**: Deterministic scripted Waist-2 body communicating strictly through `Waist2Request` / `Waist2Response` JSON serialization (`monoharness.body.v1`), complete with idempotency caching, journaled `StateQueryStatus`, SHA-256 blobs, and `ScheduledWireRpc` delays.
+
+## `Scenario`, `ScenarioSet` & Sealed Isolation (`scenario.rs`, `driver.rs`)
+
+Scenarios are partitioned into `ScenarioSet::Development`, `Validation`, `Sealed`, and `External`. `ensure_not_sealed_path` and `ensure_calibration_set_allowed` structurally reject reads or threshold calibration against `lab/scenarios/sealed/`. `driver::run_scenario` and `run_ablation_compare` compare active mechanisms against their neutral ablation profiles using identical seeded PRNGs and virtual clocks.
+
+## Out-of-Process `BaselineAdapter` (`baseline.rs`)
+
+`run_baseline_adapter` runs external reference harnesses (`BaselineKind`: `StatelessReact`, `ArmF`, `Mem0`, `Letta`, `LanggraphLangmem`, `ZepGraphiti`, `HermesAgent` under `lab/adapters/<slug>/adapter.py`) over stdio NDJSON:
+- Injects `sim_time_rfc3339` (virtual clock) and strips all Lab oracle fields (`warranted`, `sel_other`, `answered`, `annotations`) via `PerceptView`.
+- Bills symmetric `NOOP` turns using 5-tuple `TokenUsage5Tuple` (`uncached_in`, `cache_read`, `cache_write`, `out_vis`, `reason`) collapsed only at display time into `E_tok = u_uncached_in + 0.25*u_cache_read + 1.25*u_cache_write + 4.0*(u_out_vis + u_reason)`.
+- Supports `restart_epoch` RAM eviction and `SEALED_MODE=1` isolation.
+
+## Benchmark Registry & `tool_rag_scaling` (`benchmark.rs`, `datasets/`)
+
+`standard_benchmark_registry()` registers **35 `BenchmarkDatasetSpec` entries** across `BenchmarkDomain` (`Memory`, `Prospective`, `ProactivityTiming`, `GroupChat`, `TheoryOfMind`, `IndonesianRegister`, `ToolRag`, `Security`, plus gap-fill domains `Multimodal`, `MultiAgent`, `Identity`, `DeviceAgency`):
+- **23 core/extended external specs with converters/entries**: `locomo`, `longmemeval`, `memory_agent_bench`, `group_mem_bench`, `stale`, `pm_bench`, `pis`, `pitch`, `proact`, `proactive_bench`, `capa`, `when2speak`, `ubuntu_irc`, `molweni`, `fantom`, `opentom`, `hi_tom`, `exploretom`, `dyntom`, `tomi` (shortcut-perturbation sanity checks only), `multilexnorm`, `indocollex`, `mpbench`.
+- **1 in-tree runnable scaling benchmark**: `tool_rag_scaling` (`run_tool_rag_scaling_eval`, measuring schema token savings across `N_caps = 50, 100, 150, 200`).
+- **11 registered gap-fill specs (`required_in_standard_suite = false`, converter not yet implemented)**: `agentdojo`, `privacylens`, `bfcl`, `mcp_atlas`, `mp_docvqa`, `natural_plan`, `tactbench`, `memoryarena`, `multiagentbench`, `twinbench`, `simuhome`.
+
+`verify_required_datasets_present` validates `SHA-256`, byte size, and extraction markers against the committed manifest before running.
+
+## `CostGuard` & Preflight Estimation (`guard.rs`, `datasets/runner.rs`)
+
+`CostGuard` implements `monoharness_core::Doors` at `Doors::context` to enforce `max_tokens`, `max_chain_wakes`, and `max_cost_usd` ceilings (`DoorDecision::Refuse`). Before any `--live` run calls a paid model, `estimate_live_preflight` executes a deterministic scripted pass using `ScriptedModelProvider` (`SILENT_THINK_JSON`) to produce a `PreflightEstimate` (`total_worst_case_tokens`, `total_worst_case_usd`, `within_budget`), refusing execution if projected worst-case spend exceeds `--max-cost-usd`.
+
+## Convex Pareto & Holm-Bonferroni Statistics (`pareto.rs`, `metrics.rs`)
+
+`pareto.rs` computes:
+- **`evaluate_holm_bonferroni`**: Family-wise error rate control (`DEFAULT_FWER_ALPHA = 0.05`), paired Cohen's `d_z`, Kerby rank-biserial `kerby_r_rb`, 95% CIs, non-inferiority margin checks (`DEFAULT_NI_MARGIN_DELTA = 0.05`), and `A-16` confirmatory power checks (`CONFIRMATORY_SCENARIO_MIN = 354`, `CONFIRMATORY_SCENARIO_TARGET = 471`).
+- **`compute_convex_pareto`**: Undominated convex frontier (`ConvexParetoReport`), hypervolume (`hypervolume_2d_quality_etok`), and explicit `ScorecardStatus` reporting (`Run`, `Partial`, `NotScored`, `Unavailable`, `NotMappable`, `Unverified`).
+
+See [Lab Datasets & Benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) for live evaluation runs and scorecards.

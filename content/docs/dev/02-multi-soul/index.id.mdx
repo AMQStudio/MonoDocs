@@ -1,0 +1,146 @@
+---
+title: "Arsitektur Multi-Soul (Terimplementasi vs. Peta Jalan)"
+description: "Bagaimana MonoHarness menjalankan beberapa soul terisolasi dalam satu proses penyewa sambil mempertahankan invarian satu-antrean-satu-konsumen, memisahkan kemampuan yang sudah ada dari peta jalan."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/souls.rs
+  - crates/gateway/src/user_memory.rs
+  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/admin.rs
+  - crates/gateway/src/owner.rs
+  - crates/gateway/src/provider.rs
+  - crates/gateway/src/waist2.rs
+  - crates/tui/src/views/souls.rs
+  - crates/tui/src/views/promises.rs
+  - openspec/changes/archive/2026-12-13-multi-soul-per-process/design.md
+  - openspec/changes/archive/2026-12-13-multi-soul-per-process/tasks.md
+content_hash: "2285ac9141dfe0701e8eaf8e7b836a6af4714bccab10a5560a13726c73e0ecd9"
+---
+
+MonoHarness mendukung eksekusi **beberapa soul terisolasi di dalam satu proses Gateway penyewa tunggal** (sudah diimplementasikan dan diarsipkan di `openspec/changes/archive/2026-12-13-multi-soul-per-process/`). Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `SoulBundle` pemiliknya (`Core<SegmentedStore>`, `ValveDoorController`, `DailyBudgetTracker`, `WakeCoordinator`, dan `PluginSupervisor` per-soul).
+
+Karena dukungan multi-soul dirilis bertahap dengan batasan yang didokumentasikan secara eksplisit, halaman ini memisahkan **Terimplementasi Hari Ini** dari **Batasan Tercatat & Peta Jalan Terencana**.
+
+---
+
+## Matriks Status: Terimplementasi Hari Ini vs. Peta Jalan
+
+| Kemampuan | Status | Kode / Bukti Pasti |
+|---|---|---|
+| **Registri Soul & Karantina Crash** | **Terimplementasi** | `SoulRegistry` (`crates/gateway/src/souls.rs`), jurnal append-only `souls.jsonl`, `SoulCreateIntent -> SoulCreated`, default Mono (`soul`, tak dapat dihapus `-32014`) |
+| **Runtime Multi-Bundle Dispatcher Tunggal** | **Terimplementasi** | `SoulBundle::Default` & `SoulBundle::Extra` di `crates/gateway/src/runtime.rs`, `SegmentedStore` per-soul (`souls/{soul_id}/`), swap `DoorsSlot`, `DailyBudgetTracker` & `WakeCoordinator` per-soul |
+| **RPC Admin & Kode Error** | **Terimplementasi** | `souls.{list,get,create,update,delete,grant,grant_revoke,grant_list,approval_bind}`, `delegations.{submit,get,list,cancel}`, `-32010..-32015`, `-32020` (`admin.rs`, `owner.rs`) |
+| **Perutean `soul_id` Aditif Per-Turn** | **Terimplementasi** | `turn.submit`, `commands.run`, `interactions.submit` (`crates/gateway/src/admin.rs`); soul tak dikenal/tombstoned ditolak fail-closed (`-32010`) |
+| **Indeks Kepemilikan & Disambiguasi Persetujuan** | **Terimplementasi** | `(action_id, h_act) -> soul_id` di `runtime.rs`, penandaan origin-soul di `ActionSettlementTracker` (`waist2.rs`), perutean `approval/resolve` out-of-band |
+| **Pengikatan Place Statis & Penjaga Spoof** | **Terimplementasi** | `SoulRegistry::place_bindings`, `place_bound_soul`, `spoofed_addressee` (`runtime.rs:3316-3334`) |
+| **Instans Plugin Stdio Per-Soul** | **Terimplementasi** | `PluginSupervisor::new_for_soul_with_router` (`{plugin}@{soul}`, `souls/{id}/plugins/`, filter env `plugin_secrets`, Landlock opt-in `sandbox = true`) |
+| **Memori Pengguna Bersama (Fase 1)** | **Terimplementasi** | `UserMemoryStore` (`crates/gateway/src/user_memory.rs`), `{data_dir}/user_memory/`, `user_memory.{record,list}`, injeksi wake `[SHARED USER MEMORY]` |
+| **Autentikasi Pengirim Delegasi Bot-Envelope** | **Terimplementasi** | `delegations_submit_as` (`owner.rs`), batas hop (`MAX_DELEGATION_DEPTH = 3`), deteksi siklus, penolakan spoof teraudit |
+| **Panel TUI `/souls` & Paritas Klien** | **Terimplementasi** | `SoulsPanelView` (`crates/tui/src/views/souls.rs`) di atas `GatewayClient` (`InProcessClient` & `SocketClient`) |
+| **Pin Model Independen yang Berbeda** | **Direncanakan** | Rute pin yang sama mengkloning via `LiveModel::register_soul_from_default`; pin `model` yang berbeda ditolak fail-closed di `ensure_soul_bundle` sampai penguncian eksekutor per-soul mendarat |
+| **Instans Plugin Unix-Socket Per-Soul** | **Direncanakan** | Plugin stdio terisolasi per soul; plugin Unix-socket tetap daemon tunggal lingkup deployment |
+| **Langganan Per-Soul & Snapshot `/promises`** | **Direncanakan** | `logs.subscribe`, `cues.subscribe`, `plugins.subscribe`, `activity.subscribe`, `preview.subscribe`, dan `promises.list` tetap lingkup gateway-global / default |
+| **Memori Pengguna Bersama (Fase 2)** | **Direncanakan** | Penulisan fakta terstruktur yang diusulkan soul sebagai output Core kelas satu, izin tulis per-kategori, dan penampakan konflik di TUI |
+| **Sandbox OS Wajib & Matriks RBAC 8-Soul Penuh** | **Direncanakan** | Landlock bersifat opt-in (`sandbox = true`); skema kebijakan FS/jaringan per-plugin wajib dan tolok ukur RBAC+plugin 8-soul penuh tetap menjadi peta jalan |
+
+---
+
+## Arsitektur & Alur Dispatcher
+
+```mermaid
+flowchart TD
+    Ingress["IngressQueue Tunggal (A=256 > B=512 > C=256)"]
+    Dispatch["Dispatcher Serial Tunggal (run_core_owner_task)"]
+    Reval["revalidate_soul_bundle (ada, tidak tombstoned, epoch == rec.epoch)"]
+    BundleM["SoulBundle::Default (soul / Mono, data_dir/)"]
+    BundleB["SoulBundle::Extra (bot-N, data_dir/souls/bot-N/)"]
+    CoreM["Core (SegmentedStore) + DoorsSlot Global"]
+    CoreB["Core (SegmentedStore) + DoorsSlot Ekstra + PluginSupervisor Soul"]
+    UM["UserMemoryStore Bersama (data_dir/user_memory/)"]
+
+    Ingress --> Dispatch
+    Dispatch --> Reval
+    Reval -- "soul_id = soul" --> BundleM --> CoreM
+    Reval -- "soul_id = bot-N" --> BundleB --> CoreB
+    CoreM -. "BeliefChanged / ActorFacts (jika write=true)" .-> UM
+    CoreB -. "BeliefChanged / ActorFacts (jika write=true)" .-> UM
+    UM -. "[SHARED USER MEMORY] (disaring user_memory.read)" .-> Dispatch
+```
+
+### Menjaga Satu-Antrean-Satu-Konsumen
+
+`GatewayRuntime::start` menjalankan satu task pemilik yang mengonsumsi `IngressQueue` (`ThreeClassQueue`). Mengapa satu dispatcher serial alih-alih antrean/thread per-soul?
+1. Ini mempertahankan Invarian 12 [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) (*"ada satu antrean dan satu konsumen"*) secara harfiah tanpa amendemen arsitektur.
+2. `Core::step` bersifat sans-IO dan sinkron, sedangkan panggilan LLM (`GatewayModelExecutor`) serta I/O plugin berjalan secara asinkron di task Tokio terpisah lalu mengirim hasilnya kembali ke `IngressQueue`. Pengiriman serial karenanya tidak menserialisasikan inferensi LLM.
+3. Peta `WakeCoordinator` per-soul (`wake_by_soul`) dan entri `DailyBudgetTracker` per-soul (`ctx.soul_budgets`) mengisolasi *wake debounce* dan anggaran token harian antar soul.
+
+---
+
+## Siklus Hidup Soul & Registri (`crates/gateway/src/souls.rs`)
+
+`SoulRegistry` menyimpan setiap soul, hibah (*grant*) pemilik, persetujuan terikat, tugas delegasi, dan catatan audit di jurnal JSONL append-only `0600` pada `<data_dir>/souls.jsonl`:
+
+- **Bootstrap Soul Default:** Saat dimuat, jika `"soul"` (`DEFAULT_SOUL_ID`) belum ada, `SoulRegistry` mendaftarkannya dengan `is_default: true` dan `[soul].name` terkonfigurasi (`"Mono"` pada instalasi baru). Penghapusan `"soul"` ditolak permanen (`-32014 ERR_DEFAULT_UNDELETABLE`).
+- **Karantina Crash Dua-Fase:** `souls.create` menulis `JournalRecord::SoulCreateIntent` sebelum `JournalRecord::SoulCreated`. Jika proses crash di antara niat dan aktivasi, replay memulihkan soul dalam status `"quarantined"` (`routable = false`, terlihat oleh pemilik untuk dibersihkan melalui `souls.delete`, atau diaktifkan ulang melalui percobaan ulang idempoten dari `requester` + `idempotency_key` yang sama).
+- **Batas Keras Penyewa:**
+  - `MAX_SOULS_PER_TENANT = 8` (soul aktif non-tombstoned)
+  - `CREATE_RATE_PER_HOUR = 6` per pemohon
+  - `MAX_DELEGATION_DEPTH = 3`
+  - Kode error (`crates/gateway/src/souls.rs`):
+    - `-32010 ERR_SOUL_NOT_FOUND`
+    - `-32011 ERR_SOUL_FORBIDDEN`
+    - `-32012 ERR_SOUL_BOUND`
+    - `-32013 ERR_TENANT_MISMATCH`
+    - `-32014 ERR_DEFAULT_UNDELETABLE`
+    - `-32015 ERR_GRANT_STALE`
+    - `-32020 ERR_TASK_NOT_FOUND`
+- **Patch Allowlist Ketat & Redaksi:** `allowlist_patch` hanya menerima field tervalidasi (`display_name`, `language` di `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`), menolak kunci tak dikenal atau bermuatan rahasia, dan menjalankan `redact_value` pada seluruh entri audit jurnal.
+- **Konkurensi Epoch Optimistik & Revalidasi:** Setiap `souls.update` dan `souls.delete` memeriksa `expected_epoch` lalu menaikkan `epoch`. Sebelum setiap pengiriman, `revalidate_soul_bundle` (`crates/gateway/src/runtime.rs`) memverifikasi bahwa soul masih ada, bukan `"tombstoned"`, dan cocok dengan `epoch` bundel langsung. Ketidakcocokan akan mengusir bundel, menghentikan `PluginSupervisor`-nya, dan menolak giliran secara fail-closed.
+
+---
+
+## Isolasi Runtime, Store, Valve, & Anggaran
+
+Saat `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) mewujudkan soul non-default (`SoulBundle::Extra`):
+- **Penyimpanan:** Membuka `SegmentedStore` terisolasi di `<data_dir>/souls/<soul_id>/` (`hot.db`, `shards/`, `snapshots/`) serta membuka `Core` baru dengan `core.set_soul_actor_id(ActorId::new(target))`.
+- **Valve Kebijakan:** Menjalankan `Valve::with_default_policies` khusus di thread blocking dengan `snapshot.known_actors` terisi untuk soul tersebut, me-replay log event pribadinya ke `ValveDoorController`, dan menukarnya ke `ctx.doors` (`DoorsSlot::Extra`) hanya selama `Core::step` atau `approval/resolve` milik soul itu.
+- **Anggaran Token & Atribusi Pemakaian:** `ctx.soul_budgets` melacak `DailyBudgetTracker` per-soul. `PersistedModelUsage` asinkron membawa `soul_id` kembali ke dispatcher sehingga pemakaian token dicatat ketat ke log soul asal (tidak pernah salah atribusi ke Mono).
+- **Indeks Kepemilikan (`(action_id, h_act) -> soul_id`):** Karena setiap instans `Core` independen memulai `next_action_seq` dari `1`, dua soul sama-sama dapat menerbitkan `act-1`. `ActionSettlementTracker` menandai setiap aksi in-flight dengan `soul_id` asalnya, sementara dispatcher mengindeks `(action_id, h_act) -> soul_id` saat pengiriman dan penyimpanan persetujuan tertahan. Kepemilikan yang ambigu atau hilang ditolak fail-closed (dibuang/ditolak dan dicatat), tidak pernah jatuh kembali ke Mono.
+
+---
+
+## Pengikatan Plugin-ke-Soul & Perutean Keluar Dinamis
+
+- **Plugin Stdio Per-Soul:** `ensure_soul_bundle` menyaring `GatewayConfig::plugins` terhadap allowlist `plugins` soul tersebut dan menjalankan `PluginSupervisor::new_for_soul_with_router` khusus per soul. Body anak mendaftar sebagai `{plugin}@{soul}`, menyimpan status di `souls/{soul_id}/plugins/{plugin}/`, dan *hanya* menerima nama rahasia environment yang tercantum di `plugin_secrets` (nol siaran rahasia global).
+- **Pengikatan Place-ke-Soul & Penjaga Spoof:** Allowlist `places` statis pada konfigurasi registri soul memetakan percept Waist-2 masuk ke soul pemiliknya melalui `place_bound_soul`. Place yang diklaim oleh dua soul dianggap ambigu dan dihilangkan secara fail-closed. `spoofed_addressee` menolak percept yang ditujukan ke soul terdaftar selain target yang dirutekan.
+- **Perutean Place Keluar Dinamis Multi-Plugin:** `BodyRouter::body_of_place_or_prefix` (`crates/gateway/src/waist2.rs`) memungkinkan soul yang bangun pada satu adapter (misalnya `guard:door`) mengirim pesan keluar ke adapter *place* dinamis (misalnya `wa:dm:<jid>` atau `tg:dm:<chat_id>`) bahkan pada `hot.db` baru dengan nol pesan masuk sebelumnya dari place target tersebut, dirutekan berdasarkan awalan `<scheme>:` yang tidak ambigu di antara body yang diizinkan dalam `soul_capability_view` soul itu.
+
+---
+
+## Memori Pengguna Bersama vs. Memori Privat Soul (`crates/gateway/src/user_memory.rs`)
+
+MonoHarness memisahkan **Memori Pengguna Bersama** dari **Memori Privat Soul**:
+
+| Dimensi | Memori Pengguna Bersama (`UserMemoryStore`) | Memori Privat Soul (`Core` + `SegmentedStore`) |
+|---|---|---|
+| **Lokasi Penyimpanan** | `<data_dir>/user_memory/` | `<data_dir>/` (Mono) atau `<data_dir>/souls/<soul_id>/` |
+| **Isi** | `profile`, `preference`, `fact`, `context` per-pengguna terverifikasi | Pengalaman, riwayat mentah, janji, tujuan, keyakinan, kebiasaan, tugas in-flight |
+| **Kunci** | `person_id` kanonik terverifikasi (via `IdentityResolver`) | `soul_id` |
+| **Berbagi Lintas Soul** | Dikontrol per soul oleh `user_memory.read` / `user_memory.write` | Tidak pernah dibagi |
+
+- **Default Hak Minimum:** `SoulRegistry::user_memory_access` menjadikan konfigurasi yang absen sebagai `read = ["profile", "preference"]`, `write = false`.
+- **Injeksi Wake (Khusus Reason):** `prepare_request_for_soul` (`crates/gateway/src/provider.rs`) membaca `UserMemoryStore::facts_for` untuk orang-orang yang terlihat di `plan.visible_scope` dan `source_cards`, disaring menurut kategori baca yang diizinkan soul tersebut, lalu menyuntikkan pesan sistem `[SHARED USER MEMORY]` berlabel dengan asal-usul (`[category|via origin_soul_id]`).
+- **Promosi Deterministik (Fase 1):** Saat `user_memory.write == true`, event `BeliefChanged` (`preference`) dan `ActorFacts` (`fact`) yang dikeluarkan Core soul tersebut dipromosikan secara deterministik ke `UserMemoryStore` tanpa penguraian teks LLM.
+
+---
+
+## Perutean Model, Kepemilikan, & Penghentian Anggun
+
+- **Perutean Model (Batasan Saat Ini):** Soul yang disematkan ke model default gateway mengkloning rutenya melalui `LiveModel::register_soul_from_default`. Fallback otomatis ke model berbayar dilarang. Jika soul mengonfigurasi pin `model` yang *berbeda*, `ensure_soul_bundle` saat ini menolak fail-closed (`"soul model routing unavailable until per-soul executor keying lands"`).
+- **Kepemilikan & Izin (Hanya Batas Perangkat Lunak):** Bot tidak pernah diperlakukan sebagai `owner`. Operasi `souls.create`, `souls.update`, `souls.delete`, atau `delegations.submit` oleh bot wajib menyertakan `GrantRecord` aktif dari pemilik (dibatasi oleh `bot_soul_id`, `operations`, `target_soul_id`, `diff_hash`, `max_creates`, `rate_per_hour`) atau `BoundApproval` terikat (`souls.approval_bind`). Di dalam proses, `delegations_submit_as` menegakkan bahwa prinsipal non-pemilik hanya boleh mengirim delegasi atas namanya sendiri.
+- **Batas OS & Penyimpanan:** Isolasi soul logis adalah batas perangkat lunak, bukan batas keamanan penyewa terhadap kode dengan UID yang sama. Deployment multi-penyewa produksi (`MonoSaaS`) wajib menjalankan **satu penyewa per UID/proses OS** dan menegakkan kuota penyimpanan akun (seperti batas 500 MB) di lapisan infrastruktur; MonoHarness tidak melakukan akuntansi kuota dan memunculkan error I/O sistem berkas mentah secara jujur. Sandboxing Landlock opt-in (`sandbox = true`) membatasi penulisan plugin anak ke direktori status instansnya serta memblokir akses jaringan, dan gagal tertutup jika LSM tidak tersedia.
+- **Integrasi TUI (`/souls`):** `SoulsPanelView` (`crates/tui/src/views/souls.rs`) menyediakan pergantian soul, pembuatan, konfigurasi, penghapusan (dengan Mono terlindungi), pengajuan/pembatalan delegasi, serta pencabutan grant secara identik di `InProcessClient` maupun `SocketClient`.
+- **Penghentian Anggun (Graceful Shutdown):** `GatewayHandle::shutdown` dan `GatewayOwner::shutdown` menghentikan `builtin-concierge`, menutup plugin tersupervisi (dan supervisor per-soul saat pengusiran bundel via `stop_soul_supervisor`), menguras `router.shutdown_all` dengan batas waktu nyata terbatas (`2s` pulang-pergi kontrol), serta menguras pemakaian default tanpa salah menisbahkan pemakaian soul asing (`drain_pending_usage_default_core`).

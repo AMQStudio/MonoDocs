@@ -1,0 +1,96 @@
+---
+title: "Vector Indexing and Hybrid Recall"
+description: "Petrov 2006 hybrid base-level activation B, total activation ranking, EmbeddingGemma 2 256d partitioning, usearch Bf16/I8 with IdBitmap traversal filtering, hnsw_rs/BruteForceFlat fallbacks, vector top-40 ∪ text top-20 recall, and wake-context bonuses."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/activation.rs
+  - crates/core/src/recall/mod.rs
+  - crates/core/src/recall/engine.rs
+  - crates/core/src/recall/importance.rs
+  - crates/core/src/recall/recollection.rs
+  - crates/store/src/vectors.rs
+  - crates/store/src/text.rs
+  - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/embeddinggemma2.rs
+content_hash: "7646f57eb36a6eb5f2e47844a8e2c31c3a13bcaddd6365379084152438420084"
+---
+
+MonoHarness combines ACT-R base-level memory activation, partitioned `256d` semantic embeddings, FTS5 lexical search, and dual-process familiarity/recollection verification—while enforcing strict privacy filtering before any score is computed.
+
+## Guarded Petrov (2006) Hybrid Base-Level Activation (`B`)
+
+`crates/core/src/activation.rs` implements Petrov's (2006) hybrid activation (`k = 1` exact + power-law tail) in `petrov_summary` and `petrov_from_timestamps`:
+
+```text
+B = 0.0                                                       if n == 0
+B = ln(t_1^(-d) + ((n - k) * (t_n^(1-d) - t_k^(1-d))) / ((1 - d) * (t_n - t_k)))
+                                                              if n > k and t_n > t_k + 1e-12
+B = ln(sum_{j=1..n} t_j^(-d))                                 otherwise
+```
+
+Key numerical guards (`A-01`, `A-07`, `R-04`):
+- **1-Minute Age Floor:** `MIN_AGE_HOURS = 1.0 / 60.0` (`age_hours_floored`) prevents `0/0` singularities when multiple accesses occur within the first minute.
+- **Limit `d -> 1.0`:** When `|1 - d| < 1e-9`, `petrov_tail` switches smoothly to `ln(t_n / t_k) / (t_n - t_k)`.
+- **Compact `O(1)` State:** `ActivationTrace { count, first_ms, last_ms }` tracks access statistics per memory entry, per actor (`closeness_from_trace`), and per place (`place_familiarity` via `context_base_level`).
+- **Decay Exponent Mapping:** `decay_exponent(memory_persistence)` maps `[0.0, 1.0]` to `d` in `[0.3, 0.7]` (`0.7 - 0.4 * mp`), with `DEFAULT_PETROV_D = 0.5`.
+
+## Partitioned `EmbeddingGemma 2` (`256d`)
+
+Every vector stored or queried carries an `EmbeddingTag { embed_model_ver, dim_d, prompt_regime_id }`. `crates/reason/src/embed/embeddinggemma2.rs` defines the canonical defaults:
+
+- `EMBEDDING_GEMMA_2_VER = "egemma2-256"`
+- `EMBEDDING_GEMMA_2_DIM = 256` (`256d` Matryoshka Representation Learning)
+- `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192` (`8K` context)
+- Transports (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, or `RemoteOpenAi` (plus `HashEmbedder` / `NoneEmbedder` / `ScriptedEmbedder` for deterministic offline/testing paths).
+
+`TaskPrefix` (`crates/reason/src/embed/mod.rs`) enforces mandatory instruction prefixes so vectors from incompatible regimes never mix:
+
+| Variant | `regime_id()` | `instruction_prefix()` |
+|---|---|---|
+| `TaskPrefix::Clf` | `t_clf` | `task: classification \| query: ` |
+| `TaskPrefix::Sts` | `t_sts` | `task: sentence similarity \| query: ` |
+| `TaskPrefix::Query` | `t_q` | `task: search result \| query: ` |
+| `TaskPrefix::Document` | `t_d` | `title: none \| text: ` |
+
+## Traversal-Filtered `VectorIndex` Backends
+
+`crates/store/src/vectors.rs` defines the partitioned `VectorIndex` trait, keyed by `EmbeddingTag`, where `live_visible: &IdBitmap` is checked **during** HNSW graph traversal rather than post-filtering:
+
+- **`UsearchVectorIndex`** (default when `feature = "usearch"` is enabled): Quantized cosine HNSW (`UsearchQuantization::Bf16` default, or `I8`; `connectivity = 16`, `expansion_add = 128`, `expansion_search = 256`) executing `part.index.filtered_search(query, k, predicate)`.
+- **`HnswRsVectorIndex`**: Pure-Rust `hnsw_rs` fallback (`DistCosine`) using `HnswRsSlotFilter` implementing `hnsw_rs::prelude::FilterT`, automatically compacting partitions when `deleted_count > id_to_slot.len().max(16)`.
+- **`BruteForceFlatIndex`**: Exact cosine fallback over `BTreeMap<EventId, Vec<f32>>`.
+- **`IdBitmap`**: Hybrid dense bitset up to `DENSE_BITMAP_BITS = 1 << 20` (`Vec<u64>`) plus `BTreeSet<u64>` overflow, plus `IdBitmap::allow_all()` for unfiltered sweeps.
+
+## Hybrid Recall Pipeline (`run_recall`)
+
+```mermaid
+flowchart LR
+    Query["RecallQuery (VisibleScope, Embeddings, Query Text)"] --> Vis["Compute visible_ids (VisibleScope::allows)"]
+    Vis --> Vec["Vector top-40 (candidates_by_vector_visible + IdBitmap)"]
+    Vis --> Txt["Text top-20 (FTS5 candidates_by_query_text / text_partitioned)"]
+    Vec --> Union["Union candidate_ids"]
+    Txt --> Union
+    Union --> Gate["Pre-Step-5 VisibleScope & TimeMode Check"]
+    Gate --> Rank["Score A = 0.35*B + 0.50*cos + 0.15*imp + wake_term"]
+    Rank --> Dual["Dual-Process: evaluate_familiarity(F) & verify_recollection(R)"]
+```
+
+In `crates/core/src/recall/engine.rs`:
+
+1. **Candidate Union:** Combines `DEFAULT_VECTOR_TOP_K = 40` (partitioned by `active_tag`, traversal-filtered by `visible_ids`) with `DEFAULT_TEXT_TOP_K = 20` from `crates/store/src/text.rs` (FTS5 `unicode61` over unwrapped JSON chat envelopes via `unwrap_chat_text_envelope_for_indexing`). *(Note: Step 3 from V1—the cognitive map / Successor Representation `SR` walk—was pruned in Slim Core V2; `RecalledItem::map_score` remains `0.0` for schema compatibility.)*
+2. **Pre-Step-5 `VisibleScope` Projection:** Rejects any candidate where `entry.erased` or `!query.visible_scope.allows(...)` *before* computing `B`, cosine, `F`, `R`, or `total_score`.
+3. **Total Activation Formula:**
+```text
+A = 0.35 * B + 0.50 * cos + 0.15 * importance + wake_term
+```
+   where `RECALL_WEIGHT_BASE = 0.35`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_IMPORTANCE = 0.15`, explicit text hits without vector scores default cosine to `0.75`, and `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
+4. **Wake-Context Bonuses (`wake_context_term`):** Applied only when `RecallQuery.wake_place` is set and `ContextMatchTag` is not `Remote`/`FamiliarOnly`:
+   - `ContextMatchTag::Exact` (same place, overlapping people, within `24.0` hours): `+0.15` (`WAKE_CONTEXT_EXACT_BONUS`).
+   - `ContextMatchTag::Partial`: `+0.06` for `matched_place`, `+0.04` for `matched_people`, `+0.02` for `matched_time`.
+5. **Dual-Process `F` and `R` (`crates/core/src/recall/recollection.rs`):**
+   - `evaluate_familiarity`: `max(cos, sigmoid((A - 0.25) / 1.0))` in `[0, 1]`.
+   - `verify_recollection`: Resolves non-erased `source_ids` (even when their vectors have faded!) and checks optional `RecollectionConstraint { people, place, time_range }` so Core never confabulates specific episode details from familiarity alone.
+6. **Current-First Ordering:** `cmp_ranked` sorts `is_current` (`superseded_by.is_none()`) ahead of superseded history, then by `total_score` descending, tie-breaking deterministically by ascending `EventId`.

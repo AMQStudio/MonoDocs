@@ -1,0 +1,10 @@
+{
+  "title": "Arsitektur",
+  "pages": [
+    "index",
+    "c4-context-and-containers",
+    "invariants",
+    "event-turn-loop",
+    "boundaries-and-waists"
+  ]
+}

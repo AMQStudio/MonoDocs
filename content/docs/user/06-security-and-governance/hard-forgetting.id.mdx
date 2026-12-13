@@ -1,0 +1,48 @@
+---
+title: "Penghapusan Keras & Reset Memori (/reset)"
+description: "Bagaimana MonoHarness melakukan penghapusan memori atomik terverifikasi kriptografis di SQLite, FTS5, shard tersegel, indeks vektor, lampiran, dan snapshot."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/store/src/forget.rs
+  - crates/tui/src/reset_modal.rs
+  - crates/gateway/src/governance/mod.rs
+content_hash: "7bc7a319d65ab095a4f4969fd575cb4ccfd4e0ad233840cbaad0ddc9486ffde7"
+---
+
+Menghapus data pada runtime AI berbasis log peristiwa sangat sulit dilakukan secara tuntas: perintah `DELETE` SQL biasa meninggalkan sisa teks di *freelist* B-tree SQLite, berkas WAL, indeks teks penuh FTS5, cache vektor, *shard* arsip tersegel, lampiran, dan snapshot status.
+
+MonoHarness menerapkan **Penghapusan Keras (*Hard Forgetting* — `execute_hard_forget`)**—alur penghapusan atomik yang diakhiri pemindaian byte mentah di disk untuk membuktikan tidak ada residu yang tersisa.
+
+## Apa yang Benar-Benar Dihapus oleh `hard_forget`
+
+Saat Anda memicu reset memori untuk satu atau beberapa aktor (atau seluruh penyimpanan), `execute_hard_forget` menjalankan langkah berikut:
+
+1. **Mengidentifikasi peristiwa yang cocok**: Memindai `hot.db` dan seluruh *shard* tersegel untuk setiap peristiwa yang `event_id`-nya cocok atau `actor` / `origin_actor`-nya termasuk dalam daftar aktor target (termasuk semua akun tertaut secara transitif di `identity_events.jsonl`).
+   - *Catatan:* Peristiwa `ConfigLoaded` adalah jangkar konfigurasi struktural dan tidak pernah dihapus.
+2. **Menulis ulang atau menghapus *shard* tersegel**: Setiap *shard* yang memuat peristiwa terhapus ditulis ulang tanpa peristiwa tersebut—atau dihapus seluruhnya jika kosong—serta checksum BLAKE3 dan batas urutannya diperbarui.
+3. **Membersihkan `hot.db` secara atomik & menaikkan `epoch`**: Di dalam satu transaksi SQLite `IMMEDIATE`, baris terkait dihapus dari `events`, `hot_fts` (indeks teks penuh FTS5), `event_vectors`, dan `event_attachments`, lalu `epoch` penyimpanan dinaikkan.
+4. **Membangun ulang partisi `VectorIndex`**: Menghapus vektor terkait dan membangun ulang partisi vektor yang terdampak hanya dari baris yang tersisa di `hot.db`.
+5. **Menyapu residu *freelist* & WAL SQLite**: Menjalankan `PRAGMA secure_delete = ON; VACUUM; PRAGMA secure_delete = ON; PRAGMA wal_checkpoint(TRUNCATE);` sehingga halaman SQLite yang dibebaskan dan frame WAL ditimpa serta dipotong.
+6. **Menghapus lampiran terkait secara berjenjang**: Menghapus payload lampiran terenkripsi yang terhubung ke peristiwa dan aktor yang dihapus (`cascade_hard_forget`).
+7. **Membangun snapshot bersih**: Memutar ulang *shard* dan peristiwa panas yang tersisa dari awal untuk menulis `SnapshotCheckpoint` bersih pada `epoch` baru, menghapus snapshot lama, dan secara opsional menambahkan peristiwa batu nisan `HardForget` tanpa payload (hanya berisi ID target dan `epoch` baru).
+8. **Menjalankan pemindaian byte mentah disk (`raw_byte_scan_dir`)**: Memindai `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, `shards/`, dan `snapshots/` untuk mencocokkan byte payload yang dihapus (`>= 4` byte yang tidak muncul di catatan tersisa). Jika ditemukan residu, operasi mengembalikan galat alih-alih melaporkan sukses.
+
+## Menggunakan `/reset` di TUI
+
+Cara teraman menjalankan Penghapusan Keras adalah lewat perintah **`/reset`** di TUI MonoHarness (memerlukan gateway yang sedang berjalan).
+
+1. Ketik `/reset` di chat untuk membuka modal **Reset memory**.
+2. Pilih salah satu dari tiga cakupan yang dihitung langsung oleh server (TUI menampilkan jumlah peristiwa aktual dari `memory.inventory`):
+
+| Cakupan | Apa yang Dihapus | Teks Konfirmasi Wajib | Chat Lokal TUI Ikut Dihapus? |
+|---|---|---|---|
+| **All** | Seluruh peristiwa yang dapat dihapus untuk semua aktor di penyimpanan | `RESET` | Ya |
+| **Your Data** | Seluruh peristiwa milik aktor pemilik dan semua akun yang tertaut dengannya | `YOUR DATA` | Ya |
+| **A person's data** | Pilih satu orang dari `[[person]]`; menghapus seluruh peristiwa orang tersebut beserta akun tertautnya | `name` persis orang tersebut (atau `actor_id` jika tidak bernama) | Tidak |
+
+3. Ketik teks konfirmasi secara persis (peka huruf besar/kecil), lalu tekan `Enter` atau klik **[ Reset ]**.
+
+Setelah selesai, TUI menampilkan jumlah peristiwa yang dihapus beserta `epoch` baru (misalnya `Memory erased: 142 events (epoch 3)`). Penghapusan ini bersifat permanen dan tidak dapat dibatalkan.

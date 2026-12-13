@@ -1,0 +1,80 @@
+---
+title: "Model & Upaya Penalaran"
+description: "Pilih model secara interaktif lewat /model, atur parameter generasi, dan kelola reasoning_effort tervalidasi penemuan."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/model_picker.rs
+  - crates/tui/src/ui_global.rs
+  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/discovery.rs
+  - crates/gateway/src/config/model.rs
+content_hash: "f07d6ee6c97ee51fa50a05a36f9da482890b7df7255630450d444ef6311ac5e7"
+---
+
+MonoHarness memungkinkan Anda mengganti model dan menyetel kedalaman penalaran secara langsung lewat perintah slash TUI atau di `monoharness.toml`.
+
+## Pemilih Model Dua Panel (`/model`)
+
+Jalankan `/model` di TUI untuk membuka pemilih model dua panel:
+
+- **Panel kiri (Penyedia)**: Menampilkan `All models`, penyedia yang sudah terkonfigurasi (beserta jumlah model ter-cache), pemisah, lalu penyedia katalog yang belum memiliki kunci.
+- **Panel kanan (Model)**: Bilah pencarian instan atas daftar model ter-cache beserta baris detail panjang konteks dan tarif yang tercantum.
+  - Tekan `Ctrl+R` (atau `r` saat panel penyedia fokus) untuk menyegarkan daftar model di latar belakang dari endpoint penemuan penyedia.
+  - Ketik ID model apa saja yang tidak tercantum lalu pilih baris **custom id** untuk memakainya langsung meski penyedia tidak menampilkannya di `/models`.
+  - Memilih model dari penyedia tanpa kunci akan membuka halaman pengisian kunci terlebih dahulu, lalu otomatis menerapkan model tersebut setelah kunci tersimpan.
+
+## Parameter Generasi (`[model]`)
+
+```toml
+[model]
+provider = "openai"
+model = "gpt-5"
+temperature = 0.2              # 0.0..=2.0 (kosongkan untuk bawaan penyedia)
+max_output_tokens = 8192       # 1..=1_000_000 batas global opsional
+output_limit_param = "max_completion_tokens" # atau "max_tokens"
+reasoning_effort = "medium"    # auto | off | minimal | low | medium | high | xhigh | max
+```
+
+### Header HTTP Tambahan (`[model.extra_headers]`)
+
+Tambahkan header HTTP khusus ke setiap permintaan model (misalnya atribusi OpenRouter atau kunci cache prompt). Header protokol (`Authorization`, `Content-Type`, `Content-Length`, `Host`) tidak boleh ditimpa:
+
+```toml
+[model.extra_headers]
+HTTP-Referer = "https://example.org"
+X-Title = "MonoHarness"
+X-Session-Tag = "{conversation_id}" # diganti saat panggilan dengan conversation_id stabil
+X-Org-Id = "env:MY_ORG_ID"          # dibaca dari lingkungan proses saat inisialisasi penyedia
+```
+
+## Upaya Penalaran Tervalidasi Penemuan (`/effort`)
+
+Nilai `reasoning_effort` yang didukung di `[model].reasoning_effort`:
+
+| Nilai | Nilai Wire | Arti |
+|---|---|---|
+| `auto` | *(tidak dikirim)* | Ikuti bawaan penyedia |
+| `off` | `none` | Matikan penalaran / thinking |
+| `minimal` | `minimal` | Token penalaran minimal |
+| `low` | `low` | Tercepat, penalaran ringan |
+| `medium` | `medium` | Seimbang antara kecepatan dan kedalaman |
+| `high` | `high` | Penalaran mendalam untuk tugas kompleks |
+| `xhigh` | `xhigh` | Kedalaman penalaran ekstra tinggi |
+| `max` | `max` | Anggaran penalaran maksimum |
+
+### Cara Penentuan Level yang Didukung
+
+MonoHarness menghindari tabel model statis yang di-hardcode. Sebagai gantinya, `supported_efforts_for_model` menentukan level berdasarkan urutan prioritas:
+
+1. Daftar `supported_efforts` eksplisit dari payload `/models` penyedia.
+2. Metadata yang diperkaya dari cache registri `https://models.dev/api.json` (`models_dev_efforts.json`, diperbarui maksimal sekali per `24` jam kecuali `MONOHARNESS_DISABLE_MODELS_DEV=1`, dan tidak dipanggil otomatis untuk URL loopback lokal).
+3. Jika `supports_reasoning == false`, tidak ada level upaya eksplisit yang ditawarkan (hanya `auto`).
+4. Cadangan luring konservatif: `[low, medium, high]`.
+
+### Mengubah Effort di TUI
+
+- Jalankan `/effort` tanpa argumen untuk membuka pemilih interaktif yang hanya menampilkan level yang didukung model aktif.
+- Jalankan `/effort <level>` (misalnya `/effort high` atau `/effort auto`) untuk memvalidasi dan langsung menerapkan `[model].reasoning_effort` secara live.

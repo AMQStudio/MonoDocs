@@ -1,0 +1,45 @@
+---
+title: "Memori Tanpa Sesi"
+description: "Mengapa MonoHarness mengganti sesi chat sekali pakai dengan satu memori berkelanjutan berbasis log peristiwa di seluruh kanal."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/recall/engine.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/consolidation/episodes.rs
+  - crates/core/src/consolidation/skills.rs
+content_hash: "a95961abce7f5a64864ff1eb3f52cc252638f4a287ea4a4e3a2d41c818a42ab2"
+---
+
+Kebanyakan aplikasi chat AI mengurung asisten Anda dalam **sesi sekali pakai**. Setiap kali Anda menekan "Chat Baru", berpindah platform, atau melewati batas panjang utas, asisten mulai lagi dari nol (atau mengandalkan berkas teks datar seperti `MEMORY.md` yang rapuh).
+
+MonoHarness memakai **arsitektur memori tanpa sesi berbasis log peristiwa (*event-sourced*)**.
+
+## Satu Agen Berkelanjutan di Mana Saja
+
+Baik saat Anda berbicara dengan Mono melalui:
+- utas `/new` baru di Terminal UI (`mono`),
+- pesan pribadi di Telegram (`tg:dm:<chat_id>`),
+- grup WhatsApp bersama (`wa:group:<jid>`), maupun
+- plugin kapabilitas eksternal,
+
+setiap interaksi dicatat ke satu log peristiwa terpadu di penyimpanan lokal Anda (`hot.db` + *sealed shards*). Tidak ada batas sesi yang menghapus siapa agen itu atau apa yang ia ketahui.
+
+## Apa yang Bertahan Lintas Waktu
+
+MonoHarness menyusun pengalaman menjadi proyeksi memori terstruktur yang diturunkan secara deterministik dari log peristiwa:
+
+- **Episode & Intisari (*Episodes & Gists*):** Percakapan dikelompokkan menjadi episode lengkap dengan intisari semantik, waktu, tempat, dan peserta.
+- **Keyakinan (*Beliefs & Credences*):** Fakta dan preferensi jangka panjang dilacak lengkap dengan asal-usulnya dan diperbarui secara bersih saat digantikan fakta baru (`RecallTimeMode::CurrentOnly` menyaring memori yang sudah tergantikan saat bangun chat aktif).
+- **Janji & Ekspektasi (`ExpectKind`):** Komitmen (`Promise`), balasan yang ditunggu (`Response`), efek alat (`Effect`), dan pemantau berkala (`Monitor`) dilacak berdasarkan tenggat waktu dan dapat dilihat di `/promises`.
+- **Pelajaran Kontrastif & Prosedur (`SkillBook`):** Keberhasilan dan kegagalan berulang dikonsolidasikan menjadi prosedur pakai ulang dan pelajaran dengan pelacakan keandalan.
+
+## Lokal-Utama & Dapat Diaudit
+
+Karena seluruh keadaan berasal dari log peristiwa:
+- **Putar ulang offline tanpa biaya API:** `mono replay` merekonstruksi dan memverifikasi keputusan masa lalu secara deterministik tanpa memanggil LLM.
+- **Penghapusan tuntas:** Saat Anda meminta Mono melupakan seseorang atau cakupan tertentu lewat `/reset` ([Penghapusan Keras](/id/docs/user/06-security-and-governance/hard-forgetting)), ia membersihkan SQLite, indeks FTS5, vektor embedding, dan shard tersegel secara atomik.
+- **Ekspor pembelajaran:** `mono export-learning --out learned.md` mengekspor prosedur, pelajaran, keyakinan, dan episode ke Markdown yang rapi.

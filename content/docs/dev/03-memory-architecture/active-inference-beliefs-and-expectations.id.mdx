@@ -1,0 +1,84 @@
+---
+title: "Inferensi Aktif: Keyakinan, Agensi, dan Ekspektasi"
+description: "Reputasi dan peluruhan BetaCredence, verifikasi basis (Observed/Told/Inferred/SelfCaused), koroborasi k_corrob, pendiskonan konvensi R-32, 7 subtipe ExpectKind, prediksi Response vs Effect dengan supresi gema self_caused, LatencySketch, dan CommitCheck."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/beliefs/mod.rs
+  - crates/core/src/beliefs/credence.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/expectations/patience_sketch.rs
+  - crates/core/src/turn/actions.rs
+  - crates/protocol/src/thought.rs
+content_hash: "18ef4515d6fa9e8ac34655c9bb7658c5d1953e3d9691ab48ce1d712982810bdb"
+---
+
+MonoHarness memodelkan kepastian epistemik, konvensi sosial, grounding percakapan, agensi fisik, dan kewajiban prospektif secara deterministik di dalam `crates/core/src/beliefs/` dan `crates/core/src/expectations/`.
+
+## `BetaCredence` & Pemantauan Sumber (`crates/core/src/beliefs/credence.rs`)
+
+### Kredens Beta-Bernoulli Terjangkar
+
+`BetaCredence` memelihara `(alpha_0, beta_0, alpha, beta, last_updated_ms)` dengan relaksasi waktu-kontinu kembali menuju prior dari Gateway `(alpha_0, beta_0)`:
+
+- **Probabilitas Harapan:** `E = alpha / (alpha + beta)` (`BetaCredence::expected`), dengan varians `alpha * beta / (n^2 * (n + 1))`.
+- **Relaksasi Menuju Prior (`decay_toward_prior`):**
+```text
+alpha(t) = alpha_0 + (alpha - alpha_0) * lambda^(dt / period)
+```
+  memakai `CREDENCE_LAMBDA_DOMAIN = 0.98` per hari (`CREDENCE_PERIOD_MS = 86_400_000`) untuk keandalan domain jangka panjang dan `CREDENCE_LAMBDA_FAST = 0.80` untuk pergeseran preferensi jangka pendek.
+- **Dapat Dibangun Ulang dari Log:** Setiap pembaruan keyakinan dan bukti dicatat di `BeliefBook::log_entries` (`BeliefLogEntry::BeliefRecorded` dan `EvidenceApplied`) sehingga `hard_forget` menghitung ulang `(alpha, beta)` murni dari bukti yang bertahan.
+
+### Verifikasi Basis (`Observed` / `Told` / `Inferred` / `SelfCaused`)
+
+Saat penalaran mengajukan keyakinan dengan `MemoryBasis` tertentu (`crates/core/src/recall/recollection.rs`), `verify_claimed_basis` menelusuri hingga `128` `source_ids` kausal di `MemoryEntry`:
+- Jika `is_mind_inference` bernilai `true`, basis dipaksa menjadi `MemoryBasis::Inferred`.
+- Jika `requested == MemoryBasis::Observed`, Core memverifikasi setidaknya satu sumber yang tidak terhapus memiliki `basis == Observed` atau `basis == SelfCaused` milik soul; jika tidak, ia diturunkan ke `MemoryBasis::Inferred` dengan `basis_downgraded = true`.
+
+### Koroborasi `k_corrob` & Pendiskonan Konvensi `R-32`
+
+- **Penjaga Koroborasi (`DEFAULT_K_CORROB = 2`):** Klaim `Told` tanpa koroborasi (`taint != Taint::Trusted || corroborating_actors.len() < k_corrob`) tidak dapat menimpa keyakinan langsung `Observed` atau `SelfCaused` (`is_uncorroborated_stranger_claim`).
+- **Pendiskonan Konvensi Vikarius (`R-32`, `convention_bias_at`):** Konvensi tempat di `BeliefBook::conventions` (`(PlaceId, pattern_id) -> BetaCredence`) meluruh pada `CONV_LAMBDA = 0.95`/hari dari prior `(1.0, 1.0)`. Bila diamati lewat rekan (`source_actor.is_some()`), bobot bukti didiskon dengan:
+```text
+w_obs = 0.25 * clamp(peer_rel, 0.2, 1.0)
+```
+  (`CONV_VICARIOUS_DISCOUNT = 0.25`, `CONV_PEER_FLOOR = 0.2`), dan bias preferensi konvensi dihitung sebagai `clamp(nu * ln(mu / (1 - mu)), -0.5, +0.5)` dengan `nu = n_eff / (n_eff + 4.0)` (`CONV_TAU = 4.0`, `CONV_BIAS_MAX = 0.5`).
+
+## 7 Subtipe `ExpectKind`
+
+`ExpectKind` (`crates/protocol/src/thought.rs`) mendefinisikan tujuh subtipe ekspektasi yang dikelola oleh kode di `ExpectationBook` (`crates/core/src/expectations/mod.rs`):
+
+| Subtipe | Peran | Timer / Siklus Hidup |
+|---|---|---|
+| `Effect` | Prediksi agensi (komparator `self_caused`) | Kedaluwarsa pada `expiry_ms` |
+| `Response` | Grounding / relevansi kondisional / keheningan ternilai | Bangun saat ada balasan via breaker; kedaluwarsa sebagai ketidakhadiran teramati |
+| `Wait` | Penahanan kesabaran penyusutan sebelum berbicara | Batal bersih bila pihak ketiga membalas lebih dulu |
+| `Promise` | Komitmen eksplisit dengan `PromiseMeta` (`conflict_key`, `depends_on`, `hard_deadline`) | Bangun `due_ms`, coba ulang, dan `expiry_ms` |
+| `Goal` | Tujuan multi-langkah (`GoalProgress` / `ConditionMet`) | Kedaluwarsa pada `expiry_ms` |
+| `Monitor` | Jadwal berulang (`RecurrenceSpec`, `miss_policy`) | Menjadwalkan `due_ms` berikutnya; dikecualikan dari `promise_debt` |
+| `PendingApproval` | Aksi `R_2`/tercemar yang dihentikan dan dikunci ke `H_act` kanonik | Tidak pernah dicoba ulang otomatis (`next_timer_ms() == None`) |
+
+## Prediksi `Response` vs. `Effect` & Supresi `self_caused`
+
+```mermaid
+flowchart TD
+    Percept["Percept Masuk"] --> Strong{"Cocok correlation_id atau actor == soul_id?"}
+    Strong -->|Ya| SelfCaused["Tandai self_caused = true (Tahan Penilaian Ulang)"]
+    Strong -->|Tidak| RespCheck{"Menjawab prediksi Response yang terbuka?"}
+    RespCheck -->|Ya| Grounding["Arahkan ke Grounding Response (TIDAK PERNAH self_caused)"]
+    RespCheck -->|Tidak| SensorCheck{"Cocok Effect (channel, [lat_min, lat_max], |Δ_obs - Δ_pred| <= 2.5*σ)?"}
+    SensorCheck -->|Ya| SelfCaused
+    SensorCheck -->|Tidak| External["Perlakukan sebagai Percept Dunia Eksternal"]
+```
+
+`ExpectationBook::match_self_caused_effect` menegakkan tiga aturan ketat (`R-09`, `R-17`):
+1. **Sinyal Diri Kuat:** `correlation_id` yang cocok atau `percept.actor == soul_id` langsung mencocokkan prediksi `Effect` yang terbuka.
+2. **Perlindungan `Response`:** Percept mana pun yang cocok dengan `matches_any_response_prediction` (misalnya balasan lawan bicara di obrolan) **tidak pernah** ditandai `self_caused`—ia diarahkan melalui circuit breaker sebagai umpan balik grounding/perbaikan.
+3. **Komparator Sensor Fisik:** Saat `declared_sensor == true` dan `numeric_features.delta_obs` bernilai hingga di dalam `[created_at_ms + lat_min_ms, created_at_ms + lat_max_ms]` serta `|delta_obs - delta_pred| <= 2.5 * sigma_channel` (`DEFAULT_AGENCY_TOLERANCE_K = 2.5`), percept ditandai `self_caused` agar agen tidak terpicu berulang oleh gema aktuatornya sendiri.
+
+## `LatencySketch` & `CommitCheck` Pra-Ucapan
+
+- **`LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`):** DDSketch berjarak logaritmik 242 ember (`[1 ms, 365 d]`, `PATIENCE_ALPHA_LAT = 0.05`, `gamma = 1.05 / 0.95`) yang memelihara histogram terpisah untuk `events` (balasan teramati) dan `censored` (masa tunggu habis) dengan pelupaan eksponensial `rho`, menghasilkan CDF Kaplan-Meier diskrit (`kaplan_meier_cdf`) untuk kesabaran `wait` adaptif.
+- **`CommitCheck` (`ExpectationBook::check_conflict` + `crates/core/src/turn/actions.rs` Guard 4):** Sebelum memancarkan aksi yang terkait dengan `PromiseMeta` eksklusif/konflik, Core memindai record `Promise` dan `PendingApproval` yang aktif untuk tumpang-tindih `places` atau kesamaan `conflict_key`. Konflik menaikkan `contradiction_flags` serta `principle_beta`, mengeluarkan penolakan (`commit_check`), dan memblokir komitmen mustahil sebelum diucapkan.

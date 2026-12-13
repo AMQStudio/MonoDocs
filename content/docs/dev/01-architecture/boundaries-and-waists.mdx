@@ -1,0 +1,72 @@
+---
+title: "Waist-1 & Waist-2 Boundaries"
+description: "How the two narrow protocol waists (Waist-1 core-gateway and Waist-2 gateway-plugins) enforce clean one-way dependencies and process isolation."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - docs/waist2.md
+  - crates/protocol/src/facts.rs
+  - crates/protocol/src/waist2.rs
+  - crates/core/src/ports.rs
+  - crates/gateway/src/seams.rs
+  - crates/gateway/src/waist2.rs
+content_hash: "5512110a1eb3870b271e3b5a87360d78b2c0c6438ccda59ce7ade38f97997c65"
+---
+
+The Hourglass Stack derives its resilience from two narrow, strictly typed interfaces called **Waist-1** and **Waist-2**. Every cross-layer interaction must pass through one of these two contracts—no shortcuts, shared mutable state, or leaky platform abstractions are permitted.
+
+```mermaid
+flowchart LR
+    Core["Core (crates/core)"]
+    W1["Waist-1: Six Domain Facts + Store/Doors Ports (crates/protocol + core::ports)"]
+    GW["Gateway + Valve (crates/gateway + crates/valve)"]
+    W2["Waist-2: monoharness.body.v1 NDJSON JSON-RPC 2.0 (12 methods)"]
+    Body["External Bodies & Plugins (Child processes / UDS)"]
+
+    Core <--> W1
+    W1 <--> GW
+    GW <--> W2
+    W2 <--> Body
+```
+
+## Waist-1: Core ↔ Gateway
+
+Waist-1 is an **in-process Rust trait & data contract** defined in `crates/protocol` and `crates/core/src/ports.rs`. It connects the sans-IO `Core<S>` to the async `GatewayRuntime`.
+
+### The Six Domain Facts (`DomainFactKind`)
+
+Every body—chat app, terminal, sensor, robot, or simulator—is described to `Core` using exclusively six domain facts (`crates/protocol/src/facts.rs`):
+
+1. **`Actor` (`ActorId`, `OriginActor`):** Who caused an event or initiated a causal chain.
+2. **`Place` (`PlaceId`):** Where an event occurred and where an action lands (e.g., `wa:dm:...`, `tg:group:...`, `cli:terminal`).
+3. **`Audience` (`Audience`):** Non-empty set of actors who could perceive the event (`VisibleScope` enforcement requires `audience` on every `Percept` and `Action`).
+4. **`Event` (`Percept`, `EventRecord`):** What happened, carrying `OpaquePayload` bytes, `Time`, `Taint`, and optional embeddings/features.
+5. **`Capability` (`CapabilityDescriptor`, `CapabilityFlags`):** What a body can do, hashed via `CapabilitySchemaHash`.
+6. **`Receipt` (`Receipt`, `ReceiptOutcome`):** The honest outcome (`done`, `refused`, `held`, `failed`, `unknown`) of an action.
+
+### Core Ports & Gateway Doors
+
+- **Input / Effect Boundary (`crates/core/src/lib.rs`):** Gateway drives Core exclusively via `Core::open`, `Core::enqueue`, `Core::step`, `Core::step_queued`, `Core::next_due_with_sleep_floor`, and `Core::take_snapshot`. Core never performs async I/O; it returns `Vec<Effect>` (`Effect::Model` and `Effect::Dispatch`).
+- **`Store` Port (`crates/core/src/ports.rs`):** Synchronous persistence and ID-returning retrieval trait implemented by `SegmentedStore` (`crates/store`).
+- **`Doors` Port (`crates/core/src/ports.rs`):** Synchronous policy mediation trait (`inbound`, `context`, `action`) implemented by `ValveDoorController` (`crates/gateway/src/seams.rs`) wrapping `monoharness_valve::Valve`.
+- **Gateway Levers:** Gateway influences Core solely through `CoreConfig`, `Input::Identity`, `Input::BodyState`, `Input::ActorFacts`, and the `Doors` callbacks—it never wraps or mutates Core's internal books directly.
+
+## Waist-2: Gateway ↔ Plugins & Bodies
+
+Waist-2 (`monoharness.body.v1`) is a **stateless NDJSON JSON-RPC 2.0 wire protocol** over `stdio` or local Unix domain sockets, normatively specified in `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` and 70+ Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`.
+
+### Key Guarantees
+
+- **Process Fault Containment:** Installed plugins run as separate OS child processes (or separate daemons over UDS). A panic, OOM, or `SIGKILL` in an external body never crashes the Gateway or Core.
+- **Twelve Fixed Methods (`Waist2Method`):**
+  - Lifecycle: `body/discover`, `body/heartbeat`, `body/shutdown`
+  - Sensing & Acting: `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`
+  - Oversight & Recovery: `approval/resolve`, `question/answer`, `state/query`
+  - Out-of-Band Media: `blob/put`, `blob/get` (used whenever attachments exceed `MAX_INLINE_ATTACHMENT_BYTES = 256 KiB`)
+- **Strict Version Negotiation:** `Waist2Headers::validate_version` enforces `M_msg == M_gw && m_msg <= m_gw`, returning `-32004 ERR_UNSUPPORTED_VERSION` otherwise.
+- **Multi-Soul Compatibility:** As finalized in `multi-soul-per-process` Decision 9 (2026-12-13), Waist-2 remains unchanged on the wire; per-soul plugin isolation and place→soul bindings are enforced inside Gateway's supervisor and `SoulExecutionContext` construction, never via untrusted wire claims.
+
+For full wire schemas, error codes (`-32001..-32006`), and SDK walkthroughs, see [Waist-2 Protocol Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) and [OpenRPC & Admin Socket](/docs/dev/06-api-and-protocol/openrpc-and-admin-socket).

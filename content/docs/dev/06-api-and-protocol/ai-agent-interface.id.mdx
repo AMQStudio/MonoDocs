@@ -1,0 +1,84 @@
+---
+title: "Antarmuka Agen AI (llms.txt, MCP, & Artifak)"
+description: "Endpoint ramah-mesin yang disediakan MonoDocs untuk agen pengkodean dan klien LLM: /llms.txt, /llms-full.txt, negosiasi konten .md, server Streamable HTTP /mcp, dan artifak JSON tersanitasi."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - Cargo.toml
+  - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
+  - openspec/specs/INDEX.md
+content_hash: "aa52a63fc2311a5c2640c85f1b4e761163b1ba56a767494c7d075136004b0b32"
+---
+
+MonoDocs dibangun sebagai **permukaan pengetahuan AI-native** di samping dokumentasi web manusia (`docs.amqs.net`). Setiap halaman, graf arsitektur, dan indeks berkas diekspos dalam format mesin yang deterministik dan tersanitasi langsung dari `MonoHarness` melalui pipa ingesti allowlist-pertama (`MonoDocs/scripts/sync-from-repo.mjs`).
+
+```mermaid
+flowchart LR
+    Agent["Agen Pengkodean / IDE / Klien MCP"]
+    Proxy["Proxy Next.js (Negosiasi Accept: text/markdown)"]
+    LLMs["/llms.txt & /llms-full.txt & /llms.mdx"]
+    MCP["/mcp (Streamable HTTP JSON-RPC 2.0)"]
+    Search["/api/search (Pencarian Teks Penuh Orama)"]
+    Artifacts["/manifest.json, /architecture.json, /file-map.json"]
+
+    Agent -- "Accept: text/markdown" --> Proxy
+    Proxy --> LLMs
+    Agent -- "GET /llms.txt?lang=en|id" --> LLMs
+    Agent -- "POST /mcp (tools/call)" --> MCP
+    Agent -- "GET /api/search?query=..." --> Search
+    MCP --> Artifacts
+    MCP --> Search
+```
+
+---
+
+## 1. `/llms.txt` & `/llms-full.txt`
+
+- **`GET /llms.txt` (`?lang=en|id`):** Indeks dokumentasi terkurasi yang dihasilkan oleh `llmsRenderer.index(lang)` (`MonoDocs/lib/llms.ts`, `app/llms.txt/route.ts`), diawali metadata build (`version`, `build_commit`, `eligible_file_count`, `crates_count`, `openspec_spec_count`) serta tautan penemuan endpoint. Di-cache dengan `Cache-Control: public, max-age=300`.
+- **`GET /llms-full.txt` (`?lang=en|id`):** Korpus Markdown bersih gabungan seluruh halaman dokumentasi (`llmsRenderer.full(lang)`, `app/llms-full.txt/route.ts`). Ditujukan untuk pengindeksan luring atau ingesti RAG massal, bukan pencarian pertanyaan tunggal.
+
+---
+
+## 2. Negosiasi Konten `.md` Bersih
+
+Diimplementasikan di `MonoDocs/proxy.ts` (`isMarkdownPreferred`, `rewritePath`) dan `MonoDocs/app/llms.mdx/[[...slug]]/route.ts`:
+
+- **Negosiasi Konten:** Setiap permintaan ke `/docs/<path>` atau `/id/docs/<path>` dengan header `Accept: text/markdown` ditulis ulang secara transparan ke `/llms.mdx/docs/<path>.md` atau `/llms.mdx/id/docs/<path>.md`.
+- **Akses URL Langsung:** Agen juga dapat mengambil `/llms.mdx/docs/<path>.md` secara langsung.
+- **Format Respons:** Mengembalikan `Content-Type: text/markdown; charset=utf-8` dan `Vary: Accept`, merender `getLLMText(page)` berisi judul, URL kanonik, `version`, `verified_commit`, `last_verified`, `status`, deskripsi, dan isi Markdown terproses (tanpa chrome pembungkus HTML/JSX).
+
+---
+
+## 3. Server MCP Streamable HTTP (`/mcp`)
+
+`MonoDocs/app/mcp/route.ts` mengimplementasikan server MCP transport HTTP (`protocolVersion: "2025-03-26"`, `serverInfo: { name: "monodocs-mcp", version: "0.1.0" }`).
+
+- **Penemuan (`GET /mcp`):** Mengembalikan metadata server, daftar alat, batas laju (`60` permintaan / `60.000 ms` per IP klien), dan `MAX_RESPONSE_BYTES` (`64 KiB` / `65.536` byte).
+- **JSON-RPC 2.0 (`POST /mcp`):** Mendukung `initialize`, `notifications/initialized` (HTTP `202`), `ping`, `tools/list`, dan `tools/call`. Respons yang melebihi `64 KiB` dipotong aman dengan `[truncated to 64 KiB response cap]` dan menyertakan header `X-RateLimit-Limit` / `X-RateLimit-Remaining`.
+
+### Alat MCP yang Tersedia (`TOOL_DEFINITIONS`)
+
+| Alat | Argumen Wajib | Argumen Opsional | Fungsi |
+|---|---|---|---|
+| `search_docs` | `query` | `lang` (`"en"\|"id"`), `limit` (`1..20`, default `10`) | Mencari indeks teks penuh Orama di dokumentasi user, developer, arsitektur, dan file-atlas |
+| `get_doc_page` | `path` | `lang` (`"en"\|"id"`) | Mengambil Markdown bersih dan metadata versi untuk slug atau URL halaman mana pun |
+| `get_architecture_graph` | — | `section` (`all\|c4_layers\|waists\|invariants\|crate_dag`) | Mengueri `architecture.json` tersanitasi |
+| `lookup_file_map` | — | `query`, `crate_or_domain`, `group`, `limit` (`1..100`, default `30`) | Mengueri `file-map.json` tersanitasi untuk berkas terlacak, simbol `pub` Rust, dan tautan dok |
+| `get_manifest` | — | `include_inventory` (`bool`), `include_cli` (`bool`) | Mengueri `manifest.json` tersanitasi (`build_commit`, hitungan, domain OpenSpec, inventaris CLI/dok opsional) |
+
+---
+
+## 4. Artifak Build Tersanitasi (`/manifest.json`, `/architecture.json`, `/file-map.json`)
+
+Dibangkitkan secara statis di `MonoDocs/public/` oleh `scripts/sync-from-repo.mjs` dan dibaca melalui `readSanitizedArtifact` (`MonoDocs/lib/artifacts.ts`, allowlist nama berkas ketat):
+
+- **`/manifest.json`:** Mencatat `build_commit` (`da6053316992842e0e59d946158def0fc5a1dac6`), `version`, `eligible_file_count` (`1195`), `crates_count` (`10`), `openspec_domain_count` (`7`), `openspec_spec_count` (`54`), `excluded_patterns`, ringkasan perintah CLI, dan inventaris dokumentasi.
+- **`/architecture.json`:** Representasi JSON terstruktur dari Tumpukan Hourglass (`c4_layers`), `waists` (enam fakta `waist-1` & 12 metode `waist-2`), `invariants`, dan `crate_dag`.
+- **`/file-map.json`:** Indeks tersaring allowlist untuk seluruh `1.195` berkas terlacak MonoHarness yang memenuhi syarat berisi `path`, `group`, `crate_or_domain`, `category`, simbol `pub` Rust terekstrak, dan `doc_url` terpetakan.
+
+### Kebijakan Pengecualian Ingesti
+
+`sync-from-repo.mjs` mengevaluasi daftar blokir keras (*denylist*) **sebelum** allowlist (`ALLOW_EXACT` + `ALLOW_PREFIXES`). Skenario evaluasi tersegel (`lab/scenarios/sealed/**`), `key.txt`, `.env*`, `*.key`, `*.pem`, `*.p12`, `*.pfx`, `secrets.toml`, dan `credentials.json` tidak pernah dibaca, diindeks, atau dipublikasikan.

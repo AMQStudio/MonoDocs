@@ -1,0 +1,80 @@
+---
+title: "Alat & MCP Bridge"
+description: "Konfigurasi plugin kapabilitas bawaan: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/plugin_presets.rs
+  - docs/messaging-bodies.md
+  - openspec/specs/capability-plugins-port/spec.md
+  - openspec/specs/bodies/spec.md
+content_hash: "796c178c9ef7f1f277abcde558a0396216a9fb905cde22ba36703d0ad1acd1ca"
+---
+
+Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`).
+
+## 1. Pencarian Web (`web-search`)
+
+`plugin-web-search` menyediakan dua kapabilitas:
+
+- **`web.search`**: Pencarian web terstruktur melalui penyedia yang dapat dikonfigurasi (`searxng`, `tavily`, `brave`, `duckduckgo`).
+- **`web.fetch`**: Pengambilan halaman dan ekstraksi teks dengan **proteksi SSRF fail-closed** yang memblokir alamat IP privat, loopback, link-local (seperti `169.254.169.254`), rentang IP cadangan, dan port yang tidak diizinkan.
+
+### Pemasangan & Rahasia
+
+```sh
+monoharness plugin install web-search
+```
+
+Jika Anda menggunakan Tavily atau Brave Search, simpan kunci API di `[env]` pada `secrets.toml`:
+
+```sh
+monoharness secret set TAVILY_API_KEY --env --stdin
+monoharness secret set BRAVE_API_KEY --env --stdin
+```
+
+### `plugins/web-search.toml` & Sidecar SearXNG Terkelola
+
+`plugin-web-search` mengelola `<config_dir>/plugins/web-search.toml` melalui `MONOHARNESS_PLUGIN_CONFIG`. Berkas ini mendukung blok `[searxng]` opsional:
+
+- `mode = "off"` (bawaan): tidak pernah memanggil runtime kontainer; memakai `searxng_url` / `SEARXNG_URL` jika diatur atau meneruskan ke rantai cadangan (`tavily`, `brave`, `duckduckgo`).
+- `mode = "external"`: mengirim kueri ke instans SearXNG eksternal yang Anda jalankan terpisah.
+- `mode = "sidecar"`: membuat `settings.yml` di bawah `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, menjalankan kontainer SearXNG via `podman` atau `docker` yang terikat ketat ke `127.0.0.1:<port>`, dan menghentikannya saat `body/shutdown`.
+
+<Callout type="info">
+Meskipun `[searxng].mode = "sidecar"` aktif, `web.fetch` tetap menolak alamat loopback dan IP privat (`ERR_SSRF_BLOCKED`) sehingga proteksi SSRF tidak pernah dilonggarkan.
+</Callout>
+
+## 2. Ruang Kerja Ter-Sandbox & PDF RAG (`workspace`)
+
+`plugin-workspace` memberi setiap aktor alat berkas yang terisolasi di dalam direktori sandbox miliknya, mencegah traversal jalur `../` serta menegakkan batas ukuran berkas dan kuota peran RBAC opsional (`optional_dependencies = ["rbac"]`).
+
+```sh
+monoharness plugin install workspace
+```
+
+### Kapabilitas
+
+- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — pembacaan dan penyuntingan berkas di dalam sandbox.
+- **`workspace.grep`**, **`workspace.glob`** — pencarian pola dan jalur terbatas di direktori aktor.
+- **`workspace.run`** — eksekusi perintah terbatas di dalam sandbox ruang kerja.
+- **Dukungan PDF (`pdf.*`)**: Di registri preset bawaan, `workspace` juga melayani penanganan lampiran PDF untuk TUI (`/attach` pada PDF), sementara biner mandiri `plugin-pdf-reader` menyediakan pengindeksan dan pencarian RAG bersitasi halaman (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) menggunakan `lopdf` dan BM25 (serta cosine hybrid RRF saat endpoint embedding dikonfigurasi).
+
+`plugin-workspace` mengelola sendiri `<config_dir>/plugins/workspace.toml` dan menyimpan status per aktor di `MONOHARNESS_PLUGIN_STATE_DIR`.
+
+## 3. Model Context Protocol (`mcp-bridge`)
+
+`body-mcp-bridge` mengadaptasi server alat eksternal **Model Context Protocol (MCP)** (`2026-07-28`, dengan cadangan `2025-11-25`) menjadi kapabilitas Waist-2 standar.
+
+```sh
+monoharness plugin install mcp-bridge
+```
+
+### Cara Kerja `body-mcp-bridge`
+
+- **Isolasi tempat virtual**: Setiap server MCP yang dikonfigurasi diisolasi di balik tempat virtual `mcp:<server_id>` agar aksi dan status antarserver tidak bercampur.
+- **Prompt elisitasi & OAuth**: Prompt `input_required` dari MCP (seperti persetujuan OAuth atau elisitasi interaktif) dipetakan langsung ke tanda terima `held` Waist-2.
+- **Tugas asinkron terbatas**: Polling tugas MCP yang berjalan lama diselesaikan secara bersih menjadi tepat satu `action/receipt` terminal.
+- **Pelacakan perubahan skema**: Pembaruan skema alat pada server MCP memperbarui metadata `capability_schema_hash` agar Core dan Valve selalu sinkron.

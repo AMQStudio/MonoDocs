@@ -1,0 +1,113 @@
+---
+title: "People & Cross-Body Identity Links"
+description: "How MonoHarness resolves cross-adapter identities deterministically via [[person]], bilateral dual-nonce challenges, and strict anti-escalation guards."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/identity.rs
+  - crates/gateway/src/config/people.rs
+  - crates/gateway/src/governance/links.rs
+  - crates/tui/src/views/people.rs
+  - crates/cli/src/commands/link.rs
+content_hash: "8f7bb45e68b5a83371c13811459b9a67ab9e35c7e41c5f1a40b54d1f9a9d24e1"
+---
+
+When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.
+
+## Deterministic Resolution Precedence
+
+`IdentityResolver` maps `(body_id, account_id)` using length-prefixed canonical key encoding `κ(b, a)` (which prevents colon/delimiter collisions across Matrix MXIDs, DIDs, JIDs, and unicode) in strict precedence order:
+
+1. **Static `[[person]]` configuration (`C_person`)** in `monoharness.toml` (highest precedence).
+2. **Active append-only bilateral links (`E_link`)** stored in `<data_dir>/identity_events.jsonl` (`actor_linked` minus `actor_unlinked`).
+3. **Deterministic derived ID**: `per_<hex32(BLAKE3("monoharness.actor.v1" || κ(b, a)))>`.
+   - Unmapped guests also receive a domain-separated pseudonym `guest_<hex16(BLAKE3("monoharness.guest.v1" || κ(b, a)))>` recorded locally in `guest_aliases.jsonl` outside `hot.db`.
+
+### Locked Security Invariants (`[identity]`)
+
+Two guards are invariant-locked in `monoharness.toml` and cannot be weakened:
+
+- **`identity.heuristic_merge_enabled = false`** (`T_μ = +∞`): Heuristic cross-body merging is permanently disabled. Setting it to `true` fails config validation.
+- **`identity.owner_escalation_guard = true`**: Enforces Absolute Line 1 and the single-owner invariant. A non-owner cannot initiate or verify a link into the owner actor without explicit owner confirmation (`owner_confirmed = true`).
+
+Tunables in `[identity]`:
+- `identity.link_challenge_ttl_s`: Challenge lifetime in seconds (default `600`, range `1..=86400`).
+- `identity.link_max_attempts`: Wrong-code attempts before a challenge is voided (default `3`, range `1..=20`).
+
+## Configuring People in `monoharness.toml` (`[[person]]`)
+
+Define known people, roles, and static account bindings in `monoharness.toml`:
+
+```toml
+[[person]]
+actor_id = "per_owner"
+name = "Alex"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-tui", account_id = "owner" },
+  { body_id = "telegram", account_id = "123456789" },
+]
+
+[[person]]
+actor_id = "per_sam"
+name = "Sam"
+roles = ["collaborator"]
+body_id = "whatsapp"
+account_id = "628123456789@s.whatsapp.net"
+```
+
+- At most one `[[person]]` entry may have `owner = true`.
+- Legacy field aliases `id` (for `actor_id`) and `is_owner` (for `owner`) are accepted on read, while TUI/concierge writers emit `actor_id` and `owner`.
+
+## Dual-Nonce Bilateral Linking (`mono link` / `/people`)
+
+To link two accounts dynamically without editing `monoharness.toml` by hand, MonoHarness uses a dual-nonce bilateral challenge:
+
+1. **Initiate**: Generates a `challenge_id` and two CSPRNG nonces (`nonce_1` for the primary account, `nonce_2` for the secondary account).
+2. **Deliver out of band**: Send `nonce_1` to the primary account and `nonce_2` to the secondary account to prove control of both accounts.
+3. **Verify**: Submit `(challenge_id, nonce_1, nonce_2)` (plus `--owner-confirmed` / `owner` if linking into an owner-tier actor).
+4. **Unlink**: Revokes an active dynamic link via an `actor_unlinked` record in `identity_events.jsonl`.
+
+### Managing People & Links in the TUI (`/people`)
+
+Open `/people` (owner-only) to manage configured people, recent guest senders, and active links:
+
+- `n`: Create a new person (`<actor_id> [roles]`).
+- `a`: Add a `(body_id, account_id)` account to the selected person.
+- `e`: Edit roles for the selected person (comma-separated).
+- `o`: Set the selected person as owner.
+- `d`: Delete the selected person or account (`y`/`n` confirm).
+- `Enter` (on a recent guest row): Register a recent unregistered sender directly into `[[person]]`.
+- `l`: Initiate a bilateral link challenge (`<secondary_body> <secondary_account>` when an account is selected, or all 4 arguments).
+- `v`: Verify a challenge (`<challenge_id> <nonce_1> <nonce_2> [owner]`).
+- `u`: Unlink an active link (`y`/`n` confirm).
+- `r`: Refresh the list.
+
+### Managing Links in the CLI (`mono link`)
+
+```bash
+# List configured [[person]] entries and active links
+mono link list
+
+# Resolve what ActorId a (body, account) maps to
+mono link resolve --body telegram --account 123456789
+
+# Initiate a bilateral challenge (pass --emit-nonces to print nonces for delivery)
+mono link initiate \
+  --primary-body body-tui --primary-account owner \
+  --secondary-body telegram --secondary-account 123456789 \
+  --emit-nonces
+
+# Verify the challenge
+mono link verify \
+  --challenge <challenge_id> \
+  --nonce1 <nonce_1> \
+  --nonce2 <nonce_2> \
+  --owner-confirmed
+
+# Unlink an account
+mono link unlink --body telegram --account 123456789 --reason "rotated account"
+```

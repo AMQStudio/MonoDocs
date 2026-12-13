@@ -1,0 +1,13 @@
+{
+  "title": "Arsitektur Memori",
+  "pages": [
+    "index",
+    "event-sourced-log-and-store",
+    "vector-and-hybrid-recall",
+    "chronological-context-assembly",
+    "sleep-consolidation-and-skills",
+    "active-inference-beliefs-and-expectations",
+    "privacy-scoping-and-hard-forgetting",
+    "research-foundations"
+  ]
+}

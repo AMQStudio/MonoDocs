@@ -1,0 +1,9 @@
+{
+  "title": "Antarmuka",
+  "pages": [
+    "terminal-ui",
+    "slash-commands",
+    "keybindings-and-overlays",
+    "observability-and-explain"
+  ]
+}

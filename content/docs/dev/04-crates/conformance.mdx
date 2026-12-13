@@ -1,0 +1,73 @@
+---
+title: "monoharness-conformance"
+description: "Black-box NDJSON stdio TCK runner for Waist-2 Bodies (B-MUST/SHOULD/MAY) and Core (C-MUST/SHOULD/MAY), deterministic CompatibilityReport JSON, negative fixtures, and cleanroom proof."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/conformance/Cargo.toml
+  - crates/conformance/src/lib.rs
+  - crates/conformance/src/main.rs
+  - crates/conformance/tests/fixtures/mock_body.rs
+  - crates/conformance/tests/fixtures/core_harness.rs
+  - crates/conformance/tests/it/body_tck.rs
+  - crates/conformance/tests/it/core_tck.rs
+  - crates/conformance/tests/it/conformance_runner.rs
+  - examples/cleanroom-body/Cargo.toml
+  - examples/cleanroom-body/src/main.rs
+content_hash: "91d7423b846f3b1d2bde3769e72cf4b3bc7a72acf6be694a4143abfa75e11af7"
+---
+
+`monoharness-conformance` (`#![forbid(unsafe_code)]`) is MonoHarness's standalone black-box Technology Compatibility Kit (TCK) runner. It spawns external body or core binaries over real **NDJSON `stdio` JSON-RPC 2.0** pipes—with zero in-memory shortcuts—and produces deterministic `CompatibilityReport` JSON (`compatibility.json`).
+
+## Runner & Conformance Levels (`lib.rs`, `main.rs`)
+
+The CLI (`monoharness-conformance` or `monoharness conformance`) runs `run_body_conformance` or `run_core_conformance` parameterized by `ConformanceLevel`:
+
+- `ConformanceLevel::Must` (`--level must`): Requires every `*-MUST-*` check to report `CheckStatus::Pass`.
+- `ConformanceLevel::Should` (`--level should`): Requires every `*-MUST-*` and `*-SHOULD-*` check to report `CheckStatus::Pass`.
+- `ConformanceLevel::May` (`--level may`): Requires all `*-MUST-*` and `*-SHOULD-*` checks to `Pass`, while `*-MAY-*` checks must not `Fail` (`CheckStatus::Skip` is permitted).
+
+`CompatibilityReport { schema_version: "1.0", target, level, checks }` guarantees byte-identical JSON output across repeated runs on the same target and level.
+
+## Waist-2 Body TCK Checks (`B-MUST-*`, `B-SHOULD-*`, `B-MAY-*`)
+
+Executed by `ChildRpcSession` (`MONOHARNESS_BODY_STATE_DIR` injected):
+
+| Check ID | Requirement Verified |
+| :--- | :--- |
+| `B-MUST-01` | `body/discover` returns compatible `protocol_version`, non-empty `body_id`, deterministically sorted capabilities with `capability_schema_hash`, sorted/deduped places, and identical repeated discovery |
+| `B-MUST-02` | `3x` identical `idempotency_key` calls to `action/execute` yield exactly `1` execution and a single matching receipt |
+| `B-MUST-03` | `SIGKILL` mid-execution followed by restart handshake and `state/query` recovers within `<= 5000 ms` (`CRASH_RECOVERY_BOUND_MS`) with zero duplicate side effects |
+| `B-MUST-04` | Audience and place isolation (rejects cross-place execution) |
+| `B-MUST-05` | `Held` receipt round-trip and exactly-once `approval/resolve` settlement |
+| `B-MUST-06` | SHA-256 `blob/put` integrity verification rejects corrupted digests with `-32005 ERR_HASH_MISMATCH` before any percept reference |
+| `B-MUST-07` | Unknown capability returns `-32001 ERR_UNKNOWN_CAPABILITY` |
+| `B-SHOULD-01` | `body/heartbeat` liveness |
+| `B-SHOULD-02` | Honest `working_cue` / `progress_note` timing (`d_art = 0 ms`, `1 s / 10 s` cues) |
+| `B-SHOULD-03` | Rejects undeclared audience on `percept/emit` with `-32006 ERR_UNDECLARED_AUDIENCE` |
+| `B-MAY-01` | Optional extended body hints (currently `CheckStatus::Skip`) |
+
+## Core TCK Checks (`C-MUST-*`, `C-SHOULD-*`, `C-MAY-*`)
+
+Executed by `CoreProbeSession` (`MONOHARNESS_CORE_STATE_DIR` injected) against a core harness binary (such as `tck-core-harness` compiled with `monoharness-core/tck-hooks`):
+
+| Check ID | Requirement Verified |
+| :--- | :--- |
+| `C-MUST-01` | `VisibleScope` non-interference (`Delta_NI == 0`) across private vs public histories (`probe_scope`) |
+| `C-MUST-02` | `hard_forget` erasure leaves zero residue in store, FTS5, snapshot, and replay (`probe_forget`) |
+| `C-MUST-03` | Deterministic seeded log replay is bit-identical across runs (`probe_replay`) |
+| `C-MUST-04` | Neutral-profile 10k-tick soak maintains finite bounded state without NaNs or crashes (`probe_soak`) |
+| `C-SHOULD-01` | Input queue ordering preserves `A > B > C` priority without dropping percepts (`probe_queue_order`) |
+| `C-SHOULD-02` | Single-receipt preemption records cancellation without spurious learning penalty (`probe_preempt`) |
+| `C-SHOULD-03` | Record-first WAL crash recovery restores exact event state on `Core::open` (`probe_crash_recovery`) |
+| `C-SHOULD-04` | Pre-Step-5 `VisibleScope` and `Taint` isolation prevents tainted private bleed (`probe_pre_step5_scope`) |
+| `C-MAY-01` | Optional extended core telemetry (currently `CheckStatus::Skip`) |
+
+## Negative Fixtures & Cleanroom Proof
+
+- **Negative Fixtures (`tests/fixtures/mock_body.rs`, `core_harness.rs`, `tests/it/body_tck.rs`, `core_tck.rs`)**: Deliberately broken fixture modes verify that the TCK catches every violation and exits non-zero:
+  - Body modes: `unsorted_discover`, `duplicate_execution`, `silent_crash`, `cross_place`, `double_receipt`, `bad_digest`, `unknown_capability`, `bad_heartbeat`, `bad_delivery_delay`, `accept_undeclared_audience`.
+  - Core modes: `leak_scope`, `forget_resurrect`, `nondeterministic`, `soak_nan`.
+- **Cleanroom Proof (`examples/cleanroom-body/`)**: Standalone excluded crate depending only on the sibling `mono-sdk` Rust SDK (`monoharness-body-sdk`), compiled with `#![forbid(unsafe_code)]`, proving an independent body written outside the MonoHarness workspace passes the black-box Body TCK (`B-MUST-01..07`, `B-SHOULD-01..03`). See [Cleanroom Body & SDKs](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks).

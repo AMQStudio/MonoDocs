@@ -1,0 +1,31 @@
+[Unit]
+Description=MonoHarness Documentation (MonoDocs) Rootless Podman Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+ExecStartPre=-/usr/bin/podman rm -f monoharness-docs
+ExecStart=/usr/bin/podman run \
+  --name monoharness-docs \
+  --rm \
+  --publish 127.0.0.1:3030:3030 \
+  --security-opt no-new-privileges \
+  --cap-drop ALL \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/.next/cache:rw,noexec,nosuid,size=64m \
+  --env NODE_ENV=production \
+  --env PORT=3030 \
+  --env HOSTNAME=0.0.0.0 \
+  localhost/monoharness-docs:latest
+
+ExecStop=/usr/bin/podman stop -t 15 monoharness-docs
+
+[Install]
+WantedBy=default.target

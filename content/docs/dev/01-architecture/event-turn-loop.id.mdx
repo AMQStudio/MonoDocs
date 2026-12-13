@@ -1,0 +1,108 @@
+---
+title: "Loop Event & Turn 8-Langkah"
+description: "Penelusuran langkah demi langkah loop konsumen tunggal MonoHarness, antrean prioritas 3-kelas, pemutus gate, wake model asinkron, dan rekonsiliasi resi."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - crates/core/src/lib.rs
+  - crates/core/src/loop/mod.rs
+  - crates/core/src/loop/queue.rs
+  - crates/core/src/turn/step.rs
+  - crates/core/src/turn/inbound.rs
+  - crates/core/src/turn/context_emit.rs
+  - crates/core/src/turn/actions.rs
+  - crates/core/src/turn/receipts.rs
+  - crates/core/src/turn/wake.rs
+  - crates/gateway/src/runtime.rs
+content_hash: "1ce9970632981b05e966bcce12e8b23d34ee8a30279765b301cf07b7b105bafc"
+---
+
+MonoHarness memproses seluruh aktivitas runtime melalui satu antrean prioritas tiga kelas terbatas (`IngressQueue`) dan satu konsumen dispatcher serial (`run_core_owner_task` di `crates/gateway/src/runtime.rs`). Setiap `Core::step` berjalan sinkron tanpa IO, mengembalikan nilai `Effect` (`Effect::Model` atau `Effect::Dispatch`) yang dijalankan Gateway secara asinkron.
+
+## Kelas Prioritas Antrean (`A > B > C`)
+
+Didefinisikan di `crates/core/src/loop/queue.rs` (`ThreeClassQueue`):
+
+| Kelas | Kapasitas Default | Input Tipikal |
+|---|---|---|
+| **Kelas A** | `256` (`CLASS_A_CAPACITY`) | `CancelAction`, `Receipt`, `Identity`, `BodyState`, `ModelResult`, `ClassifyResult`, `ModelFailure`, `ActorFacts` |
+| **Kelas B** | `512` (`CLASS_B_CAPACITY`) | `Percept` (pesan masuk dan event sensor) |
+| **Kelas C** | `256` (`CLASS_C_CAPACITY`) | `Tick` (bangun timer, penantian terbuka, ekspektasi, pemicu tidur) |
+
+Saat antrean penuh untuk suatu kelas, `IngressQueue::try_submit` langsung mengembalikan `GatewayError::QueueOverflow`—event tidak pernah dibuang diam-diam.
+
+## Loop Kognitif 8-Langkah
+
+[`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) mendefinisikan 8 langkah kanonik satu giliran (*turn*):
+
+1. **Ambil satu event dari antrean:** `run_core_owner_task` mengambil `IngressEnvelope` prioritas tertinggi (`A > B > C`) dari `IngressQueue` dan merutekannya ke `Core<S>` target (`turn::execute_turn` di `crates/core/src/turn/step.rs`).
+2. **Catat dulu, lalu perbarui status (Record-First):** `append_and_apply(core, root)?` (`crates/core/src/turn/inbound.rs`) memvalidasi `CURRENT_PROTOCOL_VERSION`, menyimpan record `EventKind::Percept` ke `Store` (menetapkan `LogSeq` dan `EventId` monoton), serta memperbarui proyeksi `CoreState` *sebelum* pintu atau gate berjalan.
+3. **Lewati pintu masuk (inbound door):** `doors.inbound(&mut percept)` menjalankan `Valve::inbound`. `DoorDecision::Hold` atau `Refuse` mencatat `EventKind::DoorVerdict` dan `DecisionOutcome::DoorBlocked` tanpa menghentikan persistensi.
+4. **Periksa ekspektasi terbuka & agensi:**
+   - **Agensi sebab-sendiri (`R-09`):** `expectation_book.match_self_caused_effect` memeriksa apakah percept masuk cocok dengan prediksi `Effect` terbuka. Jika cocok, prediksi ditutup sebagai `Kept`, dicatat dengan `DecisionReason::SelfCaused`, dan penilaian ulang ditekan agar soul tidak berputar pada gema aksinya sendiri.
+   - **Menyerah ke pihak ketiga (`A-08`):** Ekspektasi kesabaran `wait` terbuka yang cocok dibatalkan sebagai `Cancelled` dengan `DecisionReason::Yielded` dan catatan audit `EventKind::Withheld`.
+   - **Prediksi respons & teks bebas:** Memeriksa `matches_any_response_prediction`, keheningan ternilai (`SilenceReask`), dan kondisi ekspektasi teks bebas (memicu efek `ModelPurpose::Classify` bila perlu).
+5. **Nilai tanpa memanggil model:** `decide_gate` (`crates/core/src/gate/decide.rs`) mengevaluasi `CommitmentInputs` (`turn_allocated || fires_or_answers_expectation || continues_active_chain`). Komitmen keras memicu `DecisionOutcome::Go` (`DecisionReason::Commitment`); selain itu menghasilkan `DecisionOutcome::Silent` deterministik (`DecisionReason::NeutralFallback`). Keputusan (dan alasan `Withheld` apa pun) dicatat ke log sebelum kembali.
+6. **Jika penalaran bangun, rakit konteks & jalankan model secara asinkron:**
+   - Core memproyeksikan `VisibleScope` **sebelum** recall (`run_recall` di `crates/core/src/recall/engine.rs`), merakit `ContextPlan` (`assemble_full_context_plan` di `crates/core/src/turn/context_emit.rs`), menegakkan `max_context_bytes`, dan melewatkan rencana melalui `doors.context(&mut plan)`.
+   - Core mengeluarkan `Effect::Model { purpose: ModelPurpose::Reason, plan }`.
+   - Gateway (`GatewayModelExecutor` + `WakeCoordinator`) menjalankan *burst debounce* opsional dan mengeksekusi permintaan LLM nir-status di task Tokio latar belakang. `ThoughtBatch` yang kembali masuk lagi nanti sebagai `Input::ModelResult` (atau `Input::ModelFailure`) ke `IngressQueue`.
+7. **Untuk setiap aksi, lewati pintu aksi, catat, kirim, dan buka prediksi:**
+   - `handle_model_result_input` (`crates/core/src/turn/actions.rs`) memvalidasi rubrik `ThoughtAct` (`motivation` di `1..=5`, `confidence_0_20 <= 20`), menegakkan `check_citation_lock`, memeriksa `compute_report_threshold` (`P_rc`), dan merambatkan `min(taint)` monoton melintasi semua `used_ids` yang dikutip.
+   - Setiap `ThoughtAct::Act` melewati `doors.action(&mut action)` (`Valve::action`). `Allow` mencatat `EventKind::Action`, mengeluarkan `Effect::Dispatch(Action)`, dan membuka prediksi `Effect` (agensi) atau `Response` (grounding); `Hold` mencatat `PendingApproval` yang diikat ke `H_act` (`MAX_RETRY_ON_HELD = 0`) serta memicu `approval.prompt` out-of-band.
+   - Saat body selesai (atau gagal/dibatalkan), `ActionSettlementTracker` mengirimkan paling banyak satu `Receipt` (`done`, `refused`, `held`, `failed`, atau `unknown`) kembali sebagai `Input::Receipt`.
+8. **Pada tick menganggur, tidur jika waktunya dan konsolidasi memori:**
+   - Saat `Input::Tick` terpicu pada `next_due_with_sleep_floor`, `evaluate_sleep_trigger` memeriksa `unconsolidated_count >= sleep_min_episodes` DAN `idle_elapsed_ms >= sleep_idle_ms`.
+   - Jika jatuh tempo, Core membuka `PendingSleepRun` terisolasi snapshot (`t_snapshot`, `snapshot_seq`) dan mengeluarkan efek `ModelPurpose::Consolidate` untuk menyuling inti sari (*gist*), pelajaran kontrasif, dan prosedur terparameterisasi sambil menjalankan pemudaran vektor Petrov terjaga (`B < -3.29`).
+
+## Urutan Turn End-to-End
+
+```mermaid
+sequenceDiagram
+    participant Body as "Body Waist-2"
+    participant GW as "Gateway (Router + PreQueue + Ingress)"
+    participant Valve as "Valve (4 Pintu)"
+    participant Core as "Core (Loop Turn Sans-IO)"
+    participant Store as "SegmentedStore"
+    participant LLM as "Reason (ModelProvider)"
+
+    Body->>GW: percept/emit (Actor, Place, Audience, Payload)
+    GW->>GW: Resolusi Aktor kappa(b,a), Lepas blob >256KiB, Embed + dialogue_act_gap
+    GW->>Core: Antrekan Input::Percept -> Core::step
+    Core->>Store: 1. Record-first append Percept (LogSeq)
+    Core->>Valve: 2. doors.inbound(percept)
+    Valve-->>Core: Allow / Strip / Hold / Refuse
+    Core->>Core: 3. Periksa self_caused Effect & Ekspektasi terbuka
+    Core->>Core: 4. decide_gate(CommitmentInputs)
+    Core->>Store: 5. Append Decision (Go / Silent / DoorBlocked)
+    alt Gate == Go
+        Core->>Core: Proyeksi VisibleScope -> run_recall -> ContextPlan
+        Core->>Valve: doors.context(plan)
+        Valve-->>Core: ContextPlan tersaring & terevaluasi taint
+        Core-->>GW: Effect::Model(Reason, plan)
+        GW->>LLM: Permintaan nir-status (Spotlighting + store=false)
+        LLM-->>GW: ThoughtBatch (Think / Act / Expect / Resolve / Revise)
+        GW->>Core: Antrekan Input::ModelResult
+        Core->>Valve: doors.action(action)
+        Valve-->>Core: Allow / Hold(PendingApproval, H_act) / Refuse
+        Core->>Store: Append Action + buka prediksi Effect/Response
+        Core-->>GW: Effect::Dispatch(Action)
+        GW->>Body: action/execute (idempotency_key, h_act)
+        Body-->>GW: action/receipt (done/refused/held/failed/unknown)
+        GW->>Core: Antrekan Input::Receipt
+        Core->>Store: Append Receipt + rekonsiliasi Ekspektasi
+    end
+```
+
+## Resi Aksi & Rekonsiliasi Hasil
+
+Setiap `ActionId` yang dikirim diselesaikan **tepat satu kali** (`receipt_cardinality == 1` di `crates/gateway/src/waist2.rs` `ActionSettlementTracker`) ke dalam salah satu dari lima varian kanonik `ReceiptOutcome` (`crates/protocol/src/facts.rs`):
+
+- `Done` — aksi selesai dilaksanakan.
+- `Refused` — body atau kebijakan menolak aksi (mis. kapabilitas tak dikenal atau place tak dimiliki).
+- `Held` — ditahan di `PendingApproval` menunggu `approval/resolve` out-of-band yang terikat pada `(action_id, h_act, state_epoch)`.
+- `Failed` — eksekusi gagal atau dihentikan (`TerminationReason::CanceledByCore` atau `PreemptedExternal` — tidak pernah menghukum kredibilitas Beta `β_c`).
+- `Unknown` — body crash (`SIGKILL` / terputus) atau timeout; Gateway menyelesaikan `Unknown` sekali dan menolak resi terlambat yang bertentangan.

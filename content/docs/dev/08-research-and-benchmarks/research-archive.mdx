@@ -1,0 +1,72 @@
+---
+title: "Research Archive & Master Formula Index"
+description: "Overview of RESEARCH.md master formula index (§§1–11), the 51 documents across research/ and research/findings/ (Runs 1–8 and run-notes), and [PR]/[PP]/[IND] provenance discipline."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - RESEARCH.md
+  - research/backlog.md
+  - research/findings/2026-11-15-run-1.md
+  - research/findings/2026-11-16-run-2.md
+  - research/findings/2026-11-17-run-3.md
+  - research/findings/2026-11-18-run-4.md
+  - research/findings/2026-11-21-run-5.md
+  - research/findings/2026-11-21-run-6.md
+  - research/findings/2026-11-21-run-7.md
+  - research/findings/2026-12-05-run-8.md
+content_hash: "23f585f8fa7dba1e199819ac9a34beb0f4298b1aacd0719d72ea60c4cdc042e3"
+---
+
+While `ARCHITECTURE.md` defines *what* MonoHarness guarantees, `RESEARCH.md` and the `research/` directory document *how* and *why* each cognitive, cryptographic, policy, and evaluation mechanism works—grounded in peer-reviewed literature, preprints, and industry standards.
+
+## 1. Provenance Discipline (`[PR]` / `[PP]` / `[IND]`)
+
+Every claim in `RESEARCH.md` and `research/findings/` carries an explicit epistemic tag:
+
+- **`[PR]` (Peer-Reviewed):** Journal articles and peer-reviewed conference proceedings (e.g., *ICLR*, *ICML*, *NeurIPS*, *ACL*, *EMNLP*, *OOPSLA*, *SaTML*, *CHI*, *TMLR*).
+- **`[PP]` (Preprint / Technical Report):** arXiv manuscripts and technical reports verified by exact arXiv ID, publication month, and numerical metrics.
+- **`[IND]` (Industry Specification / Standard / Crate):** Published standards (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) and pinned Rust crates (`cedar-policy`, `cedar-policy-symcc`, `usearch`, `blake3`, `postcard`, `minicbor`).
+
+Unmeasured local deltas and hardware sweeps are tracked explicitly as **unmeasured** in `research/backlog.md`.
+
+## 2. `RESEARCH.md` Master Formula Index (`§§1–11`)
+
+`RESEARCH.md` consolidates early specification sections (`§§1–26`) into 11 canonical sections:
+
+| Section | Title | Core Equations & Mechanisms |
+|---|---|---|
+| `§1` | Design Stance, Kernel Principles & Crosswalk | Resource-rational Soar/CoALA cycle, Liedtke minimality, Saltzer & Schroeder complete mediation, event sourcing, `§§1–26` -> `§§1–11` mapping |
+| `§2` | Core Signals (`s_k in [0, 1]`) | `own_name`, `info_gap` (`dialogue_act_gap` logistic head + `own_info_gap`), `feeling_of_knowing`, `relevance` (`256d` `EmbeddingGemma 2`), noisy-OR `deg(e, l)`, `social_cost(e)`, `10`-element `f_modal` |
+| `§3` | Salience, Partitioned Habituation, Drives & Go/No-Go Gate | Reachable-neutral `S`, post-eval `(place, source_channel)` habituation `S_eff`, threshold `theta` (`talk_rate`, `budget_used`, `promise_debt`, `familiarity`), seeded Go/No-Go `P = sigma((S_eff - theta)/tau)`, commitment circuit breaker, `3/n` backlog stopping |
+| `§4` | Patience, Inner Thought & Calibrated Reasoning Reports | Shrinkage `wait` survival quantile, 8 `Inner Thoughts` dimensions, `[0, 20]` anchored integer confidence, metacognitive report control `P_rc`, citation lock |
+| `§5` | Memory Activation (ACT-R), Dual-Process Recall, Cognitive Map & Storage | Guarded Petrov (`2006`) hybrid `B`, total activation `A` with fade threshold `B < -3.29`, Yonelinas `R + (1 - R) * P(F > c)`, source monitoring, SR cognitive map, segmented SQLite `hot.db` + `usearch`/`hnsw_rs` + `blake3`/`postcard` |
+| `§6` | Expectations, Routines, Grounding & Agency | Five subtypes (`goal`, `wait`, `predict`, `monitor`, `pending_approval`), `RecurrenceSpec`, `PromiseMeta` + `CommitCheck`, `effect` vs `response` predictions, Option A preemption receipts |
+| `§7` | Credence, Bounded Learning & Perception Ledger | Beta reputation `E = alpha / (alpha + beta)` (immune to `canceled_by_core`/`preempted_external`), IPS-weighted & teacher-clipped Rescorla-Wagner delta rule, ToM perception ledger, 4-pillar `self_card` |
+| `§8` | Sleep, Episodic Boundaries, Domains, Lessons & Skills | Snapshot-isolated sleep (`t_snapshot`, `{open, provisional, sealed}`), normalized `[0, 1]` EM-LLM boundaries, Hungarian-aligned spherical k-means, contrastive `lesson`s, `capability_schema_hash` procedures, Tool RAG |
+| `§9` | Privacy, Hard Forgetting, Security, Identity & Prompting | `VisibleScope` pre-recall projection (`Delta_NI == 0`), atomic `hard_forget` + `Two-Epoch Replay`, Cedar ABAC + `cedar-policy-symcc` (`cvc5`), `H_act` `PendingApproval`, Three-Door defense (Write/Context/Action), `IdentityAnchor` |
+| `§10` | Gateway, Identity, Waist-2 Bodies, Routines & Standards | `kappa(b, a)` `per_<blake3>` identity (`T_mu = +inf`), `EmbeddingGemma 2` + `XChaCha20Poly1305` attachments, `monoharness.body.v1` 12 methods, DST quiet hours, `d_art = 0 ms` cues, `S >= 354–471` paired NI & Pareto benchmarks |
+| `§11` | Open Empirical Calibration Items | Edge quantization latency, Indonesian `VAP` & fatigue bounds, live Pareto comparisons, post-`hard_forget` drift, mechanism pruning |
+
+## 3. The 51 Research Files (`research/` & `research/findings/`)
+
+The `research/` tree holds **51** markdown files spanning prompts, backlog tracking, 8 formal research runs (`R-01` through `R-75`), and 35 deep-dive run notes:
+
+| Group | Files | Count | Scope |
+|---|---|---|---|
+| **Backlog & Briefs** | `research/backlog.md`, `research/researcher-prompt*.md` | 6 | Calibration tracking (`§19`) and structured research briefs (`1`–`5`) |
+| **Run 1 (`2026-11-15`)** | `2026-11-15-run-1.md` | 1 | `R-01`–`R-40` initial baseline and `R-28` primary-source citation audit |
+| **Run 2 (`2026-11-16`)** | `2026-11-16-run-2.md` + `run-2-notes/` (`A01`–`A16`, `R29`–`R50`) | 16 | `A-01`–`A-16` spec audit, open-note resolutions, and `R-29`–`R-50` full stack proofs |
+| **Run 3 (`2026-11-17`)** | `2026-11-17-run-3.md` + `run-3-notes/01..05_*.md` | 6 | `R-51`–`R-54` dataset provenance, `pis`/`proact`/`mpbench` gap audit, `VisibleScope` conversion rules |
+| **Run 4 (`2026-11-18`)** | `2026-11-18-run-4.md` + `run-4-notes/` (`R55`, `R56_R57`) | 3 | `R-55`–`R-58` LoCoMo/LongMemEval-S verbatim prompts, adapter parity (`mem0`, `letta`, `zep`, `langmem`) |
+| **Run 5 (`2026-11-21`)** | `2026-11-21-run-5.md` + `run-5-notes/01..02_*.md` | 3 | `R-59`–`R-64` Slim Core pruning (`34,222` LOC audit), `TabM` + `minGRU`/`Gated DeltaNet-2` pure-Rust controller |
+| **Run 6 (`2026-11-21`)** | `2026-11-21-run-6.md` + `run-6-notes/01..03_*.md` | 4 | `R-65`–`R-67` chat-only V2.1 roadmap, continual skills, Indonesian pragmatics, decoupled HITL (`C-1`–`C-7`) |
+| **Run 7 (`2026-11-21`)** | `2026-11-21-run-7.md` + `run-7-notes/01..04_*.md` | 5 | `R-68`–`R-71` conversational repair, multi-topic disentanglement, compute routing, multi-agent coordination (`C-8`–`C-15`) |
+| **Run 8 (`2026-12-05`)** | `2026-12-05-run-8.md` + `run-8-notes/01..04_*.md` | 5 | `R-72`–`R-75` Claude/Codex situational awareness benchmark, `place=` provenance & cache audit (`C-16`–`C-23`) |
+| **Offline Baselines (`2026-11-21`)** | `2026-11-21-indonesian-embedder-baseline.md`, `2026-11-21-v2-offline-test-drive.md` | 2 | Indonesian embedder baseline measurements and V2 offline test-drive report |
+
+## Related Reading
+
+- [Lab Datasets & Benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — How research hypotheses map onto the 23+ Lab datasets
+- [Agent Effectiveness Benchmark](/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — Measuring coding-agent accuracy and efficiency on MonoHarness

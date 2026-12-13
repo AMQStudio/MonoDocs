@@ -1,0 +1,97 @@
+---
+title: "monoharness-core"
+description: "Sans-IO deterministic cognitive core: Core<S>, Input/Effect ports, CoreState projection, 3-class queue, 8-step turn loop, Trace-Pinned replay, and state books."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/Cargo.toml
+  - crates/core/src/lib.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/loop/mod.rs
+  - crates/core/src/loop/queue.rs
+  - crates/core/src/turn/mod.rs
+  - crates/core/src/turn/step.rs
+  - crates/core/src/turn/inbound.rs
+  - crates/core/src/turn/wake.rs
+  - crates/core/src/state/mod.rs
+  - crates/core/src/replay.rs
+  - crates/core/src/gate/mod.rs
+  - crates/core/src/beliefs/mod.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/consolidation/mod.rs
+content_hash: "7ed55899567c14d1756b3f906f32c1b9f77428e1bad132c4495464a486d36a63"
+---
+
+`monoharness-core` is the sans-IO cognitive mind of MonoHarness (`#![forbid(unsafe_code)]`). It depends exclusively on `monoharness-protocol` and `serde`, performing zero filesystem, network, OS clock, or process IO directly. Every external interaction flows through two synchronous traits in `ports.rs`—`Store` and `Doors`—and returns synchronous `Effect` values for the Gateway to execute asynchronously.
+
+## Sans-IO Architecture: `Core<S>`, `Input`, and `Effect`
+
+`Core<S: Store>` wraps four fields (`store: S`, `config: CoreConfig`, `state: CoreState`, `queue: ThreeClassQueue<Input>`, plus `recovery_report: RecoveryReport`) and advances through `Core::open`, `Core::enqueue` / `Core::step_queued`, `Core::step`, `Core::recover_startup`, `Core::take_snapshot`, and `Core::run_sleep_if_due`.
+
+- **`Input` (10 variants in `src/lib.rs`)**:
+  - `Percept(Box<Percept>)`
+  - `Receipt(Receipt)`
+  - `CancelAction { action_id, termination_reason, reason_code, detail }`
+  - `ModelResult { request_id, acts: Vec<ThoughtAct> }`
+  - `ClassifyResult { request_id, verdict: ClassificationVerdict }`
+  - `ModelFailure { request_id, reason: String }`
+  - `Tick`
+  - `Identity(OwnerSigned<OpaquePayload>)`
+  - `BodyState(BodyState)`
+  - `ActorFacts(ActorFacts)`
+- **`Effect` (2 variants)**:
+  - `Model { purpose: ModelPurpose, plan: ContextPlan }` (`ModelPurpose::Reason | Classify | Consolidate`)
+  - `Dispatch(Action)`
+- **`Doors` trait (`src/ports.rs`)**: Exposes `inbound(&mut self, percept: &mut Percept)`, `context(&mut self, plan: &mut ContextPlan)`, `action(&mut self, action: &mut Action)`, and `observe_item_audiences(&mut self, items: &[(EventId, Audience)])`, returning `DoorDecision` (`Allow`, `Strip { removed_ids, rule }`, `Hold { rule, reason }`, `Refuse { rule, reason }`). `NoopDoors` lets Core run autonomously in ablation or cleanroom tests with no valve.
+
+## Bounded 3-Class Priority Queue (`loop/queue.rs`)
+
+`ThreeClassQueue<T>` drains strictly in `QueueClass::A > QueueClass::B > QueueClass::C` order (FIFO within each class) and returns `Err(QueueOverflow)` instead of silently dropping events when full:
+
+| `QueueClass` | Capacity | Purpose |
+| :--- | :--- | :--- |
+| `QueueClass::A` | `CLASS_A_CAPACITY` (`256`) | Urgent control (cancel, barge-in, preemption) |
+| `QueueClass::B` | `CLASS_B_CAPACITY` (`512`) | Conversational (percepts, model completions, normal receipts) |
+| `QueueClass::C` | `CLASS_C_CAPACITY` (`256`) | Background / Sleep (idle ticks, consolidation) |
+
+## Turn Loop & Record-First Execution (`turn/`)
+
+`turn::execute_turn` (`crates/core/src/turn/step.rs`) dispatches each `Input` synchronously. For percepts, `handle_percept_input` enforces the **record-first invariant**: the incoming `EventRecord` is persisted via `Store::append` and applied to `CoreState` *before* invoking `doors.inbound(...)`.
+
+```mermaid
+flowchart LR
+    q["ThreeClassQueue (A > B > C)"] --> pop["Pop next Input"]
+    pop --> rec["Record EventRecord to Store + apply_event"]
+    rec --> inb["Doors::inbound (Step 3)"]
+    inb --> exp["Check ExpectationBook and Commitments (Step 4)"]
+    exp --> gate["Deterministic decide_gate + SeededRng draw (Step 5)"]
+    gate -- Silent --> log_s["Record Silence decision"]
+    gate -- Go --> ctx["Build ContextPlan + Doors::context (Step 6)"]
+    ctx --> eff_m["Emit Effect::Model"]
+    act["ModelResult -> Doors::action (Step 7)"] --> eff_a["Record + Emit Effect::Dispatch"]
+    tick["Idle Tick (Step 8)"] --> sleep["Maybe run sleep consolidation"]
+```
+
+On idle `Tick` inputs (`handle_tick_input` in `turn/wake.rs`), Core checks `startup_recovery_pending`, `pending_sleep_run`, and `core.next_due()`; an idle tick that triggers nothing leaves **zero** event records in the log.
+
+## `CoreState` Projection & Deterministic Books (`state/mod.rs`)
+
+`CoreState` is an event-sourced projection rebuilt from the latest verified snapshot plus subsequent log records in monotonic `LogSeq` order. It houses:
+
+| Book / Subsystem | Module | Responsibility |
+| :--- | :--- | :--- |
+| **Beliefs** | `beliefs/` (`BeliefBook`, `BetaCredence`) | Grounded vs inferred credence (`Observed` -> `Inferred` downgrade via `verify_claimed_basis`), absolute validity timestamps, source-prior initialization |
+| **Expectations** | `expectations/` (`ExpectationBook`, `LatencySketch`) | Tracks `Effect`, `Response`, `Wait`, `Promise`, `Goal`, `Monitor`, and `PendingApproval` states, recurrence schedules, `WakeGateCalibrator`, and promise conflicts |
+| **Consolidation** | `consolidation/` (`EpisodeBook`, `SkillBook`) | Episode admission, snapshot-isolated sleep consolidation (`PendingSleepRun`), contrastive `LessonEntry` extraction, `TrackedProcedure` CUSUM monitoring, and Petrov fade candidates |
+| **Gate** | `gate/` (`decide_gate`, `DecisionTrace`) | Single deterministic appraisal path combining commitments, expectation cues, backlog chunking (`MAX_CHUNKS_PER_WAKE`), and seeded Bernoulli draw (`SeededRng`) |
+| **Ledger** | `ledger/` (`PerceptionLedger`) | `ActorCard`, `SourceLedgerCard`, `ToldLedgerItem`, `CapabilityHealthStats`, false-belief flags, and self-calibration stats |
+| **Recall & Privacy** | `recall/`, `privacy/`, `activation.rs` | `VisibleScope`-filtered hybrid recall (`run_recall`), Petrov base-level activation (`DEFAULT_PETROV_D`), and `verify_recollection` |
+| **Context** | `context.rs` | Bounded slot assembly (`ContextSections`, `enforce_context_budget`, `select_tools_for_context`, `self_guide_template_table`) |
+
+## Trace-Pinned Deterministic Replay (`replay.rs`)
+
+`replay_from_checkpoint` (`Core::replay_verify`) verifies the `blake3` checksum of an optional `SnapshotCheckpoint`, decodes `CoreState`, and replays every subsequent `EventRecord` in `LogSeq` order. For every recorded `EventKind::Decision` (excluding `DoorBlocked` and `Processed`), it checks `salience`, `probability`, `draw`, `outcome`, and `reason` against the recorded `DecisionTrace`, returning a `ReplayReport` with `is_exact() == true` when `mismatches` is empty.
+
+See [Event & Turn Loop](/docs/dev/01-architecture/event-turn-loop) and [Memory Architecture](/docs/dev/03-memory-architecture/index) for behavioral specifications.

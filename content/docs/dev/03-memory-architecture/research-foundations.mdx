@@ -1,0 +1,63 @@
+---
+title: "Research Foundations and Brain Map Crosswalk"
+description: "Bridging RESEARCH.md §§1–11, the 22 Brain Map mechanisms (M01–M22), Slim Core V2 disposition in CoreConfig, and [PR]/[PP]/[IND] literature citations."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - RESEARCH.md
+  - ARCHITECTURE.md
+  - crates/core/src/config.rs
+  - crates/core/src/lib.rs
+  - openspec/specs/slim-core-harness/spec.md
+  - research/findings/run-5-notes/01_mechanism_and_loc_audit.md
+content_hash: "67bc9d1366b27171d0ca9217ed56d175f390c5e4dccc7cea365604b45008bea8"
+---
+
+MonoHarness's memory and attention design is anchored in cognitive science, active inference, and capability-based systems security, indexed in `RESEARCH.md` (§§1–11) and audited across `research/findings/`. Citations use three provenance tags: **`[PR]`** (peer-reviewed), **`[PP]`** (preprint), and **`[IND]`** (industry specification, crate, or regulation).
+
+## `RESEARCH.md` §§1–11 Summary Map
+
+| Section | Focus | Primary Literature & Standards |
+|---|---|---|
+| **§1** | Resource-rational cognitive cycle, global workspace, kernel minimality, complete mediation | Lieder & Griffiths (2020 `[PR]`); Sumers et al. (2024 CoALA `[PR]`); Mashour et al. (2020 `[PR]`); Liedtke (1995 `[PR]`); Saltzer & Schroeder (1975 `[PR]`) |
+| **§2** | Content-blind Core signals (`own_name`, `info_gap`, `feeling_of_knowing`, `relevance`, `deg(e, l)`, `social_cost`) | Moray (1959 `[PR]`); Nelson & Narens (1990 `[PR]`); Goffman (1979 `[PR]`); Bohus & Horvitz (2009 `[PR]`); `EmbeddingGemma 2` (`arXiv:2610.37364` `[PP]`) |
+| **§3** | Salience, partitioned habituation, opportunity-cost drives, seeded go/no-go & commitment breaker | Menon & Uddin (2010 `[PR]`); Thompson & Spencer (1966 `[PR]`); Kurzban et al. (2013 `[PR]`); Corbetta & Shulman (2002 `[PR]`); Hanley & Lippman-Hand (1983 `[PR]`) |
+| **§4** | Shrinkage patience, 8-dimension inner thoughts, `0..20` confidence, `P_rc` report control | Sacks, Schegloff & Jefferson (1974 `[PR]`); Liu et al. (2025 `[PR]`); Koriat & Goldsmith (1996 `[PR]`); Singh et al. (2026 `arXiv:2604.25359` `[PP]`) |
+| **§5** | Guarded Petrov (2006) ACT-R activation, Yonelinas `R/F`, source monitoring, segmented WAL + HNSW | Anderson & Schooler (1991 `[PR]`); Petrov (2006 `[PR]`); Yonelinas (1994, 2002 `[PR]`); Johnson, Hashtroudi & Lindsay (1993 `[PR]`); Park et al. (2023 `[PR]`) |
+| **§6** | Expectations (`Effect`, `Response`, `Wait`, `Promise`, `Goal`, `Monitor`, `PendingApproval`), grounding & agency | Friston et al. (2016 `[PR]`); Frith, Blakemore & Wolpert (2000 `[PR]`); Schegloff (1968 `[PR]`); Clark & Brennan (1991 `[PR]`) |
+| **§7** | Beta reputation, bounded IPS learning, ToM perception ledger & 4-pillar `self_card` | Jøsang & Ismail (2002 `[PR]`); Sperber et al. (2010 `[PR]`); Rescorla & Wagner (1972 `[PR]`); Baker et al. (2017 `[PR]`); Sclar et al. (2023 `[PR]`) |
+| **§8** | Snapshot-isolated sleep, `{open, provisional, sealed}` episodes, EM-LLM boundaries, contrastive lessons, `SkillBook` | Zacks et al. (2007 `[PR]`); Fountas et al. (2025 EM-LLM `[PR]`); Yassa & Stark (2011 `[PR]`); Brainerd & Reyna (2002 `[PR]`); `Voyager`/`AWM` (`[PP]`) |
+| **§9** | `VisibleScope` non-interference (`Δ_NI = 0`), `hard_forget`, Cedar ABAC, 3-door Spotlighting defense, `IdentityAnchor` | Myers & Liskov (1997 `[PR]`); Cutler et al. (2024 Cedar `[PR]`); Hines et al. (2024 Spotlighting `[PR]`); CaMeL (2025/2026 `[PR]`); GDPR Art. 17 (`[IND]`) |
+| **§10** | Cross-body `κ(b, a)` identity, blind attachments, `monoharness.body.v1`, quiet hours & honest delivery, Lab/TCK | Fellegi & Sunter (1969 `[PR]`); Kapoor et al. (2025 `[PR]`); EU AI Act Art. 50 (`[IND]`); MCP `2026-07-28` / OpenRPC `1.4.1` (`[IND]`) |
+| **§11** | Open empirical calibration items (hardware latency, Indonesian VAP, `S >= 354–471` NI power, post-forget policy) | `openspec/changes/core-and-lab/design.md` |
+
+## The 22 Brain Map Mechanisms (`M01`–`M22`) & Slim Core V2 Disposition
+
+In V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHarness cataloged 22 registered cognitive mechanisms (`M01`–`M22`) and 184 `Prior` fields. Under `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** collapsed `Prior` into the 19-field `CoreConfig` (`crates/core/src/config.rs`), keeping **hard deterministic safety, privacy, commitments, self-echo agency, and replay** in Core while pruning or simplifying redundant V1 heuristic machinery:
+
+| ID | Brain Map Mechanism | Category | Slim Core V2 Disposition & Current Code Anchor |
+|---|---|---|---|
+| `M01` | `Salience` | Soft scoring | Simplified in `crates/core/src/gate/decide.rs` (neutral/breaker-anchored gate) |
+| `M02` | `FloorCost` | Soft scoring | Simplified in `crates/core/src/gate/` (addressivity/social-cost signals) |
+| `M03` | `Habituation` | Soft temporal gating | Partitioned `(place, channel)` habituation tracked cleanly without V1 knob bloat |
+| `M04` | `DriveThreshold` | Hybrid (soft + hard budget) | Hard `daily_budget_limit` retained in `CoreConfig` & `CoreState` |
+| `M05` | `FamiliarityReserve` | Soft scoring | `place_familiarity` & `closeness_from_trace` retained in `crates/core/src/activation.rs` |
+| `M06` | `StochasticGoNoGo` | Seeded draw rule | Deterministic `SeededRng` (`crates/core/src/rng.rs`) + `DecisionTrace` pinned in `replay.rs` |
+| `M07` | `CommitmentBreaker` | **Hard commitment / safety** | **Kept deterministic** in `crates/core/src/gate/decide.rs` (`CommitmentInputs`) |
+| `M08` | `Patience` | Soft timing | `LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`) + `max_wait_ms` in `CoreConfig` |
+| `M09` | `ReportBarOnThought` | Soft metacognition | `certainty_bar` in `CoreConfig` & `Guard 5` in `crates/core/src/turn/actions.rs` |
+| `M10` | `ActivationRecall` | Soft ranking | Petrov `B` + cosine + importance in `crates/core/src/recall/engine.rs` (V1 SR map step pruned) |
+| `M11` | `VectorFade` | **Hard lifecycle / storage bound** | **Kept deterministic** (`vector_fade_threshold = -3.29`, `select_fade_candidates_guarded` in `consolidation/fade.rs`) |
+| `M12` | `PredictionAndGrounding` | **Hybrid (ledger + scoring)** | **Kept deterministic** in `ExpectationBook` (`Effect`/`Response` matching) |
+| `M13` | `ProspectiveMemory` | **Hard commitments / deadlines** | **Kept deterministic** (`PromiseMeta`, `RecurrenceSpec`, `CommitCheck`) |
+| `M14` | `Credence` | Soft belief calibration | `BetaCredence`, `verify_claimed_basis`, `R-32` conventions retained in `beliefs/credence.rs` (V1 `domains.rs` pruned) |
+| `M15` | `BoundedLearning` | Online adaptation | V1 `learn/mod.rs` pruned in Slim Core V2; log events `LearningChange`/`Rollback` kept for compatibility |
+| `M16` | `MemoryTruth` | **Hard provenance & safety** | **Kept deterministic** (`VisibleScope`, `MemoryBasis`, event-beats-gist, `Two-Epoch Replay`) |
+| `M17` | `ReportControl` | Soft metacognition | `compute_report_threshold` (`P_rc`) & `calibrate_confidence_0_20` in `context.rs` + `actions.rs` |
+| `M18` | `ConsolidationAndMerge` | **Hybrid (log state + sleep)** | **Kept deterministic** (`EpisodeBook` `{Open, Provisional, Sealed}` + `SkillBook` + `PendingSleepRun`) |
+| `M19` | `PerceptionLedger` | **Hard provenance / identity** | **Kept deterministic** (`PerceptionLedger`, 4-pillar `CoreSelfCard`, `SourceLedgerCard` in `ledger/mod.rs`) |
+| `M20` | `Agency` | **Hard self-echo safety** | **Kept deterministic** (`match_self_caused_effect` in `expectations/mod.rs`) |
+| `M21` | `EventBoundaries` | Soft segmentation | Replaced complex V1 shrinkage with deterministic 3W thread disentanglement (`consolidation/episodes.rs`) |
+| `M22` | `BacklogChunking` | **Hybrid (queue bound + pacing)** | **Kept deterministic** (`max_backlog_chunks_per_wake`, `backlog_gap_ms` in `CoreConfig` + `gate/backlog.rs`) |

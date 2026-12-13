@@ -1,0 +1,11 @@
+{
+  "title": "Atlas Berkas",
+  "pages": [
+    "index",
+    "core-runtime",
+    "gateway-and-interfaces",
+    "lab-and-conformance",
+    "openspec-and-docs",
+    "research-and-repo"
+  ]
+}

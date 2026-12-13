@@ -1,0 +1,75 @@
+---
+title: "monoharness-store"
+description: "Penyimpanan tahan lama tersegmentasi: hot.db mode WAL, shard temporal tersegel baca-saja, FTS5 secure-delete, VectorIndex (usearch/hnsw_rs/Flat), snapshot postcard+blake3, dan hard_forget atomik."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/store/Cargo.toml
+  - crates/store/src/lib.rs
+  - crates/store/src/schema.rs
+  - crates/store/src/log.rs
+  - crates/store/src/shards.rs
+  - crates/store/src/text.rs
+  - crates/store/src/vectors.rs
+  - crates/store/src/snapshots.rs
+  - crates/store/src/forget.rs
+  - crates/store/src/prior_file.rs
+content_hash: "12bee760958f2bba489453a4a7ce53614bd7df268b2f33bc398ffb0af5c7fed2"
+---
+
+`monoharness-store` mengimplementasikan trait `monoharness_core::Store` (`#![forbid(unsafe_code)]`) di atas SQLite, FTS5, indeks vektor terpartisi, serta snapshot `postcard` ber-checksum `blake3` melalui `SegmentedStore`.
+
+## Tata Letak Penyimpanan (`schema.rs`)
+
+Direktori `SegmentedStore` yang dikonfigurasi lewat `StoreConfig { root_dir, synchronous, vector_backend }` terdiri atas:
+
+```
+<root_dir>/
+├── hot.db          # Basis data SQLite aktif mode WAL (HOT_DB_FILENAME)
+├── shards/         # Shard SQLite temporal tersegel baca-saja (SHARDS_DIR_NAME)
+└── snapshots/      # Berkas atomik snap_<epoch>_<cursor>_<gen>.snap (SNAPSHOTS_DIR_NAME)
+```
+
+`configure_hot_connection` menerapkan pragma ketahanan dan penghapusan ketat pada `hot.db`:
+- `PRAGMA journal_mode = WAL`
+- `PRAGMA synchronous = NORMAL | FULL | EXTRA` (bawaan `SynchronousMode::Normal`)
+- `PRAGMA secure_delete = ON`
+- `PRAGMA foreign_keys = ON`
+- `PRAGMA busy_timeout = 5000`
+
+Skema (`STORE_SCHEMA_VERSION = 1`) mencatat `store_meta` (`schema_version`, `next_seq`, `next_event_id`, `epoch`, `snapshot_gen`), `events` (menyimpan `raw_bytes` imutabel + `format_version`), `event_attachments`, `event_vectors` (terpartisi berdasarkan `(event_id, embed_model_ver, dim_d, prompt_regime_id)` beserta kolom `faded`), `shards`, dan `hot_fts`.
+
+## Shard Temporal Tersegel & FTS5 (`shards.rs`, `text.rs`)
+
+- **Sharding**: `SegmentedStore::seal_through_seq(through_seq, now_ms)` memindahkan event dengan `seq <= through_seq` dari `hot.db` ke shard SQLite imutabel yang tercatat pada tabel `shards` lengkap dengan digest `blake3_hex` dan batas `(min_seq, max_seq, min_ts_ms, max_ts_ms)`. Shard tersegel dibuka via `open_readonly_shard` (`SQLITE_OPEN_READ_ONLY | SQLITE_OPEN_NO_MUTEX`) dengan `journal_mode = DELETE`, `synchronous = FULL`, dan `secure_delete = ON`.
+- **FTS5 Secure-Delete**: Baik `hot_fts` maupun `shard_fts` memakai `fts5(..., tokenize = 'unicode61')` dengan `INSERT INTO <tbl>(<tbl>, rank) VALUES('secure-delete', 1)`. `candidates_by_query_text` melakukan kueri ke `hot_fts` dan setiap `shard_fts` lalu mempertahankan skor BM25 terbaik (paling negatif) per `EventId`.
+
+## `VectorIndex` Terpartisi (`vectors.rs`)
+
+`VectorIndex` mempartisi vektor secara ketat berdasarkan `EmbeddingTag` (`(embed_model_ver, dim_d, prompt_regime_id)`) dan mengevaluasi `IdBitmap` (`live ∩ visible`) **saat penelusuran HNSW berlangsung** (bukan penyaringan pasca-kueri):
+
+- **`UsearchVectorIndex`** (bawaan melalui `feature = "usearch"`): Indeks HNSW `usearch` dengan kuantisasi `UsearchQuantization::Bf16` (bawaan) atau `I8`.
+- **`HnswRsVectorIndex`**: Indeks `DistCosine` `hnsw_rs` dengan penyaringan penelusuran `FilterT`.
+- **`BruteForceFlatIndex`**: Pemindaian kosinus eksak sebagai cadangan untuk korpus kecil atau pengujian.
+
+`SegmentedStore::fade_vectors` / `fade_stale_vectors_by_log_age` mengevaluasi aktivasi tingkat dasar Petrov (`B < fade_threshold`) dan melepas vektor yang memudar dari `VectorIndex` serta `event_vectors` (`faded = 1`) sementara seluruh event tetap utuh di log.
+
+## Snapshot Atomik `postcard` + `blake3` (`snapshots.rs`)
+
+`write_snapshot_atomic` membungkus `SnapshotCheckpoint` ke dalam `SnapshotEnvelope` (`format_version = 1`, `snapshot_id`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), mengenkodekannya dengan `postcard::to_stdvec`, lalu menulis `[b"MGSP" || outer_blake3(32B) || encoded_bytes]` ke berkas sementara, memanggil `sync_all()`, dan melakukan `rename()` atomik. `read_snapshot_file` memvalidasi `outer_blake3` maupun `payload_blake3` serta gagal secara eksplisit dengan `StoreError::SnapshotCorrupted` jika ada kerusakan atau manipulasi.
+
+## `hard_forget` Atomik & Verifikasi Pemindaian Byte (`forget.rs`)
+
+`SegmentedStore::hard_forget` (`execute_hard_forget`) menjalankan penghapusan fisik di seluruh lapisan persistensi:
+
+1. Menghapus baris terkait (berdasarkan `EventId` atau `ActorId`) dari `hot.db` (`events`, `event_attachments`, `event_vectors`, `hot_fts`), sambil tetap melindungi rekaman `ConfigLoaded`.
+2. Membangun ulang atau menghapus shard tersegel yang terdampak di `shards/`.
+3. Menghapus ID event yang terhapus dari `VectorIndex` aktif.
+4. Menaikkan `epoch` (`Two-Epoch Replay`), menyimpan snapshot bersih pasca-penghapusan, lalu menjalankan `PRAGMA wal_checkpoint(TRUNCATE)`.
+5. Menjalankan `raw_byte_scan_dir` di seluruh `hot.db`, WAL/SHM/journal, shard, dan snapshot serta melaporkan `byte_scan_clean` pada `ForgetReport`.
+
+`prior_file.rs` juga memuat dan memvalidasi berkas prior `CoreConfig` (`load_core_config_file`, `compute_config_digest`).
+
+Lihat [Log Berbasis Event & Store](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Pembatasan Privasi & Penghapusan Keras](/id/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) untuk rincian selengkapnya.

@@ -1,0 +1,46 @@
+---
+title: "Silence, Patience & Burst Debouncing"
+description: "How MonoHarness decides when to speak vs. stay quiet in group chats, waits patiently for replies, and batches rapid message bursts."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/gate/decide.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "34e128699057d2d53b4c04d716ecec68404291ebfcd71627f15a67ca5b845384"
+---
+
+If you drop a typical chatbot into an active group chat, it either stays deaf unless you prefix every message with `@bot`, or it interrupts every line of human banter and burns through your token budget.
+
+MonoHarness treats **silence as a first-class, inspectable decision** — powered by deterministic gate logic, patience timing, and burst debouncing.
+
+## 1. Adaptive Wake Gating (`Go`, `Note`, `Silent`)
+
+When a message arrives, MonoHarness evaluates a deterministic gate (`crates/core/src/gate/decide.rs`) before spending a full reasoning call:
+
+- **Commitment Triggers (`Go`):** The agent always wakes when directly addressed (`turn_allocated`), when a message answers an open expectation/promise (`fires_or_answers_expectation`), or when it continues an active chain of the agent's own work (`continues_active_chain`).
+- **Wait Deferral (`WaitDeferral`):** If people in a group chat are actively talking to each other, the agent can stay silent for this turn and arm an `OpenWait` timer instead of interrupting prematurely.
+- **Yielding (`Yielded`):** If a third party already answered the question while the agent was waiting, the agent yields gracefully and stays silent.
+- **Note Band & Neutral Fallback (`NoteBand`, `Silent`):** Low-relevance chatter can be noted in memory without replying, or skipped deterministically (`NeutralFallback`) — saving tokens and keeping group chats quiet.
+- **Self-Caused Echo Protection (`SelfCaused`):** Outbound replies are matched against open effect predictions and platform message IDs so the agent never loops on its own messages.
+
+Every silence decision records a structured `DecisionReason` in the event log. You can inspect why the agent stayed silent anytime in `/activity` (`silent` outcome) or `mono log --explain <id>`.
+
+## 2. Burst Debouncing (`burst_debounce_ms` & `burst_max_wait_ms`)
+
+People in Telegram and WhatsApp rarely send a single long paragraph; they send four short bubbles in five seconds:
+> *"hey"*
+> *"can you check"*
+> *"the deploy log"*
+> *"from earlier?"*
+
+Instead of waking the model four times, Gateway batches rapid consecutive bubbles from an external adapter:
+- `runtime.burst_debounce_ms` (default: **`2500` ms**, range `0..=10000`, `0` disables): sliding quiet window after each bubble before waking.
+- `runtime.burst_max_wait_ms` (default: **`8000` ms**, range `0..=30000`, must be `>= burst_debounce_ms`): hard cap so a fast-typing chat still gets answered promptly.
+
+## 3. Honest Working Cues (`working_cue_ms`)
+
+When a turn genuinely takes time (e.g., running a tool or calling a reasoning model), Gateway enforces **zero artificial delay** (`d_art = 0 ms`). Only when real work crosses `runtime.working_cue_ms` (default `1000` ms) does the adapter emit a native typing indicator (Telegram `sendChatAction("typing")` or WhatsApp `composing` presence). Longer tasks emit a progress note after `runtime.progress_note_ms`.

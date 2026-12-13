@@ -1,0 +1,86 @@
+---
+title: "Konsolidasi Tidur dan Skill Prosedural"
+description: "Pemicu tidur asinkron terisolasi snapshot, EpisodeState {open, provisional, sealed}, pemisahan utas 3W multi-slot (MAX_ACTIVE_THREADS_PER_SCOPE = 6), peluruhan vektor Petrov berpenjaga (B < -3.29, batas 0.25, perlindungan preference_anchor), pelajaran kontrastif, dan SkillBook dengan Bernoulli CUSUM serta Bayesian UCB."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/consolidation/mod.rs
+  - crates/core/src/consolidation/episodes.rs
+  - crates/core/src/consolidation/fade.rs
+  - crates/core/src/consolidation/skills.rs
+  - crates/core/src/config.rs
+content_hash: "c6de534ae64612a76146de25c325298275793bca62327b92571f98d06ae2dbc3"
+---
+
+MonoHarness mengonsolidasikan memori episodik menjadi gist, memangkas indeks vektor yang usang, mengekstrak pelajaran kontrastif, dan memantau prosedur di dalam `crates/core/src/consolidation/`—tanpa pernah memblokir turn aktif atau mengubah log peristiwa mentah.
+
+## Tidur Asinkron Terisolasi Snapshot (`A-04`, `A-05`)
+
+`evaluate_sleep_trigger` (`crates/core/src/consolidation/mod.rs`) memicu konsolidasi tidur apabila **kedua** syarat terpenuhi:
+1. `unconsolidated_count >= config.sleep_min_episodes` (memakai `>=`, bawaan `4`)
+2. `idle_elapsed_ms >= config.sleep_idle_ms` (bawaan `300_000` ms = 5 menit, dengan `last_activity_ms.is_some()`)
+
+Tidur berjalan secara asinkron terhadap `PendingSleepRun { run_id, snapshot_ms, snapshot_seq, covered_event_ids, pending_episode_ids, completed_episode_ids, produced_gist_ids, episode_taints, tokens_used }` yang immutable dengan penalti ambang dorongan nol (`Δθ_sleep = 0`). Setiap gist yang dihasilkan mewarisi tingkat kepercayaan minimum secara monotonik melalui `join_episode_taint` (`Taint::combine`).
+
+## `EpisodeState` & Pemisahan Utas 3W
+
+`EpisodeBook` (`crates/core/src/consolidation/episodes.rs`) mengelola episode per tempat dalam tiga state:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open: Event pertama diterima
+    Open --> Provisional: Ekor idle ditutup lunak saat tidur (L >= N_ep_min atau jeda)
+    Provisional --> Open: Dibuka kembali oleh pesan baru yang cocok (gist lama ditandai superseded_by)
+    Open --> Sealed: Penutupan eksplisit atau penggabungan
+    Provisional --> Sealed: Dikonfirmasi selesai melewati siklus tidur
+```
+
+### Pemisahan Utas 3W Multi-Slot (`MAX_ACTIVE_THREADS_PER_SCOPE = 6`)
+
+Di dalam setiap cakupan `(PlaceId, CanonicalAudienceHash)` (`canonical_audience_hash` meng-hash ID aktor unik yang diurutkan dengan BLAKE3), `EpisodeBook::admit_event_with_thread` memelihara hingga **`MAX_ACTIVE_THREADS_PER_SCOPE = 6`** slot utas non-`Sealed` secara bersamaan. Setiap kandidat slot diberi skor menggunakan rumus **What / Who / When (3W)** ditambah jalur cepat balasan:
+
+```text
+score = 0.55 * cos_sem + 0.25 * J_actors + 0.20 * exp(-dt_s / 600) + 1.0 * I_reply_link
+```
+
+- `THREAD_W_SEM = 0.55`, `THREAD_W_WHO = 0.25` (`participant_jaccard`), `THREAD_W_WHEN = 0.20` (`THREAD_TAU_SECS = 600.0`), `THREAD_REPLY_FASTPATH_BONUS = 1.0`.
+- Suatu event bergabung ke slot dengan skor tertinggi yang belum kedaluwarsa jedanya jika `score >= THREAD_ASSIGN_THRESHOLD` (`0.35`); jika tidak, slot utas baru dibuka (atau mem-provisional-kan slot tertua bila keenam slot penuh).
+- Penggabungan episode mensyaratkan tumpang-tindih pada partisipan (`DEFAULT_MERGE_JACCARD_MIN = 0.5`), tempat, dan waktu (`DEFAULT_MERGE_GAP_MS = 3_600_000` ms).
+
+## Peluruhan Vektor Petrov Berpenjaga (`B < -3.29`)
+
+Selama pemeliharaan tidur, `select_fade_candidates_guarded` (`crates/core/src/consolidation/fade.rs`) memilih embedding vektor usang untuk dilepaskan dari `VectorIndex` (sembari menjaga `EventRecord` aslinya tetap utuh di log untuk recollection eksak `R` dan audit):
+
+- **Syarat Ambang:** Mengevaluasi aktivasi dasar `B = entry.activation.base_level(t_snapshot, 0.5)` terhadap `config.vector_fade_threshold` (`-3.29`, setara satu akses 30 hari / `720 h` lalu pada `d = 0.5`).
+- **Perlindungan Jangkar Preferensi:** Memori mana pun di `protected_anchors` atau yang membawa konsep `PREFERENCE_ANCHOR_CONCEPT = "preference_anchor"` dikecualikan (`is_protected_preference_anchor`).
+- **Batas Per Siklus:** Kandidat diurutkan dari `B` terendah terlebih dahulu (tie-break menurut `EventId`) dan dipotong menjadi `ceil(eligible_count * DEFAULT_MAX_FADE_FRACTION)` dengan `DEFAULT_MAX_FADE_FRACTION = 0.25` (minimal `1` bila ada kandidat memenuhi syarat).
+- **Tidak Pernah Menghapus Tombstone:** Record terhapus (`entry.erased`) dilewati; event `VectorReleased` mencatat pelepasan tanpa mengubah riwayat log.
+
+## Pelajaran Kontrastif & `SkillBook`
+
+`SkillBook` (`crates/core/src/consolidation/skills.rs`) mengubah pengalaman berulang menjadi pelajaran yang dapat diaudit dan prosedur terikat-skema:
+
+### Ekstraksi Pelajaran Kontrastif (`cluster_contrastive_lessons`)
+
+- Kegagalan tunggal tidak pernah menjadi pelajaran: kegagalan dikelompokkan berdasarkan `signature_key` dan membutuhkan minimal `LESSON_MIN_EPISODES = 2` episode kegagalan yang cocok.
+- Hingga `LESSON_MAX_CONTRASTS = 3` `SuccessEpisodeRecord` yang cocok dilampirkan sebagai contoh kontrastif, didukung oleh `BetaCredence` yang diperbarui melalui `update_lesson_credence` (`CREDENCE_LAMBDA_DOMAIN = 0.98` per hari `86_400_000` ms).
+
+### Prosedur Ter-hash Skema, Bernoulli CUSUM & Bayesian UCB
+
+Prosedur terekstrak (`TrackedProcedure`) diberi tag `capability_schema_hash` (dihitung atas pasangan `(CapabilityId, CapabilitySchemaHash)` terurut) dan dimulai sebagai `ProcedureLifecycleState::Active` (rantai tujuan lintas-tempat, `distinct_places >= 2`) atau `Trial` (pola berulang satu tempat, `distinct_episodes >= 2`). Perhatikan bahwa `SkillBook::chat_habit_bypass_allowed()` selalu bernilai `false`.
+
+1. **Invalidasi Pergeseran Skema:** `invalidate_procedures_on_schema_change` memensiunkan (`ProcedureLifecycleState::Retired`, tidak pernah dihapus) prosedur apa pun yang `capability_schema_hash`-nya bergeser dari katalog aktif.
+2. **Bernoulli CUSUM Ke Bawah (`monitor_procedure_outcome`):**
+   - Receipt yang dibatalkan (`TerminationReason::CanceledByCore`), dipreempt (`PreemptedExternal`), `Held`, dan `Unknown` diabaikan (`0` penalti, `0` drift).
+   - Reliabilitas Beta terdiskon diperbarui dengan `PROC_GAMMA_BETA = 0.95`.
+   - Begitu `trial_count >= PROC_CUSUM_N_MIN_LOCK` (`5`), baseline empiris `p_0` dikunci pada `[0.5, 0.99]`. Percobaan berikutnya memperbarui `S_t = max(0, S_{t-1} + p_0 - k - y_t)` dengan `k = 0.1` (`PROC_CUSUM_K_DRIFT`):
+     - `S_t >= 2.0` (`PROC_CUSUM_H_WARN`) -> `Warned`
+     - `S_t >= 4.0` (`PROC_CUSUM_H_RETIRE`) atau rata-rata posterior `< 0.35` (`PROC_THETA_RETIRE`) -> `Retired`
+     - `trial_count >= 5` dan rata-rata posterior `>= 0.80` -> `Stable`
+3. **Pemeringkatan Bayesian UCB (`SkillBook::procedure_ucb_scores`):**
+```text
+UCB = alpha / (alpha + beta) + c * sqrt(ln(total_trials + 2) / (trial_count + 1))
+```
+   dengan `DEFAULT_PROC_UCB_C = 0.5`, memecah seri relevansi dalam pengungkapan progresif `Tool RAG` (`select_tools_for_context_with_ucb`).

@@ -1,0 +1,77 @@
+---
+title: "monoharness-protocol"
+description: "Waist 1 and Waist 2 protocol contracts: six domain facts, opaque IDs, ThoughtAct/ThoughtBatch, JSON-RPC 2.0 envelopes, and OpenRPC 1.4.1 schema generation."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/protocol/Cargo.toml
+  - crates/protocol/src/lib.rs
+  - crates/protocol/src/facts.rs
+  - crates/protocol/src/ids.rs
+  - crates/protocol/src/message.rs
+  - crates/protocol/src/thought.rs
+  - crates/protocol/src/version.rs
+  - crates/protocol/src/waist2.rs
+  - crates/protocol/src/schema.rs
+  - crates/protocol/src/bin/gen_openrpc.rs
+content_hash: "808cd1256edc818b946001f865d7bdd4425c2bbb2f6577d4ae6ab2210d888dad"
+---
+
+`monoharness-protocol` is the skin of the [Hourglass Stack](/docs/dev/01-architecture/index) (`#![forbid(unsafe_code)]`). It defines every type crossing **Waist 1** (`Core <-> Gateway`) and **Waist 2** (`Gateway <-> Plugins`) with zero IO, networking, or transport runtime dependencies. Its only required runtime dependency is `serde`; the optional `schema` feature enables `schemars` and `serde_json` for Draft 2020-12 JSON Schema and OpenRPC 1.4.1 generation.
+
+## Six Domain Facts (`facts.rs`)
+
+Waist 1 describes every platform or embodiment through six canonical facts represented by `DomainFactKind`:
+
+| Fact | Representation | Key Invariants |
+| :--- | :--- | :--- |
+| **Actor** | `ActorId`, `OriginActor`, `ActorFacts` | `OriginActor` propagates monotonically along `caused_by` chains; `PrincipalLink` tracks bilateral `Pending`/`Linked`/`Unlinked` states |
+| **Place** | `PlaceId` | Opaque routing destination; actions must specify at least one `PlaceId` |
+| **Audience** | `Audience` (`BTreeSet<ActorId>`), `VisibleScope` | Emitted percepts require a non-empty `Audience`; `VisibleScope` restricts recall and context assembly |
+| **Event** | `Percept`, `EventId`, `OpaquePayload` | Carries `Taint` (`Untrusted < Provisional < Trusted` min-trust join), `FModal`, `OrientScore`, and `TaggedEmbedding` |
+| **Capability** | `CapabilityDescriptor`, `CapabilityFlags`, `CapabilitySchemaHash` | Sorted deterministically via `sort_capabilities`; `CapabilityFlags` marks `communicative`, `identity_changing`, `irreversible`, `pin_static_core`, `gateway_internal` |
+| **Receipt** | `Receipt`, `ReceiptOutcome`, `TerminationReason` | Option A outcome contract (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) with non-empty `ActionId` |
+
+Governance and temporal primitives also live in `facts.rs`: `DeclassToken`, `PendingApproval`, `HAct`, `ActionCanonicalInput`, `OwnerSigned<T>`, `PromiseMeta`, `CatchupPolicy`, `RecurrenceSchedule`, `RecurrenceSpec`, and `SensedEffect`.
+
+## Opaque Identifiers and Time (`ids.rs`, `version.rs`)
+
+`ids.rs` defines nine string-backed opaque newtypes (`ActorId`, `PlaceId`, `CapabilityId`, `ActionId`, `CorrelationId`, `ChannelId`, `BodyId`, `DomainId`, `CapabilitySchemaHash`) via a `string_id!` macro that exposes `.as_str()` without ever parsing platform structure, plus numeric `EventId(pub u64)` and `Time(pub u64)` (epoch milliseconds from an injected clock).
+
+`version.rs` defines `ProtocolVersion { major, minor }` with `CURRENT_PROTOCOL_VERSION` and `check_version(msg, gw)` enforcing `(M_msg == M_gw) && (m_msg <= m_gw)` (`ProtocolError::UnsupportedVersion`).
+
+## Messages & Reasoning Acts (`message.rs`, `thought.rs`)
+
+- **`message.rs`**: Defines `Percept`, `Action`, `AttachmentHandle`, `ModalitySlot`, `BodyState`, `BodyStatus`, `ChannelPrediction`, `EmbeddingTag`, `TaggedEmbedding`, `FModal`, `OrientScore`, and `OpaquePayload`.
+- **`thought.rs`**: Defines the strict reasoning and sleep-consolidation contract consumed from language models:
+  - `ThoughtBatch { protocol_version, acts }` and `ClassificationVerdict { protocol_version, label, score, rationale }`.
+  - `ThoughtAct` (`#[serde(tag = "act", rename_all = "snake_case")]`) with six variants:
+    - `Think` (`thought`, `motivation` `1..=5`, `confidence_0_20` `0..=20`, `used_ids`, nullable `importance`, `basis`, `value`, `cost`, `domain`)
+    - `Act` (`capability_id`, `places`, `people`, `payload`, `motivation`, `confidence_0_20`, `used_ids`, nullable `expected`, `domain`)
+    - `Expect` (`expect_kind: ExpectKind`, `about_ids`, `places`, `people`, `condition`, `due_ms`, `expiry_ms`, `recurrence`, `promise_meta`, `domain`)
+    - `Resolve` (`expectation_id`, `outcome: ResolveOutcome`, `note`, `places`, `people`, `domain`)
+    - `Revise` (`target_id`, `new_version`, `condition`, `due_ms`, `expiry_ms`, `places`, `people`, `domain`)
+    - `Consolidate` (`output: ConsolidateOutput` — `Gist`, `Lesson`, or `Procedure`)
+  - Optional fields intentionally omit `skip_serializing_if` so they serialize explicitly as `null` (`R | null`) for strict structured-output validation.
+
+## Waist 2 Wire Contract (`waist2.rs`)
+
+`waist2.rs` implements the stateless JSON-RPC `2.0` (`JSONRPC_VERSION`) contract for `monoharness.body.v1` with `MAX_INLINE_ATTACHMENT_BYTES = 256 * 1024` (256 KiB):
+
+- **`Waist2Headers`**: `idempotency_key`, `protocol_version`, optional `traceparent`, and reverse-DNS `_meta: BTreeMap<String, MetaValue>` separated cleanly from the six domain facts.
+- **`Waist2Method`** (12 methods): `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+- **`Waist2ErrorCode`** (`-32001`..`-32006`):
+  - `-32001`: `ERR_UNKNOWN_CAPABILITY` (`UnknownCapability`)
+  - `-32002`: `ERR_DUPLICATE_IDEMPOTENCY` (`DuplicateIdempotency`)
+  - `-32003`: `ERR_INVALID_RECEIPT_TRANSITION` (`InvalidReceiptTransition`)
+  - `-32004`: `ERR_UNSUPPORTED_VERSION` (`UnsupportedVersion`)
+  - `-32005`: `ERR_HASH_MISMATCH` (`HashMismatch`)
+  - `-32006`: `ERR_UNDECLARED_AUDIENCE` (`UndeclaredAudience`)
+
+## JSON Schema & OpenRPC Generation (`schema.rs`, `gen_openrpc.rs`)
+
+When compiled with `--features schema`, `schema.rs` generates deterministic **JSON Schema Draft 2020-12** documents (`generate_json_schema::<T>()`, `generate_all_json_schemas()`) and an **OpenRPC `1.4.1`** specification (`OPENRPC_VERSION`). Custom schema transforms clamp `ProtocolVersion` bounds, pin `jsonrpc` to `"2.0"`, and require non-empty `audience` arrays on `percept/emit` (`transform_percept_emit_params`) while keeping Rust's `Option<Audience>` field able to decode missing audiences into `-32006`. The `monoharness-openrpc-gen` binary (`src/bin/gen_openrpc.rs`) emits these schemas deterministically for external SDK and conformance consumers.
+
+See [Waist-2 Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) and [OpenRPC & Admin Socket](/docs/dev/06-api-and-protocol/openrpc-and-admin-socket) for wire-level usage.

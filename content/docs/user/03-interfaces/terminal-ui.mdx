@@ -1,0 +1,64 @@
+---
+title: "Terminal UI (TUI)"
+description: "Navigate the MonoHarness interactive terminal interface, themes, layouts, sidebar, attachments, and multi-soul switching."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/state.rs
+  - crates/tui/src/config.rs
+  - crates/tui/src/theme.rs
+  - crates/tui/src/conv.rs
+  - crates/tui/src/wizard.rs
+  - crates/cli/src/lib.rs
+content_hash: "636aa59b57e261ddd4d352c663511b9e0ae05149bcea1f326be201ef93b03224"
+---
+
+Running `mono` (or `monoharness` or `monoharness tui`) in a TTY launches MonoHarness's interactive terminal interface, built with Ratatui.
+
+## Launching & Gateway Ownership
+
+When you start the TUI:
+- **Hosting mode (`hosting`):** If no Gateway daemon is running for your data directory, the TUI hosts the Gateway runtime in-process.
+- **Attached mode (`attached`):** If `mono serve` (or another TUI) already holds `<data_dir>/gateway.lock`, the TUI automatically attaches over the owner-only Gateway admin socket — so your terminal chat, Telegram, and WhatsApp share the exact same live agent and event log.
+- **Startup flags:**
+  - `mono tui --data-dir <PATH>`: override the data/store directory for this session.
+  - `mono tui --with-plugins`: automatically start enabled plugins when the TUI hosts the Gateway.
+  - `mono tui --lab`: start directly in `/lab` multi-actor simulation mode.
+
+You can check whether your TUI is `hosting` or `attached` anytime via `/status` or `/doctor`.
+
+## Screen Regions & Navigation
+
+1. **Sidebar (`Ctrl+B`):** Lists your local chat threads (grouped by active soul when using `/souls`), pinned chats, and supports right-click context menus or `/chat search <text>`. Sidebar visibility can be set to `Auto (>= 120 cols)`, `Open`, or `Closed` in `/settings -> Appearance`.
+2. **Main Chat Timeline:** Displays user messages, assistant replies, inline approval/interaction cards, live streaming draft previews (`/preview on|off`), and collapsed `"what happened"` trace summaries (`Ctrl+O`).
+   - Message layout can be toggled between **Chat (Bubbles)** and **Stream (Full Width)** in `/settings -> Appearance`.
+   - Mouse wheel scrolling and draggable scrollbars are supported across chat and overlays.
+3. **Composer:** Type messages (`Enter` to send, `Shift+Enter` for newline), start `/` for autocomplete slash commands, or use `/attach <path>` / `Ctrl+V` to attach images, PDFs, or workspace files.
+
+## Themes & Appearance (`tui.toml`)
+
+UI preferences persist in `tui.toml` alongside your configuration. Under `/settings -> Appearance`, you can pick from seven built-in `ThemePreset` palettes (`crates/tui/src/theme.rs`):
+- `Terminal` (Native — matches your terminal's background and monochrome ANSI accents)
+- `Mono Dark` (Carbon `#111111` / Graphite `#41413E` / Silver `#BBB8B0` / Paper `#FAF9F6`)
+- `Mono Light` (Paper `#FAF9F6` / Ivory `#E7E5DD`)
+- `Titanium` (Dark)
+- `Slate` (Cool Dark)
+- `Terracotta` (Warm Dark)
+- `Light` (Classic high-contrast light)
+
+You can also customize **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon Mode** (`Symbols` vs. `Emoji`), and desktop/bell notifications (`/notify off|bell|desktop|both`).
+
+## Turn Control & Draft Recovery
+
+- **Interrupt a busy turn:** Press `Esc` twice within 1.5 seconds (`turn.cancel`).
+- **Retry a failed or interrupted turn:** Press `F5`, `Alt+R`, or `/retry`.
+- **Edit long drafts in `$EDITOR` / `$VISUAL`:** Press `Ctrl+G`.
+- **Search sent message history:** Press `Ctrl+R`.
+- **Restore a cleared draft:** Press `Up` on an empty composer after clearing with `Esc` or `Ctrl+C`.
+- **Select & act on messages:** Press `Ctrl+Up` / `Ctrl+Down` to highlight messages in the timeline.
+
+## Multi-Soul Switching (`/souls`)
+
+MonoHarness supports running multiple isolated souls inside a single Gateway process (`crates/gateway/src/souls.rs`). Run `/souls` to list souls, switch the active chat soul, create/configure/delete souls, or inspect owner grants and delegation tasks.

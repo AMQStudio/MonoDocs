@@ -1,0 +1,77 @@
+---
+title: "monoharness-protocol"
+description: "Kontrak protokol Waist 1 dan Waist 2: enam fakta domain, ID opak, ThoughtAct/ThoughtBatch, amplop JSON-RPC 2.0, serta generator skema OpenRPC 1.4.1."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/protocol/Cargo.toml
+  - crates/protocol/src/lib.rs
+  - crates/protocol/src/facts.rs
+  - crates/protocol/src/ids.rs
+  - crates/protocol/src/message.rs
+  - crates/protocol/src/thought.rs
+  - crates/protocol/src/version.rs
+  - crates/protocol/src/waist2.rs
+  - crates/protocol/src/schema.rs
+  - crates/protocol/src/bin/gen_openrpc.rs
+content_hash: "8c5584be563293de05de248a41a8784973531f082fa4474b4f741956881d4bdf"
+---
+
+`monoharness-protocol` adalah lapisan kulit dari [Tumpukan Jam Pasir](/id/docs/dev/01-architecture/index) (`#![forbid(unsafe_code)]`). Crate ini mendefinisikan seluruh tipe yang melintasi **Waist 1** (`Core <-> Gateway`) dan **Waist 2** (`Gateway <-> Plugin`) tanpa ketergantungan IO, jaringan, maupun runtime transport. Satu-satunya dependensi runtime wajibnya adalah `serde`; fitur opsional `schema` mengaktifkan `schemars` dan `serde_json` untuk menghasilkan JSON Schema Draft 2020-12 dan dokumen OpenRPC 1.4.1.
+
+## Enam Fakta Domain (`facts.rs`)
+
+Waist 1 mendeskripsikan setiap platform atau badan melalui enam fakta kanonik pada `DomainFactKind`:
+
+| Fakta | Representasi | Invarian Kunci |
+| :--- | :--- | :--- |
+| **Actor** | `ActorId`, `OriginActor`, `ActorFacts` | `OriginActor` diwariskan secara monoton sepanjang rantai `caused_by`; `PrincipalLink` melacak status bilateral `Pending`/`Linked`/`Unlinked` |
+| **Place** | `PlaceId` | Tujuan perutean opak; setiap aksi wajib menyertakan minimal satu `PlaceId` |
+| **Audience** | `Audience` (`BTreeSet<ActorId>`), `VisibleScope` | Percept yang dipancarkan mensyaratkan `Audience` tidak kosong; `VisibleScope` membatasi recall dan perakitan konteks |
+| **Event** | `Percept`, `EventId`, `OpaquePayload` | Membawa `Taint` (`Untrusted < Provisional < Trusted` min-trust join), `FModal`, `OrientScore`, dan `TaggedEmbedding` |
+| **Capability** | `CapabilityDescriptor`, `CapabilityFlags`, `CapabilitySchemaHash` | Diurutkan deterministik lewat `sort_capabilities`; `CapabilityFlags` menandai `communicative`, `identity_changing`, `irreversible`, `pin_static_core`, `gateway_internal` |
+| **Receipt** | `Receipt`, `ReceiptOutcome`, `TerminationReason` | Kontrak hasil Opsi A (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) dengan `ActionId` non-kosong |
+
+Primitif tata kelola dan temporal juga berada di `facts.rs`: `DeclassToken`, `PendingApproval`, `HAct`, `ActionCanonicalInput`, `OwnerSigned<T>`, `PromiseMeta`, `CatchupPolicy`, `RecurrenceSchedule`, `RecurrenceSpec`, serta `SensedEffect`.
+
+## Pengidentifikasi Opak dan Waktu (`ids.rs`, `version.rs`)
+
+`ids.rs` mendefinisikan sembilan newtype string opak (`ActorId`, `PlaceId`, `CapabilityId`, `ActionId`, `CorrelationId`, `ChannelId`, `BodyId`, `DomainId`, `CapabilitySchemaHash`) melalui makro `string_id!` yang hanya mengekspos `.as_str()` tanpa mengurai struktur platform, ditambah `EventId(pub u64)` dan `Time(pub u64)` (milidetik epoch dari jam yang disuntikkan).
+
+`version.rs` mendefinisikan `ProtocolVersion { major, minor }` beserta `CURRENT_PROTOCOL_VERSION` dan `check_version(msg, gw)` yang menegakkan aturan `(M_msg == M_gw) && (m_msg <= m_gw)` (`ProtocolError::UnsupportedVersion`).
+
+## Pesan & Aksi Penalaran (`message.rs`, `thought.rs`)
+
+- **`message.rs`**: Mendefinisikan `Percept`, `Action`, `AttachmentHandle`, `ModalitySlot`, `BodyState`, `BodyStatus`, `ChannelPrediction`, `EmbeddingTag`, `TaggedEmbedding`, `FModal`, `OrientScore`, dan `OpaquePayload`.
+- **`thought.rs`**: Mendefinisikan kontrak penalaran ketat dan konsolidasi tidur dari model bahasa:
+  - `ThoughtBatch { protocol_version, acts }` dan `ClassificationVerdict { protocol_version, label, score, rationale }`.
+  - `ThoughtAct` (`#[serde(tag = "act", rename_all = "snake_case")]`) dengan enam varian:
+    - `Think` (`thought`, `motivation` `1..=5`, `confidence_0_20` `0..=20`, `used_ids`, serta bidang nullable `importance`, `basis`, `value`, `cost`, `domain`)
+    - `Act` (`capability_id`, `places`, `people`, `payload`, `motivation`, `confidence_0_20`, `used_ids`, serta nullable `expected`, `domain`)
+    - `Expect` (`expect_kind: ExpectKind`, `about_ids`, `places`, `people`, `condition`, `due_ms`, `expiry_ms`, `recurrence`, `promise_meta`, `domain`)
+    - `Resolve` (`expectation_id`, `outcome: ResolveOutcome`, `note`, `places`, `people`, `domain`)
+    - `Revise` (`target_id`, `new_version`, `condition`, `due_ms`, `expiry_ms`, `places`, `people`, `domain`)
+    - `Consolidate` (`output: ConsolidateOutput` — `Gist`, `Lesson`, atau `Procedure`)
+  - Bidang opsional sengaja tidak memakai `skip_serializing_if` agar diserialisasi eksplisit sebagai `null` (`R | null`) untuk validasi skema terstruktur yang ketat.
+
+## Kontrak Kabel Waist 2 (`waist2.rs`)
+
+`waist2.rs` mengimplementasikan kontrak JSON-RPC `2.0` (`JSONRPC_VERSION`) nir-status untuk `monoharness.body.v1` dengan `MAX_INLINE_ATTACHMENT_BYTES = 256 * 1024` (256 KiB):
+
+- **`Waist2Headers`**: `idempotency_key`, `protocol_version`, `traceparent` opsional, serta `_meta: BTreeMap<String, MetaValue>` reverse-DNS yang dipisahkan bersih dari enam fakta domain.
+- **`Waist2Method`** (12 metode): `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+- **`Waist2ErrorCode`** (`-32001`..`-32006`):
+  - `-32001`: `ERR_UNKNOWN_CAPABILITY` (`UnknownCapability`)
+  - `-32002`: `ERR_DUPLICATE_IDEMPOTENCY` (`DuplicateIdempotency`)
+  - `-32003`: `ERR_INVALID_RECEIPT_TRANSITION` (`InvalidReceiptTransition`)
+  - `-32004`: `ERR_UNSUPPORTED_VERSION` (`UnsupportedVersion`)
+  - `-32005`: `ERR_HASH_MISMATCH` (`HashMismatch`)
+  - `-32006`: `ERR_UNDECLARED_AUDIENCE` (`UndeclaredAudience`)
+
+## Generasi JSON Schema & OpenRPC (`schema.rs`, `gen_openrpc.rs`)
+
+Saat dikompilasi dengan `--features schema`, `schema.rs` menghasilkan dokumen **JSON Schema Draft 2020-12** deterministik (`generate_json_schema::<T>()`, `generate_all_json_schemas()`) serta spesifikasi **OpenRPC `1.4.1`** (`OPENRPC_VERSION`). Transformasi skema kustom membatasi rentang `ProtocolVersion`, mengunci `jsonrpc` ke `"2.0"`, dan mewajibkan array `audience` tidak kosong pada `percept/emit` (`transform_percept_emit_params`) sementara struct Rust tetap mempertahankan `Option<Audience>` agar deserialisasi dapat memetakan audiens kosong ke `-32006`. Biner `monoharness-openrpc-gen` (`src/bin/gen_openrpc.rs`) menuliskan skema tersebut secara deterministik bagi konsumen SDK dan konformansi eksternal.
+
+Lihat [Spesifikasi Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) dan [OpenRPC & Soket Admin](/id/docs/dev/06-api-and-protocol/openrpc-and-admin-socket) untuk penggunaan pada level transport.

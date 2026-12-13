@@ -1,0 +1,105 @@
+---
+title: "Cleanroom Body & Multi-Language SDKs"
+description: "Walkthrough of examples/cleanroom-body/src/main.rs, sibling mono-sdk Rust/TypeScript/Python SDK contracts, and B-MUST/SHOULD/MAY black-box conformance verification."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/conformance.md
+  - docs/waist2.md
+  - examples/cleanroom-body/Cargo.toml
+  - examples/cleanroom-body/src/main.rs
+  - crates/conformance/src/lib.rs
+  - crates/conformance/src/main.rs
+content_hash: "b8ab069d4ffb73959eab564263b74c5a872e9008eb29f99a706ec848e449f98a"
+---
+
+External bodies do not depend on `monoharness-core`, `monoharness-gateway`, or `monoharness-valve`. To prove that third-party authors can build a compliant Waist-2 adapter using only the published wire contract and thin SDK shims, MonoHarness maintains a standalone reference crate at `examples/cleanroom-body/` alongside the extracted SDK repository (`../mono-sdk`).
+
+## 1. Standalone Architecture (`examples/cleanroom-body/`)
+
+`examples/cleanroom-body/Cargo.toml` defines a standalone workspace (`[workspace]`) excluded from the main `MonoHarness` Cargo workspace so its `monoharness-body-sdk` dependency from `../mono-sdk/sdk/rust` never collides with the harness's internal `crates/protocol` path:
+
+```toml
+[package]
+name = "cleanroom-body"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+monoharness-body-sdk = { path = "../../../mono-sdk/sdk/rust" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace]
+```
+
+`examples/cleanroom-body/src/main.rs` (`#![forbid(unsafe_code)]`, 327 lines) demonstrates every mechanism required to pass the Body TCK:
+
+1. **Atomic disk persistence (`PersistedState`):** Reads `MONOHARNESS_BODY_STATE_DIR/state.json` on boot and persists `cache` (idempotency map), `journal` (`BTreeMap<ActionId, StateQueryStatus>`), `blobs` (`BTreeMap<String, Vec<u8>>`), and `resolved` (`BTreeSet<ActionId>`) via write-to-`.tmp` + atomic `fs::rename`.
+2. **Version check + idempotency short-circuit (`dispatch`):** Extracts `Waist2Headers` from `req.params["headers"]`, validates `h.validate_version(CURRENT_PROTOCOL_VERSION)?`, and returns any cached response for `"{method}:{idempotency_key}"` before mutating state.
+3. **Deterministic discovery (`BodyHandler::discover`):** Declares `place = "cleanroom:main"`, `cap = "cleanroom.echo"`, computes `CapabilitySchemaHash::new(sha256_hex(b"cleanroom.echo:v1"))`, and calls `sort_capabilities(&mut capabilities)`.
+4. **Audience, place, and capability guards (`BodyHandler::execute`):**
+   - Unknown capability -> `Err(Waist2Error::unknown_capability(&p.capability_id))` (`-32001`).
+   - Empty `audience` -> `Err(Waist2Error::undeclared_audience())` (`-32006`).
+   - Unowned/empty `places` -> records `ReceiptOutcome::Refused` and returns `accepted: false`.
+   - `p.payload.0 == b"hold"` -> records `ReceiptOutcome::Held` in `journal` for single-use `approval/resolve`.
+5. **Single-use `approval/resolve`:** Checks that `journal` holds `StateQueryStatus::Terminal { receipt }` with `ReceiptOutcome::Held` and that `resolved` does not already contain `p.action_id`; inserts into `resolved` and updates `journal` to `Done` or `Refused`.
+6. **Crash probe & blob integrity:** Answers `state/query` from `journal` (defaulting to `StateQueryStatus::Unknown`), verifies `blob/put` via `verify_blob_put`, and verifies `blob/get` via `verify_blob_get` (`-32005 ERR_HASH_MISMATCH` on corruption).
+
+## 2. Sibling `mono-sdk` Contract (`../mono-sdk`)
+
+Protocol and conformance authority remain in `MonoHarness` (`crates/protocol` and `crates/conformance`), while `../mono-sdk` distributes the versioned SDK shims in three languages:
+
+| Language | Package / Path in `../mono-sdk` | Core Entry Points |
+|---|---|---|
+| **Rust** | `sdk/rust/` (`monoharness-body-sdk`) + `body-kit/` (`monoharness-body-kit`) | `BodyHandler` trait, `Waist2Request` / `Waist2Response`, `OutboundBuilder`, `parse_inbound_line`, `verify_blob_put` / `verify_blob_get`, `sha256_hex`; `body-kit` adds `EchoRegistry`, `split_text_chunks`, and lifecycle cue helpers |
+| **TypeScript** | `sdk/typescript/` (`src/index.ts`) | `BodyAdapter` (`runStdio`), `PROTOCOL_VERSION = { major: 1, minor: 0 }`, `WAIST2_METHODS` (12 methods), `Waist2Headers`, `Receipt`, `StateQueryStatus` |
+| **Python** | `sdk/python/monoharness_sdk.py` | `BodyAdapter`, `BodyHandler` `Protocol`, `Waist2Headers`, `Waist2Request`, `HeartbeatScheduler`, `verify_sha256` (`RpcFailure(-32005, ...)`) |
+
+All three SDKs implement NDJSON framing, `(M_msg == M_gw && m_msg <= m_gw)` version validation, `idempotency_key` deduplication, `-32006` audience guards, `state/query` crash probes, and `blob/put` / `blob/get` SHA-256 digest verification.
+
+## 3. Black-Box Conformance TCK (`B-MUST` / `B-SHOULD` / `B-MAY`)
+
+`monoharness-conformance` (`crates/conformance/src/lib.rs`, `crates/conformance/src/main.rs`) spawns any compiled Body binary as an isolated child process over real NDJSON `stdio` with a fresh `MONOHARNESS_BODY_STATE_DIR` temporary directory and emits a deterministic `CompatibilityReport` JSON (`schema_version: "1.0"`).
+
+### Body TCK Check Matrix
+
+| ID | Level | Requirement Verified |
+|---|---|---|
+| `B-MUST-01` | `must` | `body/discover` returns deterministically sorted capabilities with `capability_schema_hash` |
+| `B-MUST-02` | `must` | 3x identical `idempotency_key` `action/execute` yields a single execution and matching receipt |
+| `B-MUST-03` | `must` | `SIGKILL` crash recovery answers `state/query` within `5000 ms` (`CRASH_RECOVERY_BOUND_MS`) without duplicate execution |
+| `B-MUST-04` | `must` | `action/execute` and `percept/emit` enforce declared `place` and `audience` isolation |
+| `B-MUST-05` | `must` | Held action receipt (`payload == "hold"`) round-trips through `approval/resolve` exactly once |
+| `B-MUST-06` | `must` | Corrupted out-of-band blob bytes fail with `-32005 ERR_HASH_MISMATCH` before percept reference |
+| `B-MUST-07` | `must` | Unknown capability yields typed `-32001 ERR_UNKNOWN_CAPABILITY` refusal |
+| `B-SHOULD-01` | `should` | `body/heartbeat` reports liveness acknowledgement with monotonic timestamp |
+| `B-SHOULD-02` | `should` | Honest delivery timing enforces `d_art = 0 ms` and `1s` `working_cue` / `10s` `progress_note` contract |
+| `B-SHOULD-03` | `should` | `percept/emit` and `action/execute` reject omitted or empty audience with `-32006 ERR_UNDECLARED_AUDIENCE` |
+| `B-MAY-01` | `may` | Optional extended body hints (currently emits `skip`, non-failing at `--level may`) |
+
+### Running Conformance Verification
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --manifest-path examples/cleanroom-body/Cargo.toml
+cargo build -p monoharness-conformance
+
+./target/debug/monoharness-conformance body \
+  --target examples/cleanroom-body/target/debug/cleanroom-body \
+  --level must \
+  --json-report /tmp/cleanroom.json
+```
+
+Exit codes defined in `crates/conformance/src/main.rs`:
+- `0`: All required checks at `--level` (`must`, `should`, or `may`) passed (`CompatibilityReport::passed()`).
+- `1`: One or more required checks returned `fail` or `skip`.
+- `2`: CLI usage error, target spawn failure, or JSON write failure.
+
+## Related Reading
+
+- [Waist-2 Protocol Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) — Full wire contract and error codes
+- [Messaging Bodies Integration](/docs/dev/05-plugins-and-waist2/messaging-bodies) — Dynamic place routing and `mono-telegram`/`mono-whatsapp` capabilities

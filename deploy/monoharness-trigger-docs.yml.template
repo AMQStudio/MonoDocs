@@ -1,0 +1,26 @@
+# Place in MonoHarness at .github/workflows/trigger-monodocs.yml
+name: Trigger MonoDocs Sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ARCHITECTURE.md"
+      - "Cargo.toml"
+      - "crates/**"
+      - "docs/**"
+      - "openspec/specs/**"
+
+jobs:
+  dispatch-monodocs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch repository_dispatch to MonoDocs
+        env:
+          GH_TOKEN: ${{ secrets.MONODOCS_DISPATCH_TOKEN }}
+        run: |
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/OWNER/MonoDocs/dispatches \
+            -d "{\"event_type\":\"monoharness-updated\",\"client_payload\":{\"commit\":\"${{ github.sha }}\"}}"

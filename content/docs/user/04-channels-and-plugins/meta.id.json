@@ -1,0 +1,11 @@
+{
+  "title": "Kanal & Plugin",
+  "pages": [
+    "overview",
+    "telegram",
+    "whatsapp-pairing",
+    "tools-and-mcp",
+    "marketplace-and-lifecycle",
+    "experimental-bodies"
+  ]
+}

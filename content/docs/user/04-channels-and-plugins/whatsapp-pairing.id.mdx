@@ -1,0 +1,128 @@
+---
+title: "Pairing WhatsApp"
+description: "Pasang dan pasangkan adaptor multi-perangkat WhatsApp Web berbahasa Rust (body-whatsapp)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/cli/src/commands/plugin.rs
+  - crates/tui/src/pairing.rs
+content_hash: "370f51294d133fbfb76065ed9405177b1fa18649ebab5b78ef4496f3371a730a"
+---
+
+`mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah adaptor multi-perangkat Waist-2 berbahasa Rust murni untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Adaptor ini tidak membutuhkan token API—cukup satu kali proses pairing perangkat dan sesinya tersimpan di disk.
+
+## Kapabilitas
+
+| Kapabilitas | Implementasi WhatsApp |
+|---|---|
+| `chat.speak` | Balasan teks, kutip-balas (`reply_to_message_id`), `@mentions`, pengiriman gelembung terpecah (`4096` karakter), status `composing` / `paused` otomatis |
+| `chat.react` | `ReactionMessage` bawaan (`""` menghapus reaksi) |
+| `chat.typing` | `chatstate` bawaan (`composing`, `recording`, `paused`) |
+| `chat.send_media` | Pengiriman media tunggal dan batch multi-lampiran (`image`, `video`, `document`, `audio`, `voice`/PTT) |
+| `chat.send_sticker` | `StickerMessage` WebP bawaan |
+| `chat.send_poll` | `PollCreationMessage` bawaan dengan dekripsi suara terenkripsi |
+| `chat.mark_read` | Tanda terima baca `mark_as_read` bawaan |
+| `chat.edit` | `edit_message` bawaan |
+| `chat.delete` | `revoke_message` bawaan |
+| `approval.prompt` | Pesan permintaan persetujuan beserta pemantau reaksi emoji yang dapat dikonfigurasi (`approve_emojis` / `deny_emojis`) menuju `approval/resolve` |
+
+## 1. Kompilasi & Pasang Preset
+
+Jika mengompilasi dari repositori saudara `../mono-whatsapp`:
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --release --manifest-path ../mono-whatsapp/Cargo.toml
+```
+
+Daftarkan `[plugins.whatsapp]` ke `monoharness.toml`:
+
+```sh
+monoharness plugin install whatsapp
+```
+
+Konfigurasi bawaan yang ditulis ke `monoharness.toml`:
+
+```toml
+[plugins.whatsapp]
+enabled = true
+kind = "adapter"
+transport = "stdio"
+command = "/path/to/body-whatsapp"
+args = ["--live"]
+```
+
+## 2. Pasangkan Perangkat (CLI atau TUI)
+
+Anda dapat melakukan pairing satu kali melalui CLI atau langsung dari dalam TUI. Kredensial sesi disimpan di `<data_dir>/plugins/whatsapp/session.db`.
+
+<Tabs items={["Kode QR (CLI)", "Kode Telepon (CLI)", "Pairing di TUI"]}>
+  <Tab value="Kode QR (CLI)">
+    Jalankan `monoharness pair whatsapp` untuk menampilkan kode QR di terminal, lalu pindai dari WhatsApp di ponsel Anda (**Perangkat Tertaut** -> **Tautkan Perangkat**):
+
+    ```sh
+    monoharness pair whatsapp
+    ```
+
+    Untuk menyimpan database sesi di lokasi khusus:
+
+    ```sh
+    monoharness pair whatsapp --db /path/to/session.db
+    ```
+  </Tab>
+  <Tab value="Kode Telepon (CLI)">
+    Gunakan `--phone` bersama nomor telepon internasional Anda (angka kode negara tanpa `+`) untuk memakai kode pairing alih-alih kode QR:
+
+    ```sh
+    monoharness pair whatsapp --phone 6281234567890
+    ```
+  </Tab>
+  <Tab value="Pairing di TUI">
+    Buka `/settings` -> **Plugins** -> **whatsapp** lalu jalankan langkah **Link device**. TUI menampilkan aliran kode QR atau kode pairing telepon di overlay tanpa menutup sesi Anda.
+
+    Jika `monoharness serve` atau gateway TUI sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
+  </Tab>
+</Tabs>
+
+### Kode Keluar Pairing
+
+| Kode Keluar | Arti |
+|---|---|
+| `0` | Perangkat terpasang dan `session.db` tersimpan |
+| `124` | Pairing habis waktu sebelum konfirmasi di ponsel |
+| `130` | Pairing dibatalkan |
+
+## 3. Ikat Akun Pemilik
+
+Petakan JID akun WhatsApp Anda (`wa:user:<jid>`) ke `actor_id = "owner"` di `monoharness.toml`:
+
+```toml
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
+]
+```
+
+## 4. Konfigurasi Mandiri `plugins/whatsapp.toml`
+
+Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` dan membuat `<config_dir>/plugins/whatsapp.toml` berisi setelan bawaan yang dapat Anda ubah (termasuk lewat `/settings` -> **Plugins** -> **whatsapp**):
+
+- `auto_typing_on_speak` — kirim status `composing` otomatis saat menyiapkan balasan
+- `auto_mark_read` — kirim tanda terima `mark_as_read` pada pesan masuk
+- `approve_emojis` / `deny_emojis` — emoji reaksi yang diterima oleh `approval.prompt`
+
+## 5. Jalankan & Verifikasi
+
+```sh
+monoharness serve --plugin whatsapp
+```
+
+Kirim `/whoami` atau `/help` dari chat tertaut untuk memverifikasi identitas aktor dan izin RBAC Anda.

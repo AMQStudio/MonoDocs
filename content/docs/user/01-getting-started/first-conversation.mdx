@@ -1,0 +1,74 @@
+---
+title: "First Conversation"
+description: "Send your first message, inspect what happened behind a reply, test sessionless continuity across chats, and try configuring Mono by chatting."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/tui/src/state.rs
+  - crates/tui/src/conv.rs
+  - crates/tui/src/message_actions.rs
+  - crates/gateway/src/concierge.rs
+content_hash: "141c47b62167283b5f1b456592754f6cff8053b5e12e72e2ffa3869bff5f3b73"
+---
+
+Now that MonoHarness is running, let's walk through a few everyday interactions that demonstrate how Mono differs from session-based chat apps.
+
+## 1. Introduce Yourself
+
+In the composer at the bottom of the TUI, type a message and press `Enter` (`Shift+Enter` inserts a newline):
+
+```text
+Hi Mono! Remember that I prefer concise bullet points and my main project is called Atlas.
+```
+
+While the agent is thinking:
+- You can enable or disable streaming draft previews with `/preview on` or `/preview off`.
+- If you want to interrupt an in-progress turn, press `Esc` twice within 1.5 seconds.
+- If a turn fails or was interrupted, press `F5` (or `Alt+R` or `/retry`) to retry it.
+
+## 2. Inspect "What Happened" (`Ctrl+O` and `/why`)
+
+Every assistant reply includes a compact collapsed trace line underneath it (`▸ N actions · valve allowed (Ctrl+O)`).
+
+- Press **`Ctrl+O`** to expand or collapse the turn's action and Valve verdict summary directly in the chat timeline.
+- Or run **`/why`** to open the full Valve explanation overlay for the latest reply (the same explanation printed by `mono log --explain <id>`).
+
+## 3. Prove Sessionless Continuity (`/new`)
+
+Traditional chat apps wipe memory when you open a new thread. Let's test MonoHarness's [Sessionless Memory](/docs/user/02-concepts/sessionless-memory):
+
+1. Run `/new Checking Continuity` to create a fresh local chat thread.
+2. Ask:
+
+```text
+What is my main project called, and how do I prefer answers formatted?
+```
+
+Even though the new chat UI starts visually clean, the **same persistent soul** answers using its continuous event-sourced memory (`Atlas`, concise bullet points).
+
+You can switch between local chats anytime using `/chats` or toggling the sidebar with `Ctrl+B`.
+
+## 4. Configure Mono by Chatting (System Concierge)
+
+You don't have to memorize TOML keys to change settings. As the **owner**, you can ask the built-in [System Concierge](/docs/user/02-concepts/system-concierge) right in chat:
+
+```text
+Check my current status and show what timezone and model are active.
+```
+
+Or request a change:
+
+```text
+Set my soul timezone to Asia/Jakarta.
+```
+
+Because `system.config_set` is marked `identity_changing = true`, Valve holds security-sensitive mutations for your out-of-band confirmation (`PendingApproval`), which you can approve inline or in `/approvals`.
+
+## 5. Tune Reasoning & Model Anytime
+
+- Run `/model` to open the two-pane model picker (search across configured providers or type any custom model ID).
+- Run `/effort` (or `/effort low|medium|high|max|auto`) to adjust reasoning depth for models that support it.
+- Run `/usage` to inspect today's token usage and daily budget breakdown by purpose (`reason`, `classify`, `consolidate`).

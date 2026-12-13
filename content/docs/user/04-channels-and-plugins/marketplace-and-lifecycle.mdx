@@ -1,0 +1,94 @@
+---
+title: "Marketplace & Lifecycle"
+description: "Inspect the official plugin catalog, manage plugin installation, supervision, Landlock sandboxing, and RBAC commands."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/marketplace.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/gateway/src/supervisor.rs
+  - crates/gateway/src/readiness.rs
+  - crates/gateway/src/plugins.rs
+  - crates/gateway/src/commands.rs
+  - crates/cli/src/commands/plugin.rs
+content_hash: "62c67db0ca8232f11cba6aa43246cacc30ac0979f06a189a7e842ca573d2e3c4"
+---
+
+MonoHarness separates **discovering official plugins** from **configuring and supervising local plugin processes**.
+
+## Official Plugin Catalog (`monoharness plugin catalog`)
+
+Gateway embeds a versioned local catalog (`schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`). In this release, the catalog is **read-only and local-only**: entries describe source-built binaries (`artifact.kind = "local_build"`, `verification_status = "unverified"`, `approved_for_online_install = false`), and online binary downloads stay disabled until signed catalog artifacts land.
+
+```sh
+# List all official catalog entries (default locale: id)
+monoharness plugin catalog
+
+# View a specific entry in English
+monoharness plugin catalog telegram --locale en
+
+# Machine-readable JSON output
+monoharness plugin catalog --json
+```
+
+Each entry displays beginner-friendly copy (`summary`, `description`, `setup_guidance`, `permissions`, capability labels) alongside technical metadata (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
+
+## Installing & Managing Plugins
+
+Use `monoharness plugin` to manage `[plugins.<id>]` entries in `monoharness.toml` (edits create a backup automatically):
+
+```sh
+# List configured plugins and discovered built-in binaries
+monoharness plugin list
+
+# Install one or more built-in presets
+monoharness plugin install telegram whatsapp web-search workspace
+
+# Install a custom stdio plugin or override a binary path
+monoharness plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+
+# Install a plugin connected over a Unix domain socket
+monoharness plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
+
+# Enable, disable, or remove a configured plugin
+monoharness plugin enable telegram
+monoharness plugin disable telegram
+monoharness plugin remove telegram
+```
+
+You can also inspect, start, stop, restart, configure, and remove plugins interactively in the TUI under `/settings` -> **Plugins**.
+
+## Supervision, Boot Order & Readiness
+
+When `monoharness serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor** manages every enabled plugin:
+
+1. **Topological dependency order**: Plugins boot in deterministic order across `dependencies` and satisfied `optional_dependencies` (including built-in features such as `"rbac"`). Disabled plugins or plugins missing a required dependency are skipped cleanly without blocking sibling plugins.
+2. **Readiness & `needs_setup`**: Before spawning, Gateway runs `<binary> status --json` (or falls back to inspecting `--*-env` flags). If pairing or a secret is missing, the plugin enters `needs_setup` and Gateway polls every `2 s`, starting it automatically once setup completes.
+3. **Advisory file locks**: Each plugin holds `<data_dir>/plugins/<id>.lock`. If another Gateway process already runs that plugin, its state reports `running_elsewhere` without spawning a duplicate process.
+4. **Crash backoff & stderr logs**: Unexpected exits or RPC disconnects trigger automatic restarts at `1 s`, `5 s`, and `30 s`, stopping after the **4th failure within 10 minutes** (`failed` state). The last `20` lines of `stderr` are retained in memory and logged under `plugin:<id>`.
+5. **Graceful shutdown**: On exit or disable, Gateway sends `body/shutdown` with a `2 s` grace period.
+
+## Landlock Sandboxing (`sandbox = true`)
+
+Set `sandbox = true` on any `[plugins.<id>]` table to confine the child process with Linux **Landlock** mediation (writes confined to its state root) applied pre-`exec`:
+
+```toml
+[plugins.web-search]
+enabled = true
+kind = "capability"
+command = "/path/to/plugin-web-search"
+sandbox = true
+```
+
+<Callout type="warn">
+Landlock sandboxing is **fail-closed**: if the host kernel does not enforce Landlock, spawning a plugin with `sandbox = true` refuses to start rather than running unsandboxed.
+</Callout>
+
+## Gateway Slash-Command Registry
+
+Gateway maintains an RBAC-filtered command registry combining built-in commands with plugin-declared commands from `body/discover` (`_meta.commands`, which cannot shadow built-in names):
+
+- **Built-in chat/admin commands**: `/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`
+- Executing `/help` or `/whoami` runs deterministically in Gateway with **zero LLM calls**, filtered by the caller's resolved RBAC role and place rules.

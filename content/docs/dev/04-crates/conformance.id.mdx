@@ -1,0 +1,73 @@
+---
+title: "monoharness-conformance"
+description: "Runner TCK kotak hitam NDJSON stdio untuk Body Waist-2 (B-MUST/SHOULD/MAY) dan Core (C-MUST/SHOULD/MAY), CompatibilityReport JSON deterministik, fixture negatif, dan bukti cleanroom."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/conformance/Cargo.toml
+  - crates/conformance/src/lib.rs
+  - crates/conformance/src/main.rs
+  - crates/conformance/tests/fixtures/mock_body.rs
+  - crates/conformance/tests/fixtures/core_harness.rs
+  - crates/conformance/tests/it/body_tck.rs
+  - crates/conformance/tests/it/core_tck.rs
+  - crates/conformance/tests/it/conformance_runner.rs
+  - examples/cleanroom-body/Cargo.toml
+  - examples/cleanroom-body/src/main.rs
+content_hash: "ab01db81394f7d51236959fc7c0429d0cf6c947ad54867984cbd71291a508d28"
+---
+
+`monoharness-conformance` (`#![forbid(unsafe_code)]`) adalah runner Technology Compatibility Kit (TCK) kotak hitam mandiri milik MonoHarness. Runner ini menjalankan biner body atau core eksternal melalui pipa nyata **NDJSON `stdio` JSON-RPC 2.0**—tanpa pintasan dalam memori—dan menghasilkan JSON `CompatibilityReport` deterministik (`compatibility.json`).
+
+## Runner & Tingkat Konformansi (`lib.rs`, `main.rs`)
+
+CLI (`monoharness-conformance` atau `monoharness conformance`) menjalankan `run_body_conformance` atau `run_core_conformance` berdasarkan `ConformanceLevel`:
+
+- `ConformanceLevel::Must` (`--level must`): Mewajibkan setiap pemeriksaan `*-MUST-*` berstatus `CheckStatus::Pass`.
+- `ConformanceLevel::Should` (`--level should`): Mewajibkan setiap pemeriksaan `*-MUST-*` dan `*-SHOULD-*` berstatus `CheckStatus::Pass`.
+- `ConformanceLevel::May` (`--level may`): Mewajibkan seluruh `*-MUST-*` dan `*-SHOULD-*` berstatus `Pass`, sementara `*-MAY-*` tidak boleh `Fail` (`CheckStatus::Skip` diizinkan).
+
+`CompatibilityReport { schema_version: "1.0", target, level, checks }` menjamin keluaran JSON yang identik per byte pada pengulangan terhadap target dan tingkat yang sama.
+
+## Pemeriksaan TCK Body Waist-2 (`B-MUST-*`, `B-SHOULD-*`, `B-MAY-*`)
+
+Dijalankan oleh `ChildRpcSession` (dengan variabel lingkungan `MONOHARNESS_BODY_STATE_DIR`):
+
+| ID Cek | Persyaratan yang Diverifikasi |
+| :--- | :--- |
+| `B-MUST-01` | `body/discover` mengembalikan `protocol_version` kompatibel, `body_id` non-kosong, kapabilitas terurut deterministik lengkap dengan `capability_schema_hash`, tempat terurut/unik, serta hasil deterministik bila dipanggil ulang |
+| `B-MUST-02` | `3x` pemanggilan `action/execute` ber-`idempotency_key` identik hanya dieksekusi `1` kali dengan satu tanda terima yang cocok |
+| `B-MUST-03` | `SIGKILL` di tengah eksekusi diikuti jabat tangan restart dan `state/query` pulih dalam `<= 5000 ms` (`CRASH_RECOVERY_BOUND_MS`) tanpa efek samping ganda |
+| `B-MUST-04` | Isolasi audiens dan tempat (menolak eksekusi lintas-tempat) |
+| `B-MUST-05` | Alur bolak-balik tanda terima `Held` dan penyelesaian `approval/resolve` tepat-sekali |
+| `B-MUST-06` | Verifikasi integritas SHA-256 `blob/put` menolak digest rusak dengan `-32005 ERR_HASH_MISMATCH` sebelum referensi percept apa pun |
+| `B-MUST-07` | Kapabilitas tak dikenal mengembalikan `-32001 ERR_UNKNOWN_CAPABILITY` |
+| `B-SHOULD-01` | Keaktifan `body/heartbeat` |
+| `B-SHOULD-02` | Pewaktuan jujur `working_cue` / `progress_note` (`d_art = 0 ms`, isyarat `1 s / 10 s`) |
+| `B-SHOULD-03` | Menolak audiens tak terdeklarasi pada `percept/emit` dengan `-32006 ERR_UNDECLARED_AUDIENCE` |
+| `B-MAY-01` | Petunjuk badan tambahan opsional (saat ini `CheckStatus::Skip`) |
+
+## Pemeriksaan TCK Core (`C-MUST-*`, `C-SHOULD-*`, `C-MAY-*`)
+
+Dijalankan oleh `CoreProbeSession` (dengan `MONOHARNESS_CORE_STATE_DIR`) terhadap biner harness core (seperti `tck-core-harness` yang dikompilasi dengan `monoharness-core/tck-hooks`):
+
+| ID Cek | Persyaratan yang Diverifikasi |
+| :--- | :--- |
+| `C-MUST-01` | Non-interferensi `VisibleScope` (`Delta_NI == 0`) antara riwayat privat vs publik (`probe_scope`) |
+| `C-MUST-02` | Penghapusan `hard_forget` menyisakan nol residu di store, FTS5, snapshot, maupun replay (`probe_forget`) |
+| `C-MUST-03` | Replay log berbenih deterministik identik per byte lintas eksekusi (`probe_replay`) |
+| `C-MUST-04` | Uji soak 10k-tick profil netral menjaga status tetap hingga dan stabil tanpa NaN maupun crash (`probe_soak`) |
+| `C-SHOULD-01` | Pengurutan antrean input mempertahankan prioritas `A > B > C` tanpa membuang percept (`probe_queue_order`) |
+| `C-SHOULD-02` | Preempsi satu tanda terima mencatat pembatalan tanpa penalti pembelajaran palsu (`probe_preempt`) |
+| `C-SHOULD-03` | Pemulihan crash WAL rekam-lebih-dulu memulihkan status event persis saat `Core::open` (`probe_crash_recovery`) |
+| `C-SHOULD-04` | Isolasi `VisibleScope` dan `Taint` pra-Langkah-5 mencegah kebocoran konteks privat bertaint (`probe_pre_step5_scope`) |
+| `C-MAY-01` | Telemetri core tambahan opsional (saat ini `CheckStatus::Skip`) |
+
+## Fixture Negatif & Bukti Cleanroom
+
+- **Fixture Negatif (`tests/fixtures/mock_body.rs`, `core_harness.rs`, `tests/it/body_tck.rs`, `core_tck.rs`)**: Mode fixture yang sengaja dirusak memverifikasi bahwa TCK menangkap setiap pelanggaran dan keluar dengan kode non-nol:
+  - Mode body: `unsorted_discover`, `duplicate_execution`, `silent_crash`, `cross_place`, `double_receipt`, `bad_digest`, `unknown_capability`, `bad_heartbeat`, `bad_delivery_delay`, `accept_undeclared_audience`.
+  - Mode core: `leak_scope`, `forget_resurrect`, `nondeterministic`, `soak_nan`.
+- **Bukti Cleanroom (`examples/cleanroom-body/`)**: Crate mandiri terpisah yang hanya bergantung pada Rust SDK saudara `mono-sdk` (`monoharness-body-sdk`), dikompilasi dengan `#![forbid(unsafe_code)]`, membuktikan bahwa badan independen di luar workspace MonoHarness lolos TCK Body kotak hitam (`B-MUST-01..07`, `B-SHOULD-01..03`). Lihat [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks).

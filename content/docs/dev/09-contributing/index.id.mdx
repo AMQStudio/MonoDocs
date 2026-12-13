@@ -1,0 +1,107 @@
+---
+title: "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code"
+description: "Penyiapan Rust Edisi 2024, resep justfile, target cargo-fuzz, pemeriksaan cargo-deny dan gitleaks, alur OpenSpec-first, aturan khusus pemilik ARCHITECTURE.md, kebijakan PR, serta sinkronisasi Docs-as-Code MonoDocs."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - CONTRIBUTING.md
+  - AGENTS.md
+  - ARCHITECTURE.md
+  - Cargo.toml
+  - justfile
+  - deny.toml
+  - .gitleaks.toml
+  - scripts/lowres-cargo.sh
+  - fuzz/fuzz_targets/waist2_envelope.rs
+  - fuzz/fuzz_targets/valve_rbac_and_taint.rs
+  - fuzz/fuzz_targets/gateway_config_and_identity.rs
+content_hash: "a2c6882d755ce160d04f7f5941577725ca6c0513a685a431f65ecfe065e4e668"
+---
+
+MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
+
+## 1. Penyiapan Toolchain Rust Edisi 2024 & Workspace
+
+`Cargo.toml` akar mengonfigurasi Cargo resolver `3` dan **Rust Edisi 2024** (`license = "Apache-2.0"`) di 10 crate workspace (`protocol`, `core`, `store`, `reason`, `valve`, `gateway`, `lab`, `conformance`, `tui`, `cli`), sementara `fuzz` dan `examples/cleanroom-body` dikecualikan ke workspace tersendiri:
+
+- **Lint workspace (`Cargo.toml`):** `unsafe_code = "deny"` (dengan `#![forbid(unsafe_code)]` pada `protocol`, `core`, `store`, `valve`, `reason`, `tui`, `cli`, `conformance`), serta peringatan clippy untuk `dbg_macro`, `todo`, dan `unimplemented`.
+- **Artifak debug ringkas:** `[profile.dev]` mengatur `debug = "line-tables-only"` dan `split-debuginfo = "unpacked"` (dengan `debug = false` untuk dependensi).
+- **Build hemat sumber daya:** `just lowres <args>` memanggil `scripts/lowres-cargo.sh` dengan pekerjaan serial (`MONO_LOWRES_JOBS=1`) dan kompilasi inkremental dimatikan bagi perangkat ber-RAM terbatas.
+
+```sh
+git clone https://github.com/AMQStudio/MonoHarness.git
+cd MonoHarness
+source "$HOME/.cargo/env"
+
+cargo test -p monoharness-core
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## 2. Resep Tugas `justfile`
+
+| Resep | Perintah / Kegunaan |
+|---|---|
+| `just fmt` / `just fmt-check` | Memformat atau memverifikasi pemformatan (`cargo fmt --all -- --check`) |
+| `just clippy` | Lint workspace ketat (`cargo clippy --workspace --all-targets -- -D warnings`) |
+| `just test` / `just test-crate <crate>` | Menjalankan tes lewat `cargo nextest` (dengan fallback `cargo test`) |
+| `just lowres *args` | Eksekusi Cargo serial hemat RAM (`scripts/lowres-cargo.sh`) |
+| `just conformance` | Menjalankan matriks Core `monoharness-conformance` (`neutral`, `neural-mingru`, `neural-gdn2`) + `cleanroom-body` + body saudara tersedia (`--level should`) |
+| `just bench-valve` | Menjalankan mikro-tolok ukur Criterion `door_verdict` pada `monoharness-valve` (anggaran `< 50 us`) |
+| `just deny` / `just leaks` / `just sec` | Menjalankan `cargo deny -L error check`, `gitleaks`, atau keduanya |
+| `just machete` | Mendeteksi dependensi tak terpakai lewat `cargo machete` |
+| `just cov-critical` / `just cov-crate <crate>` | Cakupan `cargo llvm-cov` untuk `valve`, `protocol`, `core` |
+| `just openspec-validate` | Menjalankan `openspec validate --specs` |
+| `just fuzz-list` / `just fuzz <target> [s]` | Mendaftar atau menjalankan target `cargo-fuzz` nightly |
+| `just ci` | Pipeline setara CI lokal (`clippy deny leaks openspec-validate test`) |
+
+## 3. Fuzzing (`fuzz/fuzz_targets/`) & Higienitas Keamanan
+
+Tiga target `libFuzzer` di `fuzz/fuzz_targets/` terus-menerus menguji parsing protokol, invarian keamanan, dan bijeksi identitas:
+
+- **`waist2_envelope.rs`:** Menguji `Waist2Request`, `Waist2Response`, `Waist2Headers::validate_version`, dan `PerceptEmitParams::into_percept` terhadap input acak agar bebas panic.
+- **`valve_rbac_and_taint.rs`:** Memverifikasi sifat komutatif dan monotonisitas `Taint::combine` (tidak pernah menaikkan kepercayaan), non-interferensi `VisibleScope::allows` lintas aktor berbeda tanpa `DeclassToken`, serta evaluasi JSON `RbacConfig` tanpa panic.
+- **`gateway_config_and_identity.rs`:** Memastikan injektivitas `canonical_kappa(b, a)` untuk pasangan `(body, account)` berbeda, invarian awalan `per_` pada `derive_per_actor_id`, dan parsing TOML `parse_config_str` bebas panic.
+
+### Rantai Pasok & Pemindaian Rahasia
+
+- **`deny.toml` (`cargo-deny` v2):** Memeriksa advisori `RustSec` (`unmaintained = "workspace"`, pengecualian eksplisit sementara untuk `RUSTSEC-2026-0543` pada `chrono` bagi offset zona waktu lokal TUI), menegakkan lisensi OSI permisif (`Apache-2.0`, `MIT`, `BSD-*`, `ISC`, `CC0-1.0`, `Zlib`, dll.), dan menolak registri maupun sumber git tak dikenal (`unknown-registry = "deny"`, `unknown-git = "deny"`).
+- **`.gitleaks.toml`:** Memperluas aturan deteksi rahasia bawaan sambil mengecualikan cache lokal yang diabaikan git (`target/`, `.env`, `lab/scenarios/sealed/`, `lab/datasets/`, `lab/runs/`) serta placeholder tes sintetis di bawah `/tests/`.
+
+## 4. Alur OpenSpec-First & Batas `ARCHITECTURE.md`
+
+- **OpenSpec-first (`AGENTS.md`):** `openspec/specs/` adalah sumber kebenaran perilaku. Ajukan perubahan perilaku di `openspec/changes/`, validasi ketat (`openspec validate <change-name> --strict`), implementasikan di crate terkait, lalu arsipkan (`openspec archive <change-name>`). Lihat [Registri OpenSpec](/id/docs/dev/07-openspec).
+- **Aturan khusus pemilik `ARCHITECTURE.md`:** Hanya pemilik repositori yang mengubah invarian di `ARCHITECTURE.md`. Kontributor dilarang melemahkan isolasi sans-IO `Core`, `Delta_NI == 0`, `unsafe_code = "deny"`, atau penegakan Cedar di `Valve`.
+- **Batas `sealed/` & API berbayar:** Jangan pernah membaca `lab/scenarios/sealed/`, `key.txt`, atau `.env*`, dan jangan menjalankan Lab `--live` berbayar tanpa permintaan eksplisit pemilik.
+
+## 5. Kebijakan Pull Request & Merek Dagang (`CONTRIBUTING.md`)
+
+- **Fokus perbaikan bug:** Fitur baru tanpa permintaan, perombakan UI, refaktor luas, atau pintasan Valve akan langsung ditutup kecuali disetujui lebih dulu lewat Issue, Discussion, atau perubahan OpenSpec.
+- **Satu masalah per PR:** Batasi setiap PR pada satu bug lengkap dengan tes, dokumentasi, serta keluaran persis `cargo test` / `cargo clippy` (`"Tests pass" saja bukan bukti`). Perubahan TUI wajib menyertakan tangkapan layar sebelum/sesudah di deskripsi PR (jangan di-commit).
+- **Batas & siklus PR:** Maksimal **3 PR terbuka** per kontributor; konflik merge yang dibiarkan **7 hari** berlabel `needs-rebase` akan ditutup.
+- **Hak Kode vs Merek:** Kode sumber berlisensi `Apache-2.0`, yang tidak mencakup merek dagang dan aset merek (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Fork publik wajib menghapus aset merek milik pemilik dan tidak mengesankan afiliasi resmi.
+
+## 6. Sinkronisasi Docs-as-Code Inkremental (`MonoDocs`)
+
+`MonoDocs` menjaga keselarasan dengan `MonoHarness` lewat dua titik masuk otomasi Node.js di `MonoDocs/package.json`:
+
+```mermaid
+flowchart LR
+    Repo["Repo MonoHarness (Allowlist-First, Sealed/Secrets Ditolak)"] --> Sync["pnpm sync (scripts/sync-from-repo.mjs)"]
+    Sync --> Artifacts["public/manifest.json, architecture.json, file-map.json + file-atlas"]
+    Artifacts --> Verify["pnpm verify (scripts/verify-all.mjs)"]
+    Verify --> Checks["check-secrets -> check-stale -> check-cli-sync -> check-semantic"]
+```
+
+- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Mengevaluasi denylist keras terlebih dahulu (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), lalu mengindeks berkas terizinkan (`crates/`, `docs/`, `openspec/`, `research/`, `examples/`, `fuzz/`, manifes akar) untuk menghasilkan `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, dan halaman dwibahasa `content/docs/dev/file-atlas/`.
+- **`scripts/verify-all.mjs` (`pnpm verify`):** Menjalankan empat gerbang deterministik sebelum rilis:
+  1. `check-secrets.mjs`: Memindai dokumentasi dan artifak JSON dari jalur terlarang atau token bocor.
+  2. `check-stale.mjs`: Memverifikasi kelengkapan frontmatter YAML, keselarasan `verified_commit` dengan `public/manifest.json`, keberadaan seluruh jalur `source_files` di `MonoHarness`, dan integritas `content_hash`.
+  3. `check-cli-sync.mjs`: Memastikan subperintah CLI terdokumentasi selaras dengan `crates/cli/src/`.
+  4. `check-semantic.mjs`: Memvalidasi paritas dwibahasa EN/ID (`.mdx` / `.id.mdx` dan `meta.json` / `meta.id.json`), integritas blok Mermaid, serta resolusi tautan internal `/docs/...` / `/id/docs/...`.
+
+## Bacaan Terkait
+
+- [Ringkasan Arsitektur](/id/docs/dev/01-architecture) — Tumpukan Hourglass dan invarian khusus pemilik
+- [Registri OpenSpec](/id/docs/dev/07-openspec) — 54 spesifikasi kanonik, peta jalan Phase B, dan perintah validasi

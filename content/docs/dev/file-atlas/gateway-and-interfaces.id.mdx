@@ -1,0 +1,494 @@
+---
+title: "Gateway, TUI & CLI"
+description: "Atlas berkas untuk crate gateway, tui, dan cli."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "generated"
+source_files:
+  - "Cargo.toml"
+  - "ARCHITECTURE.md"
+  - "openspec/specs/INDEX.md"
+content_hash: "e17409f5a3020d61197c337305e682e58e96b091937e7ade315d65ecc6dc281d"
+---
+
+Mencakup host runtime dan antarmuka operator: `crates/gateway`, `crates/tui`, dan `crates/cli`.
+
+<Callout type="info">
+Total berkas terindeks pada grup ini: **208** (commit `da60533`).
+</Callout>
+
+## Pohon Berkas
+
+<Files>
+  <Folder name="crates">
+    <Folder name="cli">
+      <Folder name="src">
+        <Folder name="commands">
+          <File name="approvals.rs" />
+          <File name="export_learning.rs" />
+          <File name="inspect.rs" />
+          <File name="link.rs" />
+          <File name="mod.rs" />
+          <File name="plugin.rs" />
+          <File name="secret.rs" />
+          <File name="serve.rs" />
+          <File name="update.rs" />
+        </Folder>
+        <File name="common.rs" />
+        <File name="lib.rs" />
+        <File name="main.rs" />
+      </Folder>
+      <Folder name="tests">
+        <Folder name="support">
+          <File name="fake_provider.rs" />
+          <File name="mod.rs" />
+          <File name="pty.rs" />
+        </Folder>
+        <File name="cli_tests.rs" />
+        <File name="marketplace_tests.rs" />
+        <File name="plugin_ux_tests.rs" />
+        <File name="serve_tests.rs" />
+        <File name="tui_attach.rs" />
+        <File name="tui_conversation_pty.rs" />
+        <File name="tui_pty.rs" />
+      </Folder>
+      <File name="Cargo.toml" />
+    </Folder>
+    <Folder name="gateway">
+      <Folder name="examples">
+        <File name="fake_plugin.rs" />
+      </Folder>
+      <Folder name="src">
+        <Folder name="config">
+          <File name="embed.rs" />
+          <File name="migrate.rs" />
+          <File name="mod.rs" />
+          <File name="model.rs" />
+          <File name="people.rs" />
+          <File name="plugins.rs" />
+          <File name="valve.rs" />
+        </Folder>
+        <Folder name="governance">
+          <File name="activity.rs" />
+          <File name="approvals.rs" />
+          <File name="events.rs" />
+          <File name="export.rs" />
+          <File name="inspector.rs" />
+          <File name="jobs.rs" />
+          <File name="links.rs" />
+          <File name="mod.rs" />
+        </Folder>
+        <File name="admin.rs" />
+        <File name="attachments.rs" />
+        <File name="capabilities.rs" />
+        <File name="clock.rs" />
+        <File name="commands.rs" />
+        <File name="concierge.rs" />
+        <File name="config_keys.rs" />
+        <File name="config_schema.rs" />
+        <File name="cues.rs" />
+        <File name="identity.rs" />
+        <File name="interactions.rs" />
+        <File name="lib.rs" />
+        <File name="lock.rs" />
+        <File name="logging.rs" />
+        <File name="marketplace.rs" />
+        <File name="notices.rs" />
+        <File name="official-catalog.json" />
+        <File name="owner.rs" />
+        <File name="percept_commands.rs" />
+        <File name="plugin_presets.rs" />
+        <File name="plugins.rs" />
+        <File name="prequeue.rs" />
+        <File name="preview.rs" />
+        <File name="provider.rs" />
+        <File name="readiness.rs" />
+        <File name="runlog.rs" />
+        <File name="runtime.rs" />
+        <File name="seams.rs" />
+        <File name="secrets.rs" />
+        <File name="souls.rs" />
+        <File name="supervisor.rs" />
+        <File name="sync_util.rs" />
+        <File name="user_memory.rs" />
+        <File name="waist2.rs" />
+      </Folder>
+      <Folder name="tests">
+        <Folder name="it">
+          <File name="attachment_tests.rs" />
+          <File name="catalog_admin_tests.rs" />
+          <File name="catalog_provider_tests.rs" />
+          <File name="concierge_tests.rs" />
+          <File name="gateway_tests.rs" />
+          <File name="governance_tests.rs" />
+          <File name="guest_tests.rs" />
+          <File name="identity_tests.rs" />
+          <File name="main.rs" />
+          <File name="multi_body_tests.rs" />
+          <File name="ownership_tests.rs" />
+          <File name="plugins_and_commands_tests.rs" />
+          <File name="prequeue_tool_rag_tests.rs" />
+          <File name="preview_tests.rs" />
+          <File name="receipt_tests.rs" />
+          <File name="runtime_hardening_tests.rs" />
+          <File name="soul_isolation_tests.rs" />
+        </Folder>
+      </Folder>
+      <File name="Cargo.toml" />
+    </Folder>
+    <Folder name="tui">
+      <Folder name="locales">
+        <File name="en.toml" />
+        <File name="id.toml" />
+      </Folder>
+      <Folder name="pty-artifacts">
+        <File name="00-boot.txt" />
+        <File name="01-draft-closed.txt" />
+        <File name="02-hover-reveal.txt" />
+        <File name="03-hover-away.txt" />
+        <File name="04-pinned-open.txt" />
+        <File name="05-pinned-closed.txt" />
+        <File name="06-context-menu.txt" />
+        <File name="07-context-menu-confirm.txt" />
+        <File name="08-chat-deleted.txt" />
+        <File name="09-two-chats.txt" />
+        <File name="10-shift-delete-confirm.txt" />
+        <File name="11-keyboard-deleted.txt" />
+        <File name="12-boxed-menu.txt" />
+        <File name="13-exported.txt" />
+        <File name="14-forked.txt" />
+        <File name="15-reset-modal.txt" />
+        <File name="16-reset-confirm.txt" />
+        <File name="17-reset-done.txt" />
+        <File name="18-rbac-wide.txt" />
+        <File name="19-rbac-narrow.txt" />
+        <File name="20-greeting-hero.txt" />
+        <File name="21-hero-gone.txt" />
+        <File name="22-sidebar-spinner-a.txt" />
+        <File name="23-sidebar-spinner-b.txt" />
+        <File name="25-promises-tab.txt" />
+        <File name="25-promises.txt" />
+        <File name="animation-frames.txt" />
+        <File name="pty_smoke.py" />
+      </Folder>
+      <Folder name="src">
+        <Folder name="core">
+          <File name="hitmap.rs" />
+          <File name="input.rs" />
+          <File name="labels.rs" />
+          <File name="mod.rs" />
+          <File name="overlay.rs" />
+          <File name="theme.rs" />
+          <File name="viewport.rs" />
+        </Folder>
+        <Folder name="views">
+          <Folder name="rbac">
+            <File name="actors_places.rs" />
+            <File name="catalog.rs" />
+            <File name="matrix.rs" />
+            <File name="mod.rs" />
+          </Folder>
+          <File name="activity.rs" />
+          <File name="approvals.rs" />
+          <File name="events.rs" />
+          <File name="mod.rs" />
+          <File name="people.rs" />
+          <File name="policy.rs" />
+          <File name="promises.rs" />
+          <File name="souls.rs" />
+          <File name="status.rs" />
+        </Folder>
+        <Folder name="widgets">
+          <File name="hub_frame.rs" />
+          <File name="menu_list.rs" />
+          <File name="mod.rs" />
+          <File name="scrollbar.rs" />
+          <File name="tab_bar.rs" />
+        </Folder>
+        <File name="attachments.rs" />
+        <File name="catalog_ui.rs" />
+        <File name="chat_search.rs" />
+        <File name="client.rs" />
+        <File name="clipboard.rs" />
+        <File name="composer_history.rs" />
+        <File name="concierge.rs" />
+        <File name="config.rs" />
+        <File name="context_menu.rs" />
+        <File name="conv_tests.rs" />
+        <File name="conv.rs" />
+        <File name="doctor.rs" />
+        <File name="draft_preview.rs" />
+        <File name="effects.rs" />
+        <File name="greeting.rs" />
+        <File name="interaction_ui.rs" />
+        <File name="keybindings.rs" />
+        <File name="lib.rs" />
+        <File name="list_editor.rs" />
+        <File name="locale.rs" />
+        <File name="log.rs" />
+        <File name="login.rs" />
+        <File name="markdown.rs" />
+        <File name="message_actions.rs" />
+        <File name="model_picker.rs" />
+        <File name="notify.rs" />
+        <File name="pairing.rs" />
+        <File name="palette.rs" />
+        <File name="people_editor.rs" />
+        <File name="plugin_detail.rs" />
+        <File name="render.rs" />
+        <File name="reset_modal.rs" />
+        <File name="runtime.rs" />
+        <File name="selector.rs" />
+        <File name="settings_fields.rs" />
+        <File name="settings_runtime.rs" />
+        <File name="settings_ui.rs" />
+        <File name="settings.rs" />
+        <File name="sidebar_anim.rs" />
+        <File name="state.rs" />
+        <File name="terminal_theme.rs" />
+        <File name="theme.rs" />
+        <File name="titler.rs" />
+        <File name="turn.rs" />
+        <File name="ui_global.rs" />
+        <File name="ui_util.rs" />
+        <File name="usage.rs" />
+        <File name="width.rs" />
+        <File name="wizard.rs" />
+      </Folder>
+      <Folder name="tests">
+        <Folder name="it">
+          <Folder name="common">
+            <File name="mod.rs" />
+          </Folder>
+          <File name="catalog_and_log.rs" />
+          <File name="chat_and_chrome.rs" />
+          <File name="conversation.rs" />
+          <File name="governance.rs" />
+          <File name="main.rs" />
+          <File name="mouse_hit_testing.rs" />
+          <File name="overlay_focus.rs" />
+          <File name="paste_sanitization.rs" />
+          <File name="rbac_toggle_matrix.rs" />
+          <File name="settings_labels.rs" />
+          <File name="souls.rs" />
+        </Folder>
+      </Folder>
+      <File name="Cargo.toml" />
+    </Folder>
+  </Folder>
+</Files>
+
+## Tabel Berkas Lengkap
+
+| Path | Crate / Domain | Kategori | Simbol Publik | Dokumen |
+| --- | --- | --- | --- | --- |
+| `crates/cli/Cargo.toml` | `monoharness-cli` | manifest | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/approvals.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/export_learning.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/inspect.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/link.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/mod.rs` | `monoharness-cli` | rust-source | `mod approvals`, `mod export_learning`, `mod inspect`, `mod link`, `mod plugin`, `mod secret` (+2) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/plugin.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/secret.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/serve.rs` | `monoharness-cli` | rust-source | `struct ServeBodyReport`, `struct ServeStartupReport`, `fn run_serve_with_provider` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/update.rs` | `monoharness-cli` | rust-source | `const DEFAULT_GITHUB_REPO`, `const CURRENT_VERSION`, `struct ReleaseInfo`, `fn parse_latest_release_json`, `fn is_newer_version`, `fn cmd_update` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/common.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/lib.rs` | `monoharness-cli` | rust-source | `mod commands`, `struct Cli`, `enum Commands`, `struct UpdateArgs`, `struct TuiArgs`, `struct ServeArgs` (+20) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/src/main.rs` | `monoharness-cli` | rust-source | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/cli_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/marketplace_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/plugin_ux_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/serve_tests.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/support/fake_provider.rs` | `monoharness-cli` | rust-test | `struct FakeProvider`, `fn start`, `fn base_url`, `fn http_get`, `fn http_request` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/support/mod.rs` | `monoharness-cli` | rust-test | `mod fake_provider`, `mod pty` | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/support/pty.rs` | `monoharness-cli` | rust-test | `fn write_scripted_config`, `fn write_fake_provider_config`, `fn speak_reply_json`, `fn silent_reply_json`, `enum Dot`, `struct PtySession` (+11) | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/tui_attach.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/tui_conversation_pty.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/cli/tests/tui_pty.rs` | `monoharness-cli` | rust-test | — | [/id/docs/user/08-cli-reference](/id/docs/user/08-cli-reference) |
+| `crates/gateway/Cargo.toml` | `monoharness-gateway` | manifest | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/examples/fake_plugin.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/admin.rs` | `monoharness-gateway` | rust-source | `const ADMIN_SOCKET_FILENAME`, `fn admin_socket_path`, `fn admin_socket_path_in`, `struct AdminServer`, `fn start`, `fn path` (+6) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/attachments.rs` | `monoharness-gateway` | rust-source | `const STAGING_TTL_MS`, `const DEFAULT_CUSTODY_TTL_MS`, `enum AttachmentCustodyError`, `struct AttachmentMasterKey`, `fn from_secrets`, `fn from_secret_str` (+24) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/capabilities.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_CACHE_FILENAME`, `fn friendly_capability_label_with_declared`, `fn friendly_capability_label`, `struct CapabilityCache`, `fn cache_path`, `fn load` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/clock.rs` | `monoharness-gateway` | rust-source | `type SleepFuture`, `trait Clock`, `struct SystemClock`, `fn new`, `struct VirtualClock`, `fn advance_by` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/commands.rs` | `monoharness-gateway` | rust-source | `struct CommandSpec`, `struct CommandAction`, `struct CommandOutput`, `struct SlashData`, `const PENDING_ACTION_TTL_MS`, `enum CommandOutcome` (+15) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge.rs` | `monoharness-gateway` | rust-source | `const CONCIERGE_BODY_ID`, `const CONCIERGE_PLACE_ID`, `const CAP_CONFIG_INSPECT`, `const CAP_STATUS_DIAGNOSE`, `const CAP_CONFIG_SET`, `const CAP_PLUGIN_MANAGE` (+8) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config_keys.rs` | `monoharness-gateway` | rust-source | `const CONFIG_KEYS`, `const SECRET_KEYS` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config_schema.rs` | `monoharness-gateway` | rust-source | `const CONFIG_SCHEMA_VERSION`, `struct ConfigSchema`, `struct SectionDescriptor`, `struct EnumOption`, `enum SettingKind`, `enum SettingTier` (+12) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/embed.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/migrate.rs` | `monoharness-gateway` | rust-source | `struct LegacyMigration`, `fn migrate_legacy_provider_files` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/mod.rs` | `monoharness-gateway` | rust-source | `const CURRENT_CONFIG_VERSION`, `const CONFIG_FILENAME`, `const SECRETS_FILENAME`, `const DEFAULT_OPENAI_ENDPOINT`, `enum ModelProviderKind`, `fn as_str` (+37) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/model.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/people.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/plugins.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/valve.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/cues.rs` | `monoharness-gateway` | rust-source | `const DEFAULT_WORKING_CUE_MS`, `const DEFAULT_PROGRESS_NOTE_MS`, `enum LifecycleCueKind`, `fn as_str`, `struct LifecycleCueEvent`, `struct CueRecorder` (+7) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/activity.rs` | `monoharness-gateway` | rust-source | `enum Outcome`, `fn as_str`, `struct ActivityRow`, `fn is_adapter_place`, `fn activity_rows`, `fn activity_rows_with_router` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/approvals.rs` | `monoharness-gateway` | rust-source | `struct PendingApprovalEntry`, `fn canonical_h_act_details`, `fn plugin_for_place`, `fn resolve_place_plugin`, `fn build_valve_config`, `fn build_valve_snapshot` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/events.rs` | `monoharness-gateway` | rust-source | `struct EventFilter`, `fn parse_event_kind`, `fn matches`, `fn filter_events`, `struct EventRow`, `fn event_summary` (+14) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/export.rs` | `monoharness-gateway` | rust-source | `struct ExportLearning`, `struct JobCtl`, `fn none`, `fn cancelled`, `fn build_mem_store`, `fn export_learning` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/inspector.rs` | `monoharness-gateway` | rust-source | `struct CedarRule`, `fn extract_cedar_rule_summaries`, `fn extract_cedar_rules`, `struct PolicyReport`, `struct RbacSummary`, `fn policy_report` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/jobs.rs` | `monoharness-gateway` | rust-source | `struct Jobs` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/links.rs` | `monoharness-gateway` | rust-source | `const IDENTITY_LOG_FILENAME`, `fn open_resolver`, `fn link_list_json`, `fn link_initiate_json`, `fn link_verify_json`, `fn link_unlink_json` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/mod.rs` | `monoharness-gateway` | rust-source | `mod activity`, `mod approvals`, `mod events`, `mod export`, `mod inspector`, `mod jobs` (+6) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/identity.rs` | `monoharness-gateway` | rust-source | `const ACTOR_ID_DOMAIN_PREFIX`, `const GUEST_ACTOR_ID_DOMAIN_PREFIX`, `const LINK_NONCE_DOMAIN_PREFIX`, `const HEURISTIC_MERGE_ENABLED`, `const HEURISTIC_MERGE_THRESHOLD_MU`, `const DEFAULT_LINK_CHALLENGE_TTL_S` (+29) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/interactions.rs` | `monoharness-gateway` | rust-source | `struct InteractionField`, `enum InteractionKind`, `enum InteractionState`, `fn is_open`, `struct InteractionSession`, `enum SetupStreamEvent` (+13) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod admin`, `mod attachments`, `mod capabilities`, `mod clock`, `mod commands`, `mod concierge` (+28) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/lock.rs` | `monoharness-gateway` | rust-source | `const GATEWAY_LOCK_FILENAME`, `struct LockHeld`, `enum LockError`, `struct FileLock`, `fn path`, `fn acquire_file_lock` (+4) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/logging.rs` | `monoharness-gateway` | rust-source | `enum LogLevel`, `struct DiagnosticRecord`, `struct DiagnosticSink`, `type DiagnosticMirror`, `fn new`, `fn set_mirror` (+9) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const OFFICIAL_CATALOG_SCHEMA_VERSION`, `const OFFICIAL_CATALOG_JSON`, `struct OfficialCatalog`, `struct OfficialCatalogEntry`, `struct Waist2Compatibility`, `fn is_compatible_with` (+18) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/notices.rs` | `monoharness-gateway` | rust-source | `const SUPPORTED_SOUL_LANGUAGES`, `const DEFAULT_SOUL_LANGUAGE`, `enum GatewayNoticeKind`, `fn normalize_soul_language`, `fn render_notice`, `fn render_owner_status` (+2) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/official-catalog.json` | `monoharness-gateway` | config-data | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `struct AdminError`, `fn new`, `fn invalid_params` (+70) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/percept_commands.rs` | `monoharness-gateway` | rust-source | `struct CommandContext`, `struct CommandRuntimeSnapshot`, `fn from_config`, `fn percept_text`, `fn answer`, `fn answer_with_descriptors` (+1) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/plugin_presets.rs` | `monoharness-gateway` | rust-source | `enum PluginTier`, `fn as_str`, `struct PluginPreset`, `fn all_plugin_presets`, `fn find_plugin_preset`, `fn known_plugin_preset_ids` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/plugins.rs` | `monoharness-gateway` | rust-source | `const ENV_PLUGIN_CONFIG`, `const ENV_PLUGIN_STATE_DIR`, `const ENV_BODY_STATE_DIR`, `const ENV_RBAC_ENABLED`, `struct SkippedPlugin`, `struct PluginBootPlan` (+5) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/prequeue.rs` | `monoharness-gateway` | rust-source | `struct EmbedInitError`, `fn build_embedder_from_config`, `fn build_embedder_from_config_async`, `struct ToolRagHit`, `struct ToolRagQueryResult`, `struct ToolRagIndex` (+14) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/preview.rs` | `monoharness-gateway` | rust-source | `const SPEAK_CAPABILITY`, `fn parse_partial_json`, `fn draft_text_of`, `struct DraftExtractor`, `fn new`, `fn push` (+15) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/provider.rs` | `monoharness-gateway` | rust-source | `struct ProviderInitError`, `struct DailyBudgetTracker`, `struct UsageCounts`, `struct UsageRow`, `fn purpose_name`, `fn new` (+34) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/readiness.rs` | `monoharness-gateway` | rust-source | `const READINESS_TIMEOUT`, `struct PluginSetupStep`, `struct Readiness`, `fn reason`, `fn effective_setup_steps`, `fn describe_needs` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/runlog.rs` | `monoharness-gateway` | rust-source | `const LOG_BUFFER_CAPACITY`, `const LOG_FILE_MAX_BYTES`, `const LOG_FILE_KEEP`, `const GATEWAY_LOG_FILENAME`, `enum LogLevel`, `fn label` (+24) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/runtime.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+60) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/seams.rs` | `monoharness-gateway` | rust-source | `struct SeamError`, `fn new`, `trait IdentitySeam`, `trait AttachmentCustodySeam`, `trait PreQueueIndexSeam`, `trait DoorController` (+7) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/secrets.rs` | `monoharness-gateway` | rust-source | `enum SecretsLoadError`, `const ENV_ATTACHMENT_MASTER_KEY`, `const ENV_APPROVAL_ATTESTATION_KEY`, `fn is_forbidden_secret_key`, `fn validate_no_inline_secrets_in_toml`, `fn validate_non_secret_file` (+16) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/souls.rs` | `monoharness-gateway` | rust-source | `const ERR_SOUL_NOT_FOUND`, `const ERR_SOUL_FORBIDDEN`, `const ERR_SOUL_BOUND`, `const ERR_TENANT_MISMATCH`, `const ERR_DEFAULT_UNDELETABLE`, `const ERR_GRANT_STALE` (+38) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/supervisor.rs` | `monoharness-gateway` | rust-source | `const STDERR_TAIL_LINES`, `enum PluginState`, `fn as_str`, `struct PluginInfo`, `struct PluginStateEvent`, `struct RestartPolicy` (+16) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/sync_util.rs` | `monoharness-gateway` | rust-source | `const DEFAULT_BOUNDED_QUEUE_CAP`, `fn lock_unpoisoned`, `fn read_unpoisoned`, `fn write_unpoisoned`, `trait UnpoisonedMutexExt`, `trait UnpoisonedRwLockExt` (+2) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/user_memory.rs` | `monoharness-gateway` | rust-source | `const USER_MEMORY_CATEGORIES`, `struct UserFact`, `struct UserMemoryStore`, `fn open`, `fn record`, `fn facts_for` (+1) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/waist2.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_APPROVAL_PROMPT`, `struct ApprovalPromptRequest`, `enum BodyRpcError`, `enum SettlementOutcome`, `struct ActionSettlementTracker`, `fn new` (+46) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/attachment_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/catalog_admin_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/catalog_provider_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/concierge_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/gateway_tests.rs` | `monoharness-gateway` | rust-test | `struct BodyControl`, `fn wait_connected`, `fn send_receipt`, `fn send_percept`, `fn _keep` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/governance_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/guest_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/identity_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/main.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/multi_body_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/ownership_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/plugins_and_commands_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/prequeue_tool_rag_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/preview_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/receipt_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/runtime_hardening_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/soul_isolation_tests.rs` | `monoharness-gateway` | rust-test | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/tui/Cargo.toml` | `monoharness-tui` | manifest | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/locales/en.toml` | `monoharness-tui` | config-data | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/locales/id.toml` | `monoharness-tui` | config-data | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/00-boot.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/01-draft-closed.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/02-hover-reveal.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/03-hover-away.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/04-pinned-open.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/05-pinned-closed.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/06-context-menu.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/07-context-menu-confirm.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/08-chat-deleted.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/09-two-chats.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/10-shift-delete-confirm.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/11-keyboard-deleted.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/12-boxed-menu.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/13-exported.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/14-forked.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/15-reset-modal.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/16-reset-confirm.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/17-reset-done.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/18-rbac-wide.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/19-rbac-narrow.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/20-greeting-hero.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/21-hero-gone.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/22-sidebar-spinner-a.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/23-sidebar-spinner-b.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/25-promises-tab.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/25-promises.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/animation-frames.txt` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/pty-artifacts/pty_smoke.py` | `monoharness-tui` | crate-asset | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/attachments.rs` | `monoharness-tui` | rust-source | `const MAX_TUI_PERCEPT_INLINE_BYTES`, `const MAX_INLINE_DOCUMENT_BYTES`, `enum PendingAttachmentKind`, `struct PendingAttachment`, `fn inline_token`, `fn icon` (+15) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/catalog_ui.rs` | `monoharness-tui` | rust-source | `struct Secret`, `fn new`, `fn expose`, `struct ModelChoice`, `struct CatalogSoulCtx`, `enum CatalogAction` (+32) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/chat_search.rs` | `monoharness-tui` | rust-source | `fn chat_matches`, `fn visible_chats`, `fn visible_chats_ordered`, `fn due_label`, `fn mask_secrets`, `fn export_markdown` (+4) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/client.rs` | `monoharness-tui` | rust-source | `type Fut`, `type ClientError`, `type ClientResult`, `const TUI_BODY_ID`, `const TUI_PLACE`, `enum RuntimeEvent` (+35) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/clipboard.rs` | `monoharness-tui` | rust-source | `enum ClipboardContent`, `fn encode_base64`, `fn osc52_sequence`, `fn osc52_sequence_with_tmux`, `fn copy_to_clipboard`, `fn read_clipboard_image_or_text` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/composer_history.rs` | `monoharness-tui` | rust-source | `struct HistorySearch`, `fn start`, `fn matched`, `fn preview`, `fn push`, `fn backspace` (+4) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/concierge.rs` | `monoharness-tui` | rust-source | `const LULL_IDLE_MS`, `const LULL_PER_CHAT_TYPE_MS`, `const LULL_SESSION_CAP`, `const LULL_SESSION_WINDOW_MS`, `const IGNORE_RETIRE_THRESHOLD`, `const RETIRE_MS` (+16) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/config.rs` | `monoharness-tui` | rust-source | `enum MessageLayout`, `fn label`, `fn next`, `enum SidebarMode`, `enum MotionMode`, `enum IconMode` (+48) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/context_menu.rs` | `monoharness-tui` | rust-source | `const MENU_FOOTER`, `const DELETE_INDEX`, `enum ContextMenuMode`, `struct ChatContextMenu`, `fn new`, `fn is_editing` (+11) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/conv_tests.rs` | `monoharness-tui` | rust-source | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/conv.rs` | `monoharness-tui` | rust-source | `const ESC_INTERRUPT_WINDOW_MS`, `const INTERRUPTED_NOTICE`, `const NOT_STOPPABLE_NOTICE`, `enum TurnStatus`, `struct LastTurn`, `struct TraceRequest` (+26) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/hitmap.rs` | `monoharness-tui` | rust-source | `enum ScrollId`, `enum HitTarget`, `struct HitMap`, `fn clear`, `fn record`, `fn hit_test` (+1) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/input.rs` | `monoharness-tui` | rust-source | `trait PasteTarget`, `fn sanitize_paste`, `struct TextInput`, `fn new`, `fn with_value`, `fn with_placeholder` (+28) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/labels.rs` | `monoharness-tui` | rust-source | `struct FriendlyLabel`, `fn short_label`, `fn format_inline`, `fn friendly_capability`, `fn friendly_plugin`, `fn friendly_valve_toggle` (+3) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/mod.rs` | `monoharness-tui` | rust-source | `mod hitmap`, `mod input`, `mod labels`, `mod overlay`, `mod theme`, `mod viewport` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/overlay.rs` | `monoharness-tui` | rust-source | `enum OverlayId`, `enum FocusScope`, `struct OverlayEntry`, `struct OverlayStack`, `fn push`, `fn raise_or_push` (+14) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/theme.rs` | `monoharness-tui` | rust-source | `struct ChromeGlyphs`, `fn for_mode`, `fn clear_overlay_area`, `fn render_dimmed_backdrop` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/core/viewport.rs` | `monoharness-tui` | rust-source | `fn max_scroll_offset`, `fn clamp_scroll_offset`, `fn scroll_offset_for_row`, `fn scrollbar_thumb_range`, `fn offset_from_scrollbar_y`, `fn horizontal_cursor_window` (+1) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/doctor.rs` | `monoharness-tui` | rust-source | `struct DoctorCheck`, `enum DoctorStatus`, `struct DoctorInput`, `fn run_doctor`, `fn format_report` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/draft_preview.rs` | `monoharness-tui` | rust-source | `struct Draft`, `struct DraftState`, `fn update`, `fn end`, `fn resolve`, `fn lines` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/effects.rs` | `monoharness-tui` | rust-source | `enum EffectKey`, `struct TuiEffects`, `fn new`, `fn is_running`, `fn advance_tick`, `fn spinner_glyph_reduced` (+6) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/greeting.rs` | `monoharness-tui` | rust-source | `const BRAND_PAPER`, `const BRAND_CARBON`, `const SYMBOL_BRAILLE`, `const SYMBOL_COLS`, `fn symbol_glyph_row`, `fn brand_color` (+11) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/interaction_ui.rs` | `monoharness-tui` | rust-source | `enum InteractionKeyOutcome`, `struct ActiveInteractionCard`, `fn new`, `fn sync_session`, `fn desired_height`, `fn handle_key` (+3) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/keybindings.rs` | `monoharness-tui` | rust-source | `struct ActionDef`, `const ACTIONS`, `struct Key`, `fn parse_key`, `fn key_matches`, `struct KeyMap` (+10) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/lib.rs` | `monoharness-tui` | rust-source | `mod attachments`, `mod catalog_ui`, `mod chat_search`, `mod client`, `mod clipboard`, `mod composer_history` (+44) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/list_editor.rs` | `monoharness-tui` | rust-source | `struct NumberSpec`, `fn int`, `fn float`, `fn describe`, `fn validate`, `struct Item` (+11) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/locale.rs` | `monoharness-tui` | rust-source | `enum LanguageSetting`, `fn normalize_tag`, `fn parse`, `fn as_str`, `fn label`, `fn next` (+20) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/log.rs` | `monoharness-tui` | rust-source | `const LOG_CHROME_ROWS`, `struct LogView`, `fn level_for_filter`, `fn format_time`, `fn format_entry`, `fn push` (+9) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/login.rs` | `monoharness-tui` | rust-source | `enum KeyPhase`, `struct KeyEntry`, `fn new`, `fn typed_len`, `struct CustomForm`, `fn key_len` (+6) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/markdown.rs` | `monoharness-tui` | rust-source | `fn render_markdown_lines` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/message_actions.rs` | `monoharness-tui` | rust-source | `struct TurnSummary`, `fn pending`, `fn from_rows`, `fn collapsed_line`, `fn lines`, `fn quote_text` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/model_picker.rs` | `monoharness-tui` | rust-source | `enum Pane`, `struct ModelPicker`, `enum LeftRow`, `enum RightRow`, `fn left_rows`, `fn picker_provider` (+4) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/notify.rs` | `monoharness-tui` | rust-source | `enum NotifyMode`, `fn parse`, `fn label`, `fn next`, `struct ConvPrefs`, `const BASE_TITLE` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/pairing.rs` | `monoharness-tui` | rust-source | `struct PairCommand`, `fn pair_command`, `enum PairingEvent`, `enum PairingStatus`, `fn label`, `fn is_done` (+9) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/palette.rs` | `monoharness-tui` | rust-source | `enum PaletteTarget`, `struct PaletteItem`, `fn fuzzy_score`, `struct Palette`, `enum PaletteOutcome`, `fn new` (+5) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/people_editor.rs` | `monoharness-tui` | rust-source | `const IMPLICIT_OWNER`, `struct PersonSpec`, `enum PeopleEdit`, `fn parse_roles`, `fn apply`, `fn patch` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/plugin_detail.rs` | `monoharness-tui` | rust-source | `fn can_pair`, `fn env_names_in_args`, `fn required_secrets`, `fn secret_is_set`, `fn plugin_stderr_tail`, `fn open_plugin_detail` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/render.rs` | `monoharness-tui` | rust-source | `const MIN_SIDEBAR_COLS`, `const COMPACT_ROWS`, `const MIN_COLS`, `const MIN_ROWS`, `fn render_app`, `fn render_to_buffer` (+2) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/reset_modal.rs` | `monoharness-tui` | rust-source | `enum ResetAction`, `enum ResetEvent`, `struct ResetForgetReport`, `struct ResetPersonRow`, `struct ResetLoadData`, `enum ResetStage` (+23) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/runtime.rs` | `monoharness-tui` | rust-source | `struct TuiLaunchOptions`, `struct TerminalGuard`, `fn enter`, `fn set_mouse_capture`, `fn suspend_for_subprocess`, `fn resume_after_subprocess` (+5) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/selector.rs` | `monoharness-tui` | rust-source | `struct SelectOption`, `fn plain`, `enum SelectorOutcome`, `struct Selector`, `fn new`, `fn effective_view_rows` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings_fields.rs` | `monoharness-tui` | rust-source | `struct SelectCtx`, `enum Edit`, `fn find_descriptor`, `fn valve_toggle_description`, `fn valve_toggle_label`, `fn toml_value_at_key` (+15) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings_runtime.rs` | `monoharness-tui` | rust-source | `enum SettingsAction`, `struct SecretText`, `fn new`, `fn expose`, `enum SettingsEvent`, `fn extract_restart_required` (+3) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings_ui.rs` | `monoharness-tui` | rust-source | `type MapChange`, `fn value_text`, `fn current_settings_rows`, `fn toggle_show_advanced`, `fn visible_settings_rows`, `fn sync_rbac_view` (+14) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/settings.rs` | `monoharness-tui` | rust-source | `enum SettingsTab`, `const ALL`, `fn label`, `fn for_schema_section`, `fn next`, `fn prev` (+44) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/sidebar_anim.rs` | `monoharness-tui` | rust-source | `const SIDEBAR_WIDTH`, `const HOVER_EDGE_COLS`, `const MAIN_MIN_COLS`, `const MIN_DRAWN_WIDTH`, `const FULL_DURATION_MS`, `const REDUCED_DURATION_MS` (+13) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/state.rs` | `monoharness-tui` | rust-source | `enum ChatTimelineItem`, `struct PendingApprovalCard`, `struct SlashCommandItem`, `struct ComposerState`, `fn insert_char`, `fn insert_str` (+98) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/terminal_theme.rs` | `monoharness-tui` | rust-source | `struct TerminalColors`, `fn parse_osc_replies`, `fn parse_colorfgbg`, `fn is_light_color`, `fn query_terminal_colors` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/theme.rs` | `monoharness-tui` | rust-source | `enum ThemePreset`, `const ALL`, `fn label`, `fn as_str`, `fn next`, `fn no_color_active` (+5) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/titler.rs` | `monoharness-tui` | rust-source | `enum TitleTrigger`, `fn cosine_similarity`, `fn extract_topic_ngrams`, `fn ngram_jaccard`, `fn should_request_title_with_embeddings`, `fn should_request_title` (+7) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/turn.rs` | `monoharness-tui` | rust-source | `const NO_REPLY_GRACE_MS`, `const NO_REPLY_NOTICE`, `trait TurnClock`, `struct SystemTurnClock`, `fn new`, `struct ManualClock` (+20) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/ui_global.rs` | `monoharness-tui` | rust-source | `struct HelpState`, `struct UxState`, `fn help_entries`, `fn open_help`, `fn open_palette`, `fn open_chats_palette` (+4) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/ui_util.rs` | `monoharness-tui` | rust-source | `fn fill`, `fn trunc`, `fn centered`, `fn boxed`, `struct ListRow`, `fn render_list` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/usage.rs` | `monoharness-tui` | rust-source | `struct UsageView`, `fn lines`, `fn render`, `fn render_with_hit` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/activity.rs` | `monoharness-tui` | rust-source | `struct ActivityItem`, `const OUTCOMES`, `struct ActivityView`, `fn request`, `fn set`, `fn select_row` (+3) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/approvals.rs` | `monoharness-tui` | rust-source | `struct ApprovalItem`, `struct ApprovalsView`, `fn request`, `fn set`, `fn select_row`, `fn cancel_confirm` (+2) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/events.rs` | `monoharness-tui` | rust-source | `struct EventItem`, `struct JobView`, `fn running`, `struct EventsView`, `fn parse_relative`, `fn parse_range` (+13) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/mod.rs` | `monoharness-tui` | rust-source | `mod activity`, `mod approvals`, `mod events`, `mod people`, `mod policy`, `mod promises` (+37) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/people.rs` | `monoharness-tui` | rust-source | `struct Person`, `struct LinkRow`, `struct Recent`, `struct PeopleView`, `fn recent_request`, `fn request` (+12) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/policy.rs` | `monoharness-tui` | rust-source | `struct PolicyView`, `fn request`, `fn toggle_rows`, `fn set`, `fn select_row`, `fn handle_key` (+1) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/promises.rs` | `monoharness-tui` | rust-source | `const RECENT_RESOLVED_CAP`, `enum PromiseGroup`, `struct PromiseItem`, `struct GroupedRow`, `fn is_same_local_day`, `fn clock_hm` (+9) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/rbac/actors_places.rs` | `monoharness-tui` | rust-source | `enum ActorRailItem`, `enum PlaceBaseRailItem`, `enum PlaceBaseRow`, `fn actor_rail_items`, `fn places_bases_rail_items`, `fn build_actor_roles_patch` (+2) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/rbac/catalog.rs` | `monoharness-tui` | rust-source | `struct CapabilityFlagsInfo`, `struct CapabilityEntry`, `fn inline_label`, `struct CapabilityGroup`, `struct CapabilityCatalog`, `fn from_json_and_plugins` (+3) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/rbac/matrix.rs` | `monoharness-tui` | rust-source | `const CUSTOM_DOMAIN_ID`, `struct InspectorVerdict`, `fn capability_state`, `fn group_state`, `fn toggle_capability_patch`, `fn toggle_capability_patch_with_catalog` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/rbac/mod.rs` | `monoharness-tui` | rust-source | `mod actors_places`, `mod catalog`, `mod matrix`, `enum RbacSubTab`, `enum RbacPaneFocus`, `enum ToggleState` (+11) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/souls.rs` | `monoharness-tui` | rust-source | `enum SoulsFocus`, `struct SoulsPanelView`, `fn open_requests`, `fn refresh_requests`, `fn refresh_souls`, `fn set_page` (+13) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/views/status.rs` | `monoharness-tui` | rust-source | `struct StatusView`, `fn request`, `fn handle_key`, `fn set`, `fn select_row`, `fn view` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/hub_frame.rs` | `monoharness-tui` | rust-source | `struct FooterChip`, `enum FooterMode`, `struct HubFrameConfig`, `struct HubFrameAreas`, `fn compute_hub_areas`, `fn render_hub_frame` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/menu_list.rs` | `monoharness-tui` | rust-source | `struct MenuItem`, `struct MenuSelection`, `fn new`, `fn update_items`, `fn selected_index`, `fn selected_item` (+8) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/mod.rs` | `monoharness-tui` | rust-source | `mod hub_frame`, `mod menu_list`, `mod scrollbar`, `mod tab_bar` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/scrollbar.rs` | `monoharness-tui` | rust-source | `fn render_vertical_scrollbar` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/widgets/tab_bar.rs` | `monoharness-tui` | rust-source | `struct TabItem`, `struct TabBar`, `fn new`, `fn select_next`, `fn select_prev`, `fn select` (+2) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/width.rs` | `monoharness-tui` | rust-source | `fn sanitize`, `fn grapheme_width`, `fn fit_prefix`, `fn truncate_to_width`, `fn symbol_for`, `fn chrome_text` (+1) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/src/wizard.rs` | `monoharness-tui` | rust-source | `struct WizardTest`, `fn on_wizard_tested`, `fn seed_models`, `fn render_wizard` | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/catalog_and_log.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/chat_and_chrome.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/common/mod.rs` | `monoharness-tui` | rust-test | `struct FakeClock`, `fn new`, `fn advance`, `fn now`, `struct FakeClipboard`, `fn set_text` (+20) | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/conversation.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/governance.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/main.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/mouse_hit_testing.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/overlay_focus.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/paste_sanitization.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/rbac_toggle_matrix.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/settings_labels.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+| `crates/tui/tests/it/souls.rs` | `monoharness-tui` | rust-test | — | [/id/docs/dev/04-crates/tui](/id/docs/dev/04-crates/tui) |
+

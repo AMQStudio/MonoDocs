@@ -1,0 +1,36 @@
+---
+title: "Dynamic Context"
+description: "How MonoHarness builds a bounded, fresh working context on every turn instead of stuffing an ever-growing rolling chat transcript."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/context.rs
+  - crates/core/src/recall/engine.rs
+content_hash: "348c055ab459f12ea9024daf5b5ee05892c68e12d6071f7a962676195ff39eea"
+---
+
+Traditional agents treat the LLM prompt like a tape recorder: they append every user message, tool output, and assistant reply into a single rolling transcript until the context window fills up. That approach gets slower and more expensive every turn, suffers from "lost in the middle" attention decay, and abruptly forgets early facts once compaction drops them.
+
+MonoHarness replaces the rolling transcript with **Dynamic Working-Context Assembly** (`ContextPlan`).
+
+## How Every Turn's Context Is Built
+
+On each wake, MonoHarness's core assembles a fresh, bounded `ContextPlan` from distinct structured slots (`crates/core/src/context.rs`):
+
+1. **Slot 0 Identity Anchor (`Slot0Anchor`):** The owner-signed soul identity and hard principles, pinned so untrusted chat input can never rewrite who the agent is.
+2. **Active Governance & Capabilities (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`):** Progressive capability selection ("Tool RAG") includes only the capabilities relevant to the current turn and permitted in the current place/role, avoiding giant tool schemas on every call.
+3. **Hybrid Memory Recall:** Before calling the reasoning model, MonoHarness retrieves candidate memories combining:
+   - **Vector similarity (`DEFAULT_VECTOR_TOP_K = 40`)** (when an [Embedder](/docs/user/05-models-and-providers/embedders) is configured),
+   - **FTS5 full-text search (`DEFAULT_TEXT_TOP_K = 20`)**, and
+   - **Bounded spreading-activation recall** weighted by baseline score (`0.35`), wake context (`0.50` — exact/partial place, people, and time bonuses), and importance (`0.15`).
+4. **Open Expectations & Recent Room Tail:** Active promises, overdue reminders, and the recent activity tail in the current room (`PlaceId`).
+5. **Spotlighting Trust Delimiters:** Every segment in the context is tagged strictly by provenance (`System`, `Anchor`, `Trusted`, or `UntrustedQuoted`), so input from external users or fetched web content is always isolated from system instructions.
+
+## Why This Matters in Daily Use
+
+- **Consistent latency and cost:** Turn #500 does not cost 100× more tokens than turn #1.
+- **No silent amnesia:** Important facts from three months ago are recalled when relevant, rather than pushed out by yesterday's small talk.
+- **Stateless model requests:** MonoHarness sends `store: false` stateless requests to model providers — your memory stays on your machine, not locked inside a vendor's thread API.

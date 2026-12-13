@@ -1,0 +1,75 @@
+---
+title: "monoharness-store"
+description: "Segmented durable storage: WAL-mode hot.db, read-only sealed temporal shards, FTS5 secure-delete, VectorIndex (usearch/hnsw_rs/Flat), postcard+blake3 snapshots, and atomic hard_forget."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/store/Cargo.toml
+  - crates/store/src/lib.rs
+  - crates/store/src/schema.rs
+  - crates/store/src/log.rs
+  - crates/store/src/shards.rs
+  - crates/store/src/text.rs
+  - crates/store/src/vectors.rs
+  - crates/store/src/snapshots.rs
+  - crates/store/src/forget.rs
+  - crates/store/src/prior_file.rs
+content_hash: "087c1b60c999e5b0a6a1be54925d795d116f878cb0d2b6aeeca833fd08cb97a6"
+---
+
+`monoharness-store` implements the `monoharness_core::Store` trait (`#![forbid(unsafe_code)]`) over SQLite, FTS5, partitioned vector indices, and `blake3`-checksummed `postcard` snapshots via `SegmentedStore`.
+
+## Storage Layout (`schema.rs`)
+
+A `SegmentedStore` directory configured by `StoreConfig { root_dir, synchronous, vector_backend }` contains:
+
+```
+<root_dir>/
+├── hot.db          # Active WAL-mode SQLite database (HOT_DB_FILENAME)
+├── shards/         # Read-only sealed temporal SQLite shards (SHARDS_DIR_NAME)
+└── snapshots/      # Atomic snap_<epoch>_<cursor>_<gen>.snap files (SNAPSHOTS_DIR_NAME)
+```
+
+`configure_hot_connection` applies strict durability and erasure pragmas on `hot.db`:
+- `PRAGMA journal_mode = WAL`
+- `PRAGMA synchronous = NORMAL | FULL | EXTRA` (`SynchronousMode::Normal` default)
+- `PRAGMA secure_delete = ON`
+- `PRAGMA foreign_keys = ON`
+- `PRAGMA busy_timeout = 5000`
+
+The schema (`STORE_SCHEMA_VERSION = 1`) tracks `store_meta` (`schema_version`, `next_seq`, `next_event_id`, `epoch`, `snapshot_gen`), `events` (preserving immutable `raw_bytes` + `format_version`), `event_attachments`, `event_vectors` (partitioned by `(event_id, embed_model_ver, dim_d, prompt_regime_id)` plus `faded`), `shards`, and `hot_fts`.
+
+## Sealed Temporal Shards & FTS5 (`shards.rs`, `text.rs`)
+
+- **Sharding**: `SegmentedStore::seal_through_seq(through_seq, now_ms)` moves events with `seq <= through_seq` out of `hot.db` into an immutable SQLite shard registered in `shards` with its `blake3_hex` digest and `(min_seq, max_seq, min_ts_ms, max_ts_ms)` bounds. Sealed shards open via `open_readonly_shard` (`SQLITE_OPEN_READ_ONLY | SQLITE_OPEN_NO_MUTEX`) and initialize with `journal_mode = DELETE`, `synchronous = FULL`, and `secure_delete = ON`.
+- **Secure-Delete FTS5**: Both `hot_fts` and per-shard `shard_fts` use `fts5(..., tokenize = 'unicode61')` with `INSERT INTO <tbl>(<tbl>, rank) VALUES('secure-delete', 1)`. `candidates_by_query_text` queries `hot_fts` and every shard's `shard_fts`, keeping the best (most negative) BM25 score per `EventId`.
+
+## Partitioned `VectorIndex` (`vectors.rs`)
+
+`VectorIndex` partitions vectors strictly by `EmbeddingTag` (`(embed_model_ver, dim_d, prompt_regime_id)`) and evaluates an `IdBitmap` (`live ∩ visible`) **during HNSW traversal** rather than post-filtering:
+
+- **`UsearchVectorIndex`** (default via `feature = "usearch"`): `usearch` HNSW index supporting `UsearchQuantization::Bf16` (default) or `I8`.
+- **`HnswRsVectorIndex`**: `hnsw_rs` `DistCosine` index using `FilterT` traversal filtering.
+- **`BruteForceFlatIndex`**: Exact cosine scan fallback for small corpora or testing.
+
+`SegmentedStore::fade_vectors` / `fade_stale_vectors_by_log_age` evaluates Petrov base-level activation (`B < fade_threshold`) and releases faded vectors from `VectorIndex` and `event_vectors` (`faded = 1`) while leaving all underlying events intact in the log.
+
+## Atomic `postcard` + `blake3` Snapshots (`snapshots.rs`)
+
+`write_snapshot_atomic` wraps `SnapshotCheckpoint` in `SnapshotEnvelope` (`format_version = 1`, `snapshot_id`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), encodes it via `postcard::to_stdvec`, and writes `[b"MGSP" || outer_blake3(32B) || encoded_bytes]` to a temp file followed by `sync_all()` and atomic `rename()`. `read_snapshot_file` validates both `outer_blake3` and `payload_blake3`, failing loudly with `StoreError::SnapshotCorrupted` on any tamper or corruption.
+
+## Atomic `hard_forget` & Byte-Scan Verification (`forget.rs`)
+
+`SegmentedStore::hard_forget` (`execute_hard_forget`) executes physical erasure across every persistence layer:
+
+1. Scrubs matching rows (by `EventId` or `ActorId`) from `hot.db` (`events`, `event_attachments`, `event_vectors`, `hot_fts`), preserving `ConfigLoaded` records.
+2. Rebuilds or removes affected sealed shards in `shards/`.
+3. Removes erased event IDs from the live `VectorIndex`.
+4. Increments `epoch` (`Two-Epoch Replay`), records a clean post-erasure snapshot, and runs `PRAGMA wal_checkpoint(TRUNCATE)`.
+5. Optionally runs `raw_byte_scan_dir` across `hot.db`, WAL/SHM/journal, shards, and snapshots, reporting `byte_scan_clean` in `ForgetReport`.
+
+`prior_file.rs` also loads and validates `CoreConfig` prior files (`load_core_config_file`, `compute_config_digest`).
+
+See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Privacy Scoping & Hard Forgetting](/docs/dev/03-memory-architecture/privacy-scoping-and-hard-forgetting) for full details.

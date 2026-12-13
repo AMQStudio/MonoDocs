@@ -1,0 +1,1734 @@
+---
+title: "OpenSpec & Design Docs"
+description: "File atlas for openspec/specs, openspec/changes, docs/, and prior/."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "generated"
+source_files:
+  - "Cargo.toml"
+  - "ARCHITECTURE.md"
+  - "openspec/specs/INDEX.md"
+content_hash: "54ab5f744e8e4845190d9c97a67f87c80d1bc4852585cc6ed55b2595af7c4104"
+---
+
+Covers all 54 OpenSpec specifications, active changes, repository design docs under `docs/`, and `prior/dispositions.json`.
+
+<Callout type="info">
+Total eligible tracked files in this group: **485** (commit `da60533`).
+</Callout>
+
+## Directory Tree
+
+<Files>
+  <Folder name="docs">
+    <Folder name="eval-logs">
+      <File name="contoh-percakapan-monoharness.md" />
+      <File name="hasil-percakapan-live-v3-after.md" />
+      <File name="hasil-percakapan-live-v3-chrono.md" />
+      <File name="hasil-percakapan-live-v3.md" />
+    </Folder>
+    <File name="conformance.md" />
+    <File name="lab-datasets.md" />
+    <File name="messaging-bodies.md" />
+    <File name="README.md" />
+    <File name="valve.md" />
+    <File name="waist2.md" />
+  </Folder>
+  <Folder name="openspec">
+    <Folder name="changes">
+      <Folder name="archive">
+        <Folder name="2026-11-21-core-and-lab">
+          <Folder name="specs">
+            <Folder name="appraisal-gate">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="beliefs">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="bounded-learning">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="cognitive-loop">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="event-log">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="expectations">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="lab">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="memory-recall">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="model-providers">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="perception-ledger">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="protocol">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="reasoning">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="sleep-consolidation">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="soul-identity">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-21-slim-core-neural-controller">
+          <Folder name="specs">
+            <Folder name="neural-controller">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="neural-training-pipeline">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="slim-core-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-21-wave-a-chat-foundation-fixes">
+          <Folder name="specs">
+            <Folder name="neural-controller">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="neural-training-pipeline">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="slim-core-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-21-wave-b-governance-and-multiday-lab">
+          <Folder name="specs">
+            <Folder name="hitl-governance">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="multi-agent-coordination">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="multiday-chat-lab">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-21-wave-c-neural-v22-and-continual-memory">
+          <Folder name="specs">
+            <Folder name="neural-controller">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="neural-training-pipeline">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="slim-core-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-cli-interactive-chat-repl">
+          <Folder name="specs">
+            <Folder name="cli-interactive-chat">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-context-chronological-recall-and-hygiene">
+          <Folder name="specs">
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-lab-e2e-conversation-samples">
+          <Folder name="specs">
+            <Folder name="lab-e2e-conversation-samples">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-lab-live-eval-hygiene">
+          <Folder name="specs">
+            <Folder name="lab-live-eval-hygiene">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-proactive-group-embed-s1">
+          <Folder name="specs">
+            <Folder name="proactive-group-embed-s1">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-11-23-v3-synaptic-active-inference">
+          <Folder name="specs">
+            <Folder name="v3-synaptic-active-inference">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-adapter-and-provider-hotfixes">
+          <Folder name="specs">
+            <Folder name="adapter-identity-stability">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="adapter-readiness">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="provider-config-cleanup">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="provider-key-scope">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="runtime-hotfixes">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-capability-plugins-port">
+          <Folder name="specs">
+            <Folder name="capability-plugins-port">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-cli-plugin-lifecycle-and-ux">
+          <Folder name="specs">
+            <Folder name="cli-plugin-lifecycle-and-ux">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-gateway-multi-body-daemon">
+          <Folder name="specs">
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-guest-access-and-people-editor">
+          <Folder name="specs">
+            <Folder name="guest-access">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="people-editor">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-runtime-fixes">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-interactive-tui">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-messaging-bodies-telegram-whatsapp">
+          <Folder name="specs">
+            <Folder name="messaging-bodies-telegram-whatsapp">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-model-provider-catalog">
+          <Folder name="specs">
+            <Folder name="model-picker-login">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="model-provider-catalog">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="model-purposes-and-usage">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-rbac-guest-converse-and-reload">
+          <Folder name="specs">
+            <Folder name="config-reload">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="guest-dm-converse">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="rbac-default-deny-and-discovery">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-tui-architecture-redesign">
+          <Folder name="specs">
+            <Folder name="tui-contract-test-harness">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-friendly-labels-and-settings">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-mouse-and-scrolling">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-overlay-and-input-core">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-rbac-toggle-matrix">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-tui-conversation">
+          <Folder name="specs">
+            <Folder name="tui-chat-management">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-conversation-ux">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-draft-preview">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-turn-control">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-tui-foundation">
+          <Folder name="specs">
+            <Folder name="tui-gateway-ownership">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-runtime-reliability">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-verification-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="audit.md" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-tui-governance-observability">
+          <Folder name="specs">
+            <Folder name="tui-activity-feed">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-approvals-panel">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-observability-views">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-people-and-links">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-policy-inspector">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-tui-settings-complete">
+          <Folder name="specs">
+            <Folder name="tui-config-without-files">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-plugin-management">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-rbac-editor">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-settings-interaction">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-03-unified-plugins-rbac-approvals">
+          <Folder name="specs">
+            <Folder name="unified-plugins-rbac-approvals">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-agent-config-concierge">
+          <Folder name="specs">
+            <Folder name="agent-config-concierge">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="unified-plugins-rbac-approvals">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-codebase-modularization-and-spec-consolidation">
+          <Folder name="specs">
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="slim-core-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-cross-adapter-agent-audience">
+          <Folder name="specs">
+            <Folder name="messaging-bodies-telegram-whatsapp">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-gemini-provider-and-chat-fixes">
+          <Folder name="specs">
+            <Folder name="cli-interactive-chat">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="model-provider-catalog">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="runtime-hotfixes">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-generic-plugin-setup-and-interactions">
+          <Folder name="specs">
+            <Folder name="agent-config-concierge">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-messaging-tool-rag-and-ux-fixes">
+          <Folder name="specs">
+            <Folder name="cli-interactive-chat">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="guest-access">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="guest-dm-converse">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="messaging-bodies-telegram-whatsapp">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="runtime-hotfixes">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-qa-memory-vector-and-runtime-hardening">
+          <Folder name="specs">
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="runtime-hotfixes">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="slim-core-harness">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-qa-tool-flow-ux-and-audit-gaps">
+          <Folder name="specs">
+            <Folder name="cli-interactive-chat">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="messaging-bodies-telegram-whatsapp">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="runtime-hotfixes">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-rbac-first-execution-and-plugin-plumbing">
+          <Folder name="specs">
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="unified-plugins-rbac-approvals">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-runtime-wiring-fixes-and-cleanup">
+          <Folder name="specs">
+            <Folder name="capability-plugins-port">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="config-reload">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-people-and-links">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-policy-inspector">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-schema-driven-config-and-tui">
+          <Folder name="specs">
+            <Folder name="config-schema-registry">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-config-without-files">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-friendly-labels-and-settings">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-plugin-management">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-settings-interaction">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-searxng-sidecar-extension">
+          <Folder name="specs">
+            <Folder name="capability-plugins-port">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-sim-actuator-reset-capability">
+          <Folder name="specs">
+            <Folder name="bodies">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-soul-awareness-provenance-and-runtime-ux">
+          <Folder name="specs">
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="people-editor">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-true-autodiscovery-settings-diet">
+          <Folder name="specs">
+            <Folder name="config-schema-registry">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-05-tui-omp-ux-polish">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-config-without-files">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-cargo-low-resource-dev-mode">
+          <Folder name="specs">
+            <Folder name="cargo-low-resource-dev-mode">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-extract-remaining-first-party-plugins">
+          <Folder name="specs">
+            <Folder name="standalone-plugin-repositories">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+          <File name="VERIFICATION.md" />
+        </Folder>
+        <Folder name="2026-12-12-extract-telegram-whatsapp-pilots">
+          <Folder name="specs">
+            <Folder name="standalone-plugin-repositories">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-gateway-command-parity">
+          <Folder name="specs">
+            <Folder name="gateway-admin">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-merge-pdf-into-workspace">
+          <Folder name="specs">
+            <Folder name="standalone-plugin-repositories">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-migrate-tui-template">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-mouse-and-scrolling">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-official-marketplace-local-catalog">
+          <Folder name="specs">
+            <Folder name="cli-plugin-lifecycle-and-ux">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="official-plugin-marketplace">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-rbac-screen-ux">
+          <Folder name="specs">
+            <Folder name="tui-rbac-editor">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-rbac-toggle-matrix">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-release-integrity-hardening">
+          <Folder name="specs">
+            <Folder name="release-integrity">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-remove-neural-from-core">
+          <Folder name="specs">
+            <Folder name="neural-controller">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="neural-training-pipeline">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-retire-body-cli">
+          <Folder name="specs">
+            <Folder name="cli-interactive-chat">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="cli-plugin-lifecycle-and-ux">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="config-reload">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="proactive-group-embed-s1">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-retire-in-tree-plugins">
+          <Folder name="specs">
+            <Folder name="standalone-plugin-repositories">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-concierge-hints">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-context-menu">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-mouse-and-scrolling">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-greeting-hero">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-locale">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-promise-sidebar">
+          <Folder name="specs">
+            <Folder name="gateway-admin">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-12-tui-reset-command">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-overlay-and-input-core">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-13-lab-trajectory-calibration-metrics">
+          <Folder name="specs">
+            <Folder name="multiday-chat-lab">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-13-long-running-recall-context-ranking">
+          <Folder name="specs">
+            <Folder name="context-chronological-recall-and-hygiene">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-13-multi-soul-per-process">
+          <Folder name="specs">
+            <Folder name="gateway-admin">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway-multi-body-daemon">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="multi-agent-coordination">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="rbac-default-deny-and-discovery">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="tui-gateway-ownership">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-13-tui-promises-tab">
+          <Folder name="specs">
+            <Folder name="interactive-tui">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <Folder name="2026-12-13-waist-valve-and-bodies">
+          <Folder name="specs">
+            <Folder name="bodies">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="cli">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="conformance-tck">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="gateway">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="valve">
+              <File name="spec.md" />
+            </Folder>
+            <Folder name="waist2-protocol">
+              <File name="spec.md" />
+            </Folder>
+          </Folder>
+          <File name=".openspec.yaml" />
+          <File name="design.md" />
+          <File name="proposal.md" />
+          <File name="tasks.md" />
+        </Folder>
+        <File name=".gitkeep" />
+      </Folder>
+      <Folder name="lab-datasets">
+        <Folder name="specs">
+          <Folder name="benchmark-datasets">
+            <File name="spec.md" />
+          </Folder>
+          <Folder name="benchmark-evaluation">
+            <File name="spec.md" />
+          </Folder>
+        </Folder>
+        <File name=".openspec.yaml" />
+        <File name="design.md" />
+        <File name="proposal.md" />
+        <File name="tasks.md" />
+      </Folder>
+      <Folder name="lab-memory-comparison">
+        <Folder name="specs">
+          <Folder name="memory-comparison">
+            <File name="spec.md" />
+          </Folder>
+        </Folder>
+        <File name=".openspec.yaml" />
+        <File name="design.md" />
+        <File name="proposal.md" />
+        <File name="tasks.md" />
+      </Folder>
+    </Folder>
+    <Folder name="specs">
+      <Folder name="adapter-identity-stability">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="adapter-readiness">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="agent-config-concierge">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="bodies">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="capability-plugins-port">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="cargo-low-resource-dev-mode">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="cli">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="cli-plugin-lifecycle-and-ux">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="config-reload">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="config-schema-registry">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="conformance-tck">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="context-chronological-recall-and-hygiene">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="gateway">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="gateway-admin">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="gateway-multi-body-daemon">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="guest-access">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="guest-dm-converse">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="hitl-governance">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="interactive-tui">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="lab-e2e-conversation-samples">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="lab-live-eval-hygiene">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="messaging-bodies-telegram-whatsapp">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="model-picker-login">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="model-provider-catalog">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="model-purposes-and-usage">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="multi-agent-coordination">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="multiday-chat-lab">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="official-plugin-marketplace">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="people-editor">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="proactive-group-embed-s1">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="provider-config-cleanup">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="provider-key-scope">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="rbac-default-deny-and-discovery">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="release-integrity">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="runtime-hotfixes">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="slim-core-harness">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="standalone-plugin-repositories">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-activity-feed">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-approvals-panel">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-chat-management">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-config-without-files">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-contract-test-harness">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-conversation-ux">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-draft-preview">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-friendly-labels-and-settings">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-gateway-ownership">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-mouse-and-scrolling">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-observability-views">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-overlay-and-input-core">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-people-and-links">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-plugin-management">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-policy-inspector">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-rbac-editor">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-rbac-toggle-matrix">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-runtime-fixes">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-runtime-reliability">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-settings-interaction">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-turn-control">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="tui-verification-harness">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="unified-plugins-rbac-approvals">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="v3-synaptic-active-inference">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="valve">
+        <File name="spec.md" />
+      </Folder>
+      <Folder name="waist2-protocol">
+        <File name="spec.md" />
+      </Folder>
+      <File name=".gitkeep" />
+      <File name="INDEX.md" />
+    </Folder>
+    <File name="config.yaml" />
+  </Folder>
+  <Folder name="prior">
+    <File name="dispositions.json" />
+  </Folder>
+</Files>
+
+## Complete File Table
+
+| Path | Crate / Domain | Category | Public Symbols | Doc Link |
+| --- | --- | --- | --- | --- |
+| `docs/conformance.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/eval-logs/contoh-percakapan-monoharness.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/eval-logs/hasil-percakapan-live-v3-after.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/eval-logs/hasil-percakapan-live-v3-chrono.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/eval-logs/hasil-percakapan-live-v3.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/lab-datasets.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/messaging-bodies.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/README.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/valve.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/waist2.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `openspec/changes/archive/.gitkeep` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/appraisal-gate/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/beliefs/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/bounded-learning/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/cognitive-loop/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/event-log/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/expectations/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/lab/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/memory-recall/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/model-providers/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/perception-ledger/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/protocol/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/reasoning/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/sleep-consolidation/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/specs/soul-identity/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-core-and-lab/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/specs/neural-controller/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/specs/neural-training-pipeline/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/specs/slim-core-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-slim-core-neural-controller/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/specs/neural-controller/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/specs/neural-training-pipeline/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/specs/slim-core-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-a-chat-foundation-fixes/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/specs/hitl-governance/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/specs/multi-agent-coordination/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/specs/multiday-chat-lab/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-b-governance-and-multiday-lab/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/specs/neural-controller/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/specs/neural-training-pipeline/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/specs/slim-core-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-21-wave-c-neural-v22-and-continual-memory/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-cli-interactive-chat-repl/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-cli-interactive-chat-repl/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-cli-interactive-chat-repl/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-cli-interactive-chat-repl/specs/cli-interactive-chat/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-cli-interactive-chat-repl/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-context-chronological-recall-and-hygiene/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-context-chronological-recall-and-hygiene/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-context-chronological-recall-and-hygiene/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-context-chronological-recall-and-hygiene/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-context-chronological-recall-and-hygiene/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-e2e-conversation-samples/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-e2e-conversation-samples/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-e2e-conversation-samples/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-e2e-conversation-samples/specs/lab-e2e-conversation-samples/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-e2e-conversation-samples/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-live-eval-hygiene/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-live-eval-hygiene/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-live-eval-hygiene/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-live-eval-hygiene/specs/lab-live-eval-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-lab-live-eval-hygiene/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-proactive-group-embed-s1/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-proactive-group-embed-s1/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-proactive-group-embed-s1/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-proactive-group-embed-s1/specs/proactive-group-embed-s1/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-proactive-group-embed-s1/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-v3-synaptic-active-inference/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-v3-synaptic-active-inference/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-v3-synaptic-active-inference/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-v3-synaptic-active-inference/specs/v3-synaptic-active-inference/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-11-23-v3-synaptic-active-inference/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/specs/adapter-identity-stability/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/specs/adapter-readiness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/specs/provider-config-cleanup/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/specs/provider-key-scope/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/specs/runtime-hotfixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-adapter-and-provider-hotfixes/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-capability-plugins-port/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-capability-plugins-port/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-capability-plugins-port/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-capability-plugins-port/specs/capability-plugins-port/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-capability-plugins-port/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-cli-plugin-lifecycle-and-ux/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-cli-plugin-lifecycle-and-ux/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-cli-plugin-lifecycle-and-ux/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-cli-plugin-lifecycle-and-ux/specs/cli-plugin-lifecycle-and-ux/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-cli-plugin-lifecycle-and-ux/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-gateway-multi-body-daemon/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-gateway-multi-body-daemon/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-gateway-multi-body-daemon/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-gateway-multi-body-daemon/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-gateway-multi-body-daemon/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-guest-access-and-people-editor/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-guest-access-and-people-editor/specs/guest-access/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-guest-access-and-people-editor/specs/people-editor/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-guest-access-and-people-editor/specs/tui-runtime-fixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-guest-access-and-people-editor/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-interactive-tui/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-interactive-tui/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-interactive-tui/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-interactive-tui/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-interactive-tui/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-messaging-bodies-telegram-whatsapp/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-messaging-bodies-telegram-whatsapp/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-messaging-bodies-telegram-whatsapp/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-messaging-bodies-telegram-whatsapp/specs/messaging-bodies-telegram-whatsapp/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-messaging-bodies-telegram-whatsapp/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/specs/model-picker-login/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/specs/model-provider-catalog/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/specs/model-purposes-and-usage/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-model-provider-catalog/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/specs/config-reload/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/specs/guest-dm-converse/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/specs/rbac-default-deny-and-discovery/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-rbac-guest-converse-and-reload/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/specs/tui-contract-test-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/specs/tui-friendly-labels-and-settings/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/specs/tui-mouse-and-scrolling/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/specs/tui-overlay-and-input-core/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/specs/tui-rbac-toggle-matrix/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-architecture-redesign/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/specs/tui-chat-management/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/specs/tui-conversation-ux/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/specs/tui-draft-preview/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/specs/tui-turn-control/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-conversation/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/audit.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/specs/tui-gateway-ownership/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/specs/tui-runtime-reliability/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/specs/tui-verification-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-foundation/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/specs/tui-activity-feed/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/specs/tui-approvals-panel/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/specs/tui-observability-views/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/specs/tui-people-and-links/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/specs/tui-policy-inspector/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-governance-observability/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/specs/tui-config-without-files/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/specs/tui-plugin-management/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/specs/tui-rbac-editor/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/specs/tui-settings-interaction/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-tui-settings-complete/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-unified-plugins-rbac-approvals/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-unified-plugins-rbac-approvals/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-unified-plugins-rbac-approvals/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-unified-plugins-rbac-approvals/specs/unified-plugins-rbac-approvals/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-03-unified-plugins-rbac-approvals/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/specs/agent-config-concierge/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/specs/unified-plugins-rbac-approvals/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-agent-config-concierge/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-codebase-modularization-and-spec-consolidation/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-codebase-modularization-and-spec-consolidation/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-codebase-modularization-and-spec-consolidation/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-codebase-modularization-and-spec-consolidation/specs/slim-core-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-codebase-modularization-and-spec-consolidation/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-cross-adapter-agent-audience/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-cross-adapter-agent-audience/specs/messaging-bodies-telegram-whatsapp/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-cross-adapter-agent-audience/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/specs/cli-interactive-chat/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/specs/model-provider-catalog/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/specs/runtime-hotfixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-gemini-provider-and-chat-fixes/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/specs/agent-config-concierge/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-generic-plugin-setup-and-interactions/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/specs/cli-interactive-chat/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/specs/guest-access/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/specs/guest-dm-converse/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/specs/messaging-bodies-telegram-whatsapp/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/specs/runtime-hotfixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-messaging-tool-rag-and-ux-fixes/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/specs/runtime-hotfixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/specs/slim-core-harness/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-memory-vector-and-runtime-hardening/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/specs/cli-interactive-chat/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/specs/messaging-bodies-telegram-whatsapp/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/specs/runtime-hotfixes/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-qa-tool-flow-ux-and-audit-gaps/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/specs/unified-plugins-rbac-approvals/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-rbac-first-execution-and-plugin-plumbing/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/specs/capability-plugins-port/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/specs/config-reload/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/specs/tui-people-and-links/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/specs/tui-policy-inspector/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-runtime-wiring-fixes-and-cleanup/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/specs/config-schema-registry/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/specs/tui-config-without-files/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/specs/tui-friendly-labels-and-settings/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/specs/tui-plugin-management/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/specs/tui-settings-interaction/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-schema-driven-config-and-tui/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-searxng-sidecar-extension/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-searxng-sidecar-extension/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-searxng-sidecar-extension/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-searxng-sidecar-extension/specs/capability-plugins-port/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-searxng-sidecar-extension/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-sim-actuator-reset-capability/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-sim-actuator-reset-capability/specs/bodies/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-sim-actuator-reset-capability/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/specs/people-editor/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-soul-awareness-provenance-and-runtime-ux/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-true-autodiscovery-settings-diet/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-true-autodiscovery-settings-diet/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-true-autodiscovery-settings-diet/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-true-autodiscovery-settings-diet/specs/config-schema-registry/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-true-autodiscovery-settings-diet/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/specs/tui-config-without-files/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-05-tui-omp-ux-polish/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-cargo-low-resource-dev-mode/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-cargo-low-resource-dev-mode/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-cargo-low-resource-dev-mode/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-cargo-low-resource-dev-mode/specs/cargo-low-resource-dev-mode/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-cargo-low-resource-dev-mode/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/specs/standalone-plugin-repositories/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-remaining-first-party-plugins/VERIFICATION.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-telegram-whatsapp-pilots/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-telegram-whatsapp-pilots/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-telegram-whatsapp-pilots/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-telegram-whatsapp-pilots/specs/standalone-plugin-repositories/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-extract-telegram-whatsapp-pilots/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-gateway-command-parity/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-gateway-command-parity/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-gateway-command-parity/specs/gateway-admin/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-gateway-command-parity/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-gateway-command-parity/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-merge-pdf-into-workspace/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-merge-pdf-into-workspace/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-merge-pdf-into-workspace/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-merge-pdf-into-workspace/specs/standalone-plugin-repositories/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-merge-pdf-into-workspace/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-migrate-tui-template/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-migrate-tui-template/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-migrate-tui-template/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-migrate-tui-template/specs/tui-mouse-and-scrolling/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-migrate-tui-template/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/specs/cli-plugin-lifecycle-and-ux/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/specs/official-plugin-marketplace/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-official-marketplace-local-catalog/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-rbac-screen-ux/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-rbac-screen-ux/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-rbac-screen-ux/specs/tui-rbac-editor/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-rbac-screen-ux/specs/tui-rbac-toggle-matrix/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-rbac-screen-ux/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-release-integrity-hardening/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-release-integrity-hardening/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-release-integrity-hardening/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-release-integrity-hardening/specs/release-integrity/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-release-integrity-hardening/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/specs/neural-controller/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/specs/neural-training-pipeline/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-remove-neural-from-core/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/specs/cli-interactive-chat/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/specs/cli-plugin-lifecycle-and-ux/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/specs/config-reload/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/specs/proactive-group-embed-s1/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-body-cli/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-in-tree-plugins/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-in-tree-plugins/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-in-tree-plugins/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-in-tree-plugins/specs/standalone-plugin-repositories/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-retire-in-tree-plugins/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-concierge-hints/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-concierge-hints/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-concierge-hints/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-concierge-hints/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-context-menu/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-context-menu/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-context-menu/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-context-menu/specs/tui-mouse-and-scrolling/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-context-menu/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-greeting-hero/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-greeting-hero/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-greeting-hero/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-greeting-hero/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-locale/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-locale/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-locale/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-locale/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-promise-sidebar/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-promise-sidebar/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-promise-sidebar/specs/gateway-admin/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-promise-sidebar/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-promise-sidebar/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-reset-command/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-reset-command/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-reset-command/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-reset-command/specs/tui-overlay-and-input-core/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-12-tui-reset-command/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-lab-trajectory-calibration-metrics/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-lab-trajectory-calibration-metrics/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-lab-trajectory-calibration-metrics/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-lab-trajectory-calibration-metrics/specs/multiday-chat-lab/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-lab-trajectory-calibration-metrics/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-long-running-recall-context-ranking/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-long-running-recall-context-ranking/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-long-running-recall-context-ranking/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-long-running-recall-context-ranking/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-long-running-recall-context-ranking/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/specs/gateway-admin/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/specs/gateway-multi-body-daemon/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/specs/multi-agent-coordination/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/specs/rbac-default-deny-and-discovery/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/specs/tui-gateway-ownership/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-multi-soul-per-process/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-tui-promises-tab/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-tui-promises-tab/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-tui-promises-tab/specs/interactive-tui/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-tui-promises-tab/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/.openspec.yaml` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/design.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/bodies/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/cli/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/conformance-tck/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/gateway/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/valve/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/specs/waist2-protocol/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/archive/2026-12-13-waist-valve-and-bodies/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/.openspec.yaml` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/design.md` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/proposal.md` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/specs/benchmark-datasets/spec.md` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/specs/benchmark-evaluation/spec.md` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-datasets/tasks.md` | `openspec:change/lab-datasets` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-memory-comparison/.openspec.yaml` | `openspec:change/lab-memory-comparison` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-memory-comparison/design.md` | `openspec:change/lab-memory-comparison` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-memory-comparison/proposal.md` | `openspec:change/lab-memory-comparison` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-memory-comparison/specs/memory-comparison/spec.md` | `openspec:change/lab-memory-comparison` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-memory-comparison/tasks.md` | `openspec:change/lab-memory-comparison` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/config.yaml` | `openspec` | openspec-config | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/.gitkeep` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/adapter-identity-stability/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/adapter-readiness/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/agent-config-concierge/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/bodies/spec.md` | `openspec:plugins-and-messaging` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/capability-plugins-port/spec.md` | `openspec:plugins-and-messaging` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/cargo-low-resource-dev-mode/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/cli-plugin-lifecycle-and-ux/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/cli/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/config-reload/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/config-schema-registry/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/conformance-tck/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/context-chronological-recall-and-hygiene/spec.md` | `openspec:core-loop-and-memory` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/gateway-admin/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/gateway-multi-body-daemon/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/gateway/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/guest-access/spec.md` | `openspec:valve-rbac-and-approvals` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/guest-dm-converse/spec.md` | `openspec:valve-rbac-and-approvals` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/hitl-governance/spec.md` | `openspec:valve-rbac-and-approvals` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/INDEX.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/interactive-tui/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/lab-e2e-conversation-samples/spec.md` | `openspec:lab-evaluation` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/lab-live-eval-hygiene/spec.md` | `openspec:lab-evaluation` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/messaging-bodies-telegram-whatsapp/spec.md` | `openspec:plugins-and-messaging` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/model-picker-login/spec.md` | `openspec:providers-and-embedders` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/model-provider-catalog/spec.md` | `openspec:providers-and-embedders` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/model-purposes-and-usage/spec.md` | `openspec:providers-and-embedders` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/multi-agent-coordination/spec.md` | `openspec:plugins-and-messaging` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/multiday-chat-lab/spec.md` | `openspec:lab-evaluation` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/official-plugin-marketplace/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/people-editor/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/proactive-group-embed-s1/spec.md` | `openspec:core-loop-and-memory` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/provider-config-cleanup/spec.md` | `openspec:providers-and-embedders` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/provider-key-scope/spec.md` | `openspec:providers-and-embedders` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/rbac-default-deny-and-discovery/spec.md` | `openspec:valve-rbac-and-approvals` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/release-integrity/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/runtime-hotfixes/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/slim-core-harness/spec.md` | `openspec:core-loop-and-memory` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/standalone-plugin-repositories/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-activity-feed/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-approvals-panel/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-chat-management/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-config-without-files/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-contract-test-harness/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-conversation-ux/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-draft-preview/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-friendly-labels-and-settings/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-gateway-ownership/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-mouse-and-scrolling/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-observability-views/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-overlay-and-input-core/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-people-and-links/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-plugin-management/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-policy-inspector/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-rbac-editor/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-rbac-toggle-matrix/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-runtime-fixes/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-runtime-reliability/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-settings-interaction/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-turn-control/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/tui-verification-harness/spec.md` | `openspec:cli-and-tui` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/unified-plugins-rbac-approvals/spec.md` | `openspec:plugins-and-messaging` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/v3-synaptic-active-inference/spec.md` | `openspec:core-loop-and-memory` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/valve/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/specs/waist2-protocol/spec.md` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `prior/dispositions.json` | `prior` | prior-config | — | [/docs/dev/03-memory-architecture](/docs/dev/03-memory-architecture) |
+

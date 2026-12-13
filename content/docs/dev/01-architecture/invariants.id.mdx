@@ -1,0 +1,113 @@
+---
+title: "Invarian Arsitektur"
+description: "Seluruh 12 Invarian Arsitektur dari ARCHITECTURE.md yang dipetakan ke modul Rust, pengujian, dan penjagaan Cedar/Core."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - crates/protocol/src/version.rs
+  - crates/protocol/src/facts.rs
+  - crates/core/src/lib.rs
+  - crates/core/src/gate/decide.rs
+  - crates/core/src/turn/inbound.rs
+  - crates/valve/src/valve.rs
+  - crates/valve/src/policy.rs
+  - crates/valve/src/hooks.rs
+  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/supervisor.rs
+content_hash: "f1ac23b3c61fa35ceef54e4a795a9a93783485876b15828cb71cc036ccee5a18"
+---
+
+Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) adalah garis keras yang dipertahankan oleh desain. Hanya pemilik repositori yang boleh mengubah `ARCHITECTURE.md`; segala hal lain dapat didesain ulang hanya selama seluruh 12 invarian tetap terjaga.
+
+## Matriks Ringkasan 12 Invarian
+
+| # | Lapisan | Ringkasan Invarian | Penegakan Kode Utama |
+|---|---|---|---|
+| **1** | Protocol | Kecil, generik, stabil; perubahan hanya aditif dan hanya oleh pemilik | `crates/protocol/src/{facts,message,version}.rs`, `openrpc/monoharness.body.v1.openrpc.json` |
+| **2** | Protocol | Translasi terjadi hanya di tepi (hanya enam fakta domain) | `crates/protocol/src/facts.rs` (`DomainFactKind`), `crates/gateway/src/waist2.rs` |
+| **3** | Core | Hanya ID buram, angka, dan deskripsi (buta konten; berbicara adalah kapabilitas) | `crates/core/src/lib.rs`, `crates/core/src/context.rs` |
+| **4** | Core | Jalur gate deterministik tunggal (pemutus komitmen keras `Go`, lainnya netral `Silent`) | `crates/core/src/gate/decide.rs` (`decide_gate`) |
+| **5** | Core | Bagian dalam Core berubah hanya dengan bukti dari Lab | `crates/lab/src/driver.rs`, `crates/lab/src/benchmark.rs` |
+| **6** | Core | Tanpa emosi, suasana hati, perasaan simulasi, atau daftar kata | `crates/protocol/src/message.rs` (`FModal`), `crates/reason/src/info_gap_clf.rs` |
+| **7** | Gateway | Sama generiknya dengan Core; tidak mengenal platform dan tidak menerjemahkan apa pun | `crates/gateway/src/identity.rs`, `crates/gateway/src/waist2.rs` |
+| **8** | Gateway | Gateway tidak pernah belajar; status persisten disimpan sebagai event, bukan memori proses | `crates/gateway/src/runtime.rs`, `crates/gateway/src/souls.rs` (`souls.jsonl`) |
+| **9** | Valve | Berjalan pertama dan terakhir di setiap pintu dalam proses; hook hanya mempersempit | `crates/valve/src/hooks.rs` (`reconcile_first_and_last`), `crates/valve/src/valve.rs` |
+| **10** | Valve | Valve memutuskan dari fakta secara deterministik, tidak pernah melalui model | `crates/valve/src/policy.rs`, `crates/valve/src/approvals.rs` |
+| **11** | Plugin | Adapter tidak pernah berpikir; satu plugin rusak tidak pernah menghentikan soul | `crates/gateway/src/plugins.rs`, `crates/gateway/src/supervisor.rs` |
+| **12** | Runtime & Batas | Satu antrean dan satu konsumen; catat dulu baru bertindak; ketergantungan satu arah | `crates/gateway/src/runtime.rs` (`IngressQueue`), `crates/core/src/turn/inbound.rs`, `Cargo.toml` |
+
+---
+
+## Rincian Penegakan Kode
+
+### 1. Stabilitas Protokol & Evolusi Aditif
+> *Protokol berukuran kecil, generik, dan stabil. Ia berubah hanya secara aditif, dan hanya oleh pemilik. Fakta yang tidak masuk akal bagi setiap jenis body tidak termasuk di dalamnya.*
+
+- **Jalur Kode:** `crates/protocol/src/version.rs` menegakkan `(M_msg == M_gw && m_msg <= m_gw)` melalui `check_version`.
+- **Kompatibilitas Maju:** `crates/protocol/src/waist2.rs` tidak memakai `#[serde(deny_unknown_fields)]` pada struct protokol dan mempertahankan `_meta: BTreeMap<String, MetaValue>` sehingga field tak dikenal diabaikan dengan aman (`protocol_tests::unknown_fields_are_ignored`).
+
+### 2. Translasi Hanya di Tepi
+> *Translasi terjadi hanya di tepi. Semua hal yang spesifik terhadap platform, perangkat, atau fitur diterjemahkan oleh plugin-nya menjadi enam fakta. Tidak ada hal lain yang melintas.*
+
+- **Jalur Kode:** `DomainFactKind` di `crates/protocol/src/facts.rs` mendefinisikan enam fakta domain kanonik: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
+- **Batas:** Bridge Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), ROS 2, MCP, dan A2A berjalan di luar proses melalui Waist-2 dan menerjemahkan payload platform menjadi `Percept` dan `Receipt` sebelum Gateway atau Core melihatnya.
+
+### 3. Core Buta Konten & Bicara sebagai Kapabilitas
+> *Core hanya mengenal ID buram, angka, dan deskripsi. Ia tidak pernah membaca konten mentah event atau labelnya, dan tidak memiliki konsep orang, pemilik, grup, peran, platform, plugin, atau penyedia model. Berbicara adalah kapabilitas seperti yang lain, tidak pernah di-hardcode.*
+
+- **Jalur Kode:** `crates/core/Cargo.toml` hanya bergantung pada `monoharness-protocol` dan `serde`. Payload event disimpan sebagai `OpaquePayload(Vec<u8>)` (`crates/protocol/src/message.rs`).
+- **Bicara sebagai Kapabilitas:** Core tidak pernah meng-hardcode balasan chat; `ThoughtAct::Act { capability_id, .. }` mengirim `chat.speak` (atau kapabilitas aktuator lain) melalui `Effect::Dispatch(Action)` sama seperti alat lainnya.
+
+### 4. Jalur Gate Deterministik Tunggal
+> *Gate memiliki satu jalur deterministik — pemutus komitmen keras menghasilkan `Go`, semua lainnya netral `Silent`. Tidak ada cabang pengendali alternatif yang perlu disinkronkan; loop tetap satu loop.*
+
+- **Jalur Kode:** `crates/core/src/gate/decide.rs` (`decide_gate(commitments: CommitmentInputs)`). Jika `commitments.any()` (`turn_allocated || fires_or_answers_expectation || continues_active_chain`) bernilai true, hasilnya `DecisionOutcome::Go` dengan `DecisionReason::Commitment`; jika tidak, hasilnya `DecisionOutcome::Silent` dengan `DecisionReason::NeutralFallback`.
+
+### 5. Perubahan Core Berbasis Bukti Lab
+> *Bagian dalam core berubah hanya dengan bukti dari Lab. Mekanisme yang penghapusannya tidak mengubah hal terukur akan dihapus.*
+
+- **Jalur Kode:** `crates/lab/src/driver.rs` (`run_ablation_compare`, `calibrate_from_scenarios`) dan `crates/lab/src/pareto.rs` (`CONFIRMATORY_SCENARIO_MIN = 354`, kontrol FWER Holm-Bonferroni, margin non-inferioritas).
+
+### 6. Tanpa Emosi Simulasi atau Daftar Kata
+> *Tidak ada emosi, suasana hati, atau perasaan simulasi, dan tidak ada daftar kata hard-coded untuk memahami bahasa. Pemahaman milik penalaran.*
+
+- **Jalur Kode:** Fitur suara/prosodi multimodal memakai vektor akustik struktural 10-elemen `FModal([f32; 10])` di `crates/protocol/src/message.rs` tanpa label emosi. Penilaian celah dialog eksternal (`A-14`) memakai `InfoGapClassifier` (`crates/reason/src/info_gap_clf.rs`) atas embedding `EmbeddingGemma 2`, bukan daftar kata kunci.
+
+### 7. Gateway Generik
+> *Gateway sama generiknya dengan core. Ia tidak mengenal platform dan tidak menerjemahkan apa pun.*
+
+- **Jalur Kode:** `crates/gateway/src/identity.rs` memetakan pasangan `(body_id, account_id)` secara generik melalui `[[person]]`, `E_link`, atau `BLAKE3("monoharness.actor.v1" || κ(b, a))` tanpa mengurai format khusus platform. `crates/gateway/src/waist2.rs` merutekan berdasarkan `PlaceId` dan `BodyId`.
+
+### 8. Gateway Tanpa Pembelajaran Proses
+> *Gateway tidak pernah belajar. Segala sesuatu yang harus diingat lintas restart disimpan sebagai event, bukan memori proses.*
+
+- **Jalur Kode:** Tautan identitas disimpan sebagai `identity_events.jsonl` append-only (`crates/gateway/src/identity.rs`), metadata multi-soul di `souls.jsonl` (`crates/gateway/src/souls.rs`), fakta pengguna bersama di `SegmentedStore` di bawah `user_memory/` (`crates/gateway/src/user_memory.rs`), serta persetujuan dan penggunaan token dicatat ke log event Core (`crates/gateway/src/runtime.rs`).
+
+### 9. Aturan Pertama-dan-Terakhir Valve di Dalam Proses
+> *Valve berjalan pertama dan terakhir di setiap pintu dan selalu berjalan di dalam proses. Aturan lain hanya boleh mempersempit apa yang diizinkannya, tidak pernah memperluas.*
+
+- **Jalur Kode:** `crates/valve/src/hooks.rs` (`reconcile_first_and_last`) menegakkan urutan ketegasan monoton `Allow -> Strip -> Hold -> Refuse`. Jika ada `SecondaryDoorHook` yang mencoba memperluas keputusan, Valve menimpanya kembali ke vonis yang lebih ketat dan mencatat `ValveReasonTag::HookWideningOverridden`.
+
+### 10. Valve Deterministik Berbasis Fakta
+> *Valve memutuskan dari fakta, secara deterministik, tidak pernah melalui model.*
+
+- **Jalur Kode:** `crates/valve/src/policy.rs` mengevaluasi kebijakan Cedar terkompilasi (`default.cedar`) yang diverifikasi saat startup melalui `cedar-policy-symcc` (`LocalSolver::cvc5()`). Atestasi peran (`room_present`, `physically_present`) diturunkan ketat dari TTL `ValveSnapshot` (`crates/valve/src/roles.rs`), tidak pernah dari teks prompt.
+
+### 11. Adapter Tidak Berpikir & Isolasi Kegagalan
+> *Adapter tidak pernah berpikir. Ia tidak pernah memutuskan bagi soul apakah sesuatu layak dirasakan, dikatakan, atau dilakukan. Ia mengindera, menerjemahkan, dan melaksanakan.*
+> *Satu plugin rusak tidak pernah menghentikan soul. Plugin terinstal yang gagal dilewati dan pemilik diberi tahu. Hanya konfigurasi rusak atau plugin bawaan rusak yang menghentikan start-up.*
+
+- **Jalur Kode:** `crates/gateway/src/plugins.rs` dan `crates/gateway/src/supervisor.rs` menjalankan plugin eksternal di proses anak terisolasi, melewati plugin non-bawaan yang gagal (`SkippedPlugin` di `PluginStartupReport`), dan memunculkan diagnostik tanpa menggagalkan startup Core.
+
+### 12. Satu Antrean-Satu Konsumen, Catat Dulu Baru Bertindak, & Ketergantungan Satu Arah
+> *Ada satu antrean dan satu konsumen. Setiap sumber hanya memasukkan event ke antrean; hanya loop yang memprosesnya, satu per satu, berurutan.*
+> *Catat dulu, baru bertindak. Event masuk ditulis sebelum diproses, dan keputusan untuk diam juga ditulis.*
+> *Ketergantungan mengarah satu arah. Gateway dibangun di atas kontrak core, dan plugin dibangun di atas kontrak gateway. Lapisan bawah tidak pernah berubah demi kebutuhan lapisan atas.*
+
+- **Jalur Kode:**
+  - **Satu antrean, satu konsumen:** `IngressQueue` (`ThreeClassQueue` di `crates/gateway/src/runtime.rs`) memberi makan satu loop pemilik/dispatcher (`run_core_owner_task`). Bahkan dalam mode multi-soul, seluruh soul berbagi satu antrean masuk dan satu dispatcher serial ini.
+  - **Catat dulu:** Di `crates/core/src/turn/inbound.rs`, `append_and_apply(core, root)?` menyimpan `Percept` masuk *sebelum* memanggil `doors.inbound(...)`, mengevaluasi ekspektasi, atau memanggil `decide_gate`. Setiap keputusan `Silent`, `Note`, `DoorBlocked`, dan `Go` dicatat sebagai `EventKind::Decision` (dan `EventKind::Withheld` bila relevan).
+  - **Ketergantungan satu arah:** Ditegakkan pada `Cargo.toml` (`protocol` -> `core` -> `store`/`valve`/`reason` -> `gateway` -> `tui`/`cli`).

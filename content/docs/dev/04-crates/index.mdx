@@ -1,0 +1,127 @@
+---
+title: "Workspace Crates Overview"
+description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - Cargo.toml
+  - ARCHITECTURE.md
+  - crates/protocol/Cargo.toml
+  - crates/core/Cargo.toml
+  - crates/store/Cargo.toml
+  - crates/valve/Cargo.toml
+  - crates/reason/Cargo.toml
+  - crates/gateway/Cargo.toml
+  - crates/tui/Cargo.toml
+  - crates/cli/Cargo.toml
+  - crates/lab/Cargo.toml
+  - crates/conformance/Cargo.toml
+content_hash: "35153299985e57c51c768a01a2086ca0228dc5cf81452ae11a346589b3b3977d"
+---
+
+MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
+
+## Workspace Dependency DAG
+
+Dependencies strictly point downward along the [Hourglass Stack](/docs/dev/01-architecture/index): lower crates (`protocol`, `core`) never depend on upper runtime, storage, HTTP, or UI crates, and evaluation/conformance crates (`lab`, `conformance`) stay completely outside the runtime execution graph (`gateway` and `tui`).
+
+```mermaid
+flowchart TD
+    proto["monoharness-protocol (Waist 1 and Waist 2 contracts)"]
+    core["monoharness-core (Sans-IO cognitive core)"]
+    store["monoharness-store (SegmentedStore, FTS5, VectorIndex)"]
+    valve["monoharness-valve (Cedar ABAC and symcc proofs)"]
+    reason["monoharness-reason (ModelProvider, render, embedders)"]
+    gateway["monoharness-gateway (Single-owner Tokio runtime)"]
+    tui["monoharness-tui (Ratatui and Crossterm UI)"]
+    cli["monoharness-cli (monoharness binary)"]
+    lab["monoharness-lab (VirtualClock, TestBody, benchmarks)"]
+    conf["monoharness-conformance (Black-box TCK runner)"]
+
+    core --> proto
+    store --> core
+    store --> proto
+    valve --> core
+    valve --> proto
+    reason --> core
+    reason --> proto
+
+    gateway --> core
+    gateway --> proto
+    gateway --> store
+    gateway --> valve
+    gateway --> reason
+
+    tui --> gateway
+    tui --> core
+    tui --> proto
+    tui --> store
+    tui --> valve
+    tui --> reason
+
+    cli --> tui
+    cli --> gateway
+    cli --> core
+    cli --> proto
+    cli --> store
+    cli --> valve
+    cli --> reason
+    cli --> conf
+
+    lab --> core
+    lab --> proto
+    lab --> store
+    lab --> reason
+
+    conf --> core
+    conf --> proto
+    conf --> store
+```
+
+## `unsafe_code` Lint Policy
+
+The root `Cargo.toml` sets `[workspace.lints.rust] unsafe_code = "deny"` along with `[workspace.lints.clippy]` warnings for `dbg_macro`, `todo`, and `unimplemented`. Every workspace crate inherits `[lints] workspace = true` and tightens the safety posture in `src/lib.rs`:
+
+| Crate | Package Name | `unsafe_code` Policy | Rationale |
+| :--- | :--- | :--- | :--- |
+| `crates/protocol` | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Pure data contracts and OpenRPC/JSON Schema generation |
+| `crates/core` | `monoharness-core` | `#![forbid(unsafe_code)]` | Sans-IO deterministic state machine |
+| `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Delegates to audited `rusqlite`, `usearch`, `hnsw_rs`, `blake3`, `postcard` |
+| `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Deterministic Cedar policy & `symcc` verification |
+| `crates/reason` | `monoharness-reason` | `#![forbid(unsafe_code)]` | Pure rendering, strict JSON parsing, HTTP model/embed clients |
+| `crates/gateway` | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single local `#[allow(unsafe_code)]` in `supervisor.rs` for `Command::pre_exec` Landlock sandbox setup |
+| `crates/tui` | `monoharness-tui` | `#![forbid(unsafe_code)]` | Safe terminal rendering via `ratatui`, `crossterm`, `tachyonfx`, `rustix` |
+| `crates/cli` | `monoharness-cli` | `#![forbid(unsafe_code)]` | Safe CLI argument parsing and subcommand dispatch |
+| `crates/lab` | `monoharness-lab` | `#![forbid(unsafe_code)]` | Safe discrete-event simulator and benchmark evaluation |
+| `crates/conformance` | `monoharness-conformance` | `#![forbid(unsafe_code)]` | Safe black-box NDJSON `stdio` TCK runner |
+
+Even `examples/cleanroom-body/src/main.rs` enforces `#![forbid(unsafe_code)]`. Inside `crates/gateway/src/supervisor.rs`, `apply_sandbox_pre_exec` is the sole audited site using `unsafe` so `tokio::process::Command::pre_exec` can invoke `restrict_plugin_sandbox` (Landlock ABI V5 hard requirement) between `fork` and `exec`.
+
+## Runtime vs. Evaluation Separation
+
+MonoHarness separates production runtime crates from evaluation and conformance tooling:
+
+- **Runtime core & UI (`protocol`, `core`, `store`, `valve`, `reason`, `gateway`, `tui`, `cli`)**: Powers the `monoharness` binary (`serve`, `tui`, `log`, `replay`, `approvals`, `link`, `inspector`, `plugin`, `pair`, `secret`, `update`, `export-learning`). Notice that `monoharness-lab` is **not** a dependency of `gateway`, `tui`, or `cli`.
+- **Evaluation & conformance (`lab`, `conformance`)**:
+  - `monoharness-lab` builds its own `monoharness-lab` binary and depends only on `core`, `protocol`, `store`, and `reason`—never on `gateway` or `tui`. It runs virtual-time scenarios, external dataset converters, baseline adapters, and Pareto/Holm-Bonferroni scoring.
+  - `monoharness-conformance` builds the `monoharness-conformance` binary plus two black-box TCK fixture binaries (`tck-mock-body`, `tck-core-harness`). `monoharness-cli` depends on `monoharness-conformance` solely to expose `monoharness conformance body|core`.
+  - Notice `crates/conformance/Cargo.toml` enables `monoharness-core` with `features = ["tck-hooks"]`, keeping TCK instrumentation hooks out of default runtime builds.
+
+## Profile and Artifact Tuning
+
+Root `Cargo.toml` configures `[profile.dev]` with `debug = "line-tables-only"`, `split-debuginfo = "unpacked"`, and `[profile.dev.package."*"] debug = false` to keep incremental debug artifacts compact during local development and test runs.
+
+## Crate Directory
+
+- [monoharness-protocol](/docs/dev/04-crates/protocol): Six domain facts, opaque IDs, `ThoughtAct`, Waist-2 envelopes, and OpenRPC 1.4.1 schema generator.
+- [monoharness-core](/docs/dev/04-crates/core): Sans-IO `Core<S>`, 3-class queue, 8-step turn loop, deterministic replay, and state books.
+- [monoharness-store](/docs/dev/04-crates/store): `SegmentedStore`, WAL `hot.db`, sealed temporal shards, FTS5, `VectorIndex`, `postcard` + `blake3` snapshots, and `hard_forget`.
+- [monoharness-valve](/docs/dev/04-crates/valve): Cedar ABAC, `cedar-policy-symcc` `cvc5` verification, 4 doors, `RiskTier`, `H_act`, 3-door taint, DST quiet hours, and `ValveReasonTag`.
+- [monoharness-reason](/docs/dev/04-crates/reason): `ModelProvider` dialects, `catalog.toml`, `ReasoningEffort`, Spotlighting `ContextPlan` rendering, strict schemas, embedders, `InfoGapClassifier`, Tool RAG, and secrets redaction.
+- [monoharness-gateway](/docs/dev/04-crates/gateway): Single-owner Tokio runtime, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, and `OfficialCatalog`.
+- [monoharness-tui](/docs/dev/04-crates/tui): Ratatui + Crossterm + TachyonFX UI, `GatewayClient` parity (`InProcessClient` vs `SocketClient`), governance views, overlays, slash commands, and settings.
+- [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 13 `Commands` subcommands, `--json` mode, daemon `serve`, and operational tooling.
+- [monoharness-lab](/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 24 benchmark specs, `CostGuard`, and Pareto / Holm-Bonferroni statistics.
+- [monoharness-conformance](/docs/dev/04-crates/conformance): Black-box NDJSON `stdio` TCK runner, `B-MUST`/`SHOULD`/`MAY` and `C-MUST`/`SHOULD`/`MAY` checks, `CompatibilityReport`, and cleanroom proof.

@@ -1,0 +1,48 @@
+---
+title: "Privasi & Audiens"
+description: "Bagaimana VisibleScope dan partisi PlaceId kanonis mencegah memori DM pribadi bocor ke grup chat."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - docs/messaging-bodies.md
+  - docs/valve.md
+  - crates/gateway/src/identity.rs
+content_hash: "4f57a181978f2a4d9332909e9de2d8d33bbe84d01e7be60970db3ed27caa8f2c"
+---
+
+Ketika satu agen persisten beroperasi di terminal, DM pribadi 1:1, dan grup chat bersama, **privasi tidak boleh bergantung pada imbauan di system prompt**. Jika Anda menceritakan sesuatu secara pribadi di DM, secara struktural harus mustahil bagi fakta itu untuk ikut terbaca di balasan grup umum.
+
+MonoHarness menegakkan hal ini di lapisan runtime melalui **Cakupan Audiens (`VisibleScope`)** dan **Ruang Kanonis (`PlaceId`)**.
+
+## Cara Kerja `VisibleScope` (Garis Mutlak 2)
+
+Setiap peristiwa yang dicatat di MonoHarness — pesan masuk, balasan, memori, maupun pelajaran — membawa **`audience`** yang eksplisit: daftar aktor yang hadir saat peristiwa itu terjadi.
+
+- **Di DM 1:1:** Audiensnya tepat `[sender_account_id, "soul"]`.
+- **Di grup chat:** Audiensnya adalah anggota grup yang aktif saat itu ditambah `"soul"` (bukan akun bot itu sendiri). Jika seseorang keluar dari grup, giliran berikutnya tidak menyertakan orang tersebut sehingga memori baru terisolasi dari mantan anggota.
+- **Audiens kosong ditolak:** Pesan atau plugin tanpa audiens yang jelas langsung ditolak (`-32006 ERR_UNDECLARED_AUDIENCE`).
+
+Saat MonoHarness menarik memori atau merakit prompt, **Garis Mutlak 2** pada [Policy Valve](/id/docs/user/06-security-and-governance/two-absolute-lines) bekerja di Pintu Konteks:
+- Setiap item memori yang audiensnya tidak terlihat oleh audiens giliran saat ini akan **dipangkas sebelum LLM melihatnya** (`Line2ScopeStripped`).
+- Berbagi lintas audiens hanya dapat terjadi melalui `DeclassToken` pemilik yang tercatat dan terikat ke `(event_id, context_audience, target_place, expiry)`.
+
+## Partisi `PlaceId` Kanonis
+
+Setiap ruang platform dipetakan ke `PlaceId` berawalan platform yang deterministik sehingga DM dan grup tidak pernah tertukar:
+
+| Kanal & Jenis Ruang | Format `PlaceId` Kanonis | Contoh |
+|---|---|---|
+| Terminal UI | `cli:terminal` | `cli:terminal` |
+| DM 1:1 WhatsApp | `wa:dm:<jid>` | `wa:dm:628123456789@s.whatsapp.net` |
+| Grup WhatsApp | `wa:group:<jid>` | `wa:group:120363012345678901@g.us` |
+| DM 1:1 Telegram | `tg:dm:<chat_id>` | `tg:dm:123456789` |
+| Grup Telegram | `tg:group:<chat_id>` | `tg:group:-1001234567890` |
+
+## Kontinuitas Identitas Lintas Platform (Tanpa Tebakan)
+
+Jika Anda menautkan akun Terminal, Telegram, dan WhatsApp Anda ke orang yang sama (`[[person]]` atau `mono link`), MonoHarness mengenali bahwa **Anda adalah orang yang sama** di semua adapter. Memori DM pribadi Anda tetap dapat Anda akses di seluruh adapter tertaut, namun tetap tersembunyi total dari orang lain.
+
+Penting: MonoHarness **tidak pernah menebak atau menggabungkan identitas secara heuristik** dari nama tampilan atau nomor (`heuristic_merge_enabled` dikunci permanen ke `false`). Pengirim tak terdaftar tetap berstatus tamu berpseudonim sampai ditautkan oleh pemilik. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).

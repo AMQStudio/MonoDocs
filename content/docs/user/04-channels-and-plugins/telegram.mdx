@@ -1,0 +1,111 @@
+---
+title: "Telegram"
+description: "Set up and run the official pure-Rust Telegram Bot API adapter (body-telegram)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/cli/src/commands/plugin.rs
+content_hash: "124b81793343fbe92cb79fa30272ad71873f9a8dffc8dc01b9e2d5cde72138da"
+---
+
+`mono-telegram` (binary `body-telegram`) is a pure-Rust Waist-2 messaging adapter built on the Telegram Bot API (`reqwest` + `tokio`). It supports private DMs (`tg:dm:<chat_id>`) and groups or supergroups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
+
+## Capabilities
+
+| Capability | Telegram Implementation |
+|---|---|
+| `chat.speak` | Text replies with `parse_mode`, `reply_to_message_id`, split-bubble delivery (`4096` chars), auto `typing` action, and optional `buttons` |
+| `chat.send_buttons` | Native `inline_keyboard` with automatic `callback_query` acknowledgement and inbound percepts |
+| `chat.react` | Native `setMessageReaction` |
+| `chat.typing` | Native `sendChatAction` (`typing`, `upload_photo`, `upload_document`, `record_voice`, `upload_video`, `choose_sticker`) |
+| `chat.send_media` | Single media (`sendPhoto`, `sendDocument`, `sendVideo`, `sendAudio`, `sendVoice`) and multi-attachment `sendMediaGroup` albums |
+| `chat.send_sticker` | Native `sendSticker` |
+| `chat.send_poll` | Native `sendPoll` (regular and quiz polls) |
+| `chat.edit` | Native `editMessageText` |
+| `chat.delete` | Native `deleteMessage` |
+| `approval.prompt` | Native `inline_keyboard` **Approve / Deny** buttons bound to `action_id`, resolving via `approval/resolve` |
+
+## 1. Build the Binary
+
+If you are building from source in the sibling `../mono-telegram` checkout:
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --release --manifest-path ../mono-telegram/Cargo.toml
+```
+
+Gateway discovers `body-telegram` automatically near the `monoharness` executable, in `../mono-telegram/target/release/body-telegram`, or on your `PATH`.
+
+## 2. Create a Bot & Store `TELEGRAM_BOT_TOKEN`
+
+1. Open `@BotFather` in Telegram, run `/newbot`, and copy the bot token.
+2. Store the token in `secrets.toml` under `[env]` (never inside `monoharness.toml`):
+
+```sh
+monoharness secret set TELEGRAM_BOT_TOKEN --env --stdin
+```
+
+Or export `TELEGRAM_BOT_TOKEN` in the Gateway process environment.
+
+<Callout type="warn">
+If you want the bot to read every message in a Telegram group (not only `/commands` and `@mentions`), disable Group Privacy mode in `@BotFather` (`/setprivacy` -> `Disable`) and re-add the bot to the group.
+</Callout>
+
+## 3. Install & Configure the Plugin
+
+Install the built-in `telegram` preset:
+
+```sh
+monoharness plugin install telegram
+```
+
+This adds the `[plugins.telegram]` block to `monoharness.toml`:
+
+```toml
+[plugins.telegram]
+enabled = true
+kind = "adapter"
+transport = "stdio"
+command = "/path/to/body-telegram"
+args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
+```
+
+## 4. Bind Your Owner Account
+
+Map your Telegram numeric user ID (`tg:user:<id>`) to `actor_id = "owner"` in `monoharness.toml` so `approval.prompt` inline buttons and owner-level RBAC commands recognize you:
+
+```toml
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-telegram", account_id = "tg:user:123456789" },
+]
+```
+
+You can also inspect your resolved identity in chat using `/whoami`, or link accounts interactively via `/people` in the TUI or `monoharness link`.
+
+## 5. Self-Managed `plugins/telegram.toml`
+
+On first launch, Gateway injects `MONOHARNESS_PLUGIN_CONFIG=<config_dir>/plugins/telegram.toml` and `MONOHARNESS_PLUGIN_STATE_DIR=<data_dir>/plugins/telegram`. `body-telegram` auto-generates a commented `plugins/telegram.toml` where you can adjust adapter UX options such as:
+
+- `default_parse_mode`
+- `poll_timeout_secs`
+- `approve_button_label`
+- `deny_button_label`
+
+You can edit these values directly in the TUI under `/settings` -> **Plugins** -> **telegram**.
+
+## 6. Start & Verify
+
+```sh
+monoharness serve --plugin telegram
+```
+
+Send `/help` or `/whoami` to your bot in a private Telegram chat to confirm connectivity and RBAC command filtering with zero LLM calls.

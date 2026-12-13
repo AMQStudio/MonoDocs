@@ -1,0 +1,113 @@
+---
+title: "Architecture Invariants"
+description: "All 12 enforceable Architecture Invariants from ARCHITECTURE.md mapped to their exact Rust modules, tests, and Cedar/Core guards."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - crates/protocol/src/version.rs
+  - crates/protocol/src/facts.rs
+  - crates/core/src/lib.rs
+  - crates/core/src/gate/decide.rs
+  - crates/core/src/turn/inbound.rs
+  - crates/valve/src/valve.rs
+  - crates/valve/src/policy.rs
+  - crates/valve/src/hooks.rs
+  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/supervisor.rs
+content_hash: "05aaec4ddb4ba48bb5742523a2915b0ce3c15c75c0292ca939c2173d4e24b59e"
+---
+
+Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) are the hard lines the design holds on to. Only the repository owner changes `ARCHITECTURE.md`; everything else may be redesigned only if all 12 invariants continue to hold.
+
+## Summary Matrix of All 12 Invariants
+
+| # | Layer | Invariant Summary | Primary Code Enforcement |
+|---|---|---|---|
+| **1** | Protocol | Small, generic, stable; additive changes only by owner | `crates/protocol/src/{facts,message,version}.rs`, `openrpc/monoharness.body.v1.openrpc.json` |
+| **2** | Protocol | Translation happens only at the edge (six facts only) | `crates/protocol/src/facts.rs` (`DomainFactKind`), `crates/gateway/src/waist2.rs` |
+| **3** | Core | Opaque IDs, numbers, and descriptions only (content-blind; speaking is a capability) | `crates/core/src/lib.rs`, `crates/core/src/context.rs` |
+| **4** | Core | Single deterministic gate path (hard commitment breaker `Go`, else neutral `Silent`) | `crates/core/src/gate/decide.rs` (`decide_gate`) |
+| **5** | Core | Inside of Core changes only with Lab evidence | `crates/lab/src/driver.rs`, `crates/lab/src/benchmark.rs` |
+| **6** | Core | No emotions, moods, simulated feelings, or word lists | `crates/protocol/src/message.rs` (`FModal`), `crates/reason/src/info_gap_clf.rs` |
+| **7** | Gateway | Generic as Core; knows no platform and translates nothing | `crates/gateway/src/identity.rs`, `crates/gateway/src/waist2.rs` |
+| **8** | Gateway | Gateway never learns; persistent state kept as events, not process memory | `crates/gateway/src/runtime.rs`, `crates/gateway/src/souls.rs` (`souls.jsonl`) |
+| **9** | Valve | Runs first and last in every door inside process; hooks only narrow | `crates/valve/src/hooks.rs` (`reconcile_first_and_last`), `crates/valve/src/valve.rs` |
+| **10** | Valve | Valve decides from facts deterministically, never through the model | `crates/valve/src/policy.rs`, `crates/valve/src/approvals.rs` |
+| **11** | Plugins | Adapters never think; broken plugin never stops the soul | `crates/gateway/src/plugins.rs`, `crates/gateway/src/supervisor.rs` |
+| **12** | Runtime & Boundaries | One queue and one consumer; record first then act; dependencies point one way | `crates/gateway/src/runtime.rs` (`IngressQueue`), `crates/core/src/turn/inbound.rs`, `Cargo.toml` |
+
+---
+
+## Detailed Enforcement Breakdown
+
+### 1. Protocol Stability & Additive Evolution
+> *The protocol is small, generic and stable. It changes only additively, and only by the owner. A fact that does not make sense for every kind of body does not belong in it.*
+
+- **Code Path:** `crates/protocol/src/version.rs` enforces `(M_msg == M_gw && m_msg <= m_gw)` via `check_version`.
+- **Forward Compatibility:** `crates/protocol/src/waist2.rs` omits `#[serde(deny_unknown_fields)]` on protocol structs and preserves `_meta: BTreeMap<String, MetaValue>` so unknown fields are ignored cleanly (`protocol_tests::unknown_fields_are_ignored`).
+
+### 2. Edge-Only Translation
+> *Translation happens only at the edge. Everything specific to a platform, a device or a feature is translated by its plugin into the six facts. Nothing else crosses.*
+
+- **Code Path:** `DomainFactKind` in `crates/protocol/src/facts.rs` defines the six canonical domain facts: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
+- **Boundary:** Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), ROS 2, MCP, and A2A bridges run out-of-process across Waist-2 and translate platform payloads into `Percept`s and `Receipt`s before Gateway or Core ever see them.
+
+### 3. Content-Blind Core & Capability-Based Speech
+> *The core knows only opaque ids, numbers and descriptions. It never reads an event's raw content or its labels, and has no notion of person, owner, group, role, platform, plugin or model provider. Speaking is a capability like any other, never hard-coded.*
+
+- **Code Path:** `crates/core/Cargo.toml` depends strictly on `monoharness-protocol` and `serde`. Event payloads are stored as `OpaquePayload(Vec<u8>)` (`crates/protocol/src/message.rs`).
+- **Speaking as Capability:** Core never hard-codes chat replies; `ThoughtAct::Act { capability_id, .. }` dispatches `chat.speak` (or any actuator capability) through `Effect::Dispatch(Action)` like any other tool.
+
+### 4. Single Deterministic Gate Path
+> *The gate has a single deterministic path — a hard commitment breaker yields `Go`, everything else is neutral `Silent`. There is no alternate controller branch to keep in sync; the loop stays one loop.*
+
+- **Code Path:** `crates/core/src/gate/decide.rs` (`decide_gate(commitments: CommitmentInputs)`). If `commitments.any()` (`turn_allocated || fires_or_answers_expectation || continues_active_chain`) is true, it returns `DecisionOutcome::Go` with `DecisionReason::Commitment`; otherwise it returns `DecisionOutcome::Silent` with `DecisionReason::NeutralFallback`.
+
+### 5. Lab-Evidence Gate for Core Changes
+> *The inside of the core changes only with evidence from the Lab. A mechanism whose removal changes nothing measurable is removed.*
+
+- **Code Path:** `crates/lab/src/driver.rs` (`run_ablation_compare`, `calibrate_from_scenarios`) and `crates/lab/src/pareto.rs` (`CONFIRMATORY_SCENARIO_MIN = 354`, Holm-Bonferroni FWER control, non-inferiority margin).
+
+### 6. No Simulated Emotions or Hard-Coded Word Lists
+> *No emotions, moods or simulated feelings, and no hard-coded word lists for understanding language. Understanding belongs to reasoning.*
+
+- **Code Path:** Multimodal voice/prosody features use a 10-element structural acoustic vector `FModal([f32; 10])` in `crates/protocol/src/message.rs` with zero emotion tags. External dialogue-act gap scoring (`A-14`) uses `InfoGapClassifier` (`crates/reason/src/info_gap_clf.rs`) over `EmbeddingGemma 2` embeddings rather than keyword lists.
+
+### 7. Generic Gateway
+> *The gateway is as generic as the core. It knows no platform and translates nothing.*
+
+- **Code Path:** `crates/gateway/src/identity.rs` maps arbitrary `(body_id, account_id)` pairs via `[[person]]`, `E_link`, or `BLAKE3("monoharness.actor.v1" || κ(b, a))` without parsing platform-specific formats. `crates/gateway/src/waist2.rs` routes by `PlaceId` and `BodyId` generically.
+
+### 8. Stateless-Across-Restarts Gateway
+> *The gateway never learns. Anything it must remember across a restart is kept as events, never as process memory.*
+
+- **Code Path:** Identity links persist as append-only `identity_events.jsonl` (`crates/gateway/src/identity.rs`), multi-soul metadata persists in `souls.jsonl` (`crates/gateway/src/souls.rs`), shared user facts persist in `SegmentedStore` under `user_memory/` (`crates/gateway/src/user_memory.rs`), and approvals/usage persist into Core's event log (`crates/gateway/src/runtime.rs`).
+
+### 9. Valve First-and-Last In-Process Rule
+> *The valve runs first and last in every door and always runs inside the process. Other rules may only narrow what it allows, never widen it.*
+
+- **Code Path:** `crates/valve/src/hooks.rs` (`reconcile_first_and_last`) enforces monotonic strictness ordering `Allow -> Strip -> Hold -> Refuse`. If any `SecondaryDoorHook` attempts to widen a decision, Valve overrides it back to the stricter verdict and records `ValveReasonTag::HookWideningOverridden`.
+
+### 10. Deterministic Fact-Based Valve
+> *The valve decides from facts, deterministically, never through the model.*
+
+- **Code Path:** `crates/valve/src/policy.rs` evaluates compiled Cedar policies (`default.cedar`) verified on startup via `cedar-policy-symcc` (`LocalSolver::cvc5()`). Role attestations (`room_present`, `physically_present`) derive strictly from `ValveSnapshot` TTLs (`crates/valve/src/roles.rs`), never from prompt text.
+
+### 11. Non-Thinking Adapters & Fault Containment
+> *An adapter never thinks. It never decides for the soul whether something is worth perceiving, saying or doing. It senses, translates and carries out.*
+> *One broken plugin never stops the soul. An installed plugin that fails is left out and the owner is told. Only a broken configuration or a broken built-in plugin stops start-up.*
+
+- **Code Path:** `crates/gateway/src/plugins.rs` and `crates/gateway/src/supervisor.rs` spawn external plugins in isolated child processes, skip non-built-in broken plugins (`SkippedPlugin` in `PluginStartupReport`), and surface diagnostics without aborting Core startup.
+
+### 12. One-Queue-One-Consumer, Record-First, & One-Way Dependencies
+> *There is one queue and one consumer. Every source only puts events into the queue; only the loop processes them, one at a time, in order.*
+> *Record first, then act. Incoming events are written before they are processed, and a decision to stay silent is written too.*
+> *Dependencies point one way. The gateway builds on the core's contract, and plugins build on the gateway's. A lower layer never changes for a need of an upper one; a need from above enters as a plugin, never as a change to the skin.*
+
+- **Code Path:**
+  - **One queue, one consumer:** `IngressQueue` (`ThreeClassQueue` in `crates/gateway/src/runtime.rs`) feeds the single owner/dispatcher loop (`run_core_owner_task`). Even in multi-soul mode, all souls share this single ingress queue and single serial dispatcher.
+  - **Record first:** In `crates/core/src/turn/inbound.rs`, `append_and_apply(core, root)?` persists the incoming `Percept` *before* invoking `doors.inbound(...)`, evaluating expectations, or calling `decide_gate`. Every `Silent`, `Note`, `DoorBlocked`, and `Go` decision is appended as `EventKind::Decision` (and `EventKind::Withheld` where applicable).
+  - **One-way dependencies:** Enforced in `Cargo.toml` (`protocol` -> `core` -> `store`/`valve`/`reason` -> `gateway` -> `tui`/`cli`).

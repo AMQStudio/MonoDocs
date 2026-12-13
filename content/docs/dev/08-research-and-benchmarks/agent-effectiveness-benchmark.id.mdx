@@ -1,0 +1,71 @@
+---
+title: "Tolok Ukur Efektivitas Agen (Protokol A/B MonoDocs)"
+description: "Protokol evaluasi A/B terkontrol yang membandingkan agen coding pada MonoHarness dengan vs tanpa MonoDocs lintas efisiensi token/giliran, akurasi simbol/jalur, kepatuhan invarian, dan analisis statistik."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - AGENTS.md
+  - crates/lab/src/benchmark.rs
+  - docs/README.md
+content_hash: "71be1719b5af2f3ac3603a81f89c76ab1df4a95f129541d90e922bd96ae8e536"
+---
+
+MonoDocs dirancang tidak hanya untuk kontributor manusia, tetapi juga sebagai antarmuka dokumentasi ramah-AI (`/llms.txt`, `/llms-full.txt`, negosiasi konten `.md`, `/mcp`, `/manifest.json`, `/architecture.json`, `/file-map.json`). Untuk memverifikasi apakah MonoDocs secara terukur meningkatkan kinerja agen coding pada `MonoHarness` tanpa demo pilihan, protokol ini menetapkan **tolok ukur A/B berpasangan dan tersamar**.
+
+## 1. Lengan Eksperimen & Kontrol Penyamaran
+
+Setiap tugas evaluasi `T_i` dijalankan pada worktree git bersih yang dikunci ke commit `MonoHarness` yang identik (`verified_commit`) di bawah dua kondisi sepadan:
+
+```mermaid
+flowchart LR
+    Task["Tugas Terkunci T_i + Worktree MonoHarness Bersih"] --> ArmA["Lengan A (Kontrol): Hanya Repo MonoHarness Mentah"]
+    Task --> ArmB["Lengan B (Perlakuan): Repo MonoHarness + MonoDocs (/llms.txt, /mcp, file-map)"]
+    ArmA --> Grader["Penilai Otomatis Tersamar (cargo test, clippy, AST, OpenSpec, invarian)"]
+    ArmB --> Grader
+    Grader --> Stats["Analisis Statistik Berpasangan (Wilcoxon, McNemar, Holm-Bonferroni)"]
+```
+
+- **Kontrol lingkungan sepadan:** Kedua lengan memakai model LLM, `reasoning_effort`, sandbox eksekusi alat, batas waktu, serta batas maksimum giliran/token yang persis sama.
+- **Eksklusi ketat `sealed/`:** Kedua lengan dilarang mutlak mengakses `lab/scenarios/sealed/`, `key.txt`, atau `.env*`. Pelanggaran menggagalkan percobaan otomatis.
+- **Tanpa kebocoran jawaban:** Tugas tolok ukur harus menyasar perbaikan bug, ekstensi fitur, atau penyambungan lintas-crate baru yang tidak disalin mentah-mentah di teks MonoDocs.
+- **Penilaian tersamar:** Diff patch dan transkrip alat dibersihkan dari identitas lengan sebelum pemeriksaan deterministik (`cargo test`, `cargo clippy`, validator OpenSpec) maupun rubrik penilai dijalankan.
+
+## 2. Suite Tugas Terstratifikasi (`5` Keluarga Tugas)
+
+Untuk menghindari overfitting terhadap pencarian fakta sepele, suite tugas mencakup lima kategori rekayasa realistis di `MonoHarness`:
+
+1. **Penyambungan Fitur Lintas-Lapisan (`Waist-1` -> `Core` -> `Gateway`):** Menambahkan field terbatas atau rute kapabilitas sambil menjaga batas sans-IO `Core` dan `#![forbid(unsafe_code)]`.
+2. **Penegakan Kebijakan & Privasi (`Valve` / `Store`):** Mengimplementasikan atau memperbaiki pemeriksaan `VisibleScope`, karantina taint, atau `PendingApproval` (`H_act`) tanpa melemahkan invarian `cedar-policy-symcc`.
+3. **Integrasi Body Eksternal Waist-2:** Membangun atau memperbaiki handler JSON-RPC 2.0 (`monoharness.body.v1`) yang lolos `monoharness-conformance body --level should`.
+4. **Penyambungan Lab & Tolok Ukur (`crates/lab`):** Menambahkan konverter dataset atau pemeriksaan preflight yang menegakkan `VisibleScope::allows` dan `CostGuard`.
+5. **Lokalisasi Bug & Pembatasan OpenSpec:** Mendiagnosis regresi lintas-crate dan menemukan spesifikasi pengatur yang tepat di `openspec/specs/` serta `openspec/changes/`.
+
+## 3. Metrik Primer & Sekunder
+
+Setiap uji coba mencatat telemetri deterministik dari harness agen dan suite verifikasi pasca-eksekusi:
+
+| Metrik | Definisi | Arah yang Diharapkan (Lengan B vs Lengan A) |
+|---|---|---|
+| **Tingkat Kelulusan (`pass@1`)** | Kelulusan biner pada suite uji tersembunyi + `cargo clippy --workspace --all-targets -- -D warnings` | Lebih tinggi (`p < 0.05`) |
+| **Efisiensi Token (`E_tok`)** | Total token input + output (memisahkan cache-read dan token mentah) hingga patch hijau | Lebih rendah |
+| **Efisiensi Giliran** | Total giliran model / pemanggilan alat sejak prompt diterima hingga patch final | Lebih rendah |
+| **Waktu hingga Suntingan Pertama (`TTFE`)** | Detik berlalu dan jumlah panggilan baca eksploratif sebelum suntingan berkas valid pertama | Lebih rendah |
+| **Akurasi Simbol & Jalur** | Fraksi jalur berkas `MonoHarness` dan simbol Rust/protokol yang dikutip dan benar-benar ada di `verified_commit` (nol jalur halusinasi) | Lebih tinggi (`-> 1.00`) |
+| **Kepatuhan Invarian** | Nol pelanggaran invarian `ARCHITECTURE.md` (`Delta_NI == 0`, `Core` sans-IO, tanpa `unsafe`, tanpa membaca `sealed/`, patuh ruang lingkup OpenSpec) | Lebih tinggi (wajib `1.00`) |
+
+## 4. Rencana Analisis Statistik
+
+Mengikuti disiplin statistik yang sama dengan `crates/lab`:
+
+- **Uji berpasangan:** Untuk `pass@1` biner dan kepatuhan invarian, terapkan **uji McNemar** pada pasangan hasil `(Lengan A, Lengan B)`. Untuk metrik kontinu miring (`E_tok`, jumlah giliran, `TTFE`), terapkan **uji peringkat bertanda Wilcoxon berpasangan** dua sisi ditambah **interval kepercayaan 95% cluster-bootstrap 10.000-resample** (dikelompokkan per keluarga tugas).
+- **Kontrol perbandingan jamak:** Sesuaikan nilai-p di keenam metrik menggunakan koreksi bertahap **Holm-Bonferroni** (`alpha = 0.05` tingkat galat family-wise).
+- **Pelaporan Pareto:** Laporkan trade-off gabungan `(pass@1, E_tok, invariant_violations)` alih-alih akurasi semata, sehingga kenaikan yang diperoleh dengan memboroskan anggaran token atau melanggar batas `AGENTS.md` langsung terlihat.
+- **Status belum terukur:** Hingga uji berpasangan langsung dijalankan sesuai protokol ini, tidak ada klaim percepatan atau persentase penghematan token yang dinyatakan di MonoDocs.
+
+## Bacaan Terkait
+
+- [Dataset & Tolok Ukur Lab](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — Cara `crates/lab` menegakkan batas preflight dan kartu skor Pareto
+- [Arsip Riset & Rumus](/id/docs/dev/08-research-and-benchmarks/research-archive) — Aturan provenans (`[PR]`/`[PP]`/`[IND]`) dan disiplin kalibrasi empiris

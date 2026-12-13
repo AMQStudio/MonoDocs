@@ -1,0 +1,114 @@
+---
+title: "Event-Sourced Log and Segmented Store"
+description: "Canonical 30-variant EventKind schema, monotonic LogSeq ordering, SegmentedStore hot.db WAL, read-only temporal shards, BLAKE3-checksummed postcard snapshots, MGEV/MGSN binary codecs, and in-memory upcasting."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/event/types.rs
+  - crates/core/src/event/mod.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/replay.rs
+  - crates/core/src/state/snapshot/mod.rs
+  - crates/store/src/lib.rs
+  - crates/store/src/schema.rs
+  - crates/store/src/log.rs
+  - crates/store/src/shards.rs
+  - crates/store/src/snapshots.rs
+content_hash: "012b93c3839dc447c7dcfac18049575faef855c1b3cc8649c279b384c5f691d5"
+---
+
+Every state transition in MonoHarness is derived from an immutable, append-only event log. The log schema and binary framing live in `crates/core/src/event/`, while durable persistence is implemented by `SegmentedStore` in `crates/store/src/`.
+
+## `LogSeq` and Causal Record Layout
+
+Every appended `EventRecord` (`crates/core/src/event/types.rs`) is assigned a strictly monotonic `LogSeq(pub u64)` by `Store::append` (`LogSeq::ZERO` is the unassigned sentinel `0`; durable stores assign `>= 1`).
+
+An `EventRecord` carries:
+- **Identity & Ordering:** `id: EventId`, `seq: LogSeq`, `kind: EventKind`, `format_version: u16`, `timestamp_ms: Time`.
+- **Six-Fact Provenance:** `actor: ActorId`, `place: PlaceId`, `audience: Audience`, `origin_actor: OriginActor`, `taint: Taint`.
+- **Causal Chain:** `caused_by: Vec<EventId>`, constructed via `EventRecord::derived_from` or `EventRecord::derived_from_chain` (`crates/core/src/event/mod.rs`), which automatically propagates `origin_actor` and computes monotonic `Taint::join_min` (`min(taint)`) so model output can never launder trust or provenance.
+- **Payloads & Details:** `numeric_features: NumericFeatures`, `payload: OpaquePayload`, `attachments: Vec<AttachmentHandle>`, and `detail: Option<EventDetail>`.
+
+## All 30 Canonical `EventKind` Variants
+
+`EventKind::ALL` (`crates/core/src/event/types.rs`) defines an exhaustive compile-time array of **30** event kinds with stable snake_case names and `u16` wire codes (`1..=30`):
+
+| Code | Variant | Wire Name | Role |
+|---|---|---|---|
+| `1` | `Percept` | `percept` | Inbound world/chat observation |
+| `2` | `Decision` | `decision` | Gate outcome (`Go`, `Note`, `Silent`, `DoorBlocked`, `Processed`) + `DecisionTrace` |
+| `3` | `WakeStarted` | `wake_started` | Reasoning wake initiation |
+| `4` | `ModelCall` | `model_call` | Model invocation telemetry and token/cost accounting |
+| `5` | `Thought` | `thought` | Parsed `ThoughtAct` record from reasoning |
+| `6` | `Withheld` | `withheld` | Reasoning output withheld below `speaking_bar` / `P_rc` / `certainty_bar` |
+| `7` | `Action` | `action` | Outbound capability invocation (`action_id`, `capability_id`, `h_act`) |
+| `8` | `ActionFeedback` | `action_feedback` | Pre-receipt or door rejection feedback |
+| `9` | `Receipt` | `receipt` | Terminal or provisional `ReceiptOutcome` (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) |
+| `10` | `ExpectationOpened` | `expectation_opened` | Newly opened expectation/promise/prediction |
+| `11` | `ExpectationChanged` | `expectation_changed` | Revision, retry schedule, link, or resolution transition |
+| `12` | `Verdict` | `verdict` | Classifier verdict (`ConditionVerdict`, `SilenceJudged`, `ContentMiss`) |
+| `13` | `MemoryUsed` | `memory_used` | Recalled event IDs surfaced/cited during a wake |
+| `14` | `BeliefChanged` | `belief_changed` | Belief assertion, replacement, or basis downgrade |
+| `15` | `Evidence` | `evidence` | Positive/negative Beta evidence or `R-32` convention observation |
+| `16` | `EpisodeClosed` | `episode_closed` | Episode state transition (`open` -> `provisional` -> `sealed`) + gist link |
+| `17` | `SleepRun` | `sleep_run` | Snapshot-isolated consolidation run checkpoint |
+| `18` | `DomainsUpdated` | `domains_updated` | Domain centroid transitions and credence rebase records |
+| `19` | `VectorReleased` | `vector_released` | Petrov base-level fade (`B < -3.29`) vector eviction (log event stays intact) |
+| `20` | `TimingUpdated` | `timing_updated` | Patience latency/timing updates |
+| `21` | `LearningChange` | `learning_change` | Bounded learning update or `SelfCardRecalibrated` / `CalibrationRecorded` |
+| `22` | `Rollback` | `rollback` | Weight rollback to prior epoch |
+| `23` | `DoorVerdict` | `door_verdict` | Valve/Door authorization verdict |
+| `24` | `IdentityChanged` | `identity_changed` | Owner-signed `IdentityAnchor`, `PrincipleDescriptor`, or `DeclassGranted` |
+| `25` | `BodyState` | `body_state` | Waist-2 body registration and `CapabilityDescriptor` catalog update |
+| `26` | `ActorFacts` | `actor_facts` | Gateway-resolved actor facts and source priors |
+| `27` | `Tick` | `tick` | Deterministic timer/clock advance |
+| `28` | `Failure` | `failure` | Component failure record |
+| `29` | `HardForget` | `hard_forget` | Epoch-bumping physical erasure tombstone (IDs/epoch only, zero erased payloads) |
+| `30` | `ConfigLoaded` | `config_loaded` | Validated `CoreConfig` + `config_blake3` (never erased by `hard_forget`) |
+
+## Segmented Storage Architecture (`SegmentedStore`)
+
+`SegmentedStore` (`crates/store/src/lib.rs`) persists state across a root directory structured into `hot.db`, `shards/`, and `snapshots/`:
+
+```mermaid
+flowchart LR
+    Core["Core::step / Store trait"] --> HotDB["hot.db (SQLite WAL, PRAGMA secure_delete = ON)"]
+    HotDB --> FTSHot["hot_fts (FTS5 unicode61, secure-delete = 1)"]
+    HotDB --> VecTbl["event_vectors & event_attachments"]
+    HotDB -->|seal_through_seq| Shards["shards/*.db (Read-Only Temporal Shards + shard_fts)"]
+    Core -->|VectorIndex| VecIdx["usearch (Bf16/I8) / hnsw_rs / BruteForceFlat"]
+    Core -->|snapshot| Snap["snapshots/*.snap (MGSN + MGSP + postcard + blake3)"]
+```
+
+### 1. Active `hot.db` (SQLite WAL)
+
+`configure_hot_connection` and `init_hot_schema` (`crates/store/src/schema.rs`) configure `hot.db` with:
+- `PRAGMA journal_mode = WAL`
+- `PRAGMA synchronous = NORMAL` (default `SynchronousMode::Normal`, configurable to `Full` or `Extra`)
+- `PRAGMA secure_delete = ON`
+- `PRAGMA foreign_keys = ON` and `busy_timeout = 5000`
+- Tables: `store_meta` (`schema_version = 1`, `next_seq`, `next_event_id`, `epoch`, `snapshot_gen`), `events`, `event_attachments`, `event_vectors`, `shards`, and virtual table `hot_fts` (`tokenize = 'unicode61'`, `'secure-delete' = 1`).
+
+### 2. Read-Only Temporal Shards
+
+`seal_through_seq` (`crates/store/src/shards.rs`) moves all `hot.db` events with `seq <= through_seq` into an immutable shard SQLite file inside `shards/` (`init_shard_schema` sets `journal_mode = DELETE`, `synchronous = FULL`, `secure_delete = ON`, and `shard_fts` with `'secure-delete' = 1`), recording `ShardInfo` (`shard_id`, `min_seq`, `max_seq`, `min_ts_ms`, `max_ts_ms`, `file_name`, `blake3_hex`, `created_at_ms`) in `hot.db`. Queries (`read_after_seq`, `get`, FTS5 text search) seamlessly span `shards/` and `hot.db` in monotonic `LogSeq` order.
+
+### 3. `blake3` + `postcard` Snapshots (`MGSN` & `MGSP`)
+
+State snapshots use a two-layer binary design avoiding `bincode` (`RUSTSEC-2025-0141`):
+1. **Inner State Payload (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) serialize `CoreState` deterministically across `core`, `books`, and `tail` sub-codecs with magic `b"MGSN"` and `SNAPSHOT_VERSION = 15`.
+2. **Atomic Snapshot Envelope (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) hashes the payload with `blake3`, wraps it in `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), prepends `b"MGSP"` + `outer_hash` (32-byte `blake3`), writes to a temp file with `sync_all()`, atomically renames to `snap_<epoch>_<cursor>_<generation>.snap`, and syncs the directory. `read_snapshot_file` verifies both `outer_hash` and `payload_blake3`, returning `StoreError::SnapshotCorrupted` on any mismatch.
+
+## Versioned `MGEV` Framing & Upcasting
+
+Individual event records are serialized using a custom binary codec (`crates/core/src/event/mod.rs`) prefixed with 4-byte magic `MGEV`, `kind.code()` (`u16`), and `format_version` (`u16`). Currently `min_supported_version() == 1` and `current_version() == 2` across all 30 kinds:
+
+- **Legacy `v1 -> v2` Upcasting:** `EventRecord::decode_and_upcast` decodes legacy `EventRecordV1` payloads via `EventRecord::from_v1` in memory (mapping single `Option<EventId>` `caused_by` into `Vec<EventId>`, defaulting `numeric_features` and `detail`), without rewriting immutable log rows on disk.
+- **Fail-Closed Version Checks:** Records with `version < min_supported` fail with `EventFormatError::UnsupportedLegacyVersion`, and records from newer binaries (`version > current_version()`) fail loudly with `EventFormatError::UnsupportedFutureVersion`.
+- **Fast Vector Extraction:** `EventRecord::extract_attached_embeddings_from_raw` scans `MGEV` offsets directly from raw `hot.db` / shard bytes to hydrate `VectorIndex` on startup without heap-allocating full records.
+
+## Trace-Pinned Deterministic Replay
+
+`replay_from_checkpoint` (`crates/core/src/replay.rs`) loads an optional `SnapshotCheckpoint` (verifying `blake3(&ckpt.bytes) == ckpt.blake3`), then streams `store.read_after_seq(cursor, 256)` to rebuild `CoreState` and `active_config`. For every non-blocked/non-processed `EventKind::Decision` event carrying a `DecisionTrace`, it asserts exact numerical and logical equality (`salience`, `outcome`, `reason`, `probability`, `draw`, and `commitment_bypass`)—reporting any divergence in `ReplayReport::mismatches`.

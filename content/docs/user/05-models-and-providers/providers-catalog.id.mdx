@@ -1,0 +1,109 @@
+---
+title: "Katalog Penyedia"
+description: "Konfigurasi 26 penyedia model bawaan, runtime lokal tanpa kunci, dan endpoint kustom OpenAI/Anthropic."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/reason/src/model/catalog.toml
+  - crates/reason/src/model/catalog.rs
+  - crates/gateway/src/config/model.rs
+  - crates/gateway/src/secrets.rs
+  - crates/tui/src/login.rs
+content_hash: "108adb005d675b7e570dab83dc506deae784cc55282e1c867b10113c8b7c15fc"
+---
+
+MonoHarness menyertakan katalog tertanam berisi **26 penyedia bawaan** (22 penyedia cloud dan 4 runtime lokal tanpa kunci) yang mendukung tiga dialek protokol: `openai_chat`, `messages_api`, dan `generate_content_api`. Seluruh panggilan jarak jauh berjalan tanpa menyimpan sesi di server (`store: false`).
+
+## Katalog Penyedia Bawaan (26 Penyedia)
+
+### Penyedia Cloud & Hosted (22)
+
+| ID Penyedia | Label | Dialek | Base URL | Variabel Lingkungan |
+|---|---|---|---|---|
+| `openai` | OpenAI | `openai_chat` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| `anthropic` | Anthropic | `messages_api` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
+| `gemini` | Google Gemini | `generate_content_api` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` |
+| `openrouter` | OpenRouter | `openai_chat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `groq` | Groq | `openai_chat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
+| `mistral` | Mistral | `openai_chat` | `https://api.mistral.ai/v1` | `MISTRAL_API_KEY` |
+| `xai` | xAI | `openai_chat` | `https://api.x.ai/v1` | `XAI_API_KEY` |
+| `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
+| `together` | Together AI | `openai_chat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
+| `fireworks` | Fireworks AI | `openai_chat` | `https://api.fireworks.ai/inference/v1` | `FIREWORKS_API_KEY` |
+| `cerebras` | Cerebras | `openai_chat` | `https://api.cerebras.ai/v1` | `CEREBRAS_API_KEY` |
+| `deepinfra` | DeepInfra | `openai_chat` | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` |
+| `nvidia` | NVIDIA NIM | `openai_chat` | `https://integrate.api.nvidia.com/v1` | `NVIDIA_API_KEY` |
+| `moonshot` | Moonshot AI | `openai_chat` | `https://api.moonshot.ai/v1` | `MOONSHOT_API_KEY` |
+| `zai` | Z.AI | `openai_chat` | `https://api.z.ai/api/paas/v4` | `ZAI_API_KEY` |
+| `minimax` | MiniMax | `openai_chat` | `https://api.minimax.io/v1` | `MINIMAX_API_KEY` |
+| `dashscope` | Alibaba DashScope | `openai_chat` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` |
+| `huggingface` | Hugging Face | `openai_chat` | `https://router.huggingface.co/v1` | `HF_TOKEN` |
+| `sambanova` | SambaNova | `openai_chat` | `https://api.sambanova.ai/v1` | `SAMBANOVA_API_KEY` |
+| `novita` | Novita AI | `openai_chat` | `https://api.novita.ai/v3/openai` | `NOVITA_API_KEY` |
+| `opencode-go` | OpenCode Go | `openai_chat` | `https://opencode.ai/inference/go/openai/v1` | `OPENCODE_API_KEY` |
+| `opencode-zen` | OpenCode Zen | `openai_chat` | `https://opencode.ai/inference/openai/v1` | `OPENCODE_API_KEY` |
+
+`opencode-go` juga memiliki `default_model = "deepseek-v4.1-flash"`.
+
+### Penyedia Lokal Tanpa Kunci (4)
+
+| ID Penyedia | Label | Dialek | Base URL Bawaan | Keyless |
+|---|---|---|---|---|
+| `ollama` | Ollama | `openai_chat` | `http://127.0.0.1:11434/v1` | `true` |
+| `lm-studio` | LM Studio | `openai_chat` | `http://127.0.0.1:1234/v1` | `true` |
+| `llama-cpp` | llama.cpp | `openai_chat` | `http://127.0.0.1:8080/v1` | `true` |
+| `vllm` | vLLM | `openai_chat` | `http://127.0.0.1:8000/v1` | `true` |
+
+Selain entri katalog, `[model].provider` juga menerima `"openai_compatible"` (endpoint generik via `MONOHARNESS_MODEL_ENDPOINT` / `OPENAI_BASE_URL`) dan `"scripted"` (untuk pengujian luring deterministik).
+
+## Pengaturan Interaktif via `/provider`
+
+Di TUI, jalankan `/provider` untuk membuka daftar penyedia yang dapat dicari:
+
+1. Pilih penyedia lalu tekan `Enter` untuk memasukkan kunci API (ditampilkan sebagai titik tersembunyi, diuji koneksinya ke penyedia, lalu disimpan langsung ke `secrets.toml` tanpa pernah menyentuh `monoharness.toml`).
+2. Untuk penyedia lokal tanpa kunci (`ollama`, `lm-studio`, `llama-cpp`, `vllm`), mengaktifkannya akan menambahkan ID penyedia ke `[providers].enabled` di `monoharness.toml`.
+3. Tekan `Ctrl+N` di dalam `/provider` untuk membuka formulir **Add custom provider** (nama, base URL, pilihan dialek `openai_chat` atau `messages_api`, serta kunci API opsional).
+
+## Konfigurasi Penyedia & Rahasia di Berkas
+
+Simpan kunci API hanya di `secrets.toml` atau variabel lingkungan (variabel lingkungan proses diutamakan atas `secrets.toml`, dengan `.env` di direktori kerja sebagai cadangan untuk nama kanonis):
+
+```toml
+# secrets.toml
+[providers.openrouter]
+api_key = "sk-or-..."
+
+[providers.anthropic]
+api_key = "sk-ant-..."
+```
+
+Lalu pilih penyedia di `monoharness.toml`:
+
+```toml
+[model]
+provider = "openrouter"
+model = "anthropic/claude-sonnet-4"
+
+# Penimpaan base URL opsional untuk penyedia aktif
+[model.provider_options]
+base_url = "https://openrouter.ai/api/v1"
+```
+
+## Penyedia Kustom (`[providers.custom.<name>]`)
+
+Definisikan endpoint kustom di `monoharness.toml` melalui `[providers.custom.<name>]` (nama sepanjang `1..=64` karakter alfanumerik ASCII, `-`, atau `_`, dan tidak boleh bentrok dengan ID bawaan):
+
+```toml
+[providers.custom.my-gateway]
+base_url = "https://llm.internal.example/v1"
+dialect = "openai_chat" # atau "messages_api" | "generate_content_api"
+keyless = false
+
+[model]
+provider = "my-gateway"
+model = "qwen3-32b"
+```
+
+Simpan kuncinya di `secrets.toml` di bawah `[providers.my-gateway] api_key = "..."`.

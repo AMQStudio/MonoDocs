@@ -1,0 +1,107 @@
+---
+title: "Contributing, Testing & Docs-as-Code Sync"
+description: "Rust 2024 Edition setup, justfile recipes, cargo-fuzz targets, cargo-deny and gitleaks checks, OpenSpec-first workflow, ARCHITECTURE.md owner-only rules, PR policy, and MonoDocs Docs-as-Code sync."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - CONTRIBUTING.md
+  - AGENTS.md
+  - ARCHITECTURE.md
+  - Cargo.toml
+  - justfile
+  - deny.toml
+  - .gitleaks.toml
+  - scripts/lowres-cargo.sh
+  - fuzz/fuzz_targets/waist2_envelope.rs
+  - fuzz/fuzz_targets/valve_rbac_and_taint.rs
+  - fuzz/fuzz_targets/gateway_config_and_identity.rs
+content_hash: "f9c3701d7db54ddf4443f5ece83f181367fe1be09e34c3a42ef6ab93ab54a4a7"
+---
+
+MonoHarness is an opinionated, deterministic, local-first autonomous agent harness. External contributions focus on **reproducible bug fixes** rather than unsolicited feature PRs, and every behavior change passes through `openspec/changes/` first (`CONTRIBUTING.md`, `AGENTS.md`).
+
+## 1. Rust 2024 Edition Toolchain & Workspace Setup
+
+The root `Cargo.toml` configures Cargo resolver `3` and **Rust Edition 2024** (`license = "Apache-2.0"`) across 10 workspace crates (`protocol`, `core`, `store`, `reason`, `valve`, `gateway`, `lab`, `conformance`, `tui`, `cli`), excluding `fuzz` and `examples/cleanroom-body`:
+
+- **Workspace lints (`Cargo.toml`):** `unsafe_code = "deny"` (with `#![forbid(unsafe_code)]` on `protocol`, `core`, `store`, `valve`, `reason`, `tui`, `cli`, `conformance`), plus clippy warnings on `dbg_macro`, `todo`, and `unimplemented`.
+- **Lean dev debug artifacts:** `[profile.dev]` sets `debug = "line-tables-only"` and `split-debuginfo = "unpacked"` (with `debug = false` for dependencies).
+- **Low-resource builds:** `just lowres <args>` invokes `scripts/lowres-cargo.sh` with serial jobs (`MONO_LOWRES_JOBS=1`) and disabled incremental builds for constrained machines.
+
+```sh
+git clone https://github.com/AMQStudio/MonoHarness.git
+cd MonoHarness
+source "$HOME/.cargo/env"
+
+cargo test -p monoharness-core
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## 2. `justfile` Task Recipes
+
+| Recipe | Command / Purpose |
+|---|---|
+| `just fmt` / `just fmt-check` | Format or verify formatting (`cargo fmt --all -- --check`) |
+| `just clippy` | Strict workspace lint (`cargo clippy --workspace --all-targets -- -D warnings`) |
+| `just test` / `just test-crate <crate>` | Run tests via `cargo nextest` (with `cargo test` fallback) |
+| `just lowres *args` | Serial low-RAM Cargo invocation (`scripts/lowres-cargo.sh`) |
+| `just conformance` | Run `monoharness-conformance` Core matrix (`neutral`, `neural-mingru`, `neural-gdn2`) + `cleanroom-body` + available sibling bodies (`--level should`) |
+| `just bench-valve` | Run `monoharness-valve` `door_verdict` Criterion microbenchmark (`< 50 us` budget) |
+| `just deny` / `just leaks` / `just sec` | Run `cargo deny -L error check`, `gitleaks`, or both |
+| `just machete` | Detect unused dependencies via `cargo machete` |
+| `just cov-critical` / `just cov-crate <crate>` | `cargo llvm-cov` coverage for `valve`, `protocol`, `core` |
+| `just openspec-validate` | Run `openspec validate --specs` |
+| `just fuzz-list` / `just fuzz <target> [s]` | List or run nightly `cargo-fuzz` targets |
+| `just ci` | Local CI-equivalent pipeline (`clippy deny leaks openspec-validate test`) |
+
+## 3. Fuzzing (`fuzz/fuzz_targets/`) & Security Hygiene
+
+Three `libFuzzer` targets in `fuzz/fuzz_targets/` continuously exercise protocol parsing, security invariants, and identity bijection:
+
+- **`waist2_envelope.rs`:** Fuzzes `Waist2Request`, `Waist2Response`, `Waist2Headers::validate_version`, and `PerceptEmitParams::into_percept` for panic-free decoding.
+- **`valve_rbac_and_taint.rs`:** Verifies `Taint::combine` commutativity and monotonicity (never upgrades trust), `VisibleScope::allows` zero-interference across distinct actors without `DeclassToken`, and panic-free `RbacConfig` JSON evaluation.
+- **`gateway_config_and_identity.rs`:** Asserts injectivity of `canonical_kappa(b, a)` across distinct `(body, account)` pairs, `per_` prefix invariants on `derive_per_actor_id`, and panic-free `parse_config_str` TOML parsing.
+
+### Supply-Chain & Secret Scanning
+
+- **`deny.toml` (`cargo-deny` v2):** Checks `RustSec` advisories (`unmaintained = "workspace"`, explicit temporary ignore for `RUSTSEC-2026-0543` on `chrono` for TUI local timezone offset), enforces permissive OSI licenses (`Apache-2.0`, `MIT`, `BSD-*`, `ISC`, `CC0-1.0`, `Zlib`, etc.), and denies unknown registries or git sources (`unknown-registry = "deny"`, `unknown-git = "deny"`).
+- **`.gitleaks.toml`:** Extends default secret-detection rules while allowlisting local gitignored caches (`target/`, `.env`, `lab/scenarios/sealed/`, `lab/datasets/`, `lab/runs/`) and explicitly marked synthetic test placeholders under `/tests/`.
+
+## 4. OpenSpec-First Workflow & `ARCHITECTURE.md` Boundaries
+
+- **OpenSpec-first (`AGENTS.md`):** `openspec/specs/` is the source of truth for behavior. Propose behavior changes in `openspec/changes/`, validate strictly (`openspec validate <change-name> --strict`), implement within scoped crates, and archive (`openspec archive <change-name>`). See the [OpenSpec Registry](/docs/dev/07-openspec).
+- **`ARCHITECTURE.md` owner-only rule:** Only the repository owner modifies invariants in `ARCHITECTURE.md`. Contributors must never weaken `Core` sans-IO isolation, `Delta_NI == 0`, `unsafe_code = "deny"`, or `Valve` Cedar enforcement.
+- **Sealed & paid-API boundaries:** Never read `lab/scenarios/sealed/`, `key.txt`, or `.env*`, and never invoke paid `--live` Lab runs unless explicitly requested by the owner.
+
+## 5. Pull Request & Trademark Policy (`CONTRIBUTING.md`)
+
+- **Bug-fix focus:** Unsolicited new features, UI overhauls, broad refactors, or Valve bypasses are auto-closed unless pre-approved via an Issue, Discussion, or OpenSpec change.
+- **One problem per PR:** Keep each PR scoped to a single bug with tests, docs, and exact `cargo test` / `cargo clippy` output (`"Tests pass" alone is not evidence`). TUI changes require before/after screenshots uploaded in the PR description (not committed).
+- **PR limits & lifecycle:** Maximum **3 open PRs** per contributor; merge conflicts unresolved for **7 days** under `needs-rebase` are closed.
+- **Source vs Brand Rights:** Code is licensed under `Apache-2.0`, which excludes trademarks and brand assets (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Public forks must remove proprietary brand assets and avoid implying official endorsement.
+
+## 6. Incremental Docs-as-Code Sync (`MonoDocs`)
+
+`MonoDocs` stays synchronized with `MonoHarness` through two Node.js automation entry points defined in `MonoDocs/package.json`:
+
+```mermaid
+flowchart LR
+    Repo["MonoHarness Repo (Allowlist-First, Sealed/Secrets Denied)"] --> Sync["pnpm sync (scripts/sync-from-repo.mjs)"]
+    Sync --> Artifacts["public/manifest.json, architecture.json, file-map.json + file-atlas"]
+    Artifacts --> Verify["pnpm verify (scripts/verify-all.mjs)"]
+    Verify --> Checks["check-secrets -> check-stale -> check-cli-sync -> check-semantic"]
+```
+
+- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Evaluates a hard denylist first (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), then ingests allowlisted tracked files (`crates/`, `docs/`, `openspec/`, `research/`, `examples/`, `fuzz/`, root manifests) to emit `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, and bilingual `content/docs/dev/file-atlas/` pages.
+- **`scripts/verify-all.mjs` (`pnpm verify`):** Runs four deterministic gates before publishing:
+  1. `check-secrets.mjs`: Scans docs and generated JSON artifacts for forbidden paths or leaked tokens.
+  2. `check-stale.mjs`: Verifies YAML frontmatter completeness, `verified_commit` alignment with `public/manifest.json`, existence of every `source_files` path in `MonoHarness`, and `content_hash` integrity.
+  3. `check-cli-sync.mjs`: Ensures documented CLI subcommands stay in sync with `crates/cli/src/`.
+  4. `check-semantic.mjs`: Validates EN/ID bilingual parity (`.mdx` / `.id.mdx` and `meta.json` / `meta.id.json`), Mermaid fence integrity, and internal `/docs/...` / `/id/docs/...` route resolution.
+
+## Related Reading
+
+- [Architecture Overview](/docs/dev/01-architecture) — The Hourglass Stack and owner-only invariants
+- [OpenSpec Registry](/docs/dev/07-openspec) — 54 canonical specs, Phase B roadmap, and validation commands

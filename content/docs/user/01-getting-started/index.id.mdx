@@ -1,0 +1,37 @@
+---
+title: "Ringkasan Panduan Pengguna"
+description: "Selamat datang di MonoHarness — runtime agen AI otonom lokal-utama yang persisten mandiri dengan memori berkelanjutan, batas privasi nyata, dan inspeksi penuh."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/cli/src/lib.rs
+content_hash: "6180e20924358b80aaee1fadb6079327628c02cd66f0d68707d75f56353d924b"
+---
+
+**MonoHarness** (`mono` / `monoharness`) adalah runtime agen AI otonom yang persisten mandiri dan mengutamakan eksekusi lokal (*local-first*), ditulis dalam bahasa Rust.
+
+Berbeda dari asisten chat biasa yang mengurung AI di dalam sesi sekali pakai dan menumpuk riwayat obrolan mentah ke dalam jendela konteks yang makin membengkak, MonoHarness memberi agen Anda **satu memori berkelanjutan berbasis log peristiwa** di terminal, pesan pribadi (*DM*), dan grup chat — sekaligus menegakkan batas privasi struktural, izin yang dapat diverifikasi, dan audit penuh dalam satu biner native.
+
+## Apa yang Bisa Dilakukan MonoHarness
+
+- **Satu memori berkelanjutan lintas kanal:** Mulai percakapan di antarmuka terminal (`mono`), lanjutkan di [Telegram](/id/docs/user/04-channels-and-plugins/telegram), atau kembali berminggu-minggu kemudian lewat [WhatsApp](/id/docs/user/04-channels-and-plugins/whatsapp-pairing) — agen yang sama tetap mengingat janji, pelajaran, dan konteks Anda.
+- **Konteks dinamis yang cepat dan terukur:** Alih-alih mengirim ulang riwayat mentah berbulan-bulan di setiap giliran, MonoHarness menyusun konteks kerja yang ringkas per giliran dari memori relevan, komitmen aktif, dan aktivitas ruang terkini.
+- **Konfigurasi cukup lewat chat:** Minta langsung [System Concierge](/id/docs/user/02-concepts/system-concierge) bawaan di dalam chat untuk mengubah pengaturan, mengganti model, mengelola plugin, atau mendiagnosis status — dilindungi verifikasi pemilik dan persetujuan eksplisit.
+- **Aman untuk DM dan grup chat:** Cakupan audiens bawaan (`VisibleScope`) memastikan memori DM pribadi tidak bocor ke ruang grup bersama, sementara gerbang diam adaptif mencegah agen menjadi berisik di grup.
+- **Tanpa kotak hitam:** Tekan `Ctrl+O` atau jalankan `/why` di chat (atau `mono log --explain <id>` di CLI) untuk melihat alasan pasti mengapa agen berbicara, memilih diam, mengizinkan alat, atau menahan aksi untuk persetujuan.
+
+## Struktur Panduan Ini
+
+| Bagian | Fokus | Mulai dari sini jika Anda ingin… |
+|---|---|---|
+| **Memulai** | Tutorial | [Memasang MonoHarness](/id/docs/user/01-getting-started/installation), mencoba [Panduan Cepat](/id/docs/user/01-getting-started/quickstart), dan menjalani [Percakapan Pertama](/id/docs/user/01-getting-started/first-conversation) |
+| **Konsep Inti** | Penjelasan | Memahami [Memori Tanpa Sesi](/id/docs/user/02-concepts/sessionless-memory), [Konteks Dinamis](/id/docs/user/02-concepts/dynamic-context), dan [Privasi & Audiens](/id/docs/user/02-concepts/privacy-and-audiences) |
+| **Antarmuka** | Panduan & Referensi | Menguasai [Terminal UI](/id/docs/user/03-interfaces/terminal-ui), [Perintah Slash](/id/docs/user/03-interfaces/slash-commands), dan [Pintasan & Overlay](/id/docs/user/03-interfaces/keybindings-and-overlays) |
+| **Kanal & Plugin** | Panduan Praktis | Menghubungkan [Telegram](/id/docs/user/04-channels-and-plugins/telegram), memasangkan [WhatsApp](/id/docs/user/04-channels-and-plugins/whatsapp-pairing), atau menjembatani [Alat & MCP](/id/docs/user/04-channels-and-plugins/tools-and-mcp) |
+| **Model & Penyedia** | Panduan & Referensi | Menjelajahi [Katalog Penyedia](/id/docs/user/05-models-and-providers/providers-catalog), mengatur `/effort`, atau menyiapkan [Embedder](/id/docs/user/05-models-and-providers/embedders) |
+| **Keamanan & Tata Kelola** | Penjelasan & Panduan | Mempelajari [Dua Garis Mutlak](/id/docs/user/06-security-and-governance/two-absolute-lines), [RBAC](/id/docs/user/06-security-and-governance/rbac-and-roles), [Persetujuan HITL](/id/docs/user/06-security-and-governance/hitl-approvals), dan [Penghapusan Keras](/id/docs/user/06-security-and-governance/hard-forgetting) |
+| **Konfigurasi & Operasional** | Referensi & Panduan | Mengatur [`monoharness.toml`](/id/docs/user/07-configuration-and-ops/monoharness-toml), mengelola [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml), dan menjalankan [`mono serve`](/id/docs/user/07-configuration-and-ops/daemon-serve) |
+| **Referensi CLI** | Referensi | Melihat seluruh subperintah dan flag `mono` / `monoharness` di [Referensi CLI](/id/docs/user/08-cli-reference) |

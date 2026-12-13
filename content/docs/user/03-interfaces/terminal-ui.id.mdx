@@ -1,0 +1,64 @@
+---
+title: "Terminal UI (TUI)"
+description: "Menavigasi antarmuka terminal interaktif MonoHarness, tema, tata letak, bilah sisi, lampiran, dan pergantian multi-soul."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/state.rs
+  - crates/tui/src/config.rs
+  - crates/tui/src/theme.rs
+  - crates/tui/src/conv.rs
+  - crates/tui/src/wizard.rs
+  - crates/cli/src/lib.rs
+content_hash: "ba5706f36f6332953a7d68a4617244a216a27225a9b08fd9640a8590fa48221e"
+---
+
+Menjalankan `mono` (atau `monoharness` / `monoharness tui`) di dalam TTY membuka antarmuka terminal interaktif MonoHarness yang dibangun dengan Ratatui.
+
+## Peluncuran & Kepemilikan Gateway
+
+Saat Anda menjalankan TUI:
+- **Mode host (`hosting`):** Jika belum ada daemon Gateway untuk direktori data Anda, TUI menjalankan runtime Gateway langsung di dalam prosesnya.
+- **Mode terlampir (`attached`):** Jika `mono serve` (atau TUI lain) sudah memegang `<data_dir>/gateway.lock`, TUI otomatis menempel melalui soket admin khusus pemilik — sehingga obrolan terminal, Telegram, dan WhatsApp berbagi agen dan log peristiwa yang sama.
+- **Flag awal:**
+  - `mono tui --data-dir <PATH>`: ubah direktori data/penyimpanan untuk sesi ini.
+  - `mono tui --with-plugins`: jalankan plugin yang aktif secara otomatis saat TUI menjadi host Gateway.
+  - `mono tui --lab`: langsung masuk ke mode simulasi multi-aktor `/lab`.
+
+Anda dapat memeriksa apakah TUI berstatus `hosting` atau `attached` kapan saja lewat `/status` atau `/doctor`.
+
+## Bagian Layar & Navigasi
+
+1. **Bilah Sisi (`Ctrl+B`):** Menampilkan daftar utas chat lokal Anda (dikelompokkan per soul aktif saat menggunakan `/souls`), chat yang disematkan, serta mendukung klik kanan atau `/chat search <teks>`. Visibilitas bilah sisi bisa diatur ke `Auto (>= 120 cols)`, `Open`, atau `Closed` di `/settings -> Appearance`.
+2. **Linimasa Chat Utama:** Menampilkan pesan pengguna, balasan asisten, kartu persetujuan/interaksi inline, pratinjau draf langsung (`/preview on|off`), dan ringkasan terlipat `"what happened"` (`Ctrl+O`).
+   - Tata letak pesan dapat diubah antara **Chat (Bubbles)** dan **Stream (Full Width)** di `/settings -> Appearance`.
+   - Gulir roda mouse dan bilah gulir yang dapat diseret didukung di chat maupun seluruh overlay.
+3. **Kotak Input (*Composer*):** Ketik pesan (`Enter` kirim, `Shift+Enter` baris baru), awali dengan `/` untuk menu pelengkapan otomatis perintah slash, atau pakai `/attach <path>` / `Ctrl+V` untuk melampirkan gambar, PDF, atau berkas ruang kerja.
+
+## Tema & Tampilan (`tui.toml`)
+
+Preferensi TUI disimpan di `tui.toml` di samping berkas konfigurasi. Pada `/settings -> Appearance`, Anda dapat memilih tujuh palet `ThemePreset` bawaan (`crates/tui/src/theme.rs`):
+- `Terminal` (Native — mengikuti latar belakang terminal dan aksen monokrom ANSI)
+- `Mono Dark` (Carbon `#111111` / Graphite `#41413E` / Silver `#BBB8B0` / Paper `#FAF9F6`)
+- `Mono Light` (Paper `#FAF9F6` / Ivory `#E7E5DD`)
+- `Titanium` (Dark)
+- `Slate` (Cool Dark)
+- `Terracotta` (Warm Dark)
+- `Light` (Terang kontras tinggi klasik)
+
+Anda juga dapat mengatur **Motion & Shimmer** (`Full`, `Reduced`, `Off`), **Icon Mode** (`Symbols` vs `Emoji`), serta notifikasi bel/desktop (`/notify off|bell|desktop|both`).
+
+## Kontrol Giliran & Pemulihan Draf
+
+- **Hentikan giliran yang berjalan:** Tekan `Esc` dua kali dalam 1,5 detik (`turn.cancel`).
+- **Ulangi giliran yang gagal/terhenti:** Tekan `F5`, `Alt+R`, atau `/retry`.
+- **Edit draf panjang di `$EDITOR` / `$VISUAL`:** Tekan `Ctrl+G`.
+- **Cari riwayat pesan terkirim:** Tekan `Ctrl+R`.
+- **Pulihkan draf yang baru dihapus:** Tekan `Up` pada kotak input kosong setelah membersihkan draf dengan `Esc` atau `Ctrl+C`.
+- **Pilih & tindak pesan:** Tekan `Ctrl+Up` / `Ctrl+Down` untuk menyorot pesan di linimasa.
+
+## Berpindah Multi-Soul (`/souls`)
+
+MonoHarness mendukung beberapa soul terisolasi dalam satu proses Gateway (`crates/gateway/src/souls.rs`). Jalankan `/souls` untuk melihat daftar soul, berpindah soul aktif, membuat/mengatur/menghapus soul, atau memeriksa izin dan tugas delegasi.

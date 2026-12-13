@@ -1,0 +1,101 @@
+---
+title: "Routing Tujuan & Penggunaan"
+description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/config/model.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/provider.rs
+  - crates/gateway/src/owner.rs
+  - crates/reason/src/model/openai.rs
+  - crates/tui/src/usage.rs
+content_hash: "795c34eecf8f03334101308dccb76b6847b1a9d220a5bf1ff56a1da751963adc"
+---
+
+MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
+
+## Tiga Tujuan Model
+
+| Tujuan | Peran di Runtime | Skema Terstruktur |
+|---|---|---|
+| `reason` | Penalaran giliran percakapan utama dan pemilihan aksi | `ThoughtBatchStrict` |
+| `classify` | Klasifikasi tindak tutur dan jeda topik | `ClassificationVerdictStrict` |
+| `consolidate` | Konsolidasi memori dan sintesis episodik | `ThoughtBatchStrict` |
+
+Secara bawaan, ketiganya memakai penyedia dan model utama di `[model]`.
+
+## Routing Model per Tujuan (`[model.purposes.<purpose>]`)
+
+Timpa tujuan mana pun (`reason`, `classify`, atau `consolidate`) di `monoharness.toml`. Setiap blok wajib mencantumkan `model` dan dapat menyertakan `provider` katalog (bila kosong, mewarisi `[model].provider` utama):
+
+```toml
+[model]
+provider = "anthropic"
+model = "claude-sonnet-4-20250514"
+daily_token_budget = 500_000
+
+[model.purposes.classify]
+provider = "groq"
+model = "llama-3.1-8b-instant"
+
+[model.purposes.consolidate]
+model = "claude-3-5-haiku-20241022" # mewarisi penyedia utama ("anthropic")
+```
+
+Perubahan pada `[model.purposes.*]` dimuat ulang secara langsung oleh Gateway tanpa perlu memulai ulang daemon.
+
+## Batas Token Output per Tujuan (`[model.output_limits]`)
+
+Setiap tujuan memiliki batas bawaan `16_384` token output (`PRODUCT_DEFAULT_MAX_OUTPUT_TOKENS`). Sesuaikan batas per tujuan secara terpisah (`1..=1_000_000`):
+
+```toml
+[model.output_limits]
+reason = 16384
+classify = 2048
+consolidate = 8192
+```
+
+Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai batas global.
+
+## Anggaran Token Harian & Penjaga Valve
+
+Atur `[model].daily_token_budget` (`1..=100_000_000`, bawaan `100_000`) untuk membatasi total token per **hari UTC**. Saat `[valve].budget_guard = true` (bawaan), Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
+
+## Jalur Bidang Penggunaan Kustom (`[model.usage_paths]`)
+
+Jika proxy kompatibel OpenAI mengembalikan data penggunaan token di kunci JSON berbeda, atur jalur titik (*dot-path*) di `[model.usage_paths]`:
+
+```toml
+[model.usage_paths]
+input_tokens = "prompt_tokens"
+output_tokens = "completion_tokens"
+cached_tokens = "prompt_tokens_details.cached_tokens"
+reasoning_tokens = "completion_tokens_details.reasoning_tokens"
+total_tokens = "total_tokens"
+cost = "cost" # isi "" untuk menonaktifkan pembacaan biaya dari respons
+```
+
+## Tarif & Estimasi Biaya (`[model.prices]`)
+
+Masukkan tarif USD per sejuta token untuk setiap pasangan `"<provider>/<model>"` yang digunakan agar `/usage` dapat menghitung pengeluaran harian:
+
+```toml
+[model.prices."anthropic/claude-sonnet-4-20250514"]
+input_per_mtok = 3.0
+output_per_mtok = 15.0
+
+[model.prices."groq/llama-3.1-8b-instant"]
+input_per_mtok = 0.05
+output_per_mtok = 0.08
+```
+
+## Memantau Pemakaian via `/usage`
+
+Jalankan `/usage` di TUI (tekan `r` untuk menyegarkan, `Esc` atau `q` untuk menutup) atau kirim `/usage` di chat yang diizinkan untuk melihat:
+
+- **Anggaran token harian**: `used`, `limit`, dan sisa (`left`) untuk hari ini (UTC).
+- **Tabel per tujuan**: `purpose`, `provider / model`, `calls`, `tokens in`, `tokens out`, dan `cost`.
+- **Total biaya hari ini**: Ditampilkan jika semua model yang dipakai hari ini memiliki tarif di `[model.prices]`; jika ada yang belum, statusnya dilaporkan tidak diketahui dengan petunjuk ke `[model.prices]`.

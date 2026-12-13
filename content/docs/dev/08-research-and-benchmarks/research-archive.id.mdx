@@ -1,0 +1,72 @@
+---
+title: "Arsip Riset & Indeks Rumus Utama"
+description: "Ringkasan indeks rumus utama RESEARCH.md (§§1–11), 51 dokumen di research/ dan research/findings/ (Run 1–8 beserta catatan pendukung), dan disiplin sumber [PR]/[PP]/[IND]."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - RESEARCH.md
+  - research/backlog.md
+  - research/findings/2026-11-15-run-1.md
+  - research/findings/2026-11-16-run-2.md
+  - research/findings/2026-11-17-run-3.md
+  - research/findings/2026-11-18-run-4.md
+  - research/findings/2026-11-21-run-5.md
+  - research/findings/2026-11-21-run-6.md
+  - research/findings/2026-11-21-run-7.md
+  - research/findings/2026-12-05-run-8.md
+content_hash: "62fd2a1158adca00240320b4664e1db37038ad00780359395b3a4da3bc233a76"
+---
+
+Sementara `ARCHITECTURE.md` menetapkan *apa* yang dijamin MonoHarness, `RESEARCH.md` dan direktori `research/` mendokumentasikan *bagaimana* dan *mengapa* setiap mekanisme kognitif, kriptografi, kebijakan, serta evaluasi bekerja—berlandaskan literatur tinjauan sejawat, pracetak, dan standar industri.
+
+## 1. Disiplin Sumber (`[PR]` / `[PP]` / `[IND]`)
+
+Setiap klaim di `RESEARCH.md` dan `research/findings/` menyertakan penanda epistemik eksplisit:
+
+- **`[PR]` (Peer-Reviewed):** Artikel jurnal dan prosiding konferensi terulas sejawat (mis. *ICLR*, *ICML*, *NeurIPS*, *ACL*, *EMNLP*, *OOPSLA*, *SaTML*, *CHI*, *TMLR*).
+- **`[PP]` (Preprint / Laporan Teknis):** Manuskrip arXiv dan laporan teknis yang diverifikasi ID arXiv, bulan terbit, dan metrik numeriknya.
+- **`[IND]` (Spesifikasi Industri / Standar / Crate):** Standar terpublikasi (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) serta crate Rust yang dikunci (`cedar-policy`, `cedar-policy-symcc`, `usearch`, `blake3`, `postcard`, `minicbor`).
+
+Delta lokal yang belum diukur dicatat eksplisit sebagai **unmeasured** di `research/backlog.md`.
+
+## 2. Indeks Rumus Utama `RESEARCH.md` (`§§1–11`)
+
+`RESEARCH.md` mengonsolidasikan bagian spesifikasi awal (`§§1–26`) menjadi 11 bagian kanonik:
+
+| Bagian | Judul | Persamaan & Mekanisme Inti |
+|---|---|---|
+| `§1` | Sikap Desain, Prinsip Kernel & Pemetaan | Siklus Soar/CoALA rasional sumber daya, minimalitas Liedtke, mediasi lengkap Saltzer & Schroeder, event sourcing, pemetaan `§§1–26` -> `§§1–11` |
+| `§2` | Sinyal Inti (`s_k in [0, 1]`) | `own_name`, `info_gap` (head logistik `dialogue_act_gap` + `own_info_gap`), `feeling_of_knowing`, `relevance` (`EmbeddingGemma 2` `256d`), noisy-OR `deg(e, l)`, `social_cost(e)`, vektor `f_modal` 10-elemen |
+| `§3` | Saliensi, Habituasi Terpartisi, Dorongan & Gerbang Go/No-Go | `S` netral-tercapai, habituasi pasca-evaluasi `(place, source_channel)` `S_eff`, ambang `theta` (`talk_rate`, `budget_used`, `promise_debt`, `familiarity`), Go/No-Go berseed `P = sigma((S_eff - theta)/tau)`, circuit breaker komitmen, penghentian statistik `3/n` |
+| `§4` | Kesabaran, Inner Thought & Laporan Penalaran Terkalibrasi | Kuantil survival `wait` dengan shrinkage, 8 dimensi `Inner Thoughts`, keyakinan bilangan bulat `[0, 20]`, kontrol pelaporan metakognitif `P_rc`, penguncian sitasi |
+| `§5` | Aktivasi Memori (ACT-R), Recall Proses-Ganda, Peta Kognitif & Penyimpanan | Hibrid Petrov (`2006`) terjaga `B`, aktivasi total `A` dengan ambang pudar `B < -3.29`, Yonelinas `R + (1 - R) * P(F > c)`, pemantauan sumber, peta kognitif SR, SQLite tersegmentasi `hot.db` + `usearch`/`hnsw_rs` + `blake3`/`postcard` |
+| `§6` | Ekspektasi, Rutinitas, Grounding & Agensi | Lima subtipe (`goal`, `wait`, `predict`, `monitor`, `pending_approval`), `RecurrenceSpec`, `PromiseMeta` + `CommitCheck`, prediksi `effect` vs `response`, receipt preemption Opsi A |
+| `§7` | Kredens, Pembelajaran Terbatas & Buku Besar Persepsi | Reputasi Beta `E = alpha / (alpha + beta)` (kebal terhadap `canceled_by_core`/`preempted_external`), aturan delta Rescorla-Wagner berbobot IPS & terklip guru, buku besar persepsi ToM, `self_card` 4-pilar |
+| `§8` | Tidur, Batas Episodik, Domain, Pelajaran & Keterampilan | Tidur terisolasi snapshot (`t_snapshot`, `{open, provisional, sealed}`), batas EM-LLM ternormalisasi `[0, 1]`, k-means sferis selaras Hungarian, `lesson` kontrastif, prosedur bertanda `capability_schema_hash`, Tool RAG |
+| `§9` | Privasi, Pelupaan Keras, Keamanan, Identitas & Prompting | Proyeksi `VisibleScope` pra-recall (`Delta_NI == 0`), `hard_forget` atomik + `Two-Epoch Replay`, Valve ABAC Cedar + `cedar-policy-symcc` (`cvc5`), `PendingApproval` terikat `H_act`, pertahanan Tiga Pintu (Tulis/Konteks/Aksi), `IdentityAnchor` |
+| `§10` | Gateway, Identitas, Body Waist-2, Rutinitas & Standar | Identitas `kappa(b, a)` `per_<blake3>` (`T_mu = +inf`), lampiran `EmbeddingGemma 2` + `XChaCha20Poly1305`, 12 metode `monoharness.body.v1`, jam tenang DST, isyarat `d_art = 0 ms`, tolok ukur berpasangan `S >= 354–471` & Pareto |
+| `§11` | Item Kalibrasi Empiris Terbuka | Latensi kuantisasi edge, batas `VAP` Indonesia & kelelahan notifikasi, perbandingan Pareto langsung, drift pasca-`hard_forget`, pemangkasan mekanisme |
+
+## 3. 51 Berkas Riset (`research/` & `research/findings/`)
+
+Pohon `research/` menyimpan **51** berkas markdown yang mencakup prompt riset, pelacak backlog, 8 putaran riset formal (`R-01` hingga `R-75`), serta 35 catatan teknis pendukung:
+
+| Kelompok | Berkas | Jumlah | Cakupan |
+|---|---|---|---|
+| **Backlog & Brief** | `research/backlog.md`, `research/researcher-prompt*.md` | 6 | Pelacakan kalibrasi (`§19`) dan brief riset terstruktur (`1`–`5`) |
+| **Run 1 (`2026-11-15`)** | `2026-11-15-run-1.md` | 1 | Baseline awal `R-01`–`R-40` dan audit sitasi sumber primer `R-28` |
+| **Run 2 (`2026-11-16`)** | `2026-11-16-run-2.md` + `run-2-notes/` (`A01`–`A16`, `R29`–`R50`) | 16 | Audit spesifikasi `A-01`–`A-16`, resolusi catatan terbuka, dan pembuktian tumpukan penuh `R-29`–`R-50` |
+| **Run 3 (`2026-11-17`)** | `2026-11-17-run-3.md` + `run-3-notes/01..05_*.md` | 6 | Provenans dataset `R-51`–`R-54`, audit celah `pis`/`proact`/`mpbench`, aturan konversi `VisibleScope` |
+| **Run 4 (`2026-11-18`)** | `2026-11-18-run-4.md` + `run-4-notes/` (`R55`, `R56_R57`) | 3 | Prompt verbatim LoCoMo/LongMemEval-S `R-55`–`R-58`, paritas adapter (`mem0`, `letta`, `zep`, `langmem`) |
+| **Run 5 (`2026-11-21`)** | `2026-11-21-run-5.md` + `run-5-notes/01..02_*.md` | 3 | Pemangkasan Slim Core `R-59`–`R-64` (audit `34,222` LOC), pengendali neural Rust murni `TabM` + `minGRU`/`Gated DeltaNet-2` |
+| **Run 6 (`2026-11-21`)** | `2026-11-21-run-6.md` + `run-6-notes/01..03_*.md` | 4 | Peta jalan V2.1 khusus chat `R-65`–`R-67`, keterampilan berkelanjutan, pragmatik Indonesia, HITL terpisah (`C-1`–`C-7`) |
+| **Run 7 (`2026-11-21`)** | `2026-11-21-run-7.md` + `run-7-notes/01..04_*.md` | 5 | Perbaikan percakapan `R-68`–`R-71`, disentanglement multi-topik, routing komputasi, koordinasi multi-agen (`C-8`–`C-15`) |
+| **Run 8 (`2026-12-05`)** | `2026-12-05-run-8.md` + `run-8-notes/01..04_*.md` | 5 | Tolok ukur kesadaran situasional Claude/Codex `R-72`–`R-75`, audit provenans `place=` & cache (`C-16`–`C-23`) |
+| **Baseline Offline (`2026-11-21`)** | `2026-11-21-indonesian-embedder-baseline.md`, `2026-11-21-v2-offline-test-drive.md` | 2 | Pengukuran baseline embedder Indonesia dan laporan uji jalan offline V2 |
+
+## Bacaan Terkait
+
+- [Dataset & Tolok Ukur Lab](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — Bagaimana hipotesis riset dipetakan ke 23+ dataset Lab
+- [Tolok Ukur Efektivitas Agen](/id/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — Mengukur akurasi dan efisiensi agen coding di MonoHarness

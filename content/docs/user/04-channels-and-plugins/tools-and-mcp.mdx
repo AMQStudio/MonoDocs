@@ -1,0 +1,80 @@
+---
+title: "Tools & MCP Bridge"
+description: "Configure built-in capability plugins: web-search, sandboxed workspace, PDF RAG, and MCP servers."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/plugin_presets.rs
+  - docs/messaging-bodies.md
+  - openspec/specs/capability-plugins-port/spec.md
+  - openspec/specs/bodies/spec.md
+content_hash: "29027d9d1d1825d0952e42453beb018228ae7dab6c4f07eb8d510d4d1d6fbedd"
+---
+
+Capability plugins (`kind = "capability"`) extend the agent with external tools while keeping network access, filesystem boundaries, and third-party protocols isolated behind Waist-2 (`monoharness.body.v1`).
+
+## 1. Web Search (`web-search`)
+
+`plugin-web-search` provides two capabilities:
+
+- **`web.search`**: Structured web search across configurable providers (`searxng`, `tavily`, `brave`, `duckduckgo`).
+- **`web.fetch`**: Page fetching and text extraction with **fail-closed SSRF protection** that blocks private, loopback, link-local (such as `169.254.169.254`), and reserved IP ranges as well as disallowed ports.
+
+### Installation & Secrets
+
+```sh
+monoharness plugin install web-search
+```
+
+If you use Tavily or Brave Search, store API keys in `secrets.toml` `[env]`:
+
+```sh
+monoharness secret set TAVILY_API_KEY --env --stdin
+monoharness secret set BRAVE_API_KEY --env --stdin
+```
+
+### Self-Managed `plugins/web-search.toml` & Managed SearXNG Sidecar
+
+`plugin-web-search` manages `<config_dir>/plugins/web-search.toml` via `MONOHARNESS_PLUGIN_CONFIG`. It supports an opt-in `[searxng]` configuration block:
+
+- `mode = "off"` (default): never invokes any container runtime; uses `searxng_url` / `SEARXNG_URL` if configured or falls through the search fallback chain (`tavily`, `brave`, `duckduckgo`).
+- `mode = "external"`: queries an existing SearXNG instance you run separately.
+- `mode = "sidecar"`: lazily writes `settings.yml` under `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, starts a `podman` or `docker` SearXNG container bound strictly to `127.0.0.1:<port>`, and stops/removes it on `body/shutdown`.
+
+<Callout type="info">
+Even when `[searxng].mode = "sidecar"` is enabled, `web.fetch` continues blocking loopback and private IP addresses (`ERR_SSRF_BLOCKED`) so SSRF protection is never relaxed.
+</Callout>
+
+## 2. Sandboxed Workspace & PDF RAG (`workspace`)
+
+`plugin-workspace` gives actors isolated file tools inside their own sandboxed root directory, preventing `../` path traversal and enforcing configurable file-size limits and optional RBAC role quotas (`optional_dependencies = ["rbac"]`).
+
+```sh
+monoharness plugin install workspace
+```
+
+### Capabilities
+
+- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — sandboxed file inspection and editing.
+- **`workspace.grep`**, **`workspace.glob`** — bounded pattern and path search inside the actor's directory.
+- **`workspace.run`** — bounded command execution inside the workspace sandbox.
+- **PDF support (`pdf.*`)**: In the built-in preset registry, `workspace` also serves PDF attachment handling for the TUI (`/attach` on PDFs), while the standalone `plugin-pdf-reader` binary exposes RAG-first page-cited indexing and retrieval (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) backed by `lopdf` and BM25 (plus hybrid cosine RRF when an embedding endpoint is configured).
+
+`plugin-workspace` self-manages `<config_dir>/plugins/workspace.toml` and stores per-actor state under `MONOHARNESS_PLUGIN_STATE_DIR`.
+
+## 3. Model Context Protocol (`mcp-bridge`)
+
+`body-mcp-bridge` adapts external **Model Context Protocol (MCP)** tool servers (`2026-07-28`, with `2025-11-25` fallback) into standard Waist-2 capabilities.
+
+```sh
+monoharness plugin install mcp-bridge
+```
+
+### How `body-mcp-bridge` Works
+
+- **Virtual place isolation**: Each configured MCP server is isolated behind a virtual `mcp:<server_id>` place so actions and state never bleed across servers.
+- **Elicitation & OAuth prompts**: MCP `input_required` prompts (such as OAuth consent or interactive elicitation) map directly to Waist-2 `held` receipts.
+- **Bounded async tasks**: Long-running MCP task polling resolves cleanly into a single terminal `action/receipt`.
+- **Schema change tracking**: Tool schema updates on an MCP server emit updated `capability_schema_hash` metadata so Core and Valve stay synchronized.

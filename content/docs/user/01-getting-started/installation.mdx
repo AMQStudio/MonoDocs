@@ -1,0 +1,108 @@
+---
+title: "Installation"
+description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, verify checksums, or build from source."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - scripts/install.sh
+  - scripts/install.ps1
+  - crates/cli/src/commands/update.rs
+content_hash: "6a096b325bb8a09fa77111973833b386e8897be812d80c24fb8165654ddd1861"
+---
+
+MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
+
+## Quick Install
+
+### Linux, macOS, and WSL2
+
+Run the official installer script:
+
+```bash
+curl -fsSL https://amqs.net/install.sh | bash
+```
+
+Or use the direct GitHub mirror (identical script):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.sh | bash
+```
+
+What `install.sh` does:
+1. Detects your OS/architecture (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, or `aarch64-apple-darwin`).
+2. Downloads the release archive and verifies its SHA-256 digest against `SHA256SUMS.txt` (failing closed on any mismatch or missing manifest).
+3. If no prebuilt release exists for your platform yet, falls back to building from source with `cargo` (into `~/.local/share/monoharness/src`).
+4. Installs `monoharness` into `~/.local/bin` and symlinks `mono` alongside it.
+
+Installer flags can be passed via `bash -s --`:
+- `--version <tag>`: install a specific release tag (for example `v0.1.0`).
+- `--from-source`: build directly from GitHub `main` using Cargo.
+- `--dir <path>`: override the target binary directory (default: `~/.local/bin`, or `MONO_INSTALL_DIR`).
+
+If `~/.local/bin` is not yet in your `PATH`, add it to your shell profile:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Windows (Native PowerShell)
+
+```powershell
+irm https://amqs.net/install.ps1 | iex
+```
+
+Direct GitHub mirror:
+
+```powershell
+irm https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.ps1 | iex
+```
+
+On Windows, `install.ps1` installs `monoharness.exe` and `mono.exe` into `%LOCALAPPDATA%\MonoHarness\bin`, verifies `SHA256SUMS.txt`, and adds the directory to your user `PATH`. You can configure `$env:MONO_VERSION`, `$env:MONO_FROM_SOURCE = "1"`, or `$env:MONO_INSTALL_DIR` before running `iex`.
+
+## Build from Source
+
+To build directly from a local checkout (requires Rust stable, Edition 2024):
+
+```bash
+git clone https://github.com/AMQStudio/MonoHarness.git
+cd MonoHarness
+source "$HOME/.cargo/env"
+
+cargo build --release -p monoharness-cli
+./target/release/monoharness --help
+```
+
+> **Note on `cvc5`:** MonoHarness's [Policy Valve](/docs/user/06-security-and-governance/two-absolute-lines) uses `cedar-policy-symcc` with the `cvc5` SMT solver when verifying policy bundles. On Linux hosts, ensure `cvc5` is installed (for example `/usr/bin/cvc5`) if you run Valve verification from source.
+
+## Updating MonoHarness
+
+Check for a newer release without modifying your binary:
+
+```bash
+mono update --check
+```
+
+Upgrade to the latest release:
+
+```bash
+mono update
+```
+
+Or update directly from `main` / pin a specific tag:
+
+```bash
+mono update --from-source
+mono update --version v0.1.0
+```
+
+## Verify Installation
+
+```bash
+mono --version
+mono --help
+```
+
+Next: continue to [Quickstart](/docs/user/01-getting-started/quickstart) to launch the interactive Terminal UI and complete the Setup Wizard.

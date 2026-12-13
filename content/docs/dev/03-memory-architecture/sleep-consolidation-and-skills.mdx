@@ -1,0 +1,86 @@
+---
+title: "Sleep Consolidation and Procedural Skills"
+description: "Snapshot-isolated async sleep trigger, EpisodeState {open, provisional, sealed}, 3W multi-slot thread disentanglement (MAX_ACTIVE_THREADS_PER_SCOPE = 6), guarded Petrov vector fade (B < -3.29, 0.25 cap, preference_anchor protection), contrastive lessons, and SkillBook with Bernoulli CUSUM and Bayesian UCB."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/consolidation/mod.rs
+  - crates/core/src/consolidation/episodes.rs
+  - crates/core/src/consolidation/fade.rs
+  - crates/core/src/consolidation/skills.rs
+  - crates/core/src/config.rs
+content_hash: "83ee8617ece4a493631479824fe10a42ba1a89255d49fb709f828e031b8a426f"
+---
+
+MonoHarness consolidates episodic memories into gists, prunes stale vector indices, distills contrastive lessons, and monitors extracted procedures inside `crates/core/src/consolidation/`—without ever blocking live turns or mutating raw event logs.
+
+## Snapshot-Isolated Async Sleep (`A-04`, `A-05`)
+
+`evaluate_sleep_trigger` (`crates/core/src/consolidation/mod.rs`) triggers sleep consolidation when **both**:
+1. `unconsolidated_count >= config.sleep_min_episodes` (using `>=`, default `4`)
+2. `idle_elapsed_ms >= config.sleep_idle_ms` (default `300_000` ms = 5 minutes, with `last_activity_ms.is_some()`)
+
+Sleep runs asynchronously against an immutable `PendingSleepRun { run_id, snapshot_ms, snapshot_seq, covered_event_ids, pending_episode_ids, completed_episode_ids, produced_gist_ids, episode_taints, tokens_used }` with zero drive-threshold penalty (`Δθ_sleep = 0`). Each consolidated gist inherits monotonic minimum trust via `join_episode_taint` (`Taint::combine`).
+
+## `EpisodeState` & 3W Thread Disentanglement
+
+`EpisodeBook` (`crates/core/src/consolidation/episodes.rs`) manages per-place episodes across three states:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open: First event admitted
+    Open --> Provisional: Idle tail soft-closed on sleep (L >= N_ep_min or gap)
+    Provisional --> Open: Resumed by new matching message (prior gist marked superseded_by)
+    Open --> Sealed: Explicit close or merge
+    Provisional --> Sealed: Confirmed complete across sleep cycle
+```
+
+### Multi-Slot 3W Thread Disentanglement (`MAX_ACTIVE_THREADS_PER_SCOPE = 6`)
+
+Within each `(PlaceId, CanonicalAudienceHash)` scope (`canonical_audience_hash` hashes sorted unique actor IDs with BLAKE3), `EpisodeBook::admit_event_with_thread` maintains up to **`MAX_ACTIVE_THREADS_PER_SCOPE = 6`** concurrent non-`Sealed` thread slots. Each candidate slot is scored using the **What / Who / When (3W)** formula plus reply fast-path:
+
+```text
+score = 0.55 * cos_sem + 0.25 * J_actors + 0.20 * exp(-dt_s / 600) + 1.0 * I_reply_link
+```
+
+- `THREAD_W_SEM = 0.55`, `THREAD_W_WHO = 0.25` (`participant_jaccard`), `THREAD_W_WHEN = 0.20` (`THREAD_TAU_SECS = 600.0`), `THREAD_REPLY_FASTPATH_BONUS = 1.0`.
+- An event joins the highest-scoring non-gap-expired slot if `score >= THREAD_ASSIGN_THRESHOLD` (`0.35`); otherwise a new thread slot opens (or evicts/provisionalizes the oldest when all 6 slots are full).
+- Merging episodes requires overlap across people (`DEFAULT_MERGE_JACCARD_MIN = 0.5`), place, and time (`DEFAULT_MERGE_GAP_MS = 3_600_000` ms).
+
+## Guarded Petrov Vector Fade (`B < -3.29`)
+
+During sleep maintenance, `select_fade_candidates_guarded` (`crates/core/src/consolidation/fade.rs`) identifies stale vector embeddings to release from `VectorIndex` (while keeping the underlying `EventRecord`s intact in the log for exact recollection `R` and auditability):
+
+- **Threshold Condition:** Evaluates base-level activation `B = entry.activation.base_level(t_snapshot, 0.5)` against `config.vector_fade_threshold` (`-3.29`, corresponding to a single use 30 days / `720 h` ago at `d = 0.5`).
+- **Preference Anchor Protection:** Any memory in `protected_anchors` or carrying `PREFERENCE_ANCHOR_CONCEPT = "preference_anchor"` is exempt (`is_protected_preference_anchor`).
+- **Per-Cycle Cap:** Candidates are sorted by lowest `B` first (tie-breaking by `EventId`) and truncated to `ceil(eligible_count * DEFAULT_MAX_FADE_FRACTION)` where `DEFAULT_MAX_FADE_FRACTION = 0.25` (at least `1` when eligible items exist).
+- **Never Drops Tombstones:** Erased records (`entry.erased`) are skipped; `VectorReleased` events log the fade without altering log history.
+
+## Contrastive Lessons & `SkillBook`
+
+`SkillBook` (`crates/core/src/consolidation/skills.rs`) turns repeated experience into auditable lessons and schema-pinned procedures:
+
+### Contrastive Lesson Extraction (`cluster_contrastive_lessons`)
+
+- Single failures never become lessons: failures are grouped by `signature_key` and require at least `LESSON_MIN_EPISODES = 2` matching failure episodes.
+- Up to `LESSON_MAX_CONTRASTS = 3` matching `SuccessEpisodeRecord`s are attached as contrastive examples, backed by a `BetaCredence` updated via `update_lesson_credence` (`CREDENCE_LAMBDA_DOMAIN = 0.98` per `86_400_000` ms day).
+
+### Schema-Hashed Procedures, Bernoulli CUSUM & Bayesian UCB
+
+Extracted procedures (`TrackedProcedure`) are tagged with `capability_schema_hash` (computed over sorted `(CapabilityId, CapabilitySchemaHash)` pairs) and start as `ProcedureLifecycleState::Active` (cross-place goal chains, `distinct_places >= 2`) or `Trial` (single-place repeating pattern, `distinct_episodes >= 2`). Note `SkillBook::chat_habit_bypass_allowed()` is permanently `false`.
+
+1. **Schema Drift Invalidation:** `invalidate_procedures_on_schema_change` retires (`ProcedureLifecycleState::Retired`, never deleted) any procedure whose `capability_schema_hash` drifts from the active catalog.
+2. **Downward Bernoulli CUSUM (`monitor_procedure_outcome`):**
+   - Canceled (`TerminationReason::CanceledByCore`), preempted (`PreemptedExternal`), `Held`, and `Unknown` receipts are ignored (`0` penalty, `0` drift).
+   - Discounted Beta reliability updates with `PROC_GAMMA_BETA = 0.95`.
+   - Once `trial_count >= PROC_CUSUM_N_MIN_LOCK` (`5`), empirical baseline `p_0` locks in `[0.5, 0.99]`. Subsequent trials update `S_t = max(0, S_{t-1} + p_0 - k - y_t)` with `k = 0.1` (`PROC_CUSUM_K_DRIFT`):
+     - `S_t >= 2.0` (`PROC_CUSUM_H_WARN`) -> `Warned`
+     - `S_t >= 4.0` (`PROC_CUSUM_H_RETIRE`) or posterior mean `< 0.35` (`PROC_THETA_RETIRE`) -> `Retired`
+     - `trial_count >= 5` and posterior mean `>= 0.80` -> `Stable`
+3. **Bayesian UCB Ranking (`SkillBook::procedure_ucb_scores`):**
+```text
+UCB = alpha / (alpha + beta) + c * sqrt(ln(total_trials + 2) / (trial_count + 1))
+```
+   with `DEFAULT_PROC_UCB_C = 0.5`, breaking relevance ties in progressive `Tool RAG` disclosure (`select_tools_for_context_with_ucb`).

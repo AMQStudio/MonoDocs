@@ -1,0 +1,114 @@
+---
+title: "Log Event-Sourced dan Segmented Store"
+description: "Skema kanonik 30 varian EventKind, pengurutan LogSeq monotonik, SegmentedStore hot.db WAL, shard temporal read-only, snapshot postcard ber-checksum BLAKE3, codec biner MGEV/MGSN, dan upcasting di memori."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/event/types.rs
+  - crates/core/src/event/mod.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/replay.rs
+  - crates/core/src/state/snapshot/mod.rs
+  - crates/store/src/lib.rs
+  - crates/store/src/schema.rs
+  - crates/store/src/log.rs
+  - crates/store/src/shards.rs
+  - crates/store/src/snapshots.rs
+content_hash: "d3359523ae5324c05053816226b83b901a83a846654292ac23f47d544644c3c0"
+---
+
+Setiap transisi state di MonoHarness diturunkan dari log peristiwa append-only yang immutable. Skema log dan pembingkaian biner berada di `crates/core/src/event/`, sedangkan persistensi tahan-lama diimplementasikan oleh `SegmentedStore` di `crates/store/src/`.
+
+## `LogSeq` dan Tata Letak Record Kausal
+
+Setiap `EventRecord` (`crates/core/src/event/types.rs`) yang ditambahkan diberi `LogSeq(pub u64)` yang meningkat secara ketat oleh `Store::append` (`LogSeq::ZERO` adalah sentinel `0`; store tahan-lama menetapkan `>= 1`).
+
+Sebuah `EventRecord` memuat:
+- **Identitas & Pengurutan:** `id: EventId`, `seq: LogSeq`, `kind: EventKind`, `format_version: u16`, `timestamp_ms: Time`.
+- **Provenans Enam-Fakta:** `actor: ActorId`, `place: PlaceId`, `audience: Audience`, `origin_actor: OriginActor`, `taint: Taint`.
+- **Rantai Kausal:** `caused_by: Vec<EventId>`, dibentuk melalui `EventRecord::derived_from` atau `EventRecord::derived_from_chain` (`crates/core/src/event/mod.rs`), yang secara otomatis menyebarkan `origin_actor` dan menghitung `Taint::join_min` (`min(taint)`) monotonik sehingga keluaran model tidak pernah dapat memalsukan kepercayaan atau asal.
+- **Payload & Detail:** `numeric_features: NumericFeatures`, `payload: OpaquePayload`, `attachments: Vec<AttachmentHandle>`, dan `detail: Option<EventDetail>`.
+
+## Semua 30 Varian Kanonik `EventKind`
+
+`EventKind::ALL` (`crates/core/src/event/types.rs`) mendefinisikan array compile-time lengkap berisi **30** jenis peristiwa dengan nama snake_case dan kode wire `u16` yang stabil (`1..=30`):
+
+| Kode | Varian | Nama Wire | Peran |
+|---|---|---|---|
+| `1` | `Percept` | `percept` | Observasi dunia/obrolan masuk |
+| `2` | `Decision` | `decision` | Hasil gerbang (`Go`, `Note`, `Silent`, `DoorBlocked`, `Processed`) + `DecisionTrace` |
+| `3` | `WakeStarted` | `wake_started` | Inisiasi wake penalaran |
+| `4` | `ModelCall` | `model_call` | Telemetri pemanggilan model serta akuntansi token/biaya |
+| `5` | `Thought` | `thought` | Record `ThoughtAct` hasil parsing dari penalaran |
+| `6` | `Withheld` | `withheld` | Keluaran penalaran ditahan di bawah `speaking_bar` / `P_rc` / `certainty_bar` |
+| `7` | `Action` | `action` | Pemanggilan kapabilitas keluar (`action_id`, `capability_id`, `h_act`) |
+| `8` | `ActionFeedback` | `action_feedback` | Umpan balik pra-receipt atau penolakan pintu |
+| `9` | `Receipt` | `receipt` | `ReceiptOutcome` terminal atau provisional (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) |
+| `10` | `ExpectationOpened` | `expectation_opened` | Pembukaan ekspektasi/janji/prediksi baru |
+| `11` | `ExpectationChanged` | `expectation_changed` | Revisi, jadwal coba ulang, tautan, atau transisi penyelesaian |
+| `12` | `Verdict` | `verdict` | Vonis pengklasifikasi (`ConditionVerdict`, `SilenceJudged`, `ContentMiss`) |
+| `13` | `MemoryUsed` | `memory_used` | ID peristiwa hasil recall yang dimunculkan/dikutip saat wake |
+| `14` | `BeliefChanged` | `belief_changed` | Asersi keyakinan, penggantian, atau penurunan tingkat `basis` |
+| `15` | `Evidence` | `evidence` | Bukti Beta positif/negatif atau observasi konvensi `R-32` |
+| `16` | `EpisodeClosed` | `episode_closed` | Transisi state episode (`open` -> `provisional` -> `sealed`) + tautan gist |
+| `17` | `SleepRun` | `sleep_run` | Checkpoint konsolidasi tidur terisolasi snapshot |
+| `18` | `DomainsUpdated` | `domains_updated` | Transisi sentroid domain dan record rebase kredens |
+| `19` | `VectorReleased` | `vector_released` | Pelepasan vektor akibat Petrov fade (`B < -3.29`; event log tetap utuh) |
+| `20` | `TimingUpdated` | `timing_updated` | Pembaruan latensi/pewaktuan kesabaran |
+| `21` | `LearningChange` | `learning_change` | Pembaruan pembelajaran berbatas atau `SelfCardRecalibrated` / `CalibrationRecorded` |
+| `22` | `Rollback` | `rollback` | Pengembalian bobot ke epoch sebelumnya |
+| `23` | `DoorVerdict` | `door_verdict` | Vonis otorisasi Valve/Door |
+| `24` | `IdentityChanged` | `identity_changed` | `IdentityAnchor`, `PrincipleDescriptor`, atau `DeclassGranted` bertanda tangan pemilik |
+| `25` | `BodyState` | `body_state` | Registrasi bodi Waist-2 dan pembaruan katalog `CapabilityDescriptor` |
+| `26` | `ActorFacts` | `actor_facts` | Fakta aktor dan prior sumber yang diselesaikan Gateway |
+| `27` | `Tick` | `tick` | Kemajuan timer/jam deterministik |
+| `28` | `Failure` | `failure` | Catatan kegagalan komponen |
+| `29` | `HardForget` | `hard_forget` | Tombstone penghapusan fisik yang menaikkan epoch (hanya ID/epoch, nol payload terhapus) |
+| `30` | `ConfigLoaded` | `config_loaded` | `CoreConfig` tervalidasi + `config_blake3` (tidak pernah dihapus oleh `hard_forget`) |
+
+## Arsitektur Penyimpanan Bersegmen (`SegmentedStore`)
+
+`SegmentedStore` (`crates/store/src/lib.rs`) menyimpan state pada direktori akar yang terbagi atas `hot.db`, `shards/`, dan `snapshots/`:
+
+```mermaid
+flowchart LR
+    Core["Core::step / trait Store"] --> HotDB["hot.db (SQLite WAL, PRAGMA secure_delete = ON)"]
+    HotDB --> FTSHot["hot_fts (FTS5 unicode61, secure-delete = 1)"]
+    HotDB --> VecTbl["event_vectors & event_attachments"]
+    HotDB -->|seal_through_seq| Shards["shards/*.db (Shard Temporal Read-Only + shard_fts)"]
+    Core -->|VectorIndex| VecIdx["usearch (Bf16/I8) / hnsw_rs / BruteForceFlat"]
+    Core -->|snapshot| Snap["snapshots/*.snap (MGSN + MGSP + postcard + blake3)"]
+```
+
+### 1. `hot.db` Aktif (SQLite WAL)
+
+`configure_hot_connection` dan `init_hot_schema` (`crates/store/src/schema.rs`) mengonfigurasi `hot.db` dengan:
+- `PRAGMA journal_mode = WAL`
+- `PRAGMA synchronous = NORMAL` (bawaan `SynchronousMode::Normal`, dapat disetel ke `Full` atau `Extra`)
+- `PRAGMA secure_delete = ON`
+- `PRAGMA foreign_keys = ON` dan `busy_timeout = 5000`
+- Tabel: `store_meta` (`schema_version = 1`, `next_seq`, `next_event_id`, `epoch`, `snapshot_gen`), `events`, `event_attachments`, `event_vectors`, `shards`, serta tabel virtual `hot_fts` (`tokenize = 'unicode61'`, `'secure-delete' = 1`).
+
+### 2. Shard Temporal Read-Only
+
+`seal_through_seq` (`crates/store/src/shards.rs`) memindahkan seluruh event `hot.db` dengan `seq <= through_seq` ke berkas SQLite shard immutable di dalam `shards/` (`init_shard_schema` menetapkan `journal_mode = DELETE`, `synchronous = FULL`, `secure_delete = ON`, dan `shard_fts` dengan `'secure-delete' = 1`), lalu mencatat `ShardInfo` (`shard_id`, `min_seq`, `max_seq`, `min_ts_ms`, `max_ts_ms`, `file_name`, `blake3_hex`, `created_at_ms`) di `hot.db`. Kueri (`read_after_seq`, `get`, pencarian teks FTS5) menjangkau `shards/` dan `hot.db` secara mulus dalam urutan `LogSeq` monotonik.
+
+### 3. Snapshot `blake3` + `postcard` (`MGSN` & `MGSP`)
+
+Snapshot state menggunakan desain biner dua lapis tanpa `bincode` (`RUSTSEC-2025-0141`):
+1. **Payload State Dalam (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) menserialisasi `CoreState` secara deterministik melalui sub-codec `core`, `books`, dan `tail` dengan magic `b"MGSN"` serta `SNAPSHOT_VERSION = 15`.
+2. **Amplop Snapshot Atomik (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) menghitung hash `blake3` payload, membungkusnya ke `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), menambahkan awalan `b"MGSP"` + `outer_hash` (32-byte `blake3`), menulis ke berkas sementara dengan `sync_all()`, mengganti nama secara atomik menjadi `snap_<epoch>_<cursor>_<generation>.snap`, dan menyinkronkan direktori. `read_snapshot_file` memverifikasi `outer_hash` maupun `payload_blake3`, mengembalikan `StoreError::SnapshotCorrupted` jika tidak cocok.
+
+## Pembingkaian `MGEV` Berversi & Upcasting
+
+Record event individual diserialisasi memakai codec biner khusus (`crates/core/src/event/mod.rs`) berawalan 4-byte magic `MGEV`, `kind.code()` (`u16`), dan `format_version` (`u16`). Saat ini `min_supported_version() == 1` dan `current_version() == 2` untuk ke-30 jenis event:
+
+- **Upcasting Warisan `v1 -> v2`:** `EventRecord::decode_and_upcast` mendekode payload `EventRecordV1` melalui `EventRecord::from_v1` di memori (memetakan `Option<EventId>` tunggal `caused_by` ke `Vec<EventId>`, mengisi nilai bawaan `numeric_features` dan `detail`), tanpa mengubah baris log immutable di disk.
+- **Pemeriksaan Versi Fail-Closed:** Record dengan `version < min_supported` gagal dengan `EventFormatError::UnsupportedLegacyVersion`, sedangkan record dari biner lebih baru (`version > current_version()`) gagal secara eksplisit dengan `EventFormatError::UnsupportedFutureVersion`.
+- **Ekstraksi Vektor Cepat:** `EventRecord::extract_attached_embeddings_from_raw` memindai offset `MGEV` langsung dari byte mentah `hot.db` / shard untuk memulihkan `VectorIndex` saat startup tanpa mengalokasikan record penuh di heap.
+
+## Replay Deterministik Terkunci-Jejak
+
+`replay_from_checkpoint` (`crates/core/src/replay.rs`) memuat `SnapshotCheckpoint` opsional (memverifikasi `blake3(&ckpt.bytes) == ckpt.blake3`), lalu mengalirkan `store.read_after_seq(cursor, 256)` untuk membangun ulang `CoreState` dan `active_config`. Untuk setiap event `EventKind::Decision` (selain `DoorBlocked`/`Processed`) yang memiliki `DecisionTrace`, ia memverifikasi kesetaraan numerik dan logis eksak (`salience`, `outcome`, `reason`, `probability`, `draw`, dan `commitment_bypass`)—melaporkan penyimpangan apa pun ke `ReplayReport::mismatches`.

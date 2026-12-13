@@ -1,0 +1,73 @@
+---
+title: "Privacy Scoping and Hard Forgetting"
+description: "Pre-Step-5 VisibleScope projection guaranteeing Δ_NI = 0, owner-signed DeclassToken, Two-Epoch Replay, and atomic hard_forget erasure across hot.db, FTS5, temporal shards, VectorIndex, attachments, snapshots, and raw_byte_scan_dir verification."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/protocol/src/facts.rs
+  - crates/core/src/privacy/mod.rs
+  - crates/core/src/privacy/visible_scope.rs
+  - crates/core/src/recall/engine.rs
+  - crates/store/src/forget.rs
+  - crates/store/src/snapshots.rs
+content_hash: "e42ed0120f824e94937822bbdd779f4b4a6e62359bcfb4e8b848c0d0267962ac"
+---
+
+MonoHarness enforces strict audience isolation at recall time and physically verifiable deletion on `hard_forget`—ensuring zero cross-room leakage (`Δ_NI = 0`) and zero erased byte residue on disk.
+
+## Pre-Step-5 `VisibleScope` Projection (`Δ_NI = 0`)
+
+`VisibleScope` (`crates/protocol/src/facts.rs`) defines the active context's audience boundary:
+
+```rust
+pub struct VisibleScope {
+    pub audience: Audience,
+    pub target_place: Option<PlaceId>,
+    pub declass_tokens: Vec<DeclassToken>,
+}
+```
+
+`VisibleScope::allows(&item_audience, item_event, now)` returns `true` if and only if:
+1. Both audiences are non-empty and `self.audience.is_subset_of(item_audience)` (`audience(context) ⊆ audience(item)`), **or**
+2. An active, non-expired `DeclassToken` explicitly covers `item_event` for the matching target audience/place.
+
+### Why Pre-Step-5 Ordering Matters
+
+`crates/core/src/privacy/visible_scope.rs` (`project_visible_scope`, `project_candidate_ids`) and `crates/core/src/recall/engine.rs` (`run_recall`) enforce `VisibleScope` **before** Step-4 `feeling_of_knowing` / `relevance` scoring, top-`k` truncation, or `MemoryUsed` activation increments:
+
+- Vector searches pass a pre-filtered `IdBitmap` (`live ∩ visible`) directly into `UsearchVectorIndex::filtered_search` or `HnswRsSlotFilter`.
+- Rejected candidates return nothing—no counts, no titles, no scores, and no `ActivationTrace` bumps—guaranteeing exact privacy non-interference (`Δ_NI = 0`).
+
+### Owner-Signed `DeclassToken`
+
+`is_valid_declass_token` and `build_visible_scope` (`crates/core/src/privacy/visible_scope.rs`) validate every logged `OwnerSigned<DeclassToken>` before admitting it into a wake's `VisibleScope`:
+- Non-empty outer `OwnerSigned` signature and inner `DeclassToken.signature`
+- `signed.payload.issuer == signed.signer`, matching `expected_owner` when anchored
+- Non-empty `token_id` and `scope` (`Vec<EventId>`)
+- `now <= signed.payload.expiry`
+
+## `Two-Epoch Replay` & Atomic `hard_forget`
+
+`execute_hard_forget` (`crates/store/src/forget.rs`) implements physically verifiable erasure (`GDPR` Art. 17, `R-34`) across every storage layer in one coordinated protocol:
+
+```mermaid
+flowchart TD
+    Sel["ForgetSelector (event_ids or actor_ids)"] --> Cap["1. Capture Prior Snapshot (Preserve Adaptive Weights)"]
+    Cap --> Scan["2. Identify Matching Hot Events (Protect ConfigLoaded)"]
+    Scan --> Shards["3. Rewrite or Remove Affected Sealed Shards (shard_fts secure-delete)"]
+    Shards --> Tx["4. Atomic hot.db Tx: Delete hot_fts, event_vectors, event_attachments, events + Bump epoch"]
+    Tx --> Vec["5. Rebuild Affected VectorIndex Partitions from Surviving Vectors"]
+    Vec --> Vac["6. PRAGMA secure_delete = ON + VACUUM + wal_checkpoint(TRUNCATE)"]
+    Vac --> Tomb["7. Optional EventKind::HardForget Tombstone (IDs & epoch only)"]
+    Tomb --> Snap["8. Write Clean Epoch-Bumped Snapshot + Delete Old Snapshots"]
+    Snap --> ByteScan["9. raw_byte_scan_dir across hot.db, WAL/SHM, shards, snapshots"]
+```
+
+### Key Guarantees of `hard_forget`
+
+1. **`ConfigLoaded` Protection:** System configuration events (`EventKind::ConfigLoaded`) are never erased by `hard_forget` (`protected_prior_ids`), preserving deterministic replay configuration history.
+2. **State Projection Scrubbing:** Core state projections (`SkillBook::forget`, `BeliefBook` recomputation from surviving `BeliefLogEntry` records, `MemoryEntry` removal) clear derived summaries and recompute `(alpha, beta)` credences strictly from non-erased evidence.
+3. **Two-Epoch Replay Anchor:** Bumping `epoch` in `store_meta`, writing a fresh clean `SnapshotCheckpoint` (`hard_forget_epoch_<epoch>_seq_<cursor>`), and calling `snapshots::remove_snapshots_except` (`crates/store/src/snapshots.rs`) ensures post-erasure replay anchors to the new epoch and never resurrects deleted data.
+4. **Physical Byte-Scan Verification (`raw_byte_scan_dir`):** Step 9 reads `hot.db`, `hot.db-wal`, `hot.db-shm`, `hot.db-journal`, all `shards/*.db`, and all `snapshots/*.snap` as raw byte slices, verifying zero occurrences of any distinct erased payload (`>= 4` bytes). If any residue is detected, `execute_hard_forget` fails loudly with `StoreError::Backend` and never returns `byte_scan_clean: true`.

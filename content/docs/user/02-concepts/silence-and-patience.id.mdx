@@ -1,0 +1,40 @@
+---
+title: "Diam, Kesabaran & Debounce Pesan Beruntun"
+description: "Bagaimana MonoHarness memutuskan kapan harus berbicara atau diam di grup chat, menunggu balasan dengan sabar, dan menggabungkan gelembung chat beruntun."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/core/src/gate/decide.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "0d117b206b6d4d7c4b7ab0f804e3b94693fb8834d7af810f30f381eaf84658f3"
+---
+
+Jika Anda memasukkan chatbot biasa ke grup yang ramai, bot itu biasanya tuli kecuali selalu dipanggil `@bot`, atau malah menyela setiap baris obrolan dan menguras kuota token Anda.
+
+MonoHarness memperlakukan **diam sebagai keputusan utama yang dapat diaudit** — didukung logika gerbang deterministik, waktu kesabaran, dan *burst debouncing*.
+
+## 1. Gerbang Bangun Adaptif (`Go`, `Note`, `Silent`)
+
+Saat pesan masuk, MonoHarness mengevaluasi gerbang deterministik (`crates/core/src/gate/decide.rs`) sebelum menghabiskan panggilan model penalaran penuh:
+
+- **Pemicu Komitmen (`Go`):** Agen selalu bangun ketika disapa langsung (`turn_allocated`), saat pesan menjawab janji/ekspektasi aktif (`fires_or_answers_expectation`), atau saat melanjutkan rantai tugas aktifnya (`continues_active_chain`).
+- **Penundaan Sabar (`WaitDeferral`):** Jika anggota grup sedang saling bercakap-cakap, agen bisa memilih diam pada giliran ini dan memasang timer `OpenWait` alih-alih langsung menyela.
+- **Mengalah (`Yielded`):** Jika orang lain sudah menjawab pertanyaan selagi agen menunggu, agen mengalah dengan rapi dan tetap diam.
+- **Pita Catatan & Fallback Netral (`NoteBand`, `Silent`):** Obrolan ringan dapat dicatat ke memori tanpa membalas, atau dilewati secara deterministik (`NeutralFallback`) untuk menghemat token dan menjaga ketenangan grup.
+- **Proteksi Gema Diri (`SelfCaused`):** Balasan keluar dicocokkan dengan prediksi efek dan ID pesan platform sehingga agen tidak pernah membalas pesannya sendiri.
+
+Setiap keputusan diam mencatat `DecisionReason` terstruktur di log peristiwa. Anda bisa memeriksanya kapan saja di `/activity` (status `silent`) atau `mono log --explain <id>`.
+
+## 2. Penggabungan Pesan Beruntun (*Burst Debouncing*)
+
+Di Telegram dan WhatsApp, orang jarang mengirim satu paragraf utuh; mereka mengirim empat gelembung pendek dalam lima detik. Alih-alih membangunkan model empat kali, Gateway menggabungkan pesan beruntun dari adapter eksternal:
+- `runtime.burst_debounce_ms` (default: **`2500` ms**, rentang `0..=10000`, `0` untuk mematikan): jeda tenang geser setelah setiap gelembung sebelum agen bangun.
+- `runtime.burst_max_wait_ms` (default: **`8000` ms**, rentang `0..=30000`, harus `>= burst_debounce_ms`): batas tunggu maksimal agar obrolan cepat tetap segera dijawab.
+
+## 3. Indikator Kerja Jujur (`working_cue_ms`)
+
+Saat pemrosesan memang memakan waktu (misalnya menjalankan alat atau memanggil model penalaran), Gateway menerapkan **nol jeda buatan** (*zero artificial delay*). Hanya ketika pekerjaan nyata melewati `runtime.working_cue_ms` (default `1000` ms), adapter menampilkan status mengetik asli (Telegram `sendChatAction("typing")` atau WhatsApp `composing`). Tugas yang lebih lama memicu catatan progres setelah `runtime.progress_note_ms`.

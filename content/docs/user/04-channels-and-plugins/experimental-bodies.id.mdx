@@ -1,0 +1,64 @@
+---
+title: "Body Eksperimental"
+description: "Ringkasan plugin Waist-2 eksperimental: a2a-bridge, ros2-bridge, voice, dan sim-actuator."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/plugin_presets.rs
+  - openspec/specs/bodies/spec.md
+  - crates/cli/src/lib.rs
+content_hash: "5c12c6c97952a5c68831d53eb044aa064befb30c966c3ac21d9f3cc9fcb16b11"
+---
+
+Selain 5 preset produksi, MonoHarness menyertakan **4 preset eksperimental** (`tier = "experimental"`) untuk federasi multi-agen, robotika, suara waktu-nyata, dan simulasi perangkat keras. Semuanya berjalan di luar proses inti melalui **Waist-2 (`monoharness.body.v1`)** agar driver perangkat, loop kontrol RTOS, dan protokol eksternal tetap terpisah dari Core.
+
+<Callout type="warn">
+Body eksperimental berada di repositori saudara (`../mono-a2a-bridge`, `../mono-ros2-bridge`, `../mono-voice`, `../mono-sim-actuator`) dan mungkin memerlukan perangkat keras khusus, perangkat audio, atau flag `--mock-in-memory` untuk pengujian lokal.
+</Callout>
+
+## Ringkasan Preset Eksperimental
+
+| ID Preset | Kind | Biner | Fungsi |
+|---|---|---|---|
+| `a2a-bridge` | `capability` | `plugin-a2a-bridge` | Jembatan federasi Agent-to-Agent (A2A `v1.0.1`) |
+| `ros2-bridge` | `adapter` | `plugin-ros2-bridge` | Adaptor sensor dan aktuator robotika ROS 2 (`Lyrical Luth`) |
+| `voice` | `adapter` | `body-voice` | Adaptor input/output suara waktu-nyata dengan barge-in |
+| `sim-actuator` | `adapter` | `body-sim-actuator` | Aktuator simulasi untuk pengujian perangkat keras dan gerak |
+
+## `a2a-bridge` (Federasi Multi-Agen)
+
+`plugin-a2a-bridge` menghubungkan agen **A2A `v1.0.1`** jarak jauh sebagai kapabilitas sembari mencegah loop antar-agen tak terkendali:
+
+- Valve melacak giliran aktor otomatis berturut-turut per tempat dan memicu `PeerLoopBrake` ketika `consecutive_automated_turns >= max_consecutive_automated_turns` (bawaan `4`), lalu mereset hitungan pada giliran non-otomatis.
+- Delegasi keluar `a2a.*` menegakkan `max_a2a_hops` (bawaan `3`) serta deteksi siklus `visited_agents`, dan gagal tertutup dengan `ERR_A2A_CYCLE` jika siklus terdeteksi.
+- Mendukung `--mock-in-memory` saat dikompilasi dari `../mono-a2a-bridge` untuk pengujian luring.
+
+## `ros2-bridge` (Adaptor Robotika)
+
+`plugin-ros2-bridge` menghubungkan sensor dan aktuator **ROS 2 (`Lyrical Luth`)** secara eksklusif lewat `monoharness.body.v1`, menjaga loop kontrol RTOS dan kredensial perangkat tetap berada di luar Core. Mendukung `--mock-in-memory` untuk simulasi tanpa perangkat keras ROS 2 nyata.
+
+## `voice` (Suara Waktu-Nyata & Barge-In)
+
+`body-voice` menyediakan input dan output ucapan dengan pemotongan cepat (*barge-in*):
+
+- Menggabungkan **Silero VAD** (dengan cadangan `WebRTC VAD`), pembatalan gema akustik (AEC), dan slot modalitas `f_modal` ter-z-score secara kausal (tanpa tag emosi).
+- Ucapan non-AEC dengan `vad_prob >= 0.70` yang bertahan `>= 120 ms` membisukan pemutaran lokal dalam `< 30 ms` (total pemutusan `< 50 ms`) dan mengirim satu tanda terima `failed` (`termination_reason = preempted_external`).
+
+## `sim-actuator` (Simulasi Perangkat Keras)
+
+`body-sim-actuator` menyimulasikan gerak fisik kontinu melalui Waist-2 untuk pengujian dan uji kesesuaian:
+
+- Menyediakan `sim.move` dan `sim.reset` (yang mengembalikan `position = 0.0`, `velocity = 0.0`, `stopped = true`, mengirim tanda terima `Done`, serta memancarkan persept sensor `sim:encoder:position`).
+- Mendukung pembatalan Opsi A (`action/cancel`) dan pelaporan tanda terima deterministik.
+
+## Memasang & Menjalankan Uji Kesesuaian
+
+```sh
+# Pasang preset eksperimental ke monoharness.toml
+monoharness plugin install sim-actuator
+
+# Jalankan Body TCK Waist-2 terhadap biner body mana pun
+monoharness conformance body --target /path/to/body-sim-actuator --level should
+```

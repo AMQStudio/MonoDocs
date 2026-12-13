@@ -1,0 +1,83 @@
+---
+title: "Waist-1 & Cedar Policy Valve"
+description: "Deep reference on Waist-1 domain facts, Cedar ABAC schemas, cedar-policy-symcc cvc5 SMT proofs, Four Doors mediation, RiskTiers R0..R3, and H_act approval binding."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/valve.md
+  - crates/protocol/src/facts.rs
+  - crates/valve/policies/default.cedar
+  - crates/valve/policies/default.cedarschema
+  - crates/valve/src/policy.rs
+  - crates/valve/src/valve.rs
+  - crates/valve/src/approvals.rs
+  - crates/valve/src/taint.rs
+  - crates/valve/src/quiet_hours.rs
+  - crates/valve/src/reason_tags.rs
+content_hash: "a536a133b354f15dcefafb94187f56b4d69d4dca0c8ca18f91365eb090dc61b5"
+---
+
+While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.
+
+---
+
+## Cedar Schema & `cedar-policy-symcc` SMT Proofs
+
+`crates/valve/policies/default.cedarschema` defines the entity model and action surface evaluated by `PolicyBundle`:
+
+- **Entities:** `Role`, `Actor in [Role]`, `Place`, `Capability { identity_changing: Bool, irreversible: Bool, communicative: Bool }`, `MemoryItem { is_procedure: Bool, owner_signed: Bool, trusted: Bool }`.
+- **Actions:** `InboundPercept`, `ContextAssemble`, `InvokeCapability`, `SelfModify`, `WriteMemory`.
+- **Static SMT Verification (`crates/valve/src/policy.rs`):** On every startup or policy reload, `PolicyBundle` compiles policies with `cedar-policy-symcc` and proves via `LocalSolver::cvc5()` (`/usr/bin/cvc5`) that:
+  1. No non-owner principal can satisfy `Action::"SelfModify"` (`SPEC_SELF_MODIFY_OWNER_ONLY`).
+  2. No non-owner principal can satisfy `Action::"InvokeCapability"` when `resource.identity_changing == true` (`SPEC_INVOKE_CAPABILITY_OWNER_ONLY`).
+  If `cvc5` is unavailable or returns a counterexample (`ProofStatus` not `Unsat`), startup **aborts fail-closed**.
+
+---
+
+## Four Doors & First-and-Last Hook Ordering
+
+Implemented across `crates/valve/src/valve.rs` and `crates/valve/src/hooks.rs`:
+
+```mermaid
+flowchart LR
+    Call["Core Door Call"] --> Open["Valve Opening Pass"]
+    Open --> Hooks["SecondaryDoorHooks (Narrowing Only)"]
+    Hooks --> Close["Valve Closing Pass (reconcile_first_and_last)"]
+    Close --> Verdict["Allow -> Strip -> Hold -> Refuse"]
+```
+
+1. **`inbound` (`InboundPercept`):** Requires non-empty declared audience and an attested/known actor (`owner`, `known_actor`, `room_present`, or `physically_present`).
+2. **`context` (`ContextAssemble`):** Enforces Absolute Line 2 `VisibleScope` (`Line2ScopeStripped` if any item lacks audience membership or a valid `DeclassToken`) and computes turn taint `tau_turn`.
+3. **`action` (`InvokeCapability` / `SelfModify`):** Evaluates Cedar ABAC, RBAC narrowing, daily token budget (`daily_token_budget = 100_000`), causal chain brake (`max_chain_wakes = 8`), DST-safe quiet hours, proactive daily cap (`PROACTIVE_DAILY_CAP = 8`), taint quarantine, and risk tiers `R0..R3`.
+4. **`memory_write` (`WriteMemory`):** Blocks tainted writes and unsigned procedure writes (`TaintedProcedureWrite`).
+
+`reconcile_first_and_last` guarantees that secondary hooks can only move a decision toward stricter mediation (`Allow -> Strip -> Hold -> Refuse`). Any widening attempt is overridden and tagged `ValveReasonTag::HookWideningOverridden`.
+
+---
+
+## Risk Tiers (`R0..R3`) & `H_act` Anti-TOCTOU Binding
+
+Defined in `crates/valve/src/approvals.rs`:
+
+| Tier | Trigger Conditions | Valve Disposition |
+|---|---|---|
+| **`R0`** | Read-only or communicative non-irreversible capability | Permitted (subject to budgets/quiet hours) |
+| **`R1`** | Reversible, non-identity-changing, budgeted capability | Permitted |
+| **`R2`** | Owner `identity_changing`, `irreversible`, financial/credential, `procedure` write, `DeclassToken` grant, or non-`Trusted` non-communicative action | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R3`** | Non-owner `identity_changing`, unauthorized cross-audience act, or bad/stale `H_act` | Hard `Refuse` |
+
+- **Canonical Hash `H_act`:** Computed via `compute_h_act` over recursive key-sorted canonical JSON (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, making it invariant to `places` ordering.
+- **Anti-Loopjacking & Anti-Fatigue Bounds:**
+  - `APPROVAL_TTL_CHAT_S = 900` (15 minutes) / `APPROVAL_TTL_EMBODIED_S = 30` (30 seconds)
+  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+  - Resolution verifies matching `action_id`, `h_act`, `state_epoch`, and `now <= expires_at_ms`; mismatches return `StaleOrMismatchedApproval`.
+
+---
+
+## Taint Quarantine, Quiet Hours, & Exhaustive `ValveReasonTag`
+
+- **Three-Door Taint Quarantine (`crates/valve/src/taint.rs`):** `Taint` obeys lattice ordering `Untrusted < Provisional < Trusted` via `combine_taint` (`min`). Under `tau_turn < Trusted`, `R0` replies remain allowed, while `>= R2`, `procedure` writes, or owner `identity_changing` actions require explicit `ApprovalGrant(H_act)`.
+- **DST-Safe Quiet Hours (`crates/valve/src/quiet_hours.rs`):** Evaluates IANA timezones via `jiff::tz::TimeZone` across `[22:00, 07:00)`. Non-urgent notifications batch into `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), while urgency `>= EMERGENCY_URGENCY_CUTOFF (0.90)` bypasses quiet hours and daily caps.
+- **15 Canonical `ValveReasonTag` Variants (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, and `PeerLoopBrake`. All 15 map exhaustively to non-leaky `ValveGuideEntry` cues inside `[SELF_GUIDE]`.

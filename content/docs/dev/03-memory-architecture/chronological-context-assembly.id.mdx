@@ -1,0 +1,97 @@
+---
+title: "Penyusunan Konteks Kronologis"
+description: "Pengurutan ContextPlan dan ContextSections, delimiter kepercayaan Spotlighting ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), digest BLAKE3 prefix statis, [RECALLED] dan [PLACE_TAIL] kronologis, enforce_context_budget, Tool RAG progresif, serta kontrol laporan P_rc dengan keyakinan 0..20."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/ports.rs
+  - crates/core/src/context.rs
+  - crates/core/src/turn/context_emit.rs
+  - crates/core/src/turn/actions.rs
+  - crates/reason/src/render.rs
+  - crates/reason/src/tools.rs
+content_hash: "a113a3353654295a74666fbed16d89ae3fa972de7ceab731522c364ebbdf5ced"
+---
+
+Ketika gerbang Core mengeluarkan `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) menyusun `ContextPlan` (`crates/core/src/ports.rs`) baru beranggaran ketat hanya dari event yang diizinkan `VisibleScope`—diurutkan dari statis ke volatil demi pemakaian ulang cache prefix prompt (`~88%` hit replay di `RESEARCH.md`).
+
+## Tata Letak Slot `ContextPlan` & `ContextSections`
+
+`ContextSections` (`crates/core/src/context.rs`) memisahkan prefix statis yang dapat di-cache dari konteks dinamis per-wake:
+
+```mermaid
+flowchart TD
+    S0["Slot 0: IdentityAnchor + PrincipleDescriptors ([ANCHOR])"] --> SC["Kapabilitas Inti Statis (<= 4, pin_static_core)"]
+    SC --> SG["[SELF_GUIDE] CoreSelfSnapshot + ValveSelfSnapshot"]
+    SG --> Digest["compute_static_prefix_digest (Jangkar Cache BLAKE3)"]
+    Digest --> Dyn["Tool RAG Dinamis (k_cap, k_proc) + SelfCard + SourceCards"]
+    Dyn --> Comm["Komitmen Aktif (Promise & Goal, urut due_ms)"]
+    Comm --> WS["Working Set (WORKING_SET_FULL_OBS_LIMIT = 12)"]
+    WS --> Rec["[RECALLED] Memori Terlihat Kronologis"]
+    Rec --> Tail["[PLACE_TAIL] Ekor Tempat Sadar-Utas (batas = 16)"]
+    Tail --> Trig["Now / Knowledge Cutoff / AnchorCheck / Trigger"]
+```
+
+### Digest Prefix Statis (`compute_static_prefix_digest`)
+
+`ContextPlan::refresh_static_prefix_digest` menghitung hash BLAKE3-256 deterministik (`monoharness.ctx.prefix.v1`) atas:
+1. `slot_0_anchor` (`anchor_id`, `identity_blob_hash`, `owner_sig_hash`, `signer`, `signed_at_ms`)
+2. `slot_0_principles` (`id`, `severity`, `owner_sig_hash`, `signer`)
+3. `static_core_caps` (`id`, `capability_schema_hash`, `description`)
+4. `self_guide_snapshot` (bila `config.self_guide_enabled == true`, termasuk `protocol_version` dan `valve_snapshot.valve_mode` yang tidak mati)
+
+Bila `self_guide_enabled` bernilai `false`, nol byte panduan di-hash sehingga prefix baseline tetap identik per bit.
+
+## Delimiter Kepercayaan Spotlighting (`R-43`)
+
+Setiap `ContextSegment` membawa `TrustSegmentKind` yang ditentukan semata-mata oleh provenans melalui `classify_trust_segment(actor, origin_actor, soul_id, taint)`:
+- Hanya event dengan `actor == soul_id && origin_actor.actor_id() == soul_id && taint == Taint::Trusted` yang mendapat `TrustSegmentKind::Trusted`.
+- Semua record eksternal atau tercemar (`taint`) menerima `TrustSegmentKind::UntrustedQuoted`.
+
+`crates/reason/src/render.rs` memetakannya ke delimiter kurung siku bergaya XML dan meng-escape kemunculan token yang mirip delimiter (`ANCHOR`, `SYSTEM`, `TRUSTED`, `TRUSTED_VALVE_SNAPSHOT`, `UNTRUSTED_PERCEPT`, `UNTRUSTED_QUOTED`, `ANCHOR_CHECK`, `RECALLED`, `PLACE_TAIL`) di dalam payload tidak tepercaya sehingga teks eksternal tidak dapat memalsukan batas otoritas:
+
+| `TrustSegmentKind` | Delimiter Pembuka / Penutup |
+|---|---|
+| `System` | `[SYSTEM]` ... `[/SYSTEM]` |
+| `Anchor` | `[ANCHOR]` ... `[/ANCHOR]` |
+| `Trusted` | `[TRUSTED]` ... `[/TRUSTED]` |
+| `UntrustedQuoted` | `[UNTRUSTED_QUOTED]` ... `[/UNTRUSTED_QUOTED]` |
+
+State Valve otoritatif yang dilampirkan melalui `Doors::context` dirender di dalam `[TRUSTED_VALVE_SNAPSHOT]` ... `[/TRUSTED_VALVE_SNAPSHOT]`.
+
+## `[RECALLED]` Kronologis & `[PLACE_TAIL]` Sadar-Utas
+
+`assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) mengisi:
+- **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Thought/action dalam rantai kausal (`EventKind::Thought | EventKind::Action`) beserta observasi rantai; observasi non-soul yang lebih lama di luar 12 terbaru diringkas menjadi entri referensi 64-byte.
+- **`[RECALLED]`:** Item terlihat dari `run_recall`, dibungkus via `segment_from_recalled` dan dirender di dalam `[RECALLED]` ... `[/RECALLED]` lengkap dengan provenans, stempel waktu, `basis`, dan metadata `is_gist`.
+- **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Hanya record `EventKind::Percept | EventKind::Action` di `place` pemicu dengan payload non-kosong dan belum ada di `recalled_set` (pencatatan internal Core seperti `Decision`, `Withheld`, `ModelCall`, `Receipt` tidak pernah mengotori riwayat percakapan). `select_thread_aware_place_tail` memprioritaskan pesan se-utas dengan `trigger_thread` (`"place_tail_thread"`) di depan pesan utas lain sembari menjaga urutan kronologis.
+
+## Penegakan Anggaran (`enforce_context_budget`)
+
+Saat `sections.budget_bytes` (`CoreConfig::max_context_bytes`, bawaan `usize::MAX`) bernilai terbatas dan terlampaui, `enforce_context_budget` (`crates/core/src/context.rs`) menyingkirkan item secara berurutan hanya dari bagian volatil dan mencatatnya di `DroppedContextItem`:
+1. Item `recalled` berperingkat terendah (dikeluarkan dari belakang)
+2. Item `place_tail` tertua—mengeluarkan item di luar utas sebelum `"place_tail_thread"`
+3. Item `working_set` tidak tepercaya—pertama meringkas segmen penuh menjadi referensi 64-byte (`is_reference_only = true`), baru menghapusnya jika masih melebihi anggaran
+4. `commitments` pasif yang belum jatuh tempo (`!c.is_fired_or_overdue`)
+
+Slot 0 (`IdentityAnchor`, `PrincipleDescriptor`), `trigger`, `coalesced_triggers`, serta `commitments` yang sudah aktif/terlambat **tidak pernah** dibuang.
+
+## Pengungkapan Progresif `Tool RAG` (`R-38`)
+
+Alih-alih menyisipkan semua skema alat ke setiap prompt, baik `crates/core/src/context.rs` (`select_tools_for_context_with_ucb`) maupun `crates/reason/src/tools.rs` (`select_tools`) menerapkan pengungkapan progresif yang disaring dengan `VisibleScope ∩ ActiveCaps`:
+- **Static Core (`max_static_core <= 4`):** Alat statis `OwnerSigned` dan kapabilitas berbendera `pin_static_core` (`MAX_STATIC_CORE_CAPS = 4` di `tools.rs`), diurutkan deterministik; kapabilitas `gateway_internal` selalu disembunyikan.
+- **Kapabilitas Dinamis (`k_cap`):** Diperingkat menurut `0.5 * bm25 + 0.5 * vec_cosine` (`ToolSelectionBudget::from_config` membatasi `k_cap` pada `4..=8` di Core; `DEFAULT_K_CAP = 8` di `tools.rs`).
+- **Prosedur Terverifikasi Skema (`k_proc`):** `ProcedureEntry` aktif non-pensiun yang `capability_schema_hash`-nya cocok dengan kapabilitas aktif (`ToolSelectionBudget::from_config` menetapkan `k_proc = 4`; `DEFAULT_K_PROC = 3` di `tools.rs`), dengan pemecah seri skor Bayesian UCB dari `SkillBook::procedure_ucb_scores`.
+
+## Kontrol Laporan `P_rc` & Keyakinan Terkalibrasi `0..20`
+
+Laporan penalaran mengeluarkan bilangan bulat `confidence_0_20` (`0..=20`) dan motivasi `1..=5` (`crates/core/src/turn/actions.rs`, Guard 5):
+- **Kalibrasi:** `calibrate_confidence_0_20(k, domain_offset)` menghitung `(k.min(20) / 20.0 + domain_offset).clamp(0.0, 1.0)`.
+- **Ambang Laporan:** `compute_report_threshold(value, cost, certainty_bar, report_control_enabled)` menghitung:
+```text
+P_rc = clamp(cost / (value + cost), certainty_bar, 0.99)
+```
+  dengan `0 / 0 -> certainty_bar` (bawaan `0.5`) dan `0.0` saat dinonaktifkan.
+- **Loop Auto-Recall & Penahanan:** Jika `c_cal < P_rc`, Core memicu hingga `AUTO_RECALL_MAX_ATTEMPTS = 2` aksi sintetis `memory.recall` (`below_p_rc`). Jika masih di bawah ambang, kapabilitas komunikatif mendapat satu kesempatan `coarser_grain_allowed = true` sebelum memancarkan `EventKind::Withheld`.

@@ -1,0 +1,101 @@
+---
+title: "Purpose Routing & Usage"
+description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/config/model.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/provider.rs
+  - crates/gateway/src/owner.rs
+  - crates/reason/src/model/openai.rs
+  - crates/tui/src/usage.rs
+content_hash: "7330cffe4d191010d41b315a85a353fccb735f7cc5f62795ab515c0944575d73"
+---
+
+MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
+
+## The Three Model Purposes
+
+| Purpose | Role in Runtime | Structured Schema |
+|---|---|---|
+| `reason` | Primary conversational turn reasoning and action selection | `ThoughtBatchStrict` |
+| `classify` | Dialogue-act and topic-gap classification | `ClassificationVerdictStrict` |
+| `consolidate` | Memory consolidation and episodic synthesis | `ThoughtBatchStrict` |
+
+By default, all three purposes use the primary `[model]` provider and model.
+
+## Per-Purpose Model Routing (`[model.purposes.<purpose>]`)
+
+Override any purpose (`reason`, `classify`, or `consolidate`) in `monoharness.toml`. Each block requires `model` and accepts an optional catalog `provider` (defaulting to the main `[model].provider` when omitted):
+
+```toml
+[model]
+provider = "anthropic"
+model = "claude-sonnet-4-20250514"
+daily_token_budget = 500_000
+
+[model.purposes.classify]
+provider = "groq"
+model = "llama-3.1-8b-instant"
+
+[model.purposes.consolidate]
+model = "claude-3-5-haiku-20241022" # inherits main provider ("anthropic")
+```
+
+Changes to `[model.purposes.*]` are live-reloaded by Gateway without restarting the daemon.
+
+## Per-Purpose Output Token Limits (`[model.output_limits]`)
+
+Each purpose defaults to `16_384` output tokens (`PRODUCT_DEFAULT_MAX_OUTPUT_TOKENS`). Adjust per-purpose bounds independently (`1..=1_000_000`):
+
+```toml
+[model.output_limits]
+reason = 16384
+classify = 2048
+consolidate = 8192
+```
+
+If `[model].max_output_tokens` is also set, it acts as a global cap.
+
+## Daily Token Budget & Valve Guard
+
+Set `[model].daily_token_budget` (`1..=100_000_000`, default `100_000`) to cap total tokens per **UTC day**. When `[valve].budget_guard = true` (default), Valve blocks additional model calls once the daily limit is reached, and the counter resets cleanly at UTC midnight.
+
+## Custom Usage Field Paths (`[model.usage_paths]`)
+
+If an OpenAI-compatible proxy reports usage fields under custom JSON keys, configure dot-paths under `[model.usage_paths]`:
+
+```toml
+[model.usage_paths]
+input_tokens = "prompt_tokens"
+output_tokens = "completion_tokens"
+cached_tokens = "prompt_tokens_details.cached_tokens"
+reasoning_tokens = "completion_tokens_details.reasoning_tokens"
+total_tokens = "total_tokens"
+cost = "cost" # set to "" to disable response cost reading
+```
+
+## Pricing & Cost Estimation (`[model.prices]`)
+
+Enter USD per million tokens for each `"<provider>/<model>"` pair you use so `/usage` can compute exact daily spend:
+
+```toml
+[model.prices."anthropic/claude-sonnet-4-20250514"]
+input_per_mtok = 3.0
+output_per_mtok = 15.0
+
+[model.prices."groq/llama-3.1-8b-instant"]
+input_per_mtok = 0.05
+output_per_mtok = 0.08
+```
+
+## Inspecting Spend with `/usage`
+
+Run `/usage` in the TUI (press `r` to refresh, `Esc` or `q` to close) or send `/usage` in an authorized chat to view:
+
+- **Daily token budget**: `used`, `limit`, and `left` for today (UTC).
+- **Per-purpose table**: `purpose`, `provider / model`, `calls`, `tokens in`, `tokens out`, and `cost`.
+- **Total cost today**: Shown when every model used today has a price configured in `[model.prices]`; otherwise reported as unknown with a hint to configure `[model.prices]`.

@@ -1,0 +1,97 @@
+---
+title: "monoharness-core"
+description: "Inti kognitif deterministik Sans-IO: Core<S>, port Input/Effect, proyeksi CoreState, antrean 3 kelas, loop giliran 8 langkah, replay Trace-Pinned, dan buku status."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/Cargo.toml
+  - crates/core/src/lib.rs
+  - crates/core/src/ports.rs
+  - crates/core/src/loop/mod.rs
+  - crates/core/src/loop/queue.rs
+  - crates/core/src/turn/mod.rs
+  - crates/core/src/turn/step.rs
+  - crates/core/src/turn/inbound.rs
+  - crates/core/src/turn/wake.rs
+  - crates/core/src/state/mod.rs
+  - crates/core/src/replay.rs
+  - crates/core/src/gate/mod.rs
+  - crates/core/src/beliefs/mod.rs
+  - crates/core/src/expectations/mod.rs
+  - crates/core/src/consolidation/mod.rs
+content_hash: "524b638c96c064ad8a791040fffc420d90fc40902715b75c5b511bb7ca3e15e2"
+---
+
+`monoharness-core` adalah pikiran kognitif sans-IO milik MonoHarness (`#![forbid(unsafe_code)]`). Crate ini hanya bergantung pada `monoharness-protocol` dan `serde`, serta tidak melakukan IO berkas, jaringan, jam OS, maupun proses secara langsung. Seluruh interaksi eksternal melewati dua trait sinkron pada `ports.rs`—`Store` dan `Doors`—dan menghasilkan nilai `Effect` sinkron untuk dijalankan Gateway secara asinkron.
+
+## Arsitektur Sans-IO: `Core<S>`, `Input`, dan `Effect`
+
+`Core<S: Store>` membungkus empat bidang (`store: S`, `config: CoreConfig`, `state: CoreState`, `queue: ThreeClassQueue<Input>`, ditambah `recovery_report: RecoveryReport`) dan berjalan melalui `Core::open`, `Core::enqueue` / `Core::step_queued`, `Core::step`, `Core::recover_startup`, `Core::take_snapshot`, dan `Core::run_sleep_if_due`.
+
+- **`Input` (10 varian di `src/lib.rs`)**:
+  - `Percept(Box<Percept>)`
+  - `Receipt(Receipt)`
+  - `CancelAction { action_id, termination_reason, reason_code, detail }`
+  - `ModelResult { request_id, acts: Vec<ThoughtAct> }`
+  - `ClassifyResult { request_id, verdict: ClassificationVerdict }`
+  - `ModelFailure { request_id, reason: String }`
+  - `Tick`
+  - `Identity(OwnerSigned<OpaquePayload>)`
+  - `BodyState(BodyState)`
+  - `ActorFacts(ActorFacts)`
+- **`Effect` (2 varian)**:
+  - `Model { purpose: ModelPurpose, plan: ContextPlan }` (`ModelPurpose::Reason | Classify | Consolidate`)
+  - `Dispatch(Action)`
+- **Trait `Doors` (`src/ports.rs`)**: Menyediakan `inbound(&mut self, percept: &mut Percept)`, `context(&mut self, plan: &mut ContextPlan)`, `action(&mut self, action: &mut Action)`, dan `observe_item_audiences(&mut self, items: &[(EventId, Audience)])`, yang mengembalikan `DoorDecision` (`Allow`, `Strip { removed_ids, rule }`, `Hold { rule, reason }`, `Refuse { rule, reason }`). `NoopDoors` memungkinkan Core berjalan otonom pada uji ablasi atau cleanroom tanpa valve.
+
+## Antrean Prioritas Terbatas 3 Kelas (`loop/queue.rs`)
+
+`ThreeClassQueue<T>` menguras antrean secara ketat dengan urutan `QueueClass::A > QueueClass::B > QueueClass::C` (FIFO di dalam tiap kelas) dan mengembalikan `Err(QueueOverflow)` saat penuh alih-alih membuang event secara diam-diam:
+
+| `QueueClass` | Kapasitas | Peran |
+| :--- | :--- | :--- |
+| `QueueClass::A` | `CLASS_A_CAPACITY` (`256`) | Kontrol mendesak (pembatalan, barge-in, preempsi) |
+| `QueueClass::B` | `CLASS_B_CAPACITY` (`512`) | Percakapan (percept, penyelesaian model, tanda terima normal) |
+| `QueueClass::C` | `CLASS_C_CAPACITY` (`256`) | Latar / Tidur (tick menganggur, konsolidasi) |
+
+## Loop Giliran & Eksekusi Rekam-Lebih-Dulu (`turn/`)
+
+`turn::execute_turn` (`crates/core/src/turn/step.rs`) menyalurkan tiap `Input` secara sinkron. Untuk percept, `handle_percept_input` menegakkan **invarian rekam-lebih-dulu**: `EventRecord` masuk disimpan via `Store::append` dan diterapkan ke `CoreState` *sebelum* memanggil `doors.inbound(...)`.
+
+```mermaid
+flowchart LR
+    q["ThreeClassQueue (A > B > C)"] --> pop["Ambil Input berikutnya"]
+    pop --> rec["Simpan EventRecord ke Store + apply_event"]
+    rec --> inb["Doors::inbound (Langkah 3)"]
+    inb --> exp["Cek ExpectationBook dan Komitmen (Langkah 4)"]
+    exp --> gate["Penilaian decide_gate + SeededRng (Langkah 5)"]
+    gate -- Silent --> log_s["Catat keputusan Silence"]
+    gate -- Go --> ctx["Susun ContextPlan + Doors::context (Langkah 6)"]
+    ctx --> eff_m["Kirim Effect::Model"]
+    act["ModelResult -> Doors::action (Langkah 7)"] --> eff_a["Catat + Kirim Effect::Dispatch"]
+    tick["Tick menganggur (Langkah 8)"] --> sleep["Jalankan konsolidasi tidur jika jatuh tempo"]
+```
+
+Pada `Input::Tick` menganggur (`handle_tick_input` di `turn/wake.rs`), Core memeriksa `startup_recovery_pending`, `pending_sleep_run`, dan `core.next_due()`; tick menganggur yang tidak memicu apa pun tidak meninggalkan catatan event di log.
+
+## Proyeksi `CoreState` & Buku Deterministik (`state/mod.rs`)
+
+`CoreState` adalah proyeksi berbasis event yang dibangun ulang dari snapshot terverifikasi terbaru ditambah ekor log berikutnya dalam urutan `LogSeq` monoton. Proyeksi ini memuat:
+
+| Buku / Subsistem | Modul | Tanggung Jawab |
+| :--- | :--- | :--- |
+| **Beliefs** | `beliefs/` (`BeliefBook`, `BetaCredence`) | Kredensi tervalidasi vs inferensi (`Observed` -> `Inferred` lewat `verify_claimed_basis`), stempel waktu validitas absolut, inisialisasi prior sumber |
+| **Expectations** | `expectations/` (`ExpectationBook`, `LatencySketch`) | Melacak status `Effect`, `Response`, `Wait`, `Promise`, `Goal`, `Monitor`, dan `PendingApproval`, jadwal perulangan, `WakeGateCalibrator`, serta konflik janji |
+| **Consolidation** | `consolidation/` (`EpisodeBook`, `SkillBook`) | Penerimaan episode, konsolidasi tidur terisolasi snapshot (`PendingSleepRun`), ekstraksi `LessonEntry` kontrastif, pemantauan CUSUM `TrackedProcedure`, dan kandidat fade Petrov |
+| **Gate** | `gate/` (`decide_gate`, `DecisionTrace`) | Satu jalur penilaian deterministik yang menggabungkan komitmen, isyarat ekspektasi, pemecahan backlog (`MAX_CHUNKS_PER_WAKE`), dan undian Bernoulli berbenih (`SeededRng`) |
+| **Ledger** | `ledger/` (`PerceptionLedger`) | `ActorCard`, `SourceLedgerCard`, `ToldLedgerItem`, `CapabilityHealthStats`, penanda keyakinan keliru, dan statistik kalibrasi diri |
+| **Recall & Privacy** | `recall/`, `privacy/`, `activation.rs` | Recall hibrida tersaring `VisibleScope` (`run_recall`), aktivasi tingkat dasar Petrov (`DEFAULT_PETROV_D`), dan `verify_recollection` |
+| **Context** | `context.rs` | Perakitan slot terbatas (`ContextSections`, `enforce_context_budget`, `select_tools_for_context`, `self_guide_template_table`) |
+
+## Replay Deterministik Trace-Pinned (`replay.rs`)
+
+`replay_from_checkpoint` (`Core::replay_verify`) memverifikasi checksum `blake3` dari `SnapshotCheckpoint` opsional, mendekode `CoreState`, lalu memutar ulang setiap `EventRecord` berikutnya dalam urutan `LogSeq`. Untuk setiap `EventKind::Decision` tercatat (selain `DoorBlocked` dan `Processed`), fungsi ini memverifikasi `salience`, `probability`, `draw`, `outcome`, dan `reason` terhadap `DecisionTrace` yang terekam, lalu mengembalikan `ReplayReport` dengan `is_exact() == true` bila `mismatches` kosong.
+
+Lihat [Loop Event & Giliran](/id/docs/dev/01-architecture/event-turn-loop) dan [Arsitektur Memori](/id/docs/dev/03-memory-architecture/index) untuk spesifikasi perilaku lengkapnya.

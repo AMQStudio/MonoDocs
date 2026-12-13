@@ -1,0 +1,97 @@
+---
+title: "Chronological Context Assembly"
+description: "ContextPlan and ContextSections ordering, Spotlighting trust delimiters ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), static prefix BLAKE3 digest, chronological [RECALLED] and [PLACE_TAIL], enforce_context_budget, progressive Tool RAG, and report control P_rc with 0..20 confidence."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/core/src/ports.rs
+  - crates/core/src/context.rs
+  - crates/core/src/turn/context_emit.rs
+  - crates/core/src/turn/actions.rs
+  - crates/reason/src/render.rs
+  - crates/reason/src/tools.rs
+content_hash: "47682492d027742b174bb3f15e579391c60c1919d15062a33ac883a8fdd890c9"
+---
+
+When the Core gate fires `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) constructs a fresh, bounded `ContextPlan` (`crates/core/src/ports.rs`) strictly from `VisibleScope`-permitted events—ordered static-to-volatile for prompt-prefix cache reuse (`~88%` replay hit rate in `RESEARCH.md`).
+
+## `ContextPlan` & `ContextSections` Slot Layout
+
+`ContextSections` (`crates/core/src/context.rs`) separates cacheable static prefix state from per-wake dynamic context:
+
+```mermaid
+flowchart TD
+    S0["Slot 0: IdentityAnchor + PrincipleDescriptors ([ANCHOR])"] --> SC["Static Core Capabilities (<= 4, pin_static_core)"]
+    SC --> SG["[SELF_GUIDE] CoreSelfSnapshot + ValveSelfSnapshot"]
+    SG --> Digest["compute_static_prefix_digest (BLAKE3 Cache Anchor)"]
+    Digest --> Dyn["Dynamic Tool RAG (k_cap, k_proc) + SelfCard + SourceCards"]
+    Dyn --> Comm["Active Commitments (Promises & Goals, due_ms order)"]
+    Comm --> WS["Working Set (WORKING_SET_FULL_OBS_LIMIT = 12)"]
+    WS --> Rec["[RECALLED] Chronological Visible Memories"]
+    Rec --> Tail["[PLACE_TAIL] Thread-Aware Recent Place Tail (limit = 16)"]
+    Tail --> Trig["Now / Knowledge Cutoff / AnchorCheck / Trigger"]
+```
+
+### Static Prefix Digest (`compute_static_prefix_digest`)
+
+`ContextPlan::refresh_static_prefix_digest` computes a deterministic BLAKE3-256 hash (`monoharness.ctx.prefix.v1`) over:
+1. `slot_0_anchor` (`anchor_id`, `identity_blob_hash`, `owner_sig_hash`, `signer`, `signed_at_ms`)
+2. `slot_0_principles` (`id`, `severity`, `owner_sig_hash`, `signer`)
+3. `static_core_caps` (`id`, `capability_schema_hash`, `description`)
+4. `self_guide_snapshot` (when `config.self_guide_enabled == true`, including `protocol_version` and non-off `valve_snapshot.valve_mode`)
+
+When `self_guide_enabled` is `false`, zero guide bytes are hashed so baseline prefixes remain bit-identical.
+
+## Spotlighting Trust Delimiters (`R-43`)
+
+Every `ContextSegment` carries a `TrustSegmentKind` determined solely by provenance via `classify_trust_segment(actor, origin_actor, soul_id, taint)`:
+- Only events where `actor == soul_id && origin_actor.actor_id() == soul_id && taint == Taint::Trusted` receive `TrustSegmentKind::Trusted`.
+- All external or tainted records receive `TrustSegmentKind::UntrustedQuoted`.
+
+`crates/reason/src/render.rs` maps these into strict XML-style bracket delimiters and escapes any embedded delimiter lookalikes (`ANCHOR`, `SYSTEM`, `TRUSTED`, `TRUSTED_VALVE_SNAPSHOT`, `UNTRUSTED_PERCEPT`, `UNTRUSTED_QUOTED`, `ANCHOR_CHECK`, `RECALLED`, `PLACE_TAIL`) inside untrusted payloads so external text cannot forge authority boundaries:
+
+| `TrustSegmentKind` | Opening / Closing Delimiters |
+|---|---|
+| `System` | `[SYSTEM]` ... `[/SYSTEM]` |
+| `Anchor` | `[ANCHOR]` ... `[/ANCHOR]` |
+| `Trusted` | `[TRUSTED]` ... `[/TRUSTED]` |
+| `UntrustedQuoted` | `[UNTRUSTED_QUOTED]` ... `[/UNTRUSTED_QUOTED]` |
+
+Authoritative Valve state attached via `Doors::context` is rendered inside `[TRUSTED_VALVE_SNAPSHOT]` ... `[/TRUSTED_VALVE_SNAPSHOT]`.
+
+## Chronological `[RECALLED]` & Thread-Aware `[PLACE_TAIL]`
+
+`assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) populates:
+- **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Causal chain thoughts/actions (`EventKind::Thought | EventKind::Action`) plus chain observations; older non-soul observations beyond the most recent 12 turn into 64-byte reference-only entries.
+- **`[RECALLED]`:** Visible items from `run_recall`, wrapped via `segment_from_recalled` and rendered inside `[RECALLED]` ... `[/RECALLED]` with provenance, timestamp, `basis`, and `is_gist` metadata.
+- **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Only `EventKind::Percept | EventKind::Action` records at the trigger's `place` with non-empty payloads and not already in `recalled_set` (Core bookkeeping like `Decision`, `Withheld`, `ModelCall`, `Receipt` never pollutes conversation history). `select_thread_aware_place_tail` prioritizes siblings matching `trigger_thread` (`"place_tail_thread"`) ahead of interleaved off-thread messages while preserving chronological order.
+
+## Budget Enforcement (`enforce_context_budget`)
+
+When `sections.budget_bytes` (`CoreConfig::max_context_bytes`, default `usize::MAX`) is finite and exceeded, `enforce_context_budget` (`crates/core/src/context.rs`) evicts strictly from volatile sections in order, recording each eviction in `DroppedContextItem`:
+1. Lowest-ranked `recalled` items (popped from tail)
+2. Oldest `place_tail` items—evicting off-thread items before `"place_tail_thread"` siblings
+3. Untrusted `working_set` items—first compacting full segments to 64-byte references (`is_reference_only = true`), then dropping them
+4. Non-fired, non-overdue `commitments` (`!c.is_fired_or_overdue`)
+
+Slot 0 (`IdentityAnchor`, `PrincipleDescriptor`s), `trigger`, `coalesced_triggers`, and fired/overdue `commitments` are **never** evicted.
+
+## Progressive `Tool RAG` Disclosure (`R-38`)
+
+Instead of injecting every registered tool schema into every prompt, both `crates/core/src/context.rs` (`select_tools_for_context_with_ucb`) and `crates/reason/src/tools.rs` (`select_tools`) apply progressive disclosure filtered by `VisibleScope ∩ ActiveCaps`:
+- **Static Core (`max_static_core <= 4`):** `OwnerSigned` static tools and any `pin_static_core` capability (`MAX_STATIC_CORE_CAPS = 4` in `tools.rs`), sorted deterministically; `gateway_internal` capabilities are always excluded.
+- **Dynamic Capabilities (`k_cap`):** Ranked by `0.5 * bm25 + 0.5 * vec_cosine` (`ToolSelectionBudget::from_config` clamps `k_cap` to `4..=8` in Core; `DEFAULT_K_CAP = 8` in `tools.rs`).
+- **Schema-Verified Procedures (`k_proc`):** Active, non-retired `ProcedureEntry` items whose `capability_schema_hash` matches active capabilities (`ToolSelectionBudget::from_config` sets `k_proc = 4`; `DEFAULT_K_PROC = 3` in `tools.rs`), tie-broken by Bayesian UCB score from `SkillBook::procedure_ucb_scores`.
+
+## Report Control `P_rc` & `0..20` Calibrated Confidence
+
+Reasoning reports emit an integer `confidence_0_20` (`0..=20`) and `1..=5` motivation (`crates/core/src/turn/actions.rs`, Guard 5):
+- **Calibration:** `calibrate_confidence_0_20(k, domain_offset)` computes `(k.min(20) / 20.0 + domain_offset).clamp(0.0, 1.0)`.
+- **Report Threshold:** `compute_report_threshold(value, cost, certainty_bar, report_control_enabled)` computes:
+```text
+P_rc = clamp(cost / (value + cost), certainty_bar, 0.99)
+```
+  with `0 / 0 -> certainty_bar` (default `0.5`) and `0.0` when disabled.
+- **Auto-Recall & Withhold Loop:** If `c_cal < P_rc`, Core triggers up to `AUTO_RECALL_MAX_ATTEMPTS = 2` synthetic `memory.recall` actions (`below_p_rc`). If still below bar, communicative capabilities get one `coarser_grain_allowed = true` pass before emitting `EventKind::Withheld`.

@@ -1,0 +1,65 @@
+---
+title: "Export, Replay & Backups"
+description: "Export learned agent state to verifiable Markdown with mono export-learning, verify deterministic replay, and back up your config and store safely."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/governance/export.rs
+  - crates/cli/src/commands/export_learning.rs
+  - crates/cli/src/commands/inspect.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "12cf58ac2aea0f2212fb1409ff89ef317f685d7455e884ef5d5d8a84c12e15b4"
+---
+
+Because MonoHarness is event-sourced, everything the agent has learned—procedures, contrastive lessons, beliefs, conventions, episodes, and gists—can be replayed offline and exported to human-readable, checksum-verified Markdown without touching the live store or making any model calls.
+
+## Exporting Learned State (`mono export-learning`)
+
+```bash
+# Export shared/non-private learned state to a Markdown file
+mono export-learning --out ./learned-state.md
+
+# Include private-audience items (such as 1:1 DMs — excluded by default)
+mono export-learning --out ./learned-full.md --include-private
+
+# Filter by a single place or read from an offline JSON event dump
+mono export-learning --out ./tg-learned.md --place "tg:group:-1001234567890"
+mono export-learning --out ./dump.md --log-json ./events.json --json
+```
+
+### What the Export Contains
+
+`export_learning` replays the event log in-memory (`ReplayMode::Unpinned`) and outputs five Markdown sections:
+
+1. **Audit & Reproducibility**: `log_seq`, `state_epoch`, `include_private`, `place_filter`, and `export_blake3` (the BLAKE3 digest of sections 2–5).
+2. **Learned Procedures**: Procedure IDs, names, lifecycle state, Bayesian reliability (`posterior_mean`), trial/success counts, CUSUM stat, required capabilities, steps, and audiences.
+3. **Contrastive Lessons**: Lesson IDs, patterns, failure signatures, domain, credence, active status, and source event IDs.
+4. **Beliefs & Conventions**: Claim keys, basis, credence, domain, taint, superseding belief IDs, and per-place conventions.
+5. **Consolidated Episodes & Gists**: Episode IDs, places, states, event IDs, gist IDs, concepts, and taint.
+
+By default, items with private audiences (empty or single non-soul member, or `dm:*` places) are **omitted** unless you pass `--include-private`.
+
+## Offline Deterministic Replay (`mono replay`)
+
+You can verify at any time that MonoHarness's decision engine reproduces every historical decision bit-identically with zero model calls:
+
+```bash
+# Default two-epoch pinned replay against your store
+mono replay
+
+# Full unpinned replay from seq 0, or against an exported JSON log
+mono replay --mode unpinned --seed 1 --json
+mono replay --log-json ./events.json --mode pinned
+```
+
+If any decision diverges, `mono replay` exits with code `1` and reports the exact `seq`, `decision_event_id`, `target_event_id`, and `field` of the first divergence.
+
+## Backing Up Your MonoHarness Installation
+
+| File / Directory | Purpose | Notes |
+|---|---|---|
+| `monoharness.toml` | Gateway configuration | Automatic `monoharness.toml.bak` created on every write |
+| `secrets.toml` | Provider keys, `[env]`, `attachment_master_key`, `attestation_key` | Preserve mode `0600`; **without `attachment_master_key` / `attestation_key`**, stored encrypted attachments or pending approvals cannot be verified |
+| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Stop `mono serve` / TUI before copying `hot.db` (or ensure SQLite WAL is checkpointed) so the copy is consistent |

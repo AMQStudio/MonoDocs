@@ -1,0 +1,48 @@
+---
+title: "Privacy & Audiences"
+description: "How VisibleScope and canonical PlaceId partitioning stop private DM memories from leaking into group chats."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - docs/messaging-bodies.md
+  - docs/valve.md
+  - crates/gateway/src/identity.rs
+content_hash: "a053e2db12653a553f6078a0b75f58fcd081406c00f2a346874ad921923aa159"
+---
+
+When a single persistent agent operates across your terminal, private 1:1 DMs, and shared group chats, **privacy cannot rely on polite system prompt instructions**. If you tell your agent something private in a DM, it must be structurally impossible for that fact to slip into a reply in a public group room.
+
+MonoHarness enforces this at the runtime boundary using **Audience Scoping (`VisibleScope`)** and **Canonical Places (`PlaceId`)**.
+
+## How `VisibleScope` Works (Absolute Line 2)
+
+Every event recorded in MonoHarness — every incoming message, reply, memory, and learned lesson — carries an explicit **`audience`**: the set of actors who were present when it occurred.
+
+- **In a 1:1 DM:** The audience is strictly `[sender_account_id, "soul"]`.
+- **In a group chat:** The audience is the active group members plus `"soul"` (never the bot's own platform account). If a member leaves the group, subsequent turns exclude them so future memories remain isolated from former members.
+- **Undeclared audiences are rejected:** Any plugin or message with a missing or empty audience is immediately rejected (`-32006 ERR_UNDECLARED_AUDIENCE`).
+
+When MonoHarness recalls memories or constructs a prompt for a turn, **Absolute Line 2** in the [Policy Valve](/docs/user/06-security-and-governance/two-absolute-lines) runs at the Context Door:
+- Any memory item whose audience is not visible to the current turn's audience is **stripped before the LLM ever sees it** (`Line2ScopeStripped`).
+- Cross-audience sharing can happen **only** with an explicit, logged owner `DeclassToken` bound to `(event_id, context_audience, target_place, expiry)`.
+
+## Canonical `PlaceId` Partitioning
+
+Each platform room maps to a deterministic, platform-prefixed `PlaceId` so DMs and groups never collide:
+
+| Channel & Room Type | Canonical `PlaceId` | Example |
+|---|---|---|
+| Terminal UI | `cli:terminal` | `cli:terminal` |
+| WhatsApp 1:1 DM | `wa:dm:<jid>` | `wa:dm:628123456789@s.whatsapp.net` |
+| WhatsApp Group | `wa:group:<jid>` | `wa:group:120363012345678901@g.us` |
+| Telegram 1:1 DM | `tg:dm:<chat_id>` | `tg:dm:123456789` |
+| Telegram Group | `tg:group:<chat_id>` | `tg:group:-1001234567890` |
+
+## Cross-Platform Identity Continuity (Without Guessing)
+
+If you link your Terminal, Telegram, and WhatsApp accounts to the same person (`[[person]]` or `mono link`), MonoHarness recognizes that **you are the same person** across adapters. Your private DM memories stay available to you across your linked adapters, while still remaining completely invisible to everyone else.
+
+Crucially, MonoHarness **never guesses or heuristically merges identities** from display names or phone numbers (`heuristic_merge_enabled` is permanently locked to `false`). Unregistered senders stay pseudonymous guests until explicitly linked by the owner. See [People & Identity Links](/docs/user/06-security-and-governance/people-and-links).

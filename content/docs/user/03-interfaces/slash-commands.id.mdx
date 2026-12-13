@@ -1,0 +1,81 @@
+---
+title: "Perintah Slash"
+description: "Referensi lengkap seluruh perintah slash interaktif di Terminal UI MonoHarness, termasuk simulasi Lab dan perintah plugin Gateway."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/state.rs
+  - crates/tui/src/conv.rs
+  - crates/gateway/src/commands.rs
+content_hash: "a9aa791428c1ee48a1a40803f12a2cb7d4e2592124ba8e9c5cec0e90459afc98"
+---
+
+Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsung (`Tab` melengkapi, `PgUp`/`PgDn` menggulir halaman, `Enter` menjalankan). Perintah yang tidak ditangani langsung oleh TUI akan diteruskan ke registri perintah Gateway (termasuk perintah bawaan Gateway dan perintah dari plugin).
+
+## Perintah Chat & Percakapan
+
+| Perintah | Deskripsi |
+|---|---|
+| `/new [nama]` | Membuat utas chat lokal baru (tetap memakai soul persisten yang sama) |
+| `/chats` (alias `/resume`) | Mencari dan berpindah antar-chat lokal |
+| `/rename <judul>` | Mengubah nama chat aktif dan menguncinya dari penamaan ulang otomatis |
+| `/chat pin` | Menyematkan atau melepas sematan chat aktif di bilah sisi |
+| `/chat search <teks>` | Menyaring daftar chat di bilah sisi berdasarkan judul dan isi pesan (kosongkan teks untuk mereset) |
+| `/delete` | Menghapus chat aktif (dengan konfirmasi `y`/`n`; membersihkan isi jika itu chat terakhir) |
+| `/clear` | Membersihkan tampilan layar chat aktif |
+| `/export [path]` | Mengekspor chat aktif sebagai berkas Markdown (default ke `<data_dir>/exports/`) |
+| `/copy` | Menyalin balasan asisten terakhir ke papan klip |
+| `/attach <path>` | Melampirkan kartu gambar/PDF atau mengimpor berkas host lewat alat ruang kerja |
+| `/detach [id]` | Menghapus lampiran tertunda `#id` atau membersihkan semua lampiran tertunda |
+| `/retry` | Mengulangi boot yang gagal atau menjalankan ulang giliran terakhir yang gagal/terhenti |
+| `/why` | Menjelaskan keputusan Valve di balik balasan asisten terakhir |
+| `/notify [off\|bell\|desktop\|both]` | Mengatur mode notifikasi saat jendela tidak fokus dan balasan tiba |
+| `/preview [on\|off]` | Mengaktifkan/menonaktifkan pratinjau draf langsung saat model menulis |
+
+## Model, Penyiapan & Konfigurasi
+
+| Perintah | Deskripsi |
+|---|---|
+| `/setup` | Membuka Setup Wizard penyedia, kunci API, model, dan plugin |
+| `/provider` | Masuk ke penyedia model, menambah penyedia kustom, atau mengaktifkan penyedia lokal tanpa kunci |
+| `/model` | Membuka pemilih penyedia & model dua panel |
+| `/effort [auto\|off\|minimal\|low\|medium\|high\|xhigh\|max]` | Membuka pemilih tingkat penalaran interaktif atau mengaturnya langsung |
+| `/usage` | Melihat pemakaian token hari ini (UTC) per tujuan (`reason`, `classify`, `consolidate`), sisa anggaran harian, dan estimasi biaya |
+| `/settings` | Membuka overlay Pengaturan 8 tab (juga via `Ctrl+K`) |
+| `/plugins` | Langsung membuka tab Plugin & editor `plugins/<id>.toml` per plugin |
+| `/valve` | Langsung membuka tab kebijakan & toggle aturan Valve |
+| `/reload` | Memuat ulang `monoharness.toml`, RBAC, plugin, dan penyedia secara langsung (*live reload*) |
+| `/doctor` | Menjalankan pemeriksaan kesehatan tanpa panggilan LLM atas konfigurasi, `secrets.toml` (`0600`), keterjangkauan penyedia, plugin, embedder, dan kunci proses |
+
+## Panel Tata Kelola, Multi-Soul & Keteramatan
+
+| Perintah | Deskripsi |
+|---|---|
+| `/approvals` | Memeriksa, menyetujui (`g`), atau menolak (`d`) aksi berstatus `Held` (termasuk dari Telegram/WhatsApp) |
+| `/people` | Mengelola daftar orang, akun platform, peran, tamu terbaru, serta menautkan/memverifikasi/memutus tautan akun |
+| `/policy` | Melihat mode Valve baca-saja, status bukti `cvc5`, 8 toggle aturan, Dua Garis Mutlak, aturan Cedar, dan ringkasan RBAC |
+| `/activity` | Umpan baca-saja lalu lintas adapter (`replied`, `held`, `denied`, `silent`, `failed`) |
+| `/events` | Menyaring log peristiwa persisten, menelusuri jejak (`t`), dan menjelaskan keputusan (`Enter`) |
+| `/promises` | Melihat janji aktif dan yang baru selesai dikelompokkan berdasarkan tenggat waktu |
+| `/status` | Memeriksa PID/mode pemilik Gateway (`hosting` vs `attached`), direktori data, model, embedder, soul, plugin, antrean, dan anggaran |
+| `/souls` | Melihat daftar, berpindah, membuat, mengatur, atau menghapus soul, serta melihat hibah dan delegasi |
+| `/log` | Membuka cincin log runtime langsung (level `1..4`, filter sumber, pencarian, mode ikuti) |
+| `/reset` | Membuka modal penghapusan memori bercakupan (`All`, `Your Data`, atau satu orang) dengan konfirmasi ketik |
+
+## Simulasi Lab & Kontrol Sesi
+
+| Perintah | Deskripsi |
+|---|---|
+| `/lab` (atau `/lab off`) | Mengaktifkan/mematikan mode simulasi multi-aktor Lab & telemetri otak |
+| `/as <aktor>` | *(Khusus mode Lab)* Berganti aktor pengirim simulasi |
+| `/group <nama> <anggota...>` | *(Khusus mode Lab)* Masuk ke ruang grup multi-aktor simulasi |
+| `/dm [aktor]` | *(Khusus mode Lab)* Kembali ke simulasi DM 1:1 |
+| `/brain` | *(Khusus mode Lab)* Mengaktifkan/mematikan baris telemetri otak inline |
+| `/help` | Menampilkan daftar perintah yang tersedia di linimasa chat |
+| `/exit` (alias `/quit`, `/q`) | Keluar dari mode Lab (jika aktif), atau menutup TUI MonoHarness |
+
+## Perintah Gateway & Plugin
+
+Saat terhubung ke Gateway (termasuk di Telegram/WhatsApp melalui `mono serve`), registri perintah Gateway juga menyediakan perintah bawaan tanpa LLM (`/help`, `/whoami`, `/roles`, `/approve`, `/deny`) serta perintah khusus dari plugin yang berjalan.

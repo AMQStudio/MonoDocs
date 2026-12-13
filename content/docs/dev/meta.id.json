@@ -1,0 +1,16 @@
+{
+  "title": "Developer & Arsitektur",
+  "root": true,
+  "pages": [
+    "01-architecture",
+    "02-multi-soul",
+    "03-memory-architecture",
+    "04-crates",
+    "05-plugins-and-waist2",
+    "06-api-and-protocol",
+    "07-openspec",
+    "08-research-and-benchmarks",
+    "09-contributing",
+    "file-atlas"
+  ]
+}

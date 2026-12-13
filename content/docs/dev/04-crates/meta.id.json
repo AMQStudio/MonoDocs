@@ -1,0 +1,16 @@
+{
+  "title": "Pendalaman Crate",
+  "pages": [
+    "index",
+    "protocol",
+    "core",
+    "store",
+    "valve",
+    "reason",
+    "gateway",
+    "tui",
+    "cli",
+    "lab",
+    "conformance"
+  ]
+}

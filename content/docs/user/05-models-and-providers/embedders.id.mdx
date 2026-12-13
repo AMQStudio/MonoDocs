@@ -1,0 +1,108 @@
+---
+title: "Embedder"
+description: "Konfigurasi embedding vektor pra-antrean, sidecar lokal EmbeddingGemma 2, endpoint kompatibel OpenAI, dan isolasi partisi."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/gateway/src/config/embed.rs
+  - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/prequeue.rs
+  - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/embeddinggemma2.rs
+  - crates/reason/src/embed/openai.rs
+  - crates/reason/src/embed/hash.rs
+content_hash: "6e8195ca69c67b3c1ccc5a96fb3d8af3bcd9d515b8bce920e8190ff50f505126"
+---
+
+MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` pada `monoharness.toml` untuk pencarian memori semantik serta pengindeksan kapabilitas hybrid BM25 + vektor `256d` (**Tool RAG**).
+
+## Backend `[embed]` yang Didukung
+
+| Backend (`embed.backend`) | Transpor | Modalitas | Catatan |
+|---|---|---|---|
+| `none` *(bawaan)* | Nonaktif | — | Menonaktifkan embedding vektor pra-antrean |
+| `hash` | BLAKE3 dalam proses | `text`, `image`, `audio_voice` | Cadangan luring deterministik (`hash-blake3-v1`, bawaan `256d`); tanpa bobot model atau server |
+| `embeddinggemma2_http` | Sidecar HTTP lokal/eksternal | `text`, `image`, `audio_voice` | Memerlukan `endpoint_url` (atau `MONOHARNESS_EMBED_ENDPOINT`); memvalidasi `model_path` bila diisi |
+| `embeddinggemma2_stdio` | Sidecar JSON-lines stdio lokal | `text`, `image`, `audio_voice` | Memerlukan `program` (serta `args`) dan `model_path` lokal yang ada |
+| `embeddinggemma2_remote` | API jarak jauh kompatibel OpenAI | `text`, `image`, `audio_voice` | Memerlukan `endpoint_url`, `remote_model` opsional, dan `embed_api_key` |
+| `openai_compatible` | HTTP `/v1/embeddings` jarak jauh | `text` | Endpoint embedding standar kompatibel OpenAI |
+
+<Callout type="info">
+Bobot model tidak pernah dibundel di dalam biner MonoHarness. Jika memakai `embeddinggemma2_stdio`, Anda wajib menyertakan `model_path` lokal yang valid.
+</Callout>
+
+## Contoh Konfigurasi (`monoharness.toml` & `secrets.toml`)
+
+<Tabs items={["Sidecar HTTP Lokal", "Sidecar Stdio Lokal", "Kompatibel OpenAI Jarak Jauh", "Hash Deterministik"]}>
+  <Tab value="Sidecar HTTP Lokal">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "embeddinggemma2_http"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    timeout_ms = 2000
+    endpoint_url = "http://127.0.0.1:8090/embed"
+    ```
+  </Tab>
+  <Tab value="Sidecar Stdio Lokal">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "embeddinggemma2_stdio"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    timeout_ms = 2000
+    program = "/path/to/embed-sidecar"
+    args = ["--serve-stdio"]
+    model_path = "/path/to/embeddinggemma-2"
+    ```
+  </Tab>
+  <Tab value="Kompatibel OpenAI Jarak Jauh">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "openai_compatible"
+    model_ver = "text-embedding-3-small"
+    dim_d = 256
+    timeout_ms = 15000
+    endpoint_url = "https://api.openai.com/v1/embeddings"
+    remote_model = "text-embedding-3-small"
+    ```
+
+    Simpan kunci API di `secrets.toml` atau `MONOHARNESS_EMBED_API_KEY`:
+
+    ```sh
+    monoharness secret set embed_api_key --stdin
+    ```
+  </Tab>
+  <Tab value="Hash Deterministik">
+    ```toml
+    # monoharness.toml
+    [embed]
+    backend = "hash"
+    model_ver = "hash-blake3-v1"
+    dim_d = 256
+    ```
+  </Tab>
+</Tabs>
+
+### Batas & Nilai Bawaan Bidang `[embed]`
+
+- `backend`: `"none"` (bawaan), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, atau `"openai_compatible"`.
+- `model_ver`: Tag versi tidak kosong yang dicatat pada setiap vektor tersimpan (bawaan `"egemma2-256"`).
+- `dim_d`: Dimensi vektor output antara `1..=8192` (bawaan `256`).
+- `timeout_ms`: Batas waktu permintaan antara `1..=600_000` md (bawaan `2_000`).
+
+## Prefiks Tugas & Isolasi Partisi Ketat
+
+Setiap vektor yang dihasilkan MonoHarness dinormalisasi L2 dan ditandai dengan tuple partisi tiga bagian: `(embed_model_ver, dim_d, prompt_regime_id)`.
+
+1. **Prefiks instruksi tugas wajib**:
+   - `t_clf` (`Clf`): `"task: classification | query: "`
+   - `t_sts` (`Sts`): `"task: sentence similarity | query: "`
+   - `t_q` (`Query`): `"task: search result | query: "`
+   - `t_d` (`Document`): `"title: none | text: "`
+2. **Jangan pernah mencampur vektor tak kompatibel**: Pencarian kemiripan menyaring vektor secara ketat hanya pada `(embed_model_ver, dim_d, prompt_regime_id)` yang cocok (atau mencocokkan kueri `t_q` secara asimetris terhadap dokumen `t_d` dengan `embed_model_ver` dan `dim_d` yang sama). Vektor dengan partisi berbeda dilewati dan dilaporkan secara eksplisit, bukan menghasilkan skor kosinus yang rusak.

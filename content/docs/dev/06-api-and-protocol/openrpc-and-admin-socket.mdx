@@ -1,0 +1,100 @@
+---
+title: "OpenRPC Spec & Gateway Admin Socket"
+description: "Reference for the normative Waist-2 OpenRPC 1.4.1 / Draft 2020-12 JSON Schemas and the peer-authenticated Gateway Admin Unix Socket (gateway.sock)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
+  - crates/protocol/src/waist2.rs
+  - crates/protocol/src/schema.rs
+  - crates/gateway/src/admin.rs
+  - crates/gateway/src/governance/mod.rs
+  - crates/gateway/src/owner.rs
+  - crates/gateway/src/souls.rs
+content_hash: "56d6a668b12d5b8e2fc5e9b18a0fc6c579c240eeacecadddb591b5c0acef3b34"
+---
+
+MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
+1. **Waist-2 (`monoharness.body.v1`) OpenRPC Contract:** Connects Gateway to external bodies/plugins over `stdio` or UDS.
+2. **Gateway Admin Socket (`gateway.sock`):** Owner-only Unix domain socket connecting `monoharness` CLI, attached TUI (`SocketClient`), and local management clients to `GatewayOwner`.
+
+---
+
+## Waist-2 OpenRPC & JSON Schemas
+
+- **Normative OpenRPC Spec:** `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` (OpenRPC `1.4.1`).
+- **Generated Draft 2020-12 JSON Schemas:** 70+ `.schema.json` files in `crates/protocol/jsonschema/` generated with `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) and verified for byte-identical regeneration in `crates/protocol/tests/it/schema_validation.rs`.
+- **Method Surface (12 methods):** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+
+---
+
+## Gateway Admin Unix Socket (`gateway.sock`)
+
+Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
+
+### Security & Framing
+- **Path Resolution (`admin_socket_path`):** `<data_dir>/gateway.sock`, falling back to `<$XDG_RUNTIME_DIR or /run/user/<uid>>/monoharness-<blake3_16>.sock` if the primary path exceeds `MAX_SOCKET_PATH_BYTES = 107` (`sun_path` limit). Never falls back to `/tmp`.
+- **Atomic `0600` Bind + `SO_PEERCRED`:** Binds to a temporary hidden path, sets mode `0600`, renames into place, and verifies `stream.peer_cred().uid() == uid` on every connection. Connections from any other UID are rejected and logged.
+- **NDJSON Framing:** One JSON-RPC 2.0 object per `\n` with `MAX_LINE_BYTES = 4 MiB` (`4 * 1024 * 1024`).
+
+### Complete Admin RPC Method Catalog
+
+#### Runtime, Config, & Turns (`crates/gateway/src/admin.rs`)
+| Method | Params Highlights | Behavior |
+|---|---|---|
+| `status` | `{}` | Gateway mode, socket path, `DataDirLock`, souls summary, `per_soul_turn_routing` |
+| `config.schema` | `{}` | Declarative `ConfigSchema` (`config_schema.rs`) |
+| `config.get` | `{ soul_id? }` | Effective config (redacted; never returns secret values) |
+| `config.apply` | `{ patch }` | Edits `monoharness.toml` with backup & hot-reloads; **default soul only** (`-32011` for other `soul_id`s; use `souls.update`) |
+| `config.reload` | `{}` | Reloads config & Valve from disk |
+| `turn.submit` | `{ text \| percept, actor?, place?, channel?, soul_id? }` | Enqueues `Input::Percept` into `IngressQueue` (supports per-soul routing) |
+| `turn.cancel` | `{}` | Cancels active in-flight model call(s) (`CANCELLED_BY_OWNER`) |
+| `events.since` | `{ from? }` | Returns events since `from` cursor |
+| `commands.list` | `{}` | Lists built-in & plugin-discovered slash commands |
+| `commands.run` | `{ text, actor?, place?, soul_id? }` | Executes Gateway slash commands deterministically (zero LLM) |
+| `approvals.resolve` | `ApprovalResolveParams` | Resolves a held `PendingApproval` via Valve |
+| `capabilities.list` | `{}` | Lists active discovered capabilities |
+| `usage.get` | `{}` | Token & cost counters per purpose |
+
+#### Providers, Secrets, Plugins, Marketplace, & Interactions
+| Method | Params Highlights | Behavior |
+|---|---|---|
+| `providers.list` | `{}` | Lists built-in provider catalog & presence |
+| `models.discover` | `{ provider, refresh? }` | Queries live/cached models for a provider |
+| `providers.test` | `{ provider, api_key? }` | Tests provider reachability/auth |
+| `secrets.set` | `{ provider, api_key }` or `{ env\|key, value? }` | Write-only update to `secrets.toml` (`0600`); **never echoes values** |
+| `plugins.list` | `{}` | Lists configured plugins & runtime `PluginState` |
+| `plugins.{start,stop,restart}` | `{ id }` | Lifecycle control via `PluginSupervisor` |
+| `marketplace.{catalog,info}` | `{ id?, locale? }` | Queries embedded `official-catalog.json` |
+| `interactions.{list,submit,cancel}` | `{ id, soul_id?, value\|values\|confirmed }` | Surface-agnostic setup flows (`SecretInput`, `Form`, `LiveStatus`, `QrOrCode`, `OAuthLink`) |
+
+#### Subscriptions & Body Attachment (`admin.rs`)
+- **Streaming Subscriptions:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. (Note: currently gateway-global; passing a non-default `soul_id` returns `-32010 ERR_SOUL_NOT_FOUND`.)
+- **`body.attach`:** Upgrades the admin socket connection into a live Waist-2 NDJSON body stream (used by attached TUI `SocketClient` for `body-tui`). Refuses if another body already owns the requested `body_id` or `places`.
+
+#### Governance Methods (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS`)
+`approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.
+
+#### Multi-Soul, Delegations, & Shared User Memory (`admin.rs`, `souls.rs`, `owner.rs`)
+- **Souls & Grants:** `souls.list`, `souls.get`, `souls.create`, `souls.update`, `souls.delete`, `souls.grant`, `souls.grant_revoke`, `souls.grant_list`, `souls.approval_bind`.
+- **Delegations:** `delegations.submit`, `delegations.get`, `delegations.list`, `delegations.cancel`.
+- **User Memory:** `user_memory.record`, `user_memory.list`.
+
+### Admin & Soul Error Codes
+
+| Code | Constant / Meaning | Source |
+|---|---|---|
+| `-32700` | `ERR_PARSE` (Malformed JSON) | `admin.rs` |
+| `-32600` | `ERR_INVALID_REQUEST` (Invalid JSON-RPC 2.0 envelope) | `admin.rs` |
+| `-32601` | `ERR_METHOD_NOT_FOUND` | `owner.rs` |
+| `-32602` | `ERR_INVALID_PARAMS` | `owner.rs` |
+| `-32000` | `ERR_SERVER` | `owner.rs` |
+| `-32010` | `ERR_SOUL_NOT_FOUND` | `souls.rs` |
+| `-32011` | `ERR_SOUL_FORBIDDEN` | `souls.rs` |
+| `-32012` | `ERR_SOUL_BOUND` | `souls.rs` |
+| `-32013` | `ERR_TENANT_MISMATCH` | `souls.rs` |
+| `-32014` | `ERR_DEFAULT_UNDELETABLE` | `souls.rs` |
+| `-32015` | `ERR_GRANT_STALE` | `souls.rs` |
+| `-32020` | `ERR_TASK_NOT_FOUND` | `souls.rs` |

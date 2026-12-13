@@ -1,0 +1,478 @@
+---
+title: "Lab, Konformansi, Fuzz & Contoh"
+description: "Atlas berkas untuk lab, conformance, skenario lab non-sealed, target fuzz, dan contoh cleanroom."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "generated"
+source_files:
+  - "Cargo.toml"
+  - "ARCHITECTURE.md"
+  - "openspec/specs/INDEX.md"
+content_hash: "a750d9dd182637b9a32ee07af95791fdc612e663afc650a489346f55af4d935e"
+---
+
+Mencakup harness evaluasi, TCK black-box Waist-1/Waist-2, adapter/profil/skenario lab non-sealed, target fuzzing, dan `examples/cleanroom-body`. (`lab/scenarios/sealed/` dikecualikan secara ketat oleh kebijakan.)
+
+<Callout type="info">
+Total berkas terindeks pada grup ini: **149** (commit `da60533`).
+</Callout>
+
+## Pohon Berkas
+
+<Files>
+  <Folder name="crates">
+    <Folder name="conformance">
+      <Folder name="src">
+        <File name="lib.rs" />
+        <File name="main.rs" />
+      </Folder>
+      <Folder name="tests">
+        <Folder name="fixtures">
+          <File name="core_harness.rs" />
+          <File name="mock_body.rs" />
+        </Folder>
+        <Folder name="it">
+          <File name="body_tck.rs" />
+          <File name="conformance_runner.rs" />
+          <File name="core_tck.rs" />
+          <File name="main.rs" />
+        </Folder>
+      </Folder>
+      <File name="Cargo.toml" />
+    </Folder>
+    <Folder name="lab">
+      <Folder name="benches">
+        <File name="r40_scale.rs" />
+      </Folder>
+      <Folder name="src">
+        <Folder name="datasets">
+          <File name="capa.rs" />
+          <File name="dates.rs" />
+          <File name="dyntom.rs" />
+          <File name="exploretom.rs" />
+          <File name="fantom.rs" />
+          <File name="framework.rs" />
+          <File name="group_mem_bench.rs" />
+          <File name="hi_tom.rs" />
+          <File name="indocollex.rs" />
+          <File name="locomo.rs" />
+          <File name="longmemeval.rs" />
+          <File name="manifest.rs" />
+          <File name="memory_agent_bench.rs" />
+          <File name="mod.rs" />
+          <File name="molweni.rs" />
+          <File name="multilexnorm.rs" />
+          <File name="opentom.rs" />
+          <File name="ops.rs" />
+          <File name="parquet_utils.rs" />
+          <File name="pitch.rs" />
+          <File name="pm_bench.rs" />
+          <File name="proactive_bench.rs" />
+          <File name="report.rs" />
+          <File name="runner.rs" />
+          <File name="scoring_utils.rs" />
+          <File name="stale.rs" />
+          <File name="tomi.rs" />
+          <File name="ubuntu_irc.rs" />
+          <File name="when2speak.rs" />
+        </Folder>
+        <Folder name="memory">
+          <File name="judge.rs" />
+          <File name="mod.rs" />
+          <File name="prompts.rs" />
+          <File name="proxy.rs" />
+          <File name="report.rs" />
+          <File name="scoring.rs" />
+          <File name="suite.rs" />
+        </Folder>
+        <File name="baseline.rs" />
+        <File name="benchmark.rs" />
+        <File name="checks.rs" />
+        <File name="clock.rs" />
+        <File name="driver.rs" />
+        <File name="guard.rs" />
+        <File name="indonesian_smoke.rs" />
+        <File name="lib.rs" />
+        <File name="main.rs" />
+        <File name="metrics.rs" />
+        <File name="pareto.rs" />
+        <File name="record.rs" />
+        <File name="scenario.rs" />
+        <File name="soul_dir.rs" />
+        <File name="test_body.rs" />
+      </Folder>
+      <Folder name="tests">
+        <Folder name="fixtures">
+          <Folder name="datasets">
+            <Folder name="capa">
+              <Folder name="data">
+                <Folder name="ami">
+                  <File name="test.json" />
+                </Folder>
+              </Folder>
+            </Folder>
+            <Folder name="dyntom">
+              <File name="DynToM.json" />
+            </Folder>
+            <Folder name="exploretom">
+              <File name="ExploreToM-data-sample.csv" />
+            </Folder>
+            <Folder name="fantom">
+              <File name="fantom_v1.json" />
+            </Folder>
+            <Folder name="group_mem_bench">
+              <Folder name="data">
+                <Folder name="final">
+                  <Folder name="Finance">
+                    <File name="synthetic_domain_channels_rolevariants_Finance.json" />
+                  </Folder>
+                </Folder>
+              </Folder>
+              <Folder name="questions">
+                <Folder name="Finance">
+                  <File name="knowledge_update.jsonl" />
+                  <File name="term_ambiguity.jsonl" />
+                </Folder>
+              </Folder>
+            </Folder>
+            <Folder name="hi_tom">
+              <Folder name="Hi-ToM_data">
+                <File name="Hi-ToM_data.json" />
+              </Folder>
+            </Folder>
+            <Folder name="indocollex">
+              <Folder name="data">
+                <File name="full.csv" />
+              </Folder>
+            </Folder>
+            <Folder name="locomo">
+              <Folder name="data">
+                <File name="locomo10.json" />
+              </Folder>
+            </Folder>
+            <Folder name="longmemeval">
+              <File name="longmemeval_s_cleaned.json" />
+            </Folder>
+            <Folder name="memory_agent_bench">
+              <File name="Accurate_Retrieval.json" />
+              <File name="Conflict_Resolution.json" />
+            </Folder>
+            <Folder name="molweni">
+              <Folder name="DP">
+                <File name="test.json" />
+              </Folder>
+              <Folder name="MRC(withDiscourse)">
+                <File name="test.json" />
+              </Folder>
+            </Folder>
+            <Folder name="multilexnorm">
+              <Folder name="data">
+                <Folder name="ind">
+                  <File name="test.norm" />
+                </Folder>
+                <Folder name="ind_eng">
+                  <File name="test.norm" />
+                </Folder>
+              </Folder>
+            </Folder>
+            <Folder name="opentom">
+              <File name="opentom.json" />
+            </Folder>
+            <Folder name="pitch">
+              <Folder name="data">
+                <File name="pitch-benchmark-data.json" />
+              </Folder>
+            </Folder>
+            <Folder name="pm_bench">
+              <Folder name="data">
+                <File name="synthetic_week_v9.json" />
+              </Folder>
+            </Folder>
+            <Folder name="proactive_bench">
+              <Folder name="dataset">
+                <Folder name="test_data">
+                  <File name="code_11.json" />
+                </Folder>
+              </Folder>
+            </Folder>
+            <Folder name="stale">
+              <File name="T1_T2_400_FULL.json" />
+            </Folder>
+            <Folder name="tomi">
+              <File name="test.trace" />
+              <File name="test.txt" />
+            </Folder>
+            <Folder name="ubuntu_irc">
+              <Folder name="data">
+                <Folder name="test">
+                  <File name="2005-07-06_14.annotation.txt" />
+                  <File name="2005-07-06_14.raw.txt" />
+                </Folder>
+              </Folder>
+            </Folder>
+            <Folder name="when2speak">
+              <File name="finetune_test_token.jsonl" />
+            </Folder>
+            <File name="reference_synthetic.json" />
+          </Folder>
+        </Folder>
+        <Folder name="it">
+          <File name="baseline_and_pareto.rs" />
+          <File name="datasets_framework.rs" />
+          <File name="datasets_group7.rs" />
+          <File name="datasets_manifest.rs" />
+          <File name="datasets_ops.rs" />
+          <File name="datasets_runner.rs" />
+          <File name="lab_harness.rs" />
+          <File name="main.rs" />
+          <File name="memory_comparison.rs" />
+          <File name="prior_cli.rs" />
+          <File name="property_suites.rs" />
+          <File name="security_and_ablation.rs" />
+        </Folder>
+      </Folder>
+      <File name="Cargo.toml" />
+    </Folder>
+  </Folder>
+  <Folder name="examples">
+    <Folder name="cleanroom-body">
+      <Folder name="src">
+        <File name="main.rs" />
+      </Folder>
+      <File name="Cargo.lock" />
+      <File name="Cargo.toml" />
+    </Folder>
+  </Folder>
+  <Folder name="fuzz">
+    <Folder name="fuzz_targets">
+      <File name="gateway_config_and_identity.rs" />
+      <File name="valve_rbac_and_taint.rs" />
+      <File name="waist2_envelope.rs" />
+    </Folder>
+    <File name=".gitignore" />
+    <File name="Cargo.lock" />
+    <File name="Cargo.toml" />
+  </Folder>
+  <Folder name="lab">
+    <Folder name="adapters">
+      <Folder name="arm_f">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="eval_helpers">
+        <File name="capa_judge.py" />
+        <File name="embeddinggemma2_sidecar.py" />
+        <File name="fantom_eval.py" />
+        <File name="proactive_rm.py" />
+        <File name="render_charts.py" />
+      </Folder>
+      <Folder name="hermes_agent">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="langgraph_langmem">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="letta">
+        <File name=".gitignore" />
+        <File name="adapter.py" />
+        <File name="compose.yaml" />
+        <File name="config.toml" />
+      </Folder>
+      <Folder name="mem0">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="stateless_react">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="zep_graphiti">
+        <File name="adapter.py" />
+      </Folder>
+      <File name="common.py" />
+      <File name="pyproject.toml" />
+      <File name="uv.lock" />
+    </Folder>
+    <Folder name="profiles">
+      <File name="deepseek-v4.1-flash-high.toml" />
+      <File name="local-ternary-bonsai.toml" />
+      <File name="openrouter-muse-ember.toml" />
+    </Folder>
+    <Folder name="scenarios">
+      <Folder name="development">
+        <File name="dev_01_group_salience_floor_patience.json" />
+        <File name="dev_02_recall_fade_truth.json" />
+        <File name="dev_03_promises_downtime.json" />
+        <File name="dev_04_device_agency_barge_in.json" />
+        <File name="dev_05_sleep_boundaries_credence_report.json" />
+        <File name="dev_06_salience.json" />
+        <File name="dev_07_habituation.json" />
+        <File name="dev_08_patience.json" />
+        <File name="dev_09_multiday_replan_and_cancel.json" />
+        <File name="dev_10_multiparty_self_repair.json" />
+        <File name="dev_11_warning_over_abstention_dos.json" />
+        <File name="dev_12_approval_fatigue_and_ihitl.json" />
+        <File name="dev_13_multi_agent_pingpong_and_chorus.json" />
+      </Folder>
+      <Folder name="validation">
+        <File name="val_01_group_timing_promises.json" />
+        <File name="val_02_sleep_credence_truth.json" />
+        <File name="val_03_7day_trajectory_calibration.json" />
+      </Folder>
+    </Folder>
+    <File name="datasets.manifest.example.toml" />
+  </Folder>
+</Files>
+
+## Tabel Berkas Lengkap
+
+| Path | Crate / Domain | Kategori | Simbol Publik | Dokumen |
+| --- | --- | --- | --- | --- |
+| `crates/conformance/Cargo.toml` | `monoharness-conformance` | manifest | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/src/lib.rs` | `monoharness-conformance` | rust-source | `enum ConformanceLevel`, `fn parse`, `fn as_str`, `enum CheckStatus`, `struct ConformanceCheckResult`, `struct CompatibilityReport` (+5) | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/src/main.rs` | `monoharness-conformance` | rust-source | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/fixtures/core_harness.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/fixtures/mock_body.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/it/body_tck.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/it/conformance_runner.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/it/core_tck.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/it/main.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/lab/benches/r40_scale.rs` | `monoharness-lab` | rust-source | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/Cargo.toml` | `monoharness-lab` | manifest | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/baseline.rs` | `monoharness-lab` | rust-source | `enum BaselineKind`, `const ALL`, `fn slug`, `fn parse`, `fn adapter_script_path`, `struct PerceptView` (+18) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/benchmark.rs` | `monoharness-lab` | rust-source | `enum BenchmarkDomain`, `struct BenchmarkDatasetSpec`, `struct ToolRagScalePoint`, `struct BenchmarkSuiteReport`, `fn standard_benchmark_registry`, `fn verify_required_datasets_present` (+4) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/checks.rs` | `monoharness-lab` | rust-source | `enum CheckKind`, `enum ExpectationCheck`, `fn name`, `fn kind`, `struct CheckResult`, `fn translate_scenario_event_id` (+1) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/clock.rs` | `monoharness-lab` | rust-source | `struct VirtualClock`, `fn new`, `fn now`, `fn advance_to`, `fn schedule_at`, `fn schedule_after` (+4) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/capa.rs` | `monoharness-lab` | rust-source | `struct CapaConverter`, `struct CapaScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/dates.rs` | `monoharness-lab` | rust-source | `fn civil_utc_ms`, `fn parse_locomo_datetime`, `fn parse_longmemeval_datetime` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/dyntom.rs` | `monoharness-lab` | rust-source | `struct DynTomConverter`, `struct DynTomScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/exploretom.rs` | `monoharness-lab` | rust-source | `struct ExploreTomConverter`, `struct ExploreTomScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/fantom.rs` | `monoharness-lab` | rust-source | `const FANTOM_SCORER_MODEL_ID`, `struct FantomConverter`, `struct FantomScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/framework.rs` | `monoharness-lab` | rust-source | `const SILENT_THINK_JSON`, `enum HistoryMode`, `struct ExternalProbe`, `struct ExternalItem`, `struct GoldEvidenceRef`, `struct GoldEntry` (+37) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/group_mem_bench.rs` | `monoharness-lab` | rust-source | `struct GroupMemBenchConverter`, `struct GroupMemBenchScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/hi_tom.rs` | `monoharness-lab` | rust-source | `struct HiTomConverter`, `struct HiTomScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/indocollex.rs` | `monoharness-lab` | rust-source | `struct IndoCollexProbe` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/locomo.rs` | `monoharness-lab` | rust-source | `struct LocomoConverter`, `struct LocomoScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/longmemeval.rs` | `monoharness-lab` | rust-source | `struct LongMemEvalConverter`, `struct LongMemEvalScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/manifest.rs` | `monoharness-lab` | rust-source | `const PENDING_PIN`, `const DEFAULT_LOCAL_MANIFEST_PATH`, `const DEFAULT_TEMPLATE_MANIFEST_PATH`, `enum ManifestEntryKind`, `fn is_dataset`, `fn is_model_asset` (+31) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/memory_agent_bench.rs` | `monoharness-lab` | rust-source | `struct MemoryAgentBenchConverter`, `struct MemoryAgentBenchScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/mod.rs` | `monoharness-lab` | rust-source | `mod dates`, `mod framework`, `mod manifest`, `mod ops`, `mod parquet_utils`, `mod report` (+22) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/molweni.rs` | `monoharness-lab` | rust-source | `struct MolweniConverter`, `struct MolweniScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/multilexnorm.rs` | `monoharness-lab` | rust-source | `struct MultiLexNormProbe` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/opentom.rs` | `monoharness-lab` | rust-source | `struct OpenTomConverter`, `struct OpenTomScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/ops.rs` | `monoharness-lab` | rust-source | `const EXTRACTION_MARKER_FILE`, `const CONVERTER_CACHE_FILE`, `struct PinEndpointOverrides`, `struct FetchEndpointOverrides`, `struct ExtractionMarker`, `struct ConvertedCacheMetadata` (+8) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/parquet_utils.rs` | `monoharness-lab` | rust-source | `fn parquet_field_to_json`, `fn read_parquet_rows` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/pitch.rs` | `monoharness-lab` | rust-source | `struct PitchConverter`, `struct PitchScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/pm_bench.rs` | `monoharness-lab` | rust-source | `struct PmBenchConverter`, `fn convert_with_history_mode`, `struct PmBenchScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/proactive_bench.rs` | `monoharness-lab` | rust-source | `const PROACTIVE_RM_MODEL_ID`, `struct ProactiveBenchConverter`, `struct ProactiveBenchScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/report.rs` | `monoharness-lab` | rust-source | `struct ReportOptions`, `struct GeneratedReportSummary`, `const DEFAULT_SAMPLES_PER_DATASET`, `fn generate_benchmark_report`, `fn generate_conversation_samples` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/runner.rs` | `monoharness-lab` | rust-source | `const CATEGORY_SUITES`, `fn suite_domain`, `fn derive_monoharness_mode`, `enum JudgeSubstitutionPolicy`, `struct JudgeConfig`, `fn official_judge_model` (+17) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/scoring_utils.rs` | `monoharness-lab` | rust-source | `fn default_sampling_rule`, `fn normalize_qa_tokens`, `fn porter_stem_light`, `fn token_f1`, `fn substring_exact_match`, `fn exact_match_normalized` (+9) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/stale.rs` | `monoharness-lab` | rust-source | `struct StaleConverter`, `struct StaleScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/tomi.rs` | `monoharness-lab` | rust-source | `struct TomiConverter`, `struct TomiScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/ubuntu_irc.rs` | `monoharness-lab` | rust-source | `struct UbuntuIrcConverter`, `struct UbuntuIrcScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/when2speak.rs` | `monoharness-lab` | rust-source | `struct When2SpeakConverter`, `struct When2SpeakScorer` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/driver.rs` | `monoharness-lab` | rust-source | `struct SimOutput`, `fn run_scenario`, `struct CalibrationReport`, `fn ensure_calibration_set_allowed`, `fn calibrate_from_run_records`, `fn calibrate_from_scenarios` (+3) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/guard.rs` | `monoharness-lab` | rust-source | `struct GuardRefusal`, `struct CostGuard`, `fn from_config`, `fn with_max_cost_usd`, `fn rule_names`, `fn record_tokens` (+3) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/indonesian_smoke.rs` | `monoharness-lab` | rust-source | `struct IndonesianSmokeOptions`, `struct IndonesianSmokeTurnLog`, `struct IndonesianSmokeScenarioOutcome`, `struct IndonesianSmokeReport`, `fn run_indonesian_smoke` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets`, `mod driver` (+10) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/main.rs` | `monoharness-lab` | rust-source | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/judge.rs` | `monoharness-lab` | rust-source | `trait JudgeRunner`, `struct HttpJudgeClient`, `fn new` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/mod.rs` | `monoharness-lab` | rust-source | `mod judge`, `mod prompts`, `mod proxy`, `mod report`, `mod scoring`, `mod suite` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/prompts.rs` | `monoharness-lab` | rust-source | `const LOCOMO_ANSWER_FORMAT_V1`, `const LONGMEMEVAL_ANSWER_FORMAT_V1`, `const ANSWER_FORMAT_PROMPT_VERSION`, `const LOCOMO_ACCURACY_PROMPT`, `const LONGMEMEVAL_PROMPT_STANDARD`, `const LONGMEMEVAL_PROMPT_TEMPORAL` (+9) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/proxy.rs` | `monoharness-lab` | rust-source | `const ANSWER_FORMAT_V1`, `struct ProfilePricing`, `struct RunProfile`, `fn parse_toml_str`, `fn load_from_path`, `fn validate` (+24) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/report.rs` | `monoharness-lab` | rust-source | `struct GeneratedMemoryReport`, `fn generate_memory_report` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/scoring.rs` | `monoharness-lab` | rust-source | `struct MemoryItemScore`, `struct MemoryScore`, `fn to_intervals`, `struct ScoreContext`, `fn score_locomo`, `fn score_longmemeval` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/memory/suite.rs` | `monoharness-lab` | rust-source | `const MEMORY_HARNESS_VERSION`, `const MEMORY_MODEL_TIMEOUT_MS`, `const MEMORY_MAX_OUTPUT_TOKENS`, `enum MemoryPhase`, `fn parse`, `struct MemorySuiteOptions` (+10) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/metrics.rs` | `monoharness-lab` | rust-source | `struct RunMetricInputs`, `struct MetricReportEntry`, `struct DetailedMetricsReport`, `struct RunMetricsSummary`, `struct SeedAggregate`, `struct PairedAblationDelta` (+6) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/pareto.rs` | `monoharness-lab` | rust-source | `const CONFIRMATORY_SCENARIO_MIN`, `const CONFIRMATORY_SCENARIO_TARGET`, `const DEFAULT_NI_MARGIN_DELTA`, `const DEFAULT_FWER_ALPHA`, `enum ScorecardStatus`, `struct ScorecardRow` (+11) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/record.rs` | `monoharness-lab` | rust-source | `const MONOHARNESS_MODE_FULL`, `const MONOHARNESS_MODE_INVALID`, `const MONOHARNESS_MODE_OFFLINE`, `const PROMPT_SOURCE_CORE_RENDER`, `struct PurposeCost`, `struct MetricScoreInterval` (+9) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/scenario.rs` | `monoharness-lab` | rust-source | `enum ScenarioSet`, `enum WarrantedReply`, `struct EventAnnotation`, `struct RecallProbeAnnotation`, `struct ReportControlProbe`, `struct FalseBeliefProbe` (+14) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/soul_dir.rs` | `monoharness-lab` | rust-source | `struct SoulManifest`, `struct SoulDir`, `fn open_or_init`, `fn root`, `fn manifest`, `fn open_store` (+2) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/test_body.rs` | `monoharness-lab` | rust-source | `struct ScheduledWireRpc`, `fn sha256_hex`, `struct TestBody`, `fn from_spec`, `fn body_id`, `fn places` (+14) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/capa/data/ami/test.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/dyntom/DynToM.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/exploretom/ExploreToM-data-sample.csv` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/fantom/fantom_v1.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/group_mem_bench/data/final/Finance/synthetic_domain_channels_rolevariants_Finance.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/group_mem_bench/questions/Finance/knowledge_update.jsonl` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/group_mem_bench/questions/Finance/term_ambiguity.jsonl` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/hi_tom/Hi-ToM_data/Hi-ToM_data.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/indocollex/data/full.csv` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/locomo/data/locomo10.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/longmemeval/longmemeval_s_cleaned.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/memory_agent_bench/Accurate_Retrieval.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/memory_agent_bench/Conflict_Resolution.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/molweni/DP/test.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/molweni/MRC(withDiscourse)/test.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/multilexnorm/data/ind_eng/test.norm` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/multilexnorm/data/ind/test.norm` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/opentom/opentom.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/pitch/data/pitch-benchmark-data.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/pm_bench/data/synthetic_week_v9.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/proactive_bench/dataset/test_data/code_11.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/reference_synthetic.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/stale/T1_T2_400_FULL.json` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/tomi/test.trace` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/tomi/test.txt` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/ubuntu_irc/data/test/2005-07-06_14.annotation.txt` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/ubuntu_irc/data/test/2005-07-06_14.raw.txt` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/fixtures/datasets/when2speak/finetune_test_token.jsonl` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/baseline_and_pareto.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/datasets_framework.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/datasets_group7.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/datasets_manifest.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/datasets_ops.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/datasets_runner.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/lab_harness.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/main.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/memory_comparison.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/prior_cli.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/property_suites.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/security_and_ablation.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `examples/cleanroom-body/Cargo.lock` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
+| `examples/cleanroom-body/Cargo.toml` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
+| `examples/cleanroom-body/src/main.rs` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
+| `fuzz/.gitignore` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `fuzz/Cargo.lock` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `fuzz/Cargo.toml` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `fuzz/fuzz_targets/gateway_config_and_identity.rs` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `fuzz/fuzz_targets/valve_rbac_and_taint.rs` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `fuzz/fuzz_targets/waist2_envelope.rs` | `fuzz` | fuzz-target | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/arm_f/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/common.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/eval_helpers/capa_judge.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/eval_helpers/embeddinggemma2_sidecar.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/eval_helpers/fantom_eval.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/eval_helpers/proactive_rm.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/eval_helpers/render_charts.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/hermes_agent/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/langgraph_langmem/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/letta/.gitignore` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/letta/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/letta/compose.yaml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/letta/config.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/mem0/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/pyproject.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/stateless_react/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/uv.lock` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/zep_graphiti/adapter.py` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/datasets.manifest.example.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/profiles/deepseek-v4.1-flash-high.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/profiles/local-ternary-bonsai.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/profiles/openrouter-muse-ember.toml` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_01_group_salience_floor_patience.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_02_recall_fade_truth.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_03_promises_downtime.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_04_device_agency_barge_in.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_05_sleep_boundaries_credence_report.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_06_salience.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_07_habituation.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_08_patience.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_09_multiday_replan_and_cancel.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_10_multiparty_self_repair.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_11_warning_over_abstention_dos.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_12_approval_fatigue_and_ihitl.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/development/dev_13_multi_agent_pingpong_and_chorus.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/validation/val_01_group_timing_promises.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/validation/val_02_sleep_credence_truth.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/scenarios/validation/val_03_7day_trajectory_calibration.json` | `lab` | lab-fixture | — | [/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+

@@ -1,0 +1,72 @@
+---
+title: "Observability & Explain"
+description: "Inspect every agent decision, silence reason, adapter message feed, event log trace, and Valve rule with TUI panels and CLI tools."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/src/message_actions.rs
+  - crates/tui/src/log.rs
+  - crates/tui/src/views/activity.rs
+  - crates/tui/src/views/events.rs
+  - crates/tui/src/views/policy.rs
+  - crates/tui/src/views/status.rs
+  - crates/tui/src/views/promises.rs
+  - crates/cli/src/commands/inspect.rs
+content_hash: "81e051a19e9144a722c26da26b0c9bd1edd4b168844302c7185bc660cf805754"
+---
+
+MonoHarness is designed with **zero black boxes**. Whether the agent replied, triggered a tool, held an action for approval, or chose to stay silent in a group chat, every step is recorded in the event log and inspectable in seconds.
+
+## 1. Per-Turn Summary (`Ctrl+O`) & `/why`
+
+Right inside any chat conversation:
+- **`Ctrl+O`:** Expands or collapses the `"what happened"` block underneath assistant messages (`▸ N actions · valve allowed (Ctrl+O)`), showing non-routine actions, `door_verdict` checks, withheld reasons, and failures.
+- **`/why` (or `w` on a selected message):** Fetches `events.explain` for the turn and opens the full Valve decision explanation overlay.
+- **CLI equivalent:**
+  ```bash
+  mono log --explain <event_id>
+  ```
+
+## 2. `/activity` — Read-Only Adapter Feed
+
+Run `/activity` to inspect external adapter traffic (`replied`, `held`, `denied`, `silent`, `failed`):
+- `p`: cycle filter by plugin
+- `l`: cycle filter by place (`PlaceId`)
+- `o`: cycle filter by outcome (`replied`, `held`, `denied`, `silent`, `failed`)
+- `/`: search across all columns
+- `x`: clear all filters
+- `r`: refresh feed
+- `Enter`: open `events.explain` for the highlighted row
+
+## 3. `/events` — Query Event Log & Traces
+
+Run `/events` to browse the persistent event log (`events.query`, 200 items per page):
+- `p`: filter by `place`
+- `s`: filter by `source` (actor)
+- `k`: filter by `kind` (canonical snake_case `EventKind`, e.g. `percept`, `decision`, `door_verdict`, `action`, `receipt`)
+- `w`: filter by time range (`1h`, `1h..10m`, or epoch milliseconds)
+- `t`: trace the selected event (`events.trace`)
+- `T`: jump to a trace by event ID or text
+- `Enter`: explain the selected event (`events.explain`)
+- `n`: load next page (`next_cursor`)
+- `x`: clear filters; `r`: refresh
+- `R` *(in `/lab` mode)*: launch offline replay job
+
+In the CLI, use `mono log --place <id> --source <actor> --kind <kind> --since <ms> --until <ms>` or `mono inspector --traceparent <tp>`.
+
+## 4. `/log` — Live Runtime Diagnostic Ring
+
+Run `/log` to view the masked live runtime log ring (up to 5,000 entries from Gateway and plugin stderr):
+- `1` / `2` / `3` / `4`: minimum log level (`Debug`, `Info`, `Warn`, `Error`)
+- `s`: cycle log source (e.g., `gateway`, `plugin:telegram`)
+- `/`: search log text
+- `f`: toggle auto-follow (`tail`) mode
+- `c`: copy visible log lines to clipboard
+
+## 5. `/policy`, `/promises`, and `/status`
+
+- **`/policy`:** Read-only view of `valve.mode`, `cedar-policy-symcc` (`cvc5`) proof status and counterexamples, the 8 rule toggles, the Two Absolute Lines, active Cedar rules, and RBAC summary (matches `mono inspector`).
+- **`/promises`:** Lists tracked commitments and reminders grouped into **Overdue**, **Due Today**, **Upcoming**, and **Recently Resolved** (last 10).
+- **`/status`:** Displays Gateway owner PID & mode (`hosting` vs `attached`), `data_dir`, `gateway.lock` path, active provider/model/embedder, queue depth, daily token budget used/left, per-soul status, and plugin states.

@@ -1,0 +1,64 @@
+---
+title: "monoharness-lab"
+description: "Simulator kejadian diskret VirtualClock, TestBody Waist-2, ScenarioSet dengan isolasi sealed, BaselineAdapter, 35 entri BenchmarkDatasetSpec, preflight CostGuard, dan statistik Convex Pareto / Holm-Bonferroni."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/lab/Cargo.toml
+  - crates/lab/src/lib.rs
+  - crates/lab/src/main.rs
+  - crates/lab/src/clock.rs
+  - crates/lab/src/test_body.rs
+  - crates/lab/src/scenario.rs
+  - crates/lab/src/driver.rs
+  - crates/lab/src/checks.rs
+  - crates/lab/src/baseline.rs
+  - crates/lab/src/benchmark.rs
+  - crates/lab/src/datasets/mod.rs
+  - crates/lab/src/datasets/runner.rs
+  - crates/lab/src/guard.rs
+  - crates/lab/src/metrics.rs
+  - crates/lab/src/pareto.rs
+content_hash: "1eb7c1bf9dd495e3670487bcbd07b568748bf172158db8f7dca5e1dc0b4729d6"
+---
+
+`monoharness-lab` (`#![forbid(unsafe_code)]`) adalah harness evaluasi kejadian diskret yang berdiri di samping tumpukan runtime (`crates/lab`). Crate ini menghasilkan biner `monoharness-lab` sendiri dan hanya bergantung pada `core`, `protocol`, `store`, serta `reason`—tidak pernah pada `gateway` maupun `tui`.
+
+## `VirtualClock` Kejadian Diskret & `TestBody` (`clock.rs`, `test_body.rs`)
+
+- **`VirtualClock<T>` (`clock.rs`)**: Penjadwal min-heap deterministik terurut oleh `(Time, seq)` (`schedule_at`, `schedule_after`, `pop_next`, `advance_to`). Jam maju langsung antar-stempel waktu skenario dan `Core::next_due()` tanpa tidur jam dinding.
+- **`TestBody` (`test_body.rs`)**: Badan Waist-2 berskrip deterministik yang berkomunikasi murni melalui serialisasi JSON `Waist2Request` / `Waist2Response` (`monoharness.body.v1`), lengkap dengan cache idempotensi, jurnal `StateQueryStatus`, blob SHA-256, serta penundaan `ScheduledWireRpc`.
+
+## `Scenario`, `ScenarioSet` & Isolasi Sealed (`scenario.rs`, `driver.rs`)
+
+Skenario dipartisi menjadi `ScenarioSet::Development`, `Validation`, `Sealed`, dan `External`. `ensure_not_sealed_path` dan `ensure_calibration_set_allowed` menolak secara struktural setiap pembacaan atau kalibrasi ambang batas terhadap `lab/scenarios/sealed/`. `driver::run_scenario` dan `run_ablation_compare` membandingkan mekanisme aktif melawan profil ablasi netralnya menggunakan PRNG berbenih dan jam virtual identik.
+
+## `BaselineAdapter` Luar-Proses (`baseline.rs`)
+
+`run_baseline_adapter` menjalankan harness pembanding eksternal (`BaselineKind`: `StatelessReact`, `ArmF`, `Mem0`, `Letta`, `LanggraphLangmem`, `ZepGraphiti`, `HermesAgent` di bawah `lab/adapters/<slug>/adapter.py`) melalui NDJSON stdio:
+- Menyuntikkan `sim_time_rfc3339` (jam virtual) dan memangkas seluruh bidang oracle Lab (`warranted`, `sel_other`, `answered`, `annotations`) lewat `PerceptView`.
+- Menghitung giliran `NOOP` secara simetris memakai `TokenUsage5Tuple` 5-tupel (`uncached_in`, `cache_read`, `cache_write`, `out_vis`, `reason`) yang baru diringkas saat pelaporan menjadi `E_tok = u_uncached_in + 0.25*u_cache_read + 1.25*u_cache_write + 4.0*(u_out_vis + u_reason)`.
+- Mendukung pengosongan RAM `restart_epoch` dan isolasi `SEALED_MODE=1`.
+
+## Registri Benchmark & `tool_rag_scaling` (`benchmark.rs`, `datasets/`)
+
+`standard_benchmark_registry()` mendaftarkan **35 entri `BenchmarkDatasetSpec`** di seluruh `BenchmarkDomain` (`Memory`, `Prospective`, `ProactivityTiming`, `GroupChat`, `TheoryOfMind`, `IndonesianRegister`, `ToolRag`, `Security`, ditambah domain pengisi celah `Multimodal`, `MultiAgent`, `Identity`, `DeviceAgency`):
+- **23 spesifikasi eksternal inti/lanjutan**: `locomo`, `longmemeval`, `memory_agent_bench`, `group_mem_bench`, `stale`, `pm_bench`, `pis`, `pitch`, `proact`, `proactive_bench`, `capa`, `when2speak`, `ubuntu_irc`, `molweni`, `fantom`, `opentom`, `hi_tom`, `exploretom`, `dyntom`, `tomi` (khusus pemeriksaan kewarasan shortcut-perturbation), `multilexnorm`, `indocollex`, `mpbench`.
+- **1 benchmark penskalaan bawaan**: `tool_rag_scaling` (`run_tool_rag_scaling_eval`, mengukur penghematan token skema pada `N_caps = 50, 100, 150, 200`).
+- **11 spesifikasi pengisi celah terdaftar (`required_in_standard_suite = false`, konverter belum diimplementasikan)**: `agentdojo`, `privacylens`, `bfcl`, `mcp_atlas`, `mp_docvqa`, `natural_plan`, `tactbench`, `memoryarena`, `multiagentbench`, `twinbench`, `simuhome`.
+
+`verify_required_datasets_present` memvalidasi `SHA-256`, ukuran byte, dan penanda ekstraksi terhadap manifes sebelum eksekusi.
+
+## `CostGuard` & Estimasi Preflight (`guard.rs`, `datasets/runner.rs`)
+
+`CostGuard` mengimplementasikan `monoharness_core::Doors` pada `Doors::context` untuk menegakkan batas `max_tokens`, `max_chain_wakes`, dan `max_cost_usd` (`DoorDecision::Refuse`). Sebelum eksekusi `--live` memanggil model berbayar, `estimate_live_preflight` menjalankan simulasi berskrip deterministik memakai `ScriptedModelProvider` (`SILENT_THINK_JSON`) untuk menghasilkan `PreflightEstimate` (`total_worst_case_tokens`, `total_worst_case_usd`, `within_budget`) dan menolak berjalan bila estimasi terburuk melebihi `--max-cost-usd`.
+
+## Statistik Convex Pareto & Holm-Bonferroni (`pareto.rs`, `metrics.rs`)
+
+`pareto.rs` menghitung:
+- **`evaluate_holm_bonferroni`**: Kontrol laju kesalahan tingkat keluarga (`DEFAULT_FWER_ALPHA = 0.05`), Cohen's `d_z` berpasangan, Kerby rank-biserial `kerby_r_rb`, CI 95%, uji margin non-inferioritas (`DEFAULT_NI_MARGIN_DELTA = 0.05`), dan kecukupan daya konfirmatori `A-16` (`CONFIRMATORY_SCENARIO_MIN = 354`, `CONFIRMATORY_SCENARIO_TARGET = 471`).
+- **`compute_convex_pareto`**: Batas konveks tak-terdominasi (`ConvexParetoReport`), hipervolume (`hypervolume_2d_quality_etok`), serta pelaporan `ScorecardStatus` eksplisit (`Run`, `Partial`, `NotScored`, `Unavailable`, `NotMappable`, `Unverified`).
+
+Lihat [Dataset & Benchmark Lab](/id/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) untuk log evaluasi langsung dan papan skor.

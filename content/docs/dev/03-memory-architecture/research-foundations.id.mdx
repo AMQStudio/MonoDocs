@@ -1,0 +1,63 @@
+---
+title: "Fondasi Riset dan Pemetaan Brain Map"
+description: "Menjembatani RESEARCH.md §§1–11, 22 mekanisme Brain Map (M01–M22), disposisi Slim Core V2 di CoreConfig, dan sitasi literatur [PR]/[PP]/[IND]."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - RESEARCH.md
+  - ARCHITECTURE.md
+  - crates/core/src/config.rs
+  - crates/core/src/lib.rs
+  - openspec/specs/slim-core-harness/spec.md
+  - research/findings/run-5-notes/01_mechanism_and_loc_audit.md
+content_hash: "af89d1095ab5f9bdf4037efdc4e2675ef374bcf174eb074bb7c33bcc10b530c0"
+---
+
+Desain memori dan atensi MonoHarness berjangkar pada ilmu kognitif, inferensi aktif, dan keamanan sistem berbasis kapabilitas, yang diindeks di `RESEARCH.md` (§§1–11) serta diaudit di `research/findings/`. Sitasi memakai tiga penanda provenans: **`[PR]`** (*peer-reviewed*), **`[PP]`** (*preprint*), dan **`[IND]`** (spesifikasi industri, crate, atau regulasi).
+
+## Peta Ringkasan `RESEARCH.md` §§1–11
+
+| Bagian | Fokus | Literatur & Standar Utama |
+|---|---|---|
+| **§1** | Siklus kognitif *resource-rational*, global workspace, minimalitas kernel, mediasi menyeluruh | Lieder & Griffiths (2020 `[PR]`); Sumers et al. (2024 CoALA `[PR]`); Mashour et al. (2020 `[PR]`); Liedtke (1995 `[PR]`); Saltzer & Schroeder (1975 `[PR]`) |
+| **§2** | Sinyal Core buta-konten (`own_name`, `info_gap`, `feeling_of_knowing`, `relevance`, `deg(e, l)`, `social_cost`) | Moray (1959 `[PR]`); Nelson & Narens (1990 `[PR]`); Goffman (1979 `[PR]`); Bohus & Horvitz (2009 `[PR]`); `EmbeddingGemma 2` (`arXiv:2610.37364` `[PP]`) |
+| **§3** | Saliensi, habituasi terpartisi, dorongan opportunity-cost, go/no-go berbenih & commitment breaker | Menon & Uddin (2010 `[PR]`); Thompson & Spencer (1966 `[PR]`); Kurzban et al. (2013 `[PR]`); Corbetta & Shulman (2002 `[PR]`); Hanley & Lippman-Hand (1983 `[PR]`) |
+| **§4** | Kesabaran penyusutan, 8 dimensi *inner thoughts*, keyakinan `0..20`, kontrol laporan `P_rc` | Sacks, Schegloff & Jefferson (1974 `[PR]`); Liu et al. (2025 `[PR]`); Koriat & Goldsmith (1996 `[PR]`); Singh et al. (2026 `arXiv:2604.25359` `[PP]`) |
+| **§5** | Aktivasi ACT-R Petrov (2006) berpenjaga, Yonelinas `R/F`, pemantauan sumber, WAL bersegmen + HNSW | Anderson & Schooler (1991 `[PR]`); Petrov (2006 `[PR]`); Yonelinas (1994, 2002 `[PR]`); Johnson, Hashtroudi & Lindsay (1993 `[PR]`); Park et al. (2023 `[PR]`) |
+| **§6** | Ekspektasi (`Effect`, `Response`, `Wait`, `Promise`, `Goal`, `Monitor`, `PendingApproval`), grounding & agensi | Friston et al. (2016 `[PR]`); Frith, Blakemore & Wolpert (2000 `[PR]`); Schegloff (1968 `[PR]`); Clark & Brennan (1991 `[PR]`) |
+| **§7** | Reputasi Beta, pembelajaran IPS berbatas, ledger persepsi ToM & `self_card` 4 pilar | Jøsang & Ismail (2002 `[PR]`); Sperber et al. (2010 `[PR]`); Rescorla & Wagner (1972 `[PR]`); Baker et al. (2017 `[PR]`); Sclar et al. (2023 `[PR]`) |
+| **§8** | Tidur terisolasi snapshot, episode `{open, provisional, sealed}`, batas EM-LLM, pelajaran kontrastif, `SkillBook` | Zacks et al. (2007 `[PR]`); Fountas et al. (2025 EM-LLM `[PR]`); Yassa & Stark (2011 `[PR]`); Brainerd & Reyna (2002 `[PR]`); `Voyager`/`AWM` (`[PP]`) |
+| **§9** | Non-interferensi `VisibleScope` (`Δ_NI = 0`), `hard_forget`, Cedar ABAC, pertahanan Spotlighting 3 pintu, `IdentityAnchor` | Myers & Liskov (1997 `[PR]`); Cutler et al. (2024 Cedar `[PR]`); Hines et al. (2024 Spotlighting `[PR]`); CaMeL (2025/2026 `[PR]`); GDPR Art. 17 (`[IND]`) |
+| **§10** | Identitas lintas-bodi `κ(b, a)`, lampiran buta, `monoharness.body.v1`, jam tenang & penyampaian jujur, Lab/TCK | Fellegi & Sunter (1969 `[PR]`); Kapoor et al. (2025 `[PR]`); EU AI Act Art. 50 (`[IND]`); MCP `2026-07-28` / OpenRPC `1.4.1` (`[IND]`) |
+| **§11** | Butir kalibrasi empiris terbuka (latensi perangkat keras, VAP Indonesia, daya NI `S >= 354–471`, kebijakan pasca-forget) | `openspec/changes/core-and-lab/design.md` |
+
+## 22 Mekanisme Brain Map (`M01`–`M22`) & Disposisi Slim Core V2
+
+Pada V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHarness mengatalogkan 22 mekanisme kognitif terdaftar (`M01`–`M22`) dan 184 field `Prior`. Di bawah `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** meringkas `Prior` menjadi `CoreConfig` 19-field (`crates/core/src/config.rs`), mempertahankan **keamanan deterministik keras, privasi, komitmen, agensi gema-diri, dan replay** di Core sembari memangkas atau menyederhanakan mesin heuristik V1 yang redundan:
+
+| ID | Mekanisme Brain Map | Kategori | Disposisi Slim Core V2 & Jangkar Kode Saat Ini |
+|---|---|---|---|
+| `M01` | `Salience` | Penskoran lunak | Disederhanakan di `crates/core/src/gate/decide.rs` (gerbang berjangkar netral/breaker) |
+| `M02` | `FloorCost` | Penskoran lunak | Disederhanakan di `crates/core/src/gate/` (sinyal alamat/biaya sosial) |
+| `M03` | `Habituation` | Gerbang temporal lunak | Habituasi terpartisi `(place, channel)` dilacak bersih tanpa ledakan knob V1 |
+| `M04` | `DriveThreshold` | Hibrida (lunak + anggaran keras) | `daily_budget_limit` keras dipertahankan di `CoreConfig` & `CoreState` |
+| `M05` | `FamiliarityReserve` | Penskoran lunak | `place_familiarity` & `closeness_from_trace` dipertahankan di `crates/core/src/activation.rs` |
+| `M06` | `StochasticGoNoGo` | Aturan undian berbenih | `SeededRng` deterministik (`crates/core/src/rng.rs`) + `DecisionTrace` terkunci di `replay.rs` |
+| `M07` | `CommitmentBreaker` | **Komitmen / keamanan keras** | **Dipertahankan deterministik** di `crates/core/src/gate/decide.rs` (`CommitmentInputs`) |
+| `M08` | `Patience` | Pewaktuan lunak | `LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`) + `max_wait_ms` di `CoreConfig` |
+| `M09` | `ReportBarOnThought` | Metakognisi lunak | `certainty_bar` di `CoreConfig` & `Guard 5` di `crates/core/src/turn/actions.rs` |
+| `M10` | `ActivationRecall` | Pemeringkatan lunak | Petrov `B` + kosinus + kepentingan di `crates/core/src/recall/engine.rs` (langkah peta SR V1 dipangkas) |
+| `M11` | `VectorFade` | **Siklus hidup / batas penyimpanan keras** | **Dipertahankan deterministik** (`vector_fade_threshold = -3.29`, `select_fade_candidates_guarded` di `consolidation/fade.rs`) |
+| `M12` | `PredictionAndGrounding` | **Hibrida (ledger + skor)** | **Dipertahankan deterministik** di `ExpectationBook` (pencocokan `Effect`/`Response`) |
+| `M13` | `ProspectiveMemory` | **Komitmen / tenggat keras** | **Dipertahankan deterministik** (`PromiseMeta`, `RecurrenceSpec`, `CommitCheck`) |
+| `M14` | `Credence` | Kalibrasi keyakinan lunak | `BetaCredence`, `verify_claimed_basis`, konvensi `R-32` dipertahankan di `beliefs/credence.rs` (`domains.rs` V1 dipangkas) |
+| `M15` | `BoundedLearning` | Adaptasi daring | `learn/mod.rs` V1 dipangkas di Slim Core V2; event log `LearningChange`/`Rollback` dipertahankan untuk kompatibilitas |
+| `M16` | `MemoryTruth` | **Provenans & keamanan keras** | **Dipertahankan deterministik** (`VisibleScope`, `MemoryBasis`, event-mengalahkan-gist, `Two-Epoch Replay`) |
+| `M17` | `ReportControl` | Metakognisi lunak | `compute_report_threshold` (`P_rc`) & `calibrate_confidence_0_20` di `context.rs` + `actions.rs` |
+| `M18` | `ConsolidationAndMerge` | **Hibrida (state log + tidur)** | **Dipertahankan deterministik** (`EpisodeBook` `{Open, Provisional, Sealed}` + `SkillBook` + `PendingSleepRun`) |
+| `M19` | `PerceptionLedger` | **Provenans / identitas keras** | **Dipertahankan deterministik** (`PerceptionLedger`, `CoreSelfCard` 4 pilar, `SourceLedgerCard` di `ledger/mod.rs`) |
+| `M20` | `Agency` | **Keamanan gema-diri keras** | **Dipertahankan deterministik** (`match_self_caused_effect` di `expectations/mod.rs`) |
+| `M21` | `EventBoundaries` | Segmentasi lunak | Mengganti penyusutan V1 kompleks dengan pemisahan utas 3W deterministik (`consolidation/episodes.rs`) |
+| `M22` | `BacklogChunking` | **Hibrida (batas antrean + pacing)** | **Dipertahankan deterministik** (`max_backlog_chunks_per_wake`, `backlog_gap_ms` di `CoreConfig` + `gate/backlog.rs`) |

@@ -1,0 +1,104 @@
+---
+title: "OpenSpec Registry & Spec-Driven Workflow"
+description: "All 54 specifications across 7 canonical domains from openspec/specs/INDEX.md, Phase A vs Phase B reserved protocol-and-waist2 domain, active changes, archived history, and strict validation."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - openspec/specs/INDEX.md
+  - openspec/config.yaml
+  - openspec/changes/lab-datasets/proposal.md
+  - openspec/changes/lab-memory-comparison/proposal.md
+  - AGENTS.md
+  - justfile
+content_hash: "86f2a61c0afad55bc5ff90287289a6864f27bc8c4e30830772ee1d11e8f367d1"
+---
+
+`openspec/specs/` is the normative source of truth for behavior in MonoHarness (`AGENTS.md`). Every feature or behavior change must pass through a spec-driven change under `openspec/changes/` (`schema: spec-driven` in `openspec/config.yaml`) before implementation.
+
+## 1. Phase A vs Phase B Domain Consolidation
+
+`openspec/specs/INDEX.md` uses a two-phase organization strategy so active changes can finish without breaking capability paths:
+
+- **Phase A (Current — Non-Breaking):** Organizes **54** specifications into **7 canonical domains** (`4 + 4 + 8 + 5 + 5 + 25 + 3 = 54`) without renaming or moving existing directories.
+- **Phase B (Reserved Follow-Up Consolidation):** Reserves Domain 8 **`protocol-and-waist2`** to consolidate `waist2-protocol`, `bodies`, `conformance-tck`, `valve`, `gateway`, and `cli` once active changes conclude, while folding `lab-datasets` and `lab-memory-comparison` into `lab-evaluation`.
+
+```mermaid
+flowchart LR
+    D1["1. core-loop-and-memory (4)"]
+    D2["2. valve-rbac-and-approvals (4)"]
+    D3["3. gateway-runtime-and-config (8)"]
+    D4["4. providers-and-embedders (5)"]
+    D5["5. plugins-and-messaging (5)"]
+    D6["6. cli-and-tui (25)"]
+    D7["7. lab-evaluation (3)"]
+    D8["8. protocol-and-waist2 (Phase B Reserved)"]
+
+    D5 -. "bodies moves in Phase B" .-> D8
+    D7 -. "lab-datasets + lab-memory-comparison fold in" .-> D7
+```
+
+## 2. All 54 Specifications Across 7 Canonical Domains
+
+The table below preserves the exact 7-domain mapping in `openspec/specs/INDEX.md`:
+
+| # | Canonical Domain | Count | Specifications |
+|---|---|---|---|
+| 1 | `core-loop-and-memory` | 4 | `slim-core-harness`, `context-chronological-recall-and-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference` |
+| 2 | `valve-rbac-and-approvals` | 4 | `hitl-governance`, `rbac-default-deny-and-discovery`, `guest-access`, `guest-dm-converse` |
+| 3 | `gateway-runtime-and-config` | 8 | `gateway-multi-body-daemon`, `config-reload`, `config-schema-registry`, `agent-config-concierge`, `runtime-hotfixes`, `people-editor`, `adapter-identity-stability`, `adapter-readiness` |
+| 4 | `providers-and-embedders` | 5 | `model-picker-login`, `model-provider-catalog`, `model-purposes-and-usage`, `provider-config-cleanup`, `provider-key-scope` |
+| 5 | `plugins-and-messaging` | 5 | `bodies`, `capability-plugins-port`, `messaging-bodies-telegram-whatsapp`, `unified-plugins-rbac-approvals`, `multi-agent-coordination` |
+| 6 | `cli-and-tui` | 25 | `cli-interactive-chat`, `cli-plugin-lifecycle-and-ux`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
+| 7 | `lab-evaluation` | 3 | `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `multiday-chat-lab` |
+
+### Post-Index Spec Directories on Disk
+
+Alongside the 54 entries indexed in `openspec/specs/INDEX.md` (where `cli-interactive-chat` was consolidated into `cli`), 10 additional specification directories exist under `openspec/specs/` from recently archived changes (`2026-12-12` to `2026-12-13`):
+
+- **Core / Protocol / Governance (slated for Phase B `protocol-and-waist2`):** `waist2-protocol`, `conformance-tck`, `valve`, `gateway`, `gateway-admin`, `cli`
+- **Build & Ecosystem Hardening:** `cargo-low-resource-dev-mode`, `official-plugin-marketplace`, `release-integrity`, `standalone-plugin-repositories`
+
+## 3. Active & Archived Changes Registry
+
+### Active Changes (`openspec/changes/`)
+
+Two active changes remain open in `openspec/changes/` (both feeding Domain 7 `lab-evaluation`):
+
+1. **`lab-datasets`** (`openspec/changes/lab-datasets/proposal.md`): Introduces the machine-pinned, license-gated dataset manifest (`lab/datasets.manifest.example.toml` -> local `lab/datasets.manifest.toml`), `datasets init|list|pin|fetch|verify` CLI subcommands, `VisibleScope::allows` visibility tests across 23 external datasets, the `embedder_probe` lane for `multilexnorm`/`indocollex`, and preflight `CostGuard` (`--max-cost-usd`) governance.
+2. **`lab-memory-comparison`** (`openspec/changes/lab-memory-comparison/proposal.md`): Defines the full-MonoHarness memory benchmark suite (Phase 0 baseline across 10 LoCoMo conversations and 500 LongMemEval-S questions, followed by controlled head-to-head comparison against `mem0`, `letta`, `zep_graphiti`, and `langgraph_langmem`) with uniform token/cache metering, published judge prompts, and pilot budget gates.
+
+### Archived Changes History (`openspec/changes/archive/`)
+
+`openspec/changes/archive/` preserves **65** completed changes spanning four development waves:
+
+- **2026-11-21 – 2026-11-23 (Foundation, Slim Core V3 & Lab Evaluation):** `core-and-lab`, `slim-core-neural-controller`, `wave-a-chat-foundation-fixes`, `wave-b-governance-and-multiday-lab`, `wave-c-neural-v22-and-continual-memory`, `cli-interactive-chat-repl`, `context-chronological-recall-and-hygiene`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference`.
+- **2026-12-03 – 2026-12-05 (Gateway, TUI Architecture, Config Concierge & RBAC):** 31 changes covering `gateway-multi-body-daemon`, `messaging-bodies-telegram-whatsapp`, `model-provider-catalog`, `interactive-tui`, `tui-architecture-redesign`, `agent-config-concierge`, `unified-plugins-rbac-approvals`, `schema-driven-config-and-tui`, and runtime/UX hardening.
+- **2026-12-12 (Extraction, Marketplace & Resource Hygiene):** `extract-telegram-whatsapp-pilots`, `extract-remaining-first-party-plugins`, `retire-in-tree-plugins`, `retire-body-cli`, `official-marketplace-local-catalog`, `cargo-low-resource-dev-mode`, `release-integrity-hardening`, `remove-neural-from-core`, plus TUI polish changes.
+- **2026-12-13 (Waist-2/Valve Consolidation & Multi-Soul):** `waist-valve-and-bodies`, `multi-soul-per-process`, `long-running-recall-context-ranking`, `lab-trajectory-calibration-metrics`, `tui-promises-tab`.
+
+## 4. Strict OpenSpec Validation Workflow
+
+All contributors and agents follow the commands configured in `AGENTS.md` and `justfile`:
+
+```sh
+# List active and archived OpenSpec changes
+openspec list
+
+# Validate a specific active change strictly before or after edits
+openspec validate <change-name> --strict
+
+# Validate all canonical specifications (wrapped by `just openspec-validate`)
+openspec validate --specs
+just openspec-validate
+
+# Archive a completed change once implementation and verification pass
+openspec archive <change-name>
+```
+
+## Related Reading
+
+- [Architecture Overview](/docs/dev/01-architecture) — The Hourglass Stack and invariant ownership
+- [Lab Datasets & Benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) — Details of the `lab-datasets` and `lab-memory-comparison` specifications
+- [Contributing Guide](/docs/dev/09-contributing) — OpenSpec-first workflow and `just ci` checks

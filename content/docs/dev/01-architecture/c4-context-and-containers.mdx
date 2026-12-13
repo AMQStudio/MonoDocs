@@ -1,0 +1,132 @@
+---
+title: "C4 Context, Containers, and Components"
+description: "C4 Level 1 (System Context), Level 2 (Containers), and Level 3 (Components) architectural views of MonoHarness."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - ARCHITECTURE.md
+  - Cargo.toml
+  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/admin.rs
+  - crates/core/src/lib.rs
+  - crates/tui/src/client.rs
+content_hash: "172863caa091892d4eb826f23dd7e95834455500ace9992bcb02ad22e261621e"
+---
+
+This page maps MonoHarness across C4 Levels 1–3 using verified workspace crates, transport boundaries, and external dependencies.
+
+## Level 1: System Context
+
+MonoHarness runs as a single-tenant, local-first daemon or interactive terminal process mediating between human participants, external bodies/tools, and remote or local model endpoints.
+
+```mermaid
+flowchart LR
+    Owner["Human Owner (Terminal TUI, CLI, OOB Approver)"]
+    Participants["External Participants (Telegram, WhatsApp, Group Members)"]
+    LLM["LLM Providers (26+ Dialects via OpenAI/Anthropic/Gemini)"]
+    Embed["Embedder Sidecar (EmbeddingGemma 2 256d)"]
+    MonoHarness["MonoHarness Process (Core + Valve + Gateway)"]
+    ExternalBodies["External Waist-2 Bodies and Plugins (Child Processes / UDS)"]
+
+    Owner -- "Admin UDS 0600 + SO_PEERCRED / In-Process" --> MonoHarness
+    Participants -- "Platform Messages and Reactions" --> ExternalBodies
+    ExternalBodies -- "Waist-2 NDJSON (monoharness.body.v1)" --> MonoHarness
+    MonoHarness -- "Stateless ContextPlan (store=false)" --> LLM
+    MonoHarness -- "Text/Media Embed Requests" --> Embed
+```
+
+## Level 2: Containers
+
+At runtime, the MonoHarness workspace splits into distinct process-level and library-level containers:
+
+```mermaid
+flowchart TD
+    subgraph Operator ["Operator Surfaces"]
+        CLI["monoharness CLI (crates/cli)"]
+        TUI["monoharness TUI (crates/tui)"]
+    end
+
+    subgraph Runtime ["MonoHarness Gateway Process"]
+        Gateway["Gateway Runtime (crates/gateway)"]
+        Valve["Cedar Policy Valve (crates/valve)"]
+        Reason["Reason Engine (crates/reason)"]
+        Core["Sans-IO Cognitive Core (crates/core)"]
+        Store["Segmented Store (crates/store: SQLite WAL + Shards + Vectors)"]
+    end
+
+    subgraph ChildPlugins ["Isolated Plugin Processes (Sibling Repos)"]
+        Adapters["Chat/World Adapters (telegram, whatsapp, ros2, voice, sim-actuator)"]
+        Caps["Capability Plugins (workspace, web-search, mcp-bridge, a2a-bridge)"]
+    end
+
+    CLI -- "Spawns or connects UDS" --> Gateway
+    TUI -- "InProcessClient or SocketClient" --> Gateway
+    Gateway -- "Doors (4-door mediation)" --> Valve
+    Gateway -- "Render ContextPlan + Parse ThoughtBatch" --> Reason
+    Gateway -- "Core::open / enqueue / step" --> Core
+    Core -- "Store trait" --> Store
+    Gateway -- "Waist-2 NDJSON stdio / UDS" --> Adapters
+    Gateway -- "Waist-2 NDJSON stdio / UDS" --> Caps
+```
+
+### Container Responsibilities
+
+- **`monoharness-cli` & `monoharness-tui`:** Operator entrypoints. The TUI accesses the gateway exclusively through `GatewayClient` (`crates/tui/src/client.rs`), which abstracts `InProcessClient` (lock holder) and `SocketClient` (attached over `<data_dir>/gateway.sock` using `body.attach`).
+- **`monoharness-gateway`:** Owns the `DataDirLock`, bounded 3-class `IngressQueue`, single Core-owner / multi-soul dispatcher loop, `AdminServer` Unix socket, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, and `BodyRouter`.
+- **`monoharness-valve`:** Deterministic policy engine compiled against `cedar-policy` and statically verified on load with `cedar-policy-symcc` (`LocalSolver::cvc5()`).
+- **`monoharness-core`:** Pure deterministic state machine (`Core<S: Store>`). Consumes `Input` and emits `Effect::Model` or `Effect::Dispatch`.
+- **`monoharness-store`:** Durable `SegmentedStore` combining `hot.db` (WAL mode, `PRAGMA secure_delete = ON`), read-only sealed temporal shards, FTS5 indexes, partitioned `VectorIndex` (`usearch` HNSW `Bf16`/`I8` primary, `hnsw_rs` or `BruteForceFlat` fallback), and `postcard` + `blake3` snapshots.
+- **`monoharness-reason`:** Stateless model dialect adapters (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), strict schema parser, `ContextPlan` Spotlighting renderer, `EmbeddingGemma 2` client, `InfoGapClassifier`, and secret redaction.
+
+## Level 3: Gateway & Core Components
+
+Inside the `Gateway` and `Core` boundary, every event flows through strictly decoupled internal components:
+
+```mermaid
+flowchart LR
+    subgraph GatewayComponents ["crates/gateway Components"]
+        Admin["AdminServer (gateway.sock)"]
+        Router["BodyRouter (Waist-2 NDJSON)"]
+        Identity["IdentityResolver (C_person -> E_link -> kappa)"]
+        PreQueue["PreQueueService (Embed + dialogue_act_gap + Tool RAG)"]
+        Attach["AttachmentStore (BLAKE3 + XChaCha20Poly1305)"]
+        Ingress["IngressQueue (ThreeClassQueue A/B/C)"]
+        Dispatcher["Owner / Multi-Soul Dispatcher (SoulBundle)"]
+        ModelExec["GatewayModelExecutor (LiveModel + DailyBudgetTracker)"]
+        Concierge["ConciergeBody (builtin-concierge)"]
+    end
+
+    subgraph CoreComponents ["crates/core Components"]
+        TurnLoop["turn::execute_turn"]
+        Gate["gate::decide_gate (CommitmentBreaker)"]
+        Books["State Books (Expectation, Belief, Episode, Skill, Ledger)"]
+        Privacy["privacy::project_visible_scope"]
+        Recall["recall::run_recall"]
+        Context["context::assemble + enforce_context_budget"]
+    end
+
+    Admin --> Ingress
+    Router --> Identity
+    Identity --> Attach
+    Attach --> PreQueue
+    PreQueue --> Ingress
+    Concierge --> Ingress
+    Ingress --> Dispatcher
+    Dispatcher -- "Core::step" --> TurnLoop
+    TurnLoop --> Gate
+    Gate --> Privacy
+    Privacy --> Recall
+    Recall --> Context
+    TurnLoop --> Books
+    Dispatcher -- "Effect::Model" --> ModelExec
+    ModelExec -- "Input::ModelResult" --> Ingress
+    Dispatcher -- "Effect::Dispatch" --> Router
+```
+
+### Key Architectural Separations
+
+1. **No Direct Core Access:** Neither plugins, `AdminServer`, nor `TUI` hold a reference to `Core<S>`. All mutations enter as `Input` variants through `IngressQueue`, and `AdminServer` inspects state via `ControlCommand` channels or read-only log projections in `crates/gateway/src/governance/`.
+2. **Pre-Queue Enrichment Outside Core:** Computing embeddings (`EmbeddingGemma 2`), stripping attachments over `256 KiB` (`MAX_INLINE_ATTACHMENT_BYTES`), and scoring `dialogue_act_gap` happen in `PreQueueService` and `AttachmentStore` *before* an `Input::Percept` enters `IngressQueue`, preserving Core's sans-IO invariant.
+3. **Out-of-Band Approvals:** In-band chat bodies cannot call `approval/resolve` to approve their own actions; `crates/gateway/src/waist2.rs` (`handle_approval_resolve`) rejects `from_in_band_body` and admits resolutions only from attested out-of-band control channels or the peer-authenticated owner socket.

@@ -1,0 +1,105 @@
+---
+title: "Cleanroom Body & SDK Multi-Bahasa"
+description: "Penelusuran examples/cleanroom-body/src/main.rs, kontrak SDK Rust/TypeScript/Python pada repo saudara mono-sdk, dan verifikasi konformans black-box B-MUST/SHOULD/MAY."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/conformance.md
+  - docs/waist2.md
+  - examples/cleanroom-body/Cargo.toml
+  - examples/cleanroom-body/src/main.rs
+  - crates/conformance/src/lib.rs
+  - crates/conformance/src/main.rs
+content_hash: "f5f37e5cbf754cd7b71d5173f6c38930a31a033f4fca3370e62249f7fa50ff90"
+---
+
+Body eksternal tidak bergantung pada `monoharness-core`, `monoharness-gateway`, maupun `monoharness-valve`. Untuk membuktikan bahwa penulis pihak ketiga dapat membangun adapter Waist-2 yang patuh hanya bermodal kontrak wire dan shim SDK tipis, MonoHarness menyediakan crate referensi mandiri di `examples/cleanroom-body/` bersama repositori SDK terpisah (`../mono-sdk`).
+
+## 1. Arsitektur Mandiri (`examples/cleanroom-body/`)
+
+`examples/cleanroom-body/Cargo.toml` mendeklarasikan workspace terpisah (`[workspace]`) di luar workspace Cargo utama `MonoHarness`, sehingga ketergantungannya pada `monoharness-body-sdk` di `../mono-sdk/sdk/rust` tidak bertabrakan dengan `crates/protocol` internal:
+
+```toml
+[package]
+name = "cleanroom-body"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+monoharness-body-sdk = { path = "../../../mono-sdk/sdk/rust" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace]
+```
+
+`examples/cleanroom-body/src/main.rs` (`#![forbid(unsafe_code)]`, 327 baris) mendemonstrasikan seluruh mekanisme yang diperlukan untuk lolos Body TCK:
+
+1. **Persistensi disk atomik (`PersistedState`):** Membaca `MONOHARNESS_BODY_STATE_DIR/state.json` saat startup dan menyimpan `cache` (peta idempotensi), `journal` (`BTreeMap<ActionId, StateQueryStatus>`), `blobs` (`BTreeMap<String, Vec<u8>>`), dan `resolved` (`BTreeSet<ActionId>`) dengan menulis ke `.tmp` lalu melakukan `fs::rename` atomik.
+2. **Validasi versi + pintasan idempotensi (`dispatch`):** Mengekstrak `Waist2Headers` dari `req.params["headers"]`, menjalankan `h.validate_version(CURRENT_PROTOCOL_VERSION)?`, dan mengembalikan respons cache untuk `"{method}:{idempotency_key}"` sebelum memutasi state.
+3. **Penemuan deterministik (`BodyHandler::discover`):** Mendeklarasikan `place = "cleanroom:main"`, `cap = "cleanroom.echo"`, menghitung `CapabilitySchemaHash::new(sha256_hex(b"cleanroom.echo:v1"))`, dan memanggil `sort_capabilities(&mut capabilities)`.
+4. **Penjaga audiens, place, dan kapabilitas (`BodyHandler::execute`):**
+   - Kapabilitas tak dikenal -> `Err(Waist2Error::unknown_capability(&p.capability_id))` (`-32001`).
+   - `audience` kosong -> `Err(Waist2Error::undeclared_audience())` (`-32006`).
+   - `places` kosong atau tak dimiliki -> mencatat `ReceiptOutcome::Refused` dan mengembalikan `accepted: false`.
+   - `p.payload.0 == b"hold"` -> mencatat `ReceiptOutcome::Held` di `journal` untuk diselesaikan sekali oleh `approval/resolve`.
+5. **`approval/resolve` sekali-pakai:** Memastikan `journal` menyimpan `StateQueryStatus::Terminal { receipt }` berstatus `ReceiptOutcome::Held` dan `resolved` belum memuat `p.action_id`; menambahkan ke `resolved` lalu memperbarui `journal` ke `Done` atau `Refused`.
+6. **Probe crash & integritas blob:** Menjawab `state/query` dari `journal` (default `StateQueryStatus::Unknown`), memverifikasi `blob/put` dengan `verify_blob_put`, dan memverifikasi `blob/get` dengan `verify_blob_get` (`-32005 ERR_HASH_MISMATCH` bila rusak).
+
+## 2. Kontrak Repo Saudara `mono-sdk` (`../mono-sdk`)
+
+Otoritas protokol dan konformans tetap berada di `MonoHarness` (`crates/protocol` dan `crates/conformance`), sedangkan `../mono-sdk` mendistribusikan shim SDK berversi dalam tiga bahasa:
+
+| Bahasa | Paket / Lokasi di `../mono-sdk` | Titik Masuk Utama |
+|---|---|---|
+| **Rust** | `sdk/rust/` (`monoharness-body-sdk`) + `body-kit/` (`monoharness-body-kit`) | Trait `BodyHandler`, `Waist2Request` / `Waist2Response`, `OutboundBuilder`, `parse_inbound_line`, `verify_blob_put` / `verify_blob_get`, `sha256_hex`; `body-kit` menambah `EchoRegistry`, `split_text_chunks`, dan helper isyarat siklus hidup |
+| **TypeScript** | `sdk/typescript/` (`src/index.ts`) | `BodyAdapter` (`runStdio`), `PROTOCOL_VERSION = { major: 1, minor: 0 }`, `WAIST2_METHODS` (12 metode), `Waist2Headers`, `Receipt`, `StateQueryStatus` |
+| **Python** | `sdk/python/monoharness_sdk.py` | `BodyAdapter`, `Protocol` `BodyHandler`, `Waist2Headers`, `Waist2Request`, `HeartbeatScheduler`, `verify_sha256` (`RpcFailure(-32005, ...)`) |
+
+Ketiga SDK mengimplementasikan framing NDJSON, validasi versi `(M_msg == M_gw && m_msg <= m_gw)`, deduplikasi `idempotency_key`, penjaga audiens `-32006`, probe crash `state/query`, serta verifikasi digest SHA-256 pada `blob/put` / `blob/get`.
+
+## 3. Konformans Black-Box TCK (`B-MUST` / `B-SHOULD` / `B-MAY`)
+
+`monoharness-conformance` (`crates/conformance/src/lib.rs`, `crates/conformance/src/main.rs`) menjalankan biner Body terkompilasi sebagai proses anak terisolasi melalui `stdio` NDJSON nyata dengan direktori sementara `MONOHARNESS_BODY_STATE_DIR`, lalu menulis `CompatibilityReport` JSON deterministik (`schema_version: "1.0"`).
+
+### Matriks Pemeriksaan Body TCK
+
+| ID | Level | Persyaratan yang Diverifikasi |
+|---|---|---|
+| `B-MUST-01` | `must` | `body/discover` mengembalikan kapabilitas terurut deterministik lengkap dengan `capability_schema_hash` |
+| `B-MUST-02` | `must` | 3x `action/execute` dengan `idempotency_key` identik menghasilkan satu eksekusi dan receipt yang cocok |
+| `B-MUST-03` | `must` | Pemulihan crash `SIGKILL` menjawab `state/query` dalam `5000 ms` (`CRASH_RECOVERY_BOUND_MS`) tanpa eksekusi ganda |
+| `B-MUST-04` | `must` | `action/execute` dan `percept/emit` menegakkan isolasi `place` dan `audience` |
+| `B-MUST-05` | `must` | Receipt aksi tertahan (`payload == "hold"`) selesai tepat sekali melalui `approval/resolve` |
+| `B-MUST-06` | `must` | Byte blob out-of-band yang rusak gagal dengan `-32005 ERR_HASH_MISMATCH` sebelum direferensikan percept |
+| `B-MUST-07` | `must` | Kapabilitas tak dikenal menghasilkan penolakan bertipe `-32001 ERR_UNKNOWN_CAPABILITY` |
+| `B-SHOULD-01` | `should` | `body/heartbeat` mengembalikan pengakuan keaktifan dengan timestamp monotonik |
+| `B-SHOULD-02` | `should` | Waktu pengiriman jujur menegakkan `d_art = 0 ms` serta kontrak `1 dtk` `working_cue` / `10 dtk` `progress_note` |
+| `B-SHOULD-03` | `should` | `percept/emit` dan `action/execute` menolak audiens yang hilang/kosong dengan `-32006 ERR_UNDECLARED_AUDIENCE` |
+| `B-MAY-01` | `may` | Petunjuk body opsional tambahan (saat ini menghasilkan `skip`, tidak menggagalkan `--level may`) |
+
+### Menjalankan Verifikasi Konformans
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --manifest-path examples/cleanroom-body/Cargo.toml
+cargo build -p monoharness-conformance
+
+./target/debug/monoharness-conformance body \
+  --target examples/cleanroom-body/target/debug/cleanroom-body \
+  --level must \
+  --json-report /tmp/cleanroom.json
+```
+
+Kode keluar yang didefinisikan di `crates/conformance/src/main.rs`:
+- `0`: Seluruh pemeriksaan wajib pada `--level` (`must`, `should`, atau `may`) lulus (`CompatibilityReport::passed()`).
+- `1`: Satu atau lebih pemeriksaan wajib mengembalikan `fail` atau `skip`.
+- `2`: Kesalahan penggunaan CLI, gagal menjalankan target, atau gagal menulis JSON.
+
+## Bacaan Terkait
+
+- [Spesifikasi Protokol Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) — Kontrak wire lengkap dan kode error
+- [Integrasi Messaging Bodies](/id/docs/dev/05-plugins-and-waist2/messaging-bodies) — Routing place dinamis dan kapabilitas `mono-telegram`/`mono-whatsapp`

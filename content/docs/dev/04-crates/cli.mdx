@@ -1,0 +1,61 @@
+---
+title: "monoharness-cli"
+description: "Clap Cli parser and all 13 Commands variants, global --config/--json mode, daemon serve, replay/log/inspector/conformance/plugin/pair/secret/update, and export-learning."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/cli/Cargo.toml
+  - crates/cli/src/lib.rs
+  - crates/cli/src/main.rs
+  - crates/cli/src/common.rs
+  - crates/cli/src/commands/mod.rs
+  - crates/cli/src/commands/serve.rs
+  - crates/cli/src/commands/inspect.rs
+  - crates/cli/src/commands/approvals.rs
+  - crates/cli/src/commands/link.rs
+  - crates/cli/src/commands/export_learning.rs
+  - crates/cli/src/commands/plugin.rs
+  - crates/cli/src/commands/secret.rs
+  - crates/cli/src/commands/update.rs
+content_hash: "cc2ebd19ac4d8cba8adac75160541e8f6197ed1d87add5ea12181d2019c4095f"
+---
+
+`monoharness-cli` (`#![forbid(unsafe_code)]`) builds the `monoharness` binary (`src/main.rs`) using `clap` (`4.6`, derive API) and dispatches all operational commands through `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
+
+## `Cli` Structure & Global Flags
+
+`Cli` exposes two global flags inherited across all subcommands:
+
+- `--config <PATH>`: Overrides the path to `monoharness.toml`.
+- `--json`: Emits strictly machine-readable JSON on `stdout` (unsupported in interactive `tui` mode, which returns an error if `--json` or non-TTY `stdin`/`stdout` is detected).
+
+Invoking `monoharness` with no subcommand in an interactive TTY launches the TUI (`is_tui_invocation(&cli) == true`).
+
+## All 13 `Commands` Variants
+
+| Subcommand | Struct / Args | Backing Module | Purpose |
+| :--- | :--- | :--- | :--- |
+| `tui` | `TuiArgs` (`--data-dir`, `--lab`, `--with-plugins`) | `monoharness_tui::run_tui` | Launch interactive terminal UI (default on TTY) |
+| `serve` | `ServeArgs` (`--data-dir`, `--plugin`/`--body`, `--allow-empty`, `--exit-after-ms`) | `commands/serve.rs` | Run long-lived Gateway daemon with `AdminServer` + `PluginSupervisor` |
+| `log` | `LogArgs` (`--place`, `--source`, `--kind`, `--since`, `--until`, `--explain <id>`) | `commands/inspect.rs` | Query event log or explain a single gate decision |
+| `replay` | `ReplayArgs` (`--seed`, `--mode pinned\|unpinned`, `--log-json`) | `commands/inspect.rs` | Offline Trace-Pinned replay with zero model calls |
+| `approvals` | `ApprovalsArgs` (`list`, `grant <action_id>`, `deny <action_id>`) | `commands/approvals.rs` | Inspect pending `Held` actions with canonical `H_act` or resolve them |
+| `link` | `LinkArgs` (`list`, `resolve`, `initiate`, `verify`, `unlink`) | `commands/link.rs` | Manage canonical `κ(b, a)` cross-body identity links & bilateral challenges |
+| `conformance` | `ConformanceArgs` (`body`, `core` with `--target`, `--target-arg`, `--level must\|should\|may`, `--json-report`) | `commands/inspect.rs` | Run black-box Waist-1/Waist-2 TCK suites via `monoharness-conformance` |
+| `inspector` | `InspectorArgs` (`--traceparent`) | `commands/inspect.rs` | Inspect `traceparent` traces and active Cedar Valve rules/toggles |
+| `export-learning` | `ExportLearningArgs` (`--out`, `--data-dir`, `--log-json`, `--place`, `--include-private`) | `commands/export_learning.rs` | Deterministically replay offline and export learned tables as Markdown |
+| `plugin` | `PluginArgs` (`list`, `catalog`, `install`, `enable`, `disable`, `remove`) | `commands/plugin.rs` | Manage `[plugins.<id>]` entries and inspect `OfficialCatalog` |
+| `pair` | `PairArgs` (`<plugin>`, `--phone`, `--db`, trailing args) | `commands/plugin.rs` | Run interactive pairing flow (e.g. `monoharness pair whatsapp`) |
+| `secret` | `SecretArgs` (`list`, `set`, `unset`) | `commands/secret.rs` | Manage `secrets.toml` keys (`--value`, `--from-env`, `--stdin`, `--env`) without printing secret values |
+| `update` | `UpdateArgs` (`--check`, `--version`, `--from-source`) | `commands/update.rs` | Check for or install the latest MonoHarness release |
+
+## Operational Highlights
+
+- **Daemon `serve` (`commands/serve.rs`)**: Acquires `DataDirLock`, starts `AdminServer` on `<data_dir>/gateway.sock`, boots enabled plugins in dependency order (`ServeStartupReport`, `ServeBodyReport`), and shuts down cleanly on signal or `--exit-after-ms`.
+- **Offline Replay & Inspection (`commands/inspect.rs`)**: `replay` accepts legacy aliases `two-epoch` (`pinned`) and `full` (`unpinned`) and verifies bit-identical decision traces via `Core::replay_verify` with zero model invocations. `log --explain <id>` surfaces the `DecisionTrace` behind silence or wake decisions.
+- **Zero-Leak Secrets (`commands/secret.rs`)**: `secret list` prints key names only; `secret set` supports `--stdin` or `--from-env` for `[env].<key>` plugin secrets or top-level keys without echoing values to stdout or logs.
+- **Security-Critical Actions (`approvals.rs`, `link.rs`)**: `approvals list` prints `canonical_h_act_details` (action ID, `H_act`, and canonical JSON preimage) for out-of-band verification. `link initiate` / `verify` drive the dual-nonce bilateral linking protocol (`--emit-nonces`, `--owner-confirmed`).
+
+See the [User CLI Reference](/docs/user/08-cli-reference/index) for operator usage examples.

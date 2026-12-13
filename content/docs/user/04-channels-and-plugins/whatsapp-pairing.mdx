@@ -1,0 +1,128 @@
+---
+title: "WhatsApp Pairing"
+description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - docs/messaging-bodies.md
+  - crates/gateway/src/plugin_presets.rs
+  - crates/gateway/src/official-catalog.json
+  - crates/cli/src/commands/plugin.rs
+  - crates/tui/src/pairing.rs
+content_hash: "04bdf55b855ce46824170b443b47598b469f52f5ffcf8d85c87e14ac60026432"
+---
+
+`mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is a pure-Rust Waist-2 multi-device adapter for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). It requires no API token—only a one-time device pairing whose session persists on disk.
+
+## Capabilities
+
+| Capability | WhatsApp Implementation |
+|---|---|
+| `chat.speak` | Text replies, quote-replies (`reply_to_message_id`), `@mentions`, split-bubble delivery (`4096` chars), auto `composing` / `paused` presence |
+| `chat.react` | Native `ReactionMessage` (`""` clears a reaction) |
+| `chat.typing` | Native `chatstate` (`composing`, `recording`, `paused`) |
+| `chat.send_media` | Single and multi-attachment batch (`image`, `video`, `document`, `audio`, `voice`/PTT) |
+| `chat.send_sticker` | Native WebP `StickerMessage` |
+| `chat.send_poll` | Native `PollCreationMessage` with encrypted vote decryption |
+| `chat.mark_read` | Native `mark_as_read` read receipts |
+| `chat.edit` | Native `edit_message` |
+| `chat.delete` | Native `revoke_message` |
+| `approval.prompt` | Approval prompt message plus configurable emoji reaction watcher (`approve_emojis` / `deny_emojis`) resolving via `approval/resolve` |
+
+## 1. Build & Install the Preset
+
+If building from the sibling `../mono-whatsapp` checkout:
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --release --manifest-path ../mono-whatsapp/Cargo.toml
+```
+
+Register `[plugins.whatsapp]` in `monoharness.toml`:
+
+```sh
+monoharness plugin install whatsapp
+```
+
+Default configuration written to `monoharness.toml`:
+
+```toml
+[plugins.whatsapp]
+enabled = true
+kind = "adapter"
+transport = "stdio"
+command = "/path/to/body-whatsapp"
+args = ["--live"]
+```
+
+## 2. Pair Your Device (CLI or TUI)
+
+You can pair once via the CLI or directly inside the TUI. Session credentials are saved to `<data_dir>/plugins/whatsapp/session.db`.
+
+<Tabs items={["QR Code (CLI)", "Phone Code (CLI)", "In-TUI Pairing"]}>
+  <Tab value="QR Code (CLI)">
+    Run `monoharness pair whatsapp` to render a terminal QR code on `stderr`, then scan it from WhatsApp on your phone (**Linked Devices** -> **Link a Device**):
+
+    ```sh
+    monoharness pair whatsapp
+    ```
+
+    To store the session database at a custom path:
+
+    ```sh
+    monoharness pair whatsapp --db /path/to/session.db
+    ```
+  </Tab>
+  <Tab value="Phone Code (CLI)">
+    Use `--phone` with your international phone number (digits with country code, no `+`) to receive a pairing code instead of scanning a QR code:
+
+    ```sh
+    monoharness pair whatsapp --phone 6281234567890
+    ```
+  </Tab>
+  <Tab value="In-TUI Pairing">
+    Open `/settings` -> **Plugins** -> **whatsapp** and start the **Link device** step. The TUI streams the QR code or phone pairing output inside an overlay without leaving your session.
+
+    If `monoharness serve` or the TUI gateway already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
+  </Tab>
+</Tabs>
+
+### Pairing Exit Codes
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | Device paired and `session.db` saved |
+| `124` | Pairing timed out before phone confirmation |
+| `130` | Pairing cancelled |
+
+## 3. Bind Your Owner Account
+
+Map your WhatsApp account JID (`wa:user:<jid>`) to `actor_id = "owner"` in `monoharness.toml`:
+
+```toml
+[[person]]
+actor_id = "owner"
+owner = true
+roles = ["owner"]
+accounts = [
+  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
+]
+```
+
+## 4. Self-Managed `plugins/whatsapp.toml`
+
+On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates `<config_dir>/plugins/whatsapp.toml` with defaults you can customize (including via `/settings` -> **Plugins** -> **whatsapp**):
+
+- `auto_typing_on_speak` — send `composing` presence automatically while preparing replies
+- `auto_mark_read` — emit `mark_as_read` receipts on inbound messages
+- `approve_emojis` / `deny_emojis` — reaction emojis accepted by `approval.prompt`
+
+## 5. Run & Verify
+
+```sh
+monoharness serve --plugin whatsapp
+```
+
+Send `/whoami` or `/help` from a linked chat to verify your resolved actor identity and RBAC permissions.

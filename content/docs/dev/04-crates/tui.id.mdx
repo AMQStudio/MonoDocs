@@ -1,0 +1,76 @@
+---
+title: "monoharness-tui"
+description: "Antarmuka terminal Ratatui + Crossterm + TachyonFX: paritas GatewayClient (InProcessClient vs SocketClient), panel tata kelola, OverlayStack, perintah slash, dan Pengaturan 8 tab."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - crates/tui/Cargo.toml
+  - crates/tui/src/lib.rs
+  - crates/tui/src/client.rs
+  - crates/tui/src/runtime.rs
+  - crates/tui/src/state.rs
+  - crates/tui/src/render.rs
+  - crates/tui/src/effects.rs
+  - crates/tui/src/palette.rs
+  - crates/tui/src/settings.rs
+  - crates/tui/src/core/overlay.rs
+  - crates/tui/src/views/mod.rs
+  - crates/tui/src/views/souls.rs
+  - crates/tui/src/views/promises.rs
+  - crates/tui/src/views/approvals.rs
+  - crates/tui/src/views/people.rs
+  - crates/tui/src/views/policy.rs
+  - crates/tui/src/views/activity.rs
+  - crates/tui/src/views/events.rs
+  - crates/tui/src/views/status.rs
+content_hash: "b14fbef4fea92a44966485e0d743e03f7ed900de184571af5a2a970613aa3a5d"
+---
+
+`monoharness-tui` (`#![forbid(unsafe_code)]`) adalah antarmuka terminal interaktif MonoHarness yang dibangun di atas **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, dan **`tokio`**. TUI tidak memegang otoritas kebijakan atau memori sendiri; seluruh kueri maupun mutasi operasional melewati `GatewayClient`.
+
+## Paritas Trait `GatewayClient`: `InProcessClient` vs `SocketClient` (`client.rs`)
+
+`TuiAppState` berinteraksi dengan runtime secara ketat melalui trait object-safe `GatewayClient` (`Fut<'a, ClientResult<T>>`), serta menerima pembaruan dorongan lewat kanal `mpsc` berisi varian `RuntimeEvent` (`AssistantReply`, `ApprovalPrompt`, `PluginState`, `Cue`, `Gov`, `Conv`, `Settings`, `Souls`, `Promises`, `OwnerGone`):
+
+- **`InProcessClient`**: Dipakai saat TUI memperoleh `DataDirLock`. Klien ini menghosting `GatewayOwner` + `GatewayRuntime` langsung di dalam proses dan menjalankan `AdminServer` agar TUI sekunder dapat menempel secara bersamaan.
+- **`SocketClient`**: Dipakai ketika `monoharness serve` (atau TUI lain) sudah memegang `DataDirLock`. Semua panggilan admin lewat `<data_dir>/gateway.sock`, dan badan obrolan TUI (`TUI_BODY_ID = "body-tui"`, `TUI_PLACE = "cli:terminal"`) menempel melalui soket Unix yang sama lewat `body.attach`.
+
+## Panel Tata Kelola (`views/`)
+
+`views/mod.rs` mendefinisikan delapan panel overlay `Panel` yang digerakkan oleh `GovState` dan `GovRequest` / `GovResponse`:
+
+| Perintah Slash | Varian `Panel` | Modul | Tanggung Jawab |
+| :--- | :--- | :--- | :--- |
+| `/souls` | `Panel::Souls` | `views/souls.rs` | Daftar, pindah, buat, konfigurasi, hapus soul, grant, dan delegasi |
+| `/promises` | `Panel::Promises` | `views/promises.rs` | Ekspektasi aktif `PromiseListItem` terurut berdasarkan jatuh tempo |
+| `/approvals` | `Panel::Approvals` | `views/approvals.rs` | Aksi `Held` tertunda (setujui/tolak dengan `H_act` & epoch status) |
+| `/people` | `Panel::People` | `views/people.rs` | Pengelolaan orang, akun, peran RBAC, dan tautan bilateral `links.*` |
+| `/policy` | `Panel::Policy` | `views/policy.rs` | Tampilan baca-saja toggle Valve, Garis Mutlak, aturan Cedar, dan matriks RBAC |
+| `/activity` | `Panel::Activity` | `views/activity.rs` | Umpan baca-saja pesan adapter dan aksi soul |
+| `/events` | `Panel::Events` | `views/events.rs` | Log event tersaring dengan inspeksi `explain` dan `traceparent` |
+| `/status` | `Panel::Status` | `views/status.rs` | Pemilik Gateway, direktori data, model aktif, plugin, antrean, dan anggaran |
+
+## Tumpukan Overlay & Efek (`core/overlay.rs`, `effects.rs`, `palette.rs`)
+
+- **`OverlayStack` (`core/overlay.rs`)**: Mengelola lapisan `OverlayId` (`Help`, `Palette`, `Log`, `Catalog`, `Governance`, `Settings`, `Wizard`, `ConvModal`, `ContextMenu`, `ResetModal`) dan menghitung `FocusScope` (`ChatComposer`, `Overlay(OverlayId)`, `OverlaySubInput(OverlayId)`). `HitMap` (`core/hitmap.rs`) mengarahkan klik dan gulir tetikus melintasi backdrop dan viewport.
+- **`TuiEffects` (`effects.rs`)**: Menggerakkan animasi `EffectManager<EffectKey>` milik `tachyonfx` (`MessageFadeIn` 160 md, `ModalDissolve` 120 md, `ToastFade` 2,5 dtk), spinner braille (`MotionMode::Full | Reduced | Off`), dan kilau baris status (`ShimmerMode::Classic | Subtle | Off`), serta otomatis mematuhi `NO_COLOR`.
+- **`Palette` (`palette.rs`)**: Palet perintah fuzzy `Ctrl+K` yang mencari perintah, baris pengaturan, obrolan lokal, dan tingkat upaya penalaran.
+
+## Perintah Slash (`state.rs`)
+
+`TuiAppState::available_slash_commands` menyusun daftar pelengkapan otomatis `/` secara dinamis dari perintah UI inti, perintah simulasi khusus `/lab` (`/as`, `/group`, `/dm`, `/brain`), panel tata kelola, utilitas percakapan (`/why`, `/export`, `/chat`, `/notify`, `/preview`), serta perintah sumbangan plugin (`gateway_commands`). Perintah inti meliputi `/chats`, `/souls`, `/reset`, `/effort`, `/setup`, `/new`, `/rename`, `/delete`, `/clear`, `/attach`, `/detach`, `/copy`, `/settings`, `/log`, `/doctor`, `/retry`, `/reload`, `/plugins`, `/model`, `/valve`, `/provider`, `/usage`, `/help`, `/lab`, dan `/exit`.
+
+## Pengaturan 8 Tab & Wizard Penyiapan (`settings.rs`, `wizard.rs`)
+
+`/settings` menampilkan modal dua panel (`SettingsTab::ALL`) yang terhubung langsung dengan `GatewayConfig` (`ConfigSchema`) dan `TuiPreferences` (`tui_settings_schema`):
+
+1. `Appearance` (`Theme & Layout`, `Motion & Shimmer`, `Chat & Status Line`, `Keybindings`)
+2. `Soul & Brain` (`Soul Identity`, `Embeddings`)
+3. `Model` (`Provider & Model`, `Output Limits`, `Budget & Headers`, `Usage Paths & Prices`, `Per-purpose Models`)
+4. `Valve` (`Enforcement`, `Rule Toggles`)
+5. `RBAC` (`Fallback & Roles`, `Actors`, `Places & Bases`)
+6. `Providers` (`Providers`, `Embeddings Key`, `Plugin [env] Secrets`)
+7. `Plugins` (`Configured & Catalog`, `PluginDetailState`, alur QR/kode `pairing.rs`)
+8. `Runtime` (`Timeouts & Cues`, `Identity Linking`, `Storage`, `Resolved Paths`)

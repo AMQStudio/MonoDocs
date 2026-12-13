@@ -1,0 +1,70 @@
+---
+title: "Panduan Cepat"
+description: "Jalankan MonoHarness, selesaikan Setup Wizard pertama kali, atur penyedia serta model, dan jalankan pemeriksaan kesehatan sistem."
+version: "0.1.0"
+verified_commit: "da6053316992842e0e59d946158def0fc5a1dac6"
+last_verified: "2026-12-13"
+status: "stable"
+source_files:
+  - README.md
+  - crates/cli/src/lib.rs
+  - crates/tui/src/wizard.rs
+  - crates/tui/src/doctor.rs
+  - crates/gateway/src/config/mod.rs
+content_hash: "f346c79f5896eb1d390a862b63e5f3e0d2c959edea0e35a61936a7e494036340"
+---
+
+Panduan 5 menit ini membawa Anda dari instalasi baru hingga agen MonoHarness siap digunakan di terminal.
+
+## 1. Buka Terminal UI
+
+Jalankan `mono` (atau `monoharness`) di dalam terminal:
+
+```bash
+mono
+```
+
+Pada pemakaian pertama:
+- MonoHarness membuat `monoharness.toml` default (`version = 1`, tanpa rahasia/kunci API) di direktori konfigurasi Anda (`~/.config/monoharness/monoharness.toml` di Linux, atau di bawah `$MONOHARNESS_HOME` / `--config`).
+- Data dan log peristiwa disimpan di `~/.local/share/monoharness` (atau `$XDG_DATA_HOME/monoharness`).
+- Karena kunci penyedia AI belum diatur, **Setup Wizard** akan terbuka secara otomatis.
+
+> Anda dapat membuka kembali Setup Wizard kapan saja dengan mengetik `/setup` di chat.
+
+## 2. Ikuti Langkah Setup Wizard
+
+Setup Wizard (`crates/tui/src/wizard.rs`) memandu Anda melewati empat langkah singkat:
+
+1. **Pilih Penyedia Model (`Step1Provider`):**
+   Cari dan pilih dari 26+ penyedia bawaan (seperti OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Groq, Ollama, LM Studio, atau vLLM) atau pilih endpoint **Custom** (`openai_chat`, `messages_api`, atau `generate_content_api`).
+2. **Masukkan Endpoint (Khusus Custom) & Kunci API (`StepEndpoint`, `StepKey`):**
+   - Untuk penyedia cloud, tempel kunci API Anda (tersamar saat diketik) lalu tekan `Enter`. MonoHarness menguji koneksi secara langsung ke endpoint daftar model penyedia sebelum melanjutkan.
+   - Kunci disimpan aman ke `secrets.toml` dengan izin berkas `0600` — tidak pernah ditulis ke `monoharness.toml`.
+   - Penyedia lokal tanpa kunci (`ollama`, `lm-studio`, `llama-cpp`, `vllm`) melewati langkah kunci API.
+3. **Pilih Model Default (`StepModel`):**
+   Cari daftar model yang ditemukan secara langsung (atau ketik ID model kustom) lalu tekan `Enter`.
+4. **Pilih Plugin (`Step2Plugins`, Opsional):**
+   Aktifkan plugin bawaan (seperti `telegram`, `whatsapp`, `web-search`, `workspace`, atau `mcp-bridge`) atau lewati untuk dipasang nanti lewat `/plugins` maupun `mono plugin install`.
+
+## 3. Jalankan `/doctor` untuk Memeriksa Kesiapan
+
+Setelah wizard selesai dan kotak input chat muncul, jalankan:
+
+```text
+/doctor
+```
+
+`/doctor` memeriksa tujuh komponen tanpa memakai token LLM apa pun:
+- `config`: mem-parsing dan memvalidasi `monoharness.toml`
+- `secrets`: memastikan `secrets.toml` ada dan berizin `0600`
+- `provider`: mengecek jangkauan TCP ke endpoint penyedia pilihan Anda
+- `plugins`: memeriksa biner/soket plugin yang dikonfigurasi
+- `embedder`: memverifikasi backend `[embed]` (jika diaktifkan)
+- `data_dir`: memastikan direktori penyimpanan dapat ditulisi
+- `lock`: menampilkan apakah TUI ini berstatus `hosting` Gateway atau `attached` ke daemon latar belakang
+
+## 4. Langkah Selanjutnya
+
+- Siap mengobrol? Lanjutkan ke [Percakapan Pertama](/id/docs/user/01-getting-started/first-conversation).
+- Ingin menjalankan Telegram atau WhatsApp di latar belakang? Lihat [Mode Daemon (`mono serve`)](/id/docs/user/07-configuration-and-ops/daemon-serve).
+- Ingin mengubah tema, zona waktu, atau bahasa notifikasi (`en` / `id`)? Tekan `Ctrl+K` atau jalankan `/settings`.
