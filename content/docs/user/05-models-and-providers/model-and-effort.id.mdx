@@ -2,7 +2,7 @@
 title: "Model & Upaya Penalaran"
 description: "Pilih model secara interaktif lewat /model, atur parameter generasi, dan kelola reasoning_effort tervalidasi penemuan."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/reason/src/model/openai.rs
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
-content_hash: "99f512f1b039c1a110523da02c40acc5ca63a7ca5e00c69f4ea076edb52b64ec"
+content_hash: "bceba18bf55a5bfe6f31c487a41e386576999f56315d853f2b7f83fbf6e2cf9a"
 ---
 
 MonoHarness memungkinkan Anda mengganti model dan menyetel kedalaman penalaran secara langsung lewat perintah slash TUI atau di `monoharness.toml`.
@@ -48,6 +48,19 @@ HTTP-Referer = "https://example.org"
 X-Title = "MonoHarness"
 X-Session-Tag = "{conversation_id}" # diganti saat panggilan dengan conversation_id stabil
 X-Org-Id = "env:MY_ORG_ID"          # dibaca dari lingkungan proses saat inisialisasi penyedia
+```
+
+### Fallback Multi-Penyedia & Circuit Breaker (`[model.fallback]`)
+
+Konfigurasikan target failover berurutan dengan `CircuitBreakerRegistry` (`Closed` / `Open` / `HalfOpen`) dan *exponential backoff* + jitter deterministik untuk kegagalan sementara (`429` rate limit, `5xx`, timeout). Kesalahan non-transien seperti autentikasi/permintaan tidak valid (`400`/`401`/`403`) langsung *fail-closed* tanpa memicu fallback:
+
+```toml
+[model.fallback]
+targets = ["openai:gpt-5.2", "groq:llama-3.3-70b-versatile"]
+failure_threshold = 3        # jumlah kegagalan transien beruntun untuk membuka circuit
+cooldown_secs = 60           # jeda probe Open -> HalfOpen
+backoff_base_ms = 500        # basis exponential backoff untuk retry transien
+max_retries = 2              # jumlah retry transien per target sebelum failover
 ```
 
 ## Upaya Penalaran Tervalidasi Penemuan (`/effort`)

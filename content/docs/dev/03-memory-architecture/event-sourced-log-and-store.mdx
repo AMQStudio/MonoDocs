@@ -2,7 +2,7 @@
 title: "Event-Sourced Log and Segmented Store"
 description: "Canonical 30-variant EventKind schema, monotonic LogSeq ordering, SegmentedStore hot.db WAL, read-only temporal shards, BLAKE3-checksummed postcard snapshots, MGEV/MGSN binary codecs, and in-memory upcasting."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "59a96440b9cdbd3d50fc049fb39dbe3a995e5e1e5acec67167da6420843784da"
+content_hash: "434809f08c5b428c5ecdbd31469faf7d2a4d79865eebb2c53df909301b526b46"
 ---
 
 Every state transition in MonoHarness is derived from an immutable, append-only event log. The log schema and binary framing live in `crates/core/src/event/`, while durable persistence is implemented by `SegmentedStore` in `crates/store/src/`.
@@ -98,7 +98,7 @@ flowchart LR
 ### 3. `blake3` + `postcard` Snapshots (`MGSN` & `MGSP`)
 
 State snapshots use a two-layer binary design avoiding `bincode` (`RUSTSEC-2025-0141`):
-1. **Inner State Payload (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) serialize `CoreState` (including per-soul `WorkingMemoryState`) deterministically across `core`, `books`, and `tail` sub-codecs with magic `b"MGSN"` and `SNAPSHOT_VERSION = 16` (backward-compatible with `v15`).
+1. **Inner State Payload (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) serialize `CoreState` (including per-soul `WorkingMemoryState`, SIM `SkillBook` problem/attempt records, `ReceiptArtifact` spillover store, and per-place tool-loop fingerprints) deterministically across `core`, `books`, and `tail` sub-codecs with magic `b"MGSN"` and `SNAPSHOT_VERSION = 17` (backward-compatible with `v15` and `v16`).
 2. **Atomic Snapshot Envelope (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) hashes the payload with `blake3`, wraps it in `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), prepends `b"MGSP"` + `outer_hash` (32-byte `blake3`), writes to a temp file with `sync_all()`, atomically renames to `snap_<epoch>_<cursor>_<generation>.snap`, and syncs the directory. `read_snapshot_file` verifies both `outer_hash` and `payload_blake3`, returning `StoreError::SnapshotCorrupted` on any mismatch.
 
 ## Versioned `MGEV` Framing & Upcasting

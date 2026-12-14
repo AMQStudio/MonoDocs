@@ -2,14 +2,14 @@
 title: "Dynamic Context"
 description: "How MonoHarness builds a bounded, fresh working context on every turn instead of stuffing an ever-growing rolling chat transcript."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "ceb14431ddd1ff2abd091967cc2f4d4089a5b5f1ddc432a1f1ed73c6610a01bf"
+content_hash: "8288cdd6e6f760261baeb6dbefdd6489d5564ef053158b8d8f432dc9021962d2"
 ---
 
 Traditional agents treat the LLM prompt like a tape recorder: they append every user message, tool output, and assistant reply into a single rolling transcript until the context window fills up. That approach gets slower and more expensive every turn, suffers from "lost in the middle" attention decay, and abruptly forgets early facts once compaction drops them.
@@ -26,8 +26,9 @@ On each wake, MonoHarness's core assembles a fresh, bounded `ContextPlan` from d
    - **Vector similarity (`DEFAULT_VECTOR_TOP_K = 40`)** powered by multilingual **EmbeddingGemma 2** (when an [Embedder](/docs/user/05-models-and-providers/embedders) is configured),
    - **Language-agnostic FTS5 full-text search (`DEFAULT_TEXT_TOP_K = 20`)** using corpus BM25 IDF with zero hardcoded stopwords, and
    - **Hybrid recall scoring** (`crates/core/src/recall/engine.rs`) combining bounded Petrov recency (`0.08 * sigmoid(B)`), semantic cosine similarity (`0.50 * cosine`), normalized Reciprocal Rank Fusion over vector + BM25 ranks (`0.35 * rrf_norm`, `RRF_K = 60`), and importance (`0.12 * importance`), plus additive wake-context bonuses (`+0.15` exact match, or partial `+0.06` place, `+0.04` people, `+0.02` time).
-4. **Open Expectations, Working Memory & Recent Room Tail:** Active promises, overdue reminders, structured `[WORKING_MEMORY]` (`WorkingMemoryState`, updated incrementally via `working_memory.update` for plans, touched files, verification results, and open questions), and the recent activity tail in the current room (`PlaceId`).
-5. **Spotlighting Trust Delimiters:** Every segment in the context is tagged strictly by provenance (`System`, `Anchor`, `Trusted`, or `UntrustedQuoted`), so input from external users or fetched web content is always isolated from system instructions.
+4. **Open Expectations, Working Memory, SIM Skill Lessons & Recent Room Tail:** Active promises, overdue reminders, structured `[WORKING_MEMORY]` (`WorkingMemoryState`, updated incrementally via `working_memory.update` for plans, touched files, verification results, and open questions), retrieved **`[SKILLS_SIM]`** lessons (root-cause grouped skill records preserving both proven fixes and failed/rejected *negative carry-over* attempts, ranked via hybrid recall inside `VisibleScope`), and the recent activity tail in the current room (`PlaceId`).
+5. **Tool Output Artifact Spillover & Anti-Loop Protection:** Tool receipts larger than `4,096` bytes are spilled into a bounded content-addressed (`blake3`) `ReceiptArtifact` store with a loss-aware head+tail summary and an internal `artifact.read` pointer (enforcing `VisibleScope` and `hard_forget`). Repeated identical or `A -> B -> A -> B` ping-pong tool calls trip a deterministic `tool_loop_brake` that injects a recovery cue and resets on the next human percept.
+6. **Spotlighting Trust Delimiters:** Every segment in the context is tagged strictly by provenance (`System`, `Anchor`, `Trusted`, or `UntrustedQuoted`), so input from external users or fetched web content is always isolated from system instructions.
 
 ## Why This Matters in Daily Use
 

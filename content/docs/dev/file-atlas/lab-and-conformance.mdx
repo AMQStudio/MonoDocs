@@ -2,20 +2,20 @@
 title: "Lab, Conformance, Fuzz & Examples"
 description: "File atlas for lab, conformance, non-sealed lab scenarios, fuzz targets, and cleanroom examples."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "5f138ae519b59b6001812eb95957ae0f4102df362d9dcb8459a4de7fd8542a5f"
+content_hash: "ab6a3fa190701f6c19d0b7362a8cf91a840102c39288b302ff8195be35385230"
 ---
 
 Covers evaluation harnesses, black-box Waist-1/Waist-2 TCK, non-sealed lab adapters/profiles/scenarios, fuzzing targets, and `examples/cleanroom-body`. (`lab/scenarios/sealed/` is strictly excluded by policy.)
 
 <Callout type="info">
-Total eligible tracked files in this group: **149** (commit `6f8133e`).
+Total eligible tracked files in this group: **150** (commit `1b96f98`).
 </Callout>
 
 ## Directory Tree
@@ -99,6 +99,7 @@ Total eligible tracked files in this group: **149** (commit `6f8133e`).
         <File name="pareto.rs" />
         <File name="record.rs" />
         <File name="scenario.rs" />
+        <File name="sim.rs" />
         <File name="soul_dir.rs" />
         <File name="test_body.rs" />
       </Folder>
@@ -373,7 +374,7 @@ Total eligible tracked files in this group: **149** (commit `6f8133e`).
 | `crates/lab/src/driver.rs` | `monoharness-lab` | rust-source | `struct SimOutput`, `fn run_scenario`, `struct CalibrationReport`, `fn ensure_calibration_set_allowed`, `fn calibrate_from_run_records`, `fn calibrate_from_scenarios` (+3) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/guard.rs` | `monoharness-lab` | rust-source | `struct GuardRefusal`, `struct CostGuard`, `fn from_config`, `fn with_max_cost_usd`, `fn rule_names`, `fn record_tokens` (+3) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/indonesian_smoke.rs` | `monoharness-lab` | rust-source | `struct IndonesianSmokeOptions`, `struct IndonesianSmokeTurnLog`, `struct IndonesianSmokeScenarioOutcome`, `struct IndonesianSmokeReport`, `fn run_indonesian_smoke` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets`, `mod driver` (+10) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets`, `mod driver` (+11) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/main.rs` | `monoharness-lab` | rust-source | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/judge.rs` | `monoharness-lab` | rust-source | `trait JudgeRunner`, `struct HttpJudgeClient`, `fn new` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/mod.rs` | `monoharness-lab` | rust-source | `mod judge`, `mod prompts`, `mod proxy`, `mod report`, `mod scoring`, `mod suite` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
@@ -383,9 +384,10 @@ Total eligible tracked files in this group: **149** (commit `6f8133e`).
 | `crates/lab/src/memory/scoring.rs` | `monoharness-lab` | rust-source | `struct MemoryItemScore`, `struct MemoryScore`, `fn to_intervals`, `struct ScoreContext`, `fn score_locomo`, `fn score_longmemeval` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/suite.rs` | `monoharness-lab` | rust-source | `const MEMORY_HARNESS_VERSION`, `const MEMORY_MODEL_TIMEOUT_MS`, `const MEMORY_MAX_OUTPUT_TOKENS`, `enum MemoryPhase`, `fn parse`, `struct MemorySuiteOptions` (+10) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/metrics.rs` | `monoharness-lab` | rust-source | `struct RunMetricInputs`, `struct MetricReportEntry`, `struct DetailedMetricsReport`, `struct RunMetricsSummary`, `struct SeedAggregate`, `struct PairedAblationDelta` (+6) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/pareto.rs` | `monoharness-lab` | rust-source | `const CONFIRMATORY_SCENARIO_MIN`, `const CONFIRMATORY_SCENARIO_TARGET`, `const DEFAULT_NI_MARGIN_DELTA`, `const DEFAULT_FWER_ALPHA`, `enum ScorecardStatus`, `struct ScorecardRow` (+11) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/pareto.rs` | `monoharness-lab` | rust-source | `const CONFIRMATORY_SCENARIO_MIN`, `const CONFIRMATORY_SCENARIO_TARGET`, `const DEFAULT_NI_MARGIN_DELTA`, `const DEFAULT_FWER_ALPHA`, `enum ScorecardStatus`, `struct ScorecardRow` (+19) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/record.rs` | `monoharness-lab` | rust-source | `const MONOHARNESS_MODE_FULL`, `const MONOHARNESS_MODE_INVALID`, `const MONOHARNESS_MODE_OFFLINE`, `const PROMPT_SOURCE_CORE_RENDER`, `struct PurposeCost`, `struct MetricScoreInterval` (+9) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/scenario.rs` | `monoharness-lab` | rust-source | `enum ScenarioSet`, `enum WarrantedReply`, `struct EventAnnotation`, `struct RecallProbeAnnotation`, `struct ReportControlProbe`, `struct FalseBeliefProbe` (+14) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/sim.rs` | `monoharness-lab` | rust-source | `const SIM_LEDGER_SCHEMA_VERSION`, `enum SimModelCondition`, `struct SimAttemptRecord`, `fn as_pareto_candidate`, `struct SimProblemEntry`, `struct SimLedger` (+11) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/soul_dir.rs` | `monoharness-lab` | rust-source | `struct SoulManifest`, `struct SoulDir`, `fn open_or_init`, `fn root`, `fn manifest`, `fn open_store` (+2) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/test_body.rs` | `monoharness-lab` | rust-source | `struct ScheduledWireRpc`, `fn sha256_hex`, `struct TestBody`, `fn from_spec`, `fn body_id`, `fn places` (+14) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/tests/fixtures/datasets/capa/data/ami/test.json` | `monoharness-lab` | rust-test | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |

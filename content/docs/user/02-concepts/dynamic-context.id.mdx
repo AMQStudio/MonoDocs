@@ -2,14 +2,14 @@
 title: "Konteks Dinamis"
 description: "Bagaimana MonoHarness menyusun konteks kerja yang ringkas dan segar di setiap giliran, bukan menumpuk transkrip obrolan yang terus membesar."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "7748ae6e70eb936417aa44ff879756104f84a1a61853919d87fa0887acd81cb3"
+content_hash: "50895fb389f2f8e90f07964ea9e6259db22404f83b4ef7bc7752b7d8d0290123"
 ---
 
 Agen tradisional memperlakukan prompt LLM seperti pita rekaman: setiap pesan pengguna, keluaran alat, dan balasan asisten ditempel terus-menerus ke satu transkrip bergulir hingga jendela konteks penuh. Akibatnya biaya dan latensi terus membengkak, model mengalami penurunan fokus (*lost in the middle*), dan fakta lama mendadak hilang saat pemadatan riwayat (*compaction*).
@@ -26,8 +26,9 @@ Setiap kali agen bangun, inti MonoHarness menyusun `ContextPlan` baru yang teruk
    - **Kemiripan vektor (`DEFAULT_VECTOR_TOP_K = 40`)** bertenaga **EmbeddingGemma 2** multibahasa (jika [Embedder](/id/docs/user/05-models-and-providers/embedders) aktif),
    - **Pencarian teks penuh FTS5 agnostik-bahasa (`DEFAULT_TEXT_TOP_K = 20`)** memakai BM25 IDF korpus tanpa daftar *stopword* tertanam (*zero hardcoded stopwords*), dan
    - **Skor penarikan hibrida** (`crates/core/src/recall/engine.rs`) yang menggabungkan kebaruan Petrov terbatas (`0.08 * sigmoid(B)`), kemiripan kosinus semantik (`0.50 * cosine`), Reciprocal Rank Fusion ternormalisasi atas peringkat vektor + BM25 (`0.35 * rrf_norm`, `RRF_K = 60`), dan tingkat kepentingan (`0.12 * importance`), ditambah bonus aditif konteks bangun (`+0.15` kecocokan tepat, atau parsial `+0.06` tempat, `+0.04` orang, `+0.02` waktu).
-4. **Ekspektasi Aktif, Memori Kerja & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, `[WORKING_MEMORY]` terstruktur (`WorkingMemoryState`, diperbarui bertahap melalui `working_memory.update` untuk rencana, berkas yang disentuh, hasil verifikasi, dan pertanyaan terbuka), serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
-5. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks ditandai secara ketat berdasarkan asal-usulnya (`System`, `Anchor`, `Trusted`, atau `UntrustedQuoted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
+4. **Ekspektasi Aktif, Memori Kerja, Pelajaran Skill SIM & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, `[WORKING_MEMORY]` terstruktur (`WorkingMemoryState`, diperbarui bertahap melalui `working_memory.update` untuk rencana, berkas yang disentuh, hasil verifikasi, dan pertanyaan terbuka), pelajaran **`[SKILLS_SIM]`** yang ditarik on-demand (catatan perbaikan berbasis akar masalah yang menyimpan keberhasilan maupun percobaan gagal *negative carry-over*, diperingkat lewat hybrid recall di dalam `VisibleScope`), serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
+5. **Artifact Spillover Output Tool & Rem Anti-Loop:** Receipt tool yang melebihi `4.096` byte disimpan ke penyimpanan `ReceiptArtifact` *content-addressed* (`blake3`) dengan ringkasan kepala+ekor *loss-aware* dan pointer `artifact.read` internal (menegakkan `VisibleScope` dan `hard_forget`). Pemanggilan tool identik berulang atau pola ping-pong `A -> B -> A -> B` memicu `tool_loop_brake` deterministik yang menyuntikkan arahan pemulihan dan reset otomatis saat pesan manusia berikutnya masuk.
+6. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks ditandai secara ketat berdasarkan asal-usulnya (`System`, `Anchor`, `Trusted`, atau `UntrustedQuoted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
 
 ## Manfaatnya dalam Pemakaian Harian
 

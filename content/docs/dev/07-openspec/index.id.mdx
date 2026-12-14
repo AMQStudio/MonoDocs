@@ -1,8 +1,8 @@
 ---
 title: "Registri OpenSpec & Alur Kerja Berbasis Spesifikasi"
-description: "Seluruh 70 spesifikasi kanonik di 8 domain dari openspec/specs/INDEX.md, 0 perubahan aktif yang belum diarsipkan, riwayat arsip, dan validasi ketat."
+description: "Seluruh 72 spesifikasi kanonik di 8 domain dari openspec/specs/INDEX.md, 0 perubahan aktif yang belum diarsipkan, riwayat arsip, dan validasi ketat."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-14"
 status: "stable"
 source_files:
@@ -10,35 +10,35 @@ source_files:
   - openspec/config.yaml
   - AGENTS.md
   - justfile
-content_hash: "fa74874cf6369237a5a41899d83320b4835058d986f9d075061e2f69ab29af4f"
+content_hash: "f156baf190ccec9c694a36b1d96c774059ef20a6c5649941da501d0ad639aaaf"
 ---
 
 `openspec/specs/` adalah sumber kebenaran normatif bagi perilaku MonoHarness (`AGENTS.md`). Setiap fitur atau perubahan perilaku melewati perubahan berbasis spesifikasi di `openspec/changes/` (`schema: spec-driven` pada `openspec/config.yaml`) sebelum implementasi dan diarsipkan ke `openspec/changes/archive/` setelah terverifikasi.
 
 ## 1. Pengorganisasian 8 Domain Kanonik (`openspec/specs/INDEX.md`)
 
-`openspec/specs/INDEX.md` mengelompokkan seluruh **70** spesifikasi aktif di bawah `openspec/specs/` ke dalam **8 domain kanonik** (`4 + 5 + 13 + 5 + 7 + 27 + 6 + 3 = 70`):
+`openspec/specs/INDEX.md` mengelompokkan seluruh **72** spesifikasi aktif di bawah `openspec/specs/` ke dalam **8 domain kanonik** (`5 + 5 + 13 + 6 + 7 + 27 + 6 + 3 = 72`):
 
 ```mermaid
 flowchart LR
-    D1["1. core-loop-and-memory (4)"]
+    D1["1. core-loop-and-memory (5)"]
     D2["2. valve-rbac-and-approvals (5)"]
     D3["3. gateway-runtime-and-config (13)"]
-    D4["4. providers-and-embedders (5)"]
+    D4["4. providers-and-embedders (6)"]
     D5["5. plugins-and-messaging (7)"]
     D6["6. cli-and-tui (27)"]
     D7["7. lab-evaluation (6)"]
     D8["8. protocol-and-waist2 (3)"]
 ```
 
-## 2. Seluruh 70 Spesifikasi di 8 Domain Kanonik
+## 2. Seluruh 72 Spesifikasi di 8 Domain Kanonik
 
 | # | Domain Kanonik | Jumlah | Spesifikasi |
 |---|---|---|---|
-| 1 | `core-loop-and-memory` | 4 | `slim-core-harness`, `context-chronological-recall-and-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference` |
+| 1 | `core-loop-and-memory` | 5 | `slim-core-harness`, `context-chronological-recall-and-hygiene`, `core-sim-and-tool-reliability`, `proactive-group-embed-s1`, `v3-synaptic-active-inference` |
 | 2 | `valve-rbac-and-approvals` | 5 | `valve`, `hitl-governance`, `rbac-default-deny-and-discovery`, `guest-access`, `guest-dm-converse` |
 | 3 | `gateway-runtime-and-config` | 13 | `gateway`, `gateway-admin`, `gateway-multi-body-daemon`, `multi-soul-complete-and-privacy`, `config-reload`, `config-schema-registry`, `agent-config-concierge`, `runtime-hotfixes`, `people-editor`, `adapter-identity-stability`, `adapter-readiness`, `cargo-low-resource-dev-mode`, `release-integrity` |
-| 4 | `providers-and-embedders` | 5 | `model-picker-login`, `model-provider-catalog`, `model-purposes-and-usage`, `provider-config-cleanup`, `provider-key-scope` |
+| 4 | `providers-and-embedders` | 6 | `model-picker-login`, `model-provider-catalog`, `model-purposes-and-usage`, `provider-config-cleanup`, `provider-fallback-and-lab-sim`, `provider-key-scope` |
 | 5 | `plugins-and-messaging` | 7 | `capability-plugins-port`, `messaging-bodies-telegram-whatsapp`, `unified-plugins-rbac-approvals`, `multi-agent-coordination`, `official-plugin-marketplace`, `online-plugin-marketplace`, `standalone-plugin-repositories` |
 | 6 | `cli-and-tui` | 27 | `cli`, `cli-plugin-lifecycle-and-ux`, `cli-service-manager`, `interactive-tui`, `tui-activity-feed`, `tui-approvals-panel`, `tui-chat-management`, `tui-config-without-files`, `tui-contract-test-harness`, `tui-conversation-ux`, `tui-draft-preview`, `tui-friendly-labels-and-settings`, `tui-gateway-ownership`, `tui-mouse-and-scrolling`, `tui-multibot-ux`, `tui-observability-views`, `tui-overlay-and-input-core`, `tui-people-and-links`, `tui-plugin-management`, `tui-policy-inspector`, `tui-rbac-editor`, `tui-rbac-toggle-matrix`, `tui-runtime-fixes`, `tui-runtime-reliability`, `tui-settings-interaction`, `tui-turn-control`, `tui-verification-harness` |
 | 7 | `lab-evaluation` | 6 | `benchmark-datasets`, `benchmark-evaluation`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `memory-comparison`, `multiday-chat-lab` |
@@ -52,13 +52,13 @@ Saat ini terdapat **`0` perubahan aktif yang belum diarsipkan** di bawah `opensp
 
 ### Riwayat Perubahan Terarsip (`openspec/changes/archive/`)
 
-`openspec/changes/archive/` menyimpan **73** perubahan selesai di lima gelombang pengembangan:
+`openspec/changes/archive/` menyimpan **75** perubahan selesai di lima gelombang pengembangan:
 
 - **2026-11-21 – 2026-11-23 (Fondasi, Slim Core V3 & Evaluasi Lab):** `core-and-lab`, `slim-core-neural-controller`, `wave-a-chat-foundation-fixes`, `wave-b-governance-and-multiday-lab`, `wave-c-neural-v22-and-continual-memory`, `cli-interactive-chat-repl`, `context-chronological-recall-and-hygiene`, `lab-e2e-conversation-samples`, `lab-live-eval-hygiene`, `proactive-group-embed-s1`, `v3-synaptic-active-inference`.
 - **2026-12-03 – 2026-12-05 (Gateway, Arsitektur TUI, Concierge Konfigurasi & RBAC):** 31 perubahan mencakup `gateway-multi-body-daemon`, `messaging-bodies-telegram-whatsapp`, `model-provider-catalog`, `interactive-tui`, `tui-architecture-redesign`, `agent-config-concierge`, `unified-plugins-rbac-approvals`, `schema-driven-config-and-tui`, dan penguatan runtime/UX.
 - **2026-12-12 (Ekstraksi, Marketplace & Kebersihan Sumber Daya):** `extract-telegram-whatsapp-pilots`, `extract-remaining-first-party-plugins`, `retire-in-tree-plugins`, `retire-body-cli`, `official-marketplace-local-catalog`, `cargo-low-resource-dev-mode`, `release-integrity-hardening`, `remove-neural-from-core`, plus pemolesan TUI.
 - **2026-12-13 (Konsolidasi Waist-2/Valve, Tolok Ukur Lab & Multi-Soul S1):** `waist-valve-and-bodies`, `multi-soul-per-process`, `long-running-recall-context-ranking`, `lab-trajectory-calibration-metrics`, `tui-promises-tab`, `lab-datasets`, `lab-memory-comparison`.
-- **2026-12-14 (Manajer Layanan, Marketplace Daring, Memory v4, Working Memory Jangka Panjang, Multi-Soul Lengkap & UX TUI Multi-Bot):** `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, `multi-soul-complete-and-privacy`, `tui-multibot-sidebar-and-scoped-settings`.
+- **2026-12-14 (Manajer Layanan, Marketplace Daring, Memory v4, Working Memory Jangka Panjang, Multi-Soul Lengkap, UX TUI Multi-Bot, SIM SkillBook, Keandalan Tool & Fallback/Lab Pareto):** `cli-service-manager`, `online-plugin-marketplace`, `memory-v4-hybrid-recall-and-compaction`, `long-horizon-coding-working-memory`, `multi-soul-complete-and-privacy`, `tui-multibot-sidebar-and-scoped-settings`, `core-sim-and-tool-reliability`, `provider-fallback-and-lab-sim`.
 
 ## 4. Alur Validasi Ketat OpenSpec
 

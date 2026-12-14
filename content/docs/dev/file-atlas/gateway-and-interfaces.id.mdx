@@ -2,20 +2,20 @@
 title: "Gateway, TUI & CLI"
 description: "Atlas berkas untuk crate gateway, tui, dan cli."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "2c02a653975ce71e6a6cdc65e40df59e429dc3ed9bbb63ad559cc033928071a6"
+content_hash: "6beaa942d3c5e0c3893f49d43a5d48e10f46cc5ff74196dde4f581addf894c7a"
 ---
 
 Mencakup host runtime dan antarmuka operator: `crates/gateway`, `crates/tui`, dan `crates/cli`.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **213** (commit `6f8133e`).
+Total berkas terindeks pada grup ini: **213** (commit `1b96f98`).
 </Callout>
 
 ## Pohon Berkas
@@ -326,7 +326,7 @@ Total berkas terindeks pada grup ini: **213** (commit `6f8133e`).
 | `crates/gateway/src/config_schema.rs` | `monoharness-gateway` | rust-source | `const CONFIG_SCHEMA_VERSION`, `struct ConfigSchema`, `struct SectionDescriptor`, `struct EnumOption`, `enum SettingKind`, `enum SettingTier` (+12) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/embed.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/migrate.rs` | `monoharness-gateway` | rust-source | `struct LegacyMigration`, `fn migrate_legacy_provider_files` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/config/mod.rs` | `monoharness-gateway` | rust-source | `const CURRENT_CONFIG_VERSION`, `const CONFIG_FILENAME`, `const SECRETS_FILENAME`, `const DEFAULT_OPENAI_ENDPOINT`, `enum ModelProviderKind`, `fn as_str` (+37) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/mod.rs` | `monoharness-gateway` | rust-source | `const CURRENT_CONFIG_VERSION`, `const CONFIG_FILENAME`, `const SECRETS_FILENAME`, `const DEFAULT_OPENAI_ENDPOINT`, `enum ModelProviderKind`, `fn as_str` (+38) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/model.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/people.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/plugins.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -354,7 +354,7 @@ Total berkas terindeks pada grup ini: **213** (commit `6f8133e`).
 | `crates/gateway/src/plugins.rs` | `monoharness-gateway` | rust-source | `const ENV_PLUGIN_CONFIG`, `const ENV_PLUGIN_STATE_DIR`, `const ENV_BODY_STATE_DIR`, `const ENV_RBAC_ENABLED`, `struct SkippedPlugin`, `struct PluginBootPlan` (+5) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/prequeue.rs` | `monoharness-gateway` | rust-source | `struct EmbedInitError`, `fn build_embedder_from_config`, `fn build_embedder_from_config_async`, `struct ToolRagHit`, `struct ToolRagQueryResult`, `struct ToolRagIndex` (+14) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/preview.rs` | `monoharness-gateway` | rust-source | `const SPEAK_CAPABILITY`, `fn parse_partial_json`, `fn draft_text_of`, `struct DraftExtractor`, `fn new`, `fn push` (+15) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/provider.rs` | `monoharness-gateway` | rust-source | `struct ProviderInitError`, `struct DailyBudgetTracker`, `struct UsageCounts`, `struct UsageRow`, `fn purpose_name`, `fn new` (+39) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/provider.rs` | `monoharness-gateway` | rust-source | `struct ProviderInitError`, `struct DailyBudgetTracker`, `struct UsageCounts`, `struct UsageRow`, `fn purpose_name`, `fn new` (+51) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/readiness.rs` | `monoharness-gateway` | rust-source | `const READINESS_TIMEOUT`, `struct PluginSetupStep`, `struct Readiness`, `fn reason`, `fn effective_setup_steps`, `fn describe_needs` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runlog.rs` | `monoharness-gateway` | rust-source | `const LOG_BUFFER_CAPACITY`, `const LOG_FILE_MAX_BYTES`, `const LOG_FILE_KEEP`, `const GATEWAY_LOG_FILENAME`, `enum LogLevel`, `fn label` (+24) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+69) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |

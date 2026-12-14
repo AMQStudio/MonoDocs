@@ -1,8 +1,8 @@
 {
   "version": "0.1.0",
-  "build_commit": "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea",
-  "generated_at": "2026-12-13T20:03:29.096Z",
-  "eligible_file_count": 1247,
+  "build_commit": "1b96f98304ed82566cbb2c281d39acaf9f737c21",
+  "generated_at": "2026-12-14T02:30:21.388Z",
+  "eligible_file_count": 1261,
   "files": [
     {
       "path": ".agents/skills/.openspec-target",
@@ -1249,7 +1249,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 3297,
+      "size_bytes": 3446,
       "symbols": [
         "mod episodes",
         "mod fade",
@@ -1268,9 +1268,16 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 41761,
+      "size_bytes": 56298,
       "symbols": [
+        "const MAX_SIM_ATTEMPTS_PER_PROBLEM",
+        "const MAX_SIM_PROBLEMS",
         "const DEFAULT_PROC_UCB_C",
+        "enum SimModelCondition",
+        "enum SimAttemptOutcome",
+        "struct SimAttemptRecord",
+        "struct SimProblemEntry",
+        "struct RecordSimAttemptParams",
         "enum ProcedureLifecycleState",
         "struct FailureEpisodeRecord",
         "struct SuccessEpisodeRecord",
@@ -1300,6 +1307,9 @@
         "fn context_entries",
         "fn visible_lessons",
         "fn forget",
+        "fn normalize_root_cause",
+        "fn record_sim_attempt",
+        "fn retrieve_relevant_sim_entries",
         "fn remove_actor",
         "fn schema_matches_catalog",
         "fn compute_procedure_schema_hash"
@@ -1312,7 +1322,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 51163,
+      "size_bytes": 54062,
       "symbols": [
         "struct IdentityAnchor",
         "fn from_owner_signed",
@@ -1329,6 +1339,8 @@
         "struct CommitmentSlotItem",
         "struct CapabilityCatalogEntry",
         "struct ProcedureEntry",
+        "struct SimLessonContextItem",
+        "fn from_problem",
         "struct ToolSelectionBudget",
         "fn from_config",
         "fn neutral",
@@ -1655,7 +1667,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 33363,
+      "size_bytes": 33733,
       "symbols": [
         "mod activation",
         "mod beliefs",
@@ -1975,7 +1987,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 25503,
+      "size_bytes": 32745,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -1985,7 +1997,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6987,
+      "size_bytes": 7383,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -1995,7 +2007,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 12711,
+      "size_bytes": 12777,
       "symbols": [
         "fn appraise_percept_record"
       ],
@@ -2017,9 +2029,16 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 30939,
+      "size_bytes": 40445,
       "symbols": [
         "mod snapshot",
+        "const MAX_RECEIPT_ARTIFACTS",
+        "const MAX_RECEIPT_ARTIFACT_BYTES",
+        "const RECEIPT_SPILLOVER_THRESHOLD_BYTES",
+        "const ARTIFACT_READ_MAX_BYTES",
+        "const MAX_RECENT_TOOL_FINGERPRINTS",
+        "struct ReceiptArtifact",
+        "struct ToolCallFingerprint",
         "struct InFlightAction",
         "struct PendingApprovalEntry",
         "struct ActorFactsEntry",
@@ -2052,7 +2071,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 53526,
+      "size_bytes": 58206,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2072,7 +2091,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 5627,
+      "size_bytes": 10249,
       "symbols": [
         "fn encode_snapshot",
         "fn decode_snapshot"
@@ -2085,7 +2104,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2201,
+      "size_bytes": 6119,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2121,7 +2140,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 69481,
+      "size_bytes": 71304,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2131,7 +2150,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 89917,
+      "size_bytes": 99204,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2173,7 +2192,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 26843,
+      "size_bytes": 26398,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2329,7 +2348,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 205,
+      "size_bytes": 229,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2340,6 +2359,16 @@
       "category": "rust-test",
       "ext": "rs",
       "size_bytes": 10556,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/core"
+    },
+    {
+      "path": "crates/core/tests/it/sim_reliability_c9.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-core",
+      "category": "rust-test",
+      "ext": "rs",
+      "size_bytes": 32097,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2540,7 +2569,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13339,
+      "size_bytes": 13517,
       "symbols": [
         "const CONFIG_KEYS",
         "const SECRET_KEYS"
@@ -2553,7 +2582,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 57988,
+      "size_bytes": 59357,
       "symbols": [
         "const CONFIG_SCHEMA_VERSION",
         "struct ConfigSchema",
@@ -2605,7 +2634,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 61240,
+      "size_bytes": 62865,
       "symbols": [
         "const CURRENT_CONFIG_VERSION",
         "const CONFIG_FILENAME",
@@ -2620,6 +2649,7 @@
         "struct PluginConfig",
         "struct RuntimeConfig",
         "struct ModelConfig",
+        "struct ModelFallbackConfig",
         "struct PurposeModelConfig",
         "struct ModelPrice",
         "fn price_for",
@@ -2659,7 +2689,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 14111,
+      "size_bytes": 16889,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2953,7 +2983,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7985,
+      "size_bytes": 8062,
       "symbols": [
         "mod admin",
         "mod attachments",
@@ -3354,7 +3384,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 88217,
+      "size_bytes": 119637,
       "symbols": [
         "struct ProviderInitError",
         "struct DailyBudgetTracker",
@@ -3371,9 +3401,20 @@
         "fn build_provider_from_config_async",
         "struct ModelRoutes",
         "fn single",
+        "fn with_fallback",
         "fn purpose_from_name",
         "fn build_model_routes",
         "fn build_model_routes_async",
+        "enum CircuitState",
+        "enum CircuitCheck",
+        "struct CircuitBreakerRegistry",
+        "fn is_transient_failure",
+        "fn deterministic_backoff_ms",
+        "fn state",
+        "fn reset",
+        "fn before_call",
+        "fn record_success",
+        "fn record_transient_failure",
         "struct LiveModel",
         "fn replace",
         "fn replace_with_souls",
@@ -3395,6 +3436,7 @@
         "fn last_wake_context_stats",
         "fn preview",
         "fn live_model",
+        "fn circuit_breakers",
         "fn turns",
         "fn prepare_request",
         "fn execute_prepared",
@@ -4684,7 +4726,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4089,
+      "size_bytes": 4494,
       "symbols": [
         "mod baseline",
         "mod benchmark",
@@ -4699,6 +4741,7 @@
         "mod pareto",
         "mod record",
         "mod scenario",
+        "mod sim",
         "mod soul_dir",
         "mod test_body",
         "enum LabError"
@@ -4711,7 +4754,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 78933,
+      "size_bytes": 92691,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -4900,7 +4943,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 18024,
+      "size_bytes": 23040,
       "symbols": [
         "const CONFIRMATORY_SCENARIO_MIN",
         "const CONFIRMATORY_SCENARIO_TARGET",
@@ -4918,7 +4961,15 @@
         "fn evaluate_holm_bonferroni",
         "fn kerby_rank_biserial",
         "fn compute_convex_pareto",
-        "fn scorecard_rows_to_pareto_input"
+        "fn scorecard_rows_to_pareto_input",
+        "struct ParetoEfficiencyMetrics",
+        "struct ParetoEfficiencyInput",
+        "fn compute_pareto_efficiency",
+        "struct ParetoCandidate",
+        "fn pass_rate",
+        "fn candidate_dominates",
+        "fn is_candidate_pareto_dominated",
+        "fn filter_undominated_candidates"
       ],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -4976,6 +5027,34 @@
         "struct Scenario",
         "fn ensure_not_sealed_path",
         "fn load_scenarios_from_set"
+      ],
+      "doc_url": "/docs/dev/04-crates/lab"
+    },
+    {
+      "path": "crates/lab/src/sim.rs",
+      "group": "lab-and-conformance",
+      "crate_or_domain": "monoharness-lab",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 12682,
+      "symbols": [
+        "const SIM_LEDGER_SCHEMA_VERSION",
+        "enum SimModelCondition",
+        "struct SimAttemptRecord",
+        "fn as_pareto_candidate",
+        "struct SimProblemEntry",
+        "struct SimLedger",
+        "struct SimLedgerStatus",
+        "struct SimSelectedCandidate",
+        "fn new",
+        "fn load",
+        "fn save",
+        "fn record_attempt",
+        "fn status",
+        "fn select_pareto_candidates",
+        "struct ModelTransferObservation",
+        "fn pass_rate_delta",
+        "fn classify_model_condition"
       ],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -5315,7 +5394,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 15448,
+      "size_bytes": 24263,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7031,7 +7110,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 72502,
+      "size_bytes": 74380,
       "symbols": [
         "const SELF_GUIDE_MAX_TOKENS",
         "fn estimate_prompt_tokens",
@@ -7184,7 +7263,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 88347,
+      "size_bytes": 90113,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -15234,6 +15313,56 @@
       "doc_url": "/docs/dev/07-openspec"
     },
     {
+      "path": "openspec/changes/archive/2026-12-14-core-sim-and-tool-reliability/.openspec.yaml",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "yaml",
+      "size_bytes": 40,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-core-sim-and-tool-reliability/design.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 2555,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-core-sim-and-tool-reliability/proposal.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 3874,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-core-sim-and-tool-reliability/specs/core-sim-and-tool-reliability/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 4345,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-core-sim-and-tool-reliability/tasks.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 2179,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
       "path": "openspec/changes/archive/2026-12-14-long-horizon-coding-working-memory/.openspec.yaml",
       "group": "openspec-and-docs",
       "crate_or_domain": "openspec:change/archive",
@@ -15430,6 +15559,56 @@
       "category": "openspec-change",
       "ext": "md",
       "size_bytes": 2094,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-provider-fallback-and-lab-sim/.openspec.yaml",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "yaml",
+      "size_bytes": 40,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-provider-fallback-and-lab-sim/design.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 7840,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-provider-fallback-and-lab-sim/proposal.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 3011,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-provider-fallback-and-lab-sim/specs/provider-fallback-and-lab-sim/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 5054,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-14-provider-fallback-and-lab-sim/tasks.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:change/archive",
+      "category": "openspec-change",
+      "ext": "md",
+      "size_bytes": 2774,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -15654,6 +15833,16 @@
       "doc_url": "/docs/dev/07-openspec"
     },
     {
+      "path": "openspec/specs/core-sim-and-tool-reliability/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:core-loop-and-memory",
+      "category": "openspec-spec",
+      "ext": "md",
+      "size_bytes": 4447,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
       "path": "openspec/specs/gateway-admin/spec.md",
       "group": "openspec-and-docs",
       "crate_or_domain": "openspec:gateway-runtime-and-config",
@@ -15719,7 +15908,7 @@
       "crate_or_domain": "openspec:specs",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5905,
+      "size_bytes": 6201,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -15880,6 +16069,16 @@
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 2598,
+      "symbols": [],
+      "doc_url": "/docs/dev/07-openspec"
+    },
+    {
+      "path": "openspec/specs/provider-fallback-and-lab-sim/spec.md",
+      "group": "openspec-and-docs",
+      "crate_or_domain": "openspec:providers-and-embedders",
+      "category": "openspec-spec",
+      "ext": "md",
+      "size_bytes": 5081,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },

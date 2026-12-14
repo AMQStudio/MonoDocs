@@ -2,7 +2,7 @@
 title: "Model & Reasoning Effort"
 description: "Pick models interactively with /model, tune generation parameters, and configure discovery-validated reasoning effort."
 version: "0.1.0"
-verified_commit: "6f8133e7ab92bbde8052fc0866e4480aefc7f5ea"
+verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/reason/src/model/openai.rs
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
-content_hash: "bfdedcdb38025763dcc1ae9c22bc0d723adbdabff5c1b4e38219b05976b24573"
+content_hash: "ef022bb62fb8697cd1299daf8b3194351ec9f3b9a645b24ef944b7572b584807"
 ---
 
 MonoHarness lets you switch models and tune reasoning effort live via TUI slash commands or in `monoharness.toml`.
@@ -48,6 +48,19 @@ HTTP-Referer = "https://example.org"
 X-Title = "MonoHarness"
 X-Session-Tag = "{conversation_id}" # replaced at call time with the stable conversation_id
 X-Org-Id = "env:MY_ORG_ID"          # read from process environment at provider init
+```
+
+### Multi-Provider Fallback & Circuit Breaker (`[model.fallback]`)
+
+Configure ordered failover targets with a thread-safe `CircuitBreakerRegistry` (`Closed` / `Open` / `HalfOpen`) and bounded exponential backoff + deterministic jitter for transient failures (`429` rate limits, `5xx`, timeouts). Non-transient client/authentication errors (`400`/`401`/`403`) fail closed without tripping fallback:
+
+```toml
+[model.fallback]
+targets = ["openai:gpt-5.2", "groq:llama-3.3-70b-versatile"]
+failure_threshold = 3        # consecutive transient failures to open circuit
+cooldown_secs = 60           # Open -> HalfOpen probe cooldown
+backoff_base_ms = 500        # exponential backoff base for transient retries
+max_retries = 2              # per-target transient retries before failing over
 ```
 
 ## Discovery-Validated Reasoning Effort (`/effort`)
