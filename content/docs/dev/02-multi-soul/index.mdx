@@ -2,7 +2,7 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -15,9 +15,9 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/marketplace.rs
   - crates/cli/src/commands/souls.rs
-  - crates/tui/src/views/souls.rs
-  - crates/tui/src/views/marketplace.rs
-  - crates/tui/src/views/promises.rs
+  - web/src/kit/MultiBotSidebar.tsx
+  - web/src/kit/ScopedSettings.tsx
+  - web/src/kit/settings/RuntimeHub.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
 content_hash: "e12912fd763797babbb2eff131a303ef285acc9e145f6422fe4d4c43d10a49be"
 ---

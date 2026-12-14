@@ -2,20 +2,20 @@
 title: "Lab, Konformansi, Fuzz & Contoh"
 description: "Atlas berkas untuk lab, conformance, skenario lab non-sealed, target fuzz, dan contoh cleanroom."
 version: "0.1.0"
-verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
 last_verified: "2026-12-14"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "9e87072adbeb92c43607ee033577c672b00413fc4bf73ccfb30107c581140c68"
+content_hash: "936f4d3c1c5a489374ea0e59d16e2f2275add1f73998da151dea63fcab23431c"
 ---
 
 Mencakup harness evaluasi, TCK black-box Waist-1/Waist-2, adapter/profil/skenario lab non-sealed, target fuzzing, dan `examples/cleanroom-body`. (`lab/scenarios/sealed/` dikecualikan secara ketat oleh kebijakan.)
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **150** (commit `1b96f98`).
+Total berkas terindeks pada grup ini: **161** (commit `d9ab29a`).
 </Callout>
 
 ## Pohon Berkas
@@ -235,6 +235,23 @@ Total berkas terindeks pada grup ini: **150** (commit `1b96f98`).
       </Folder>
       <File name="Cargo.toml" />
     </Folder>
+    <Folder name="web">
+      <Folder name="src">
+        <File name="artifacts.rs" />
+        <File name="assets.rs" />
+        <File name="auth.rs" />
+        <File name="lib.rs" />
+        <File name="plugin_ui.rs" />
+        <File name="routes.rs" />
+        <File name="server.rs" />
+        <File name="sse.rs" />
+      </Folder>
+      <Folder name="tests">
+        <File name="web_tests.rs" />
+      </Folder>
+      <File name="build.rs" />
+      <File name="Cargo.toml" />
+    </Folder>
   </Folder>
   <Folder name="examples">
     <Folder name="cleanroom-body">
@@ -430,6 +447,17 @@ Total berkas terindeks pada grup ini: **150** (commit `1b96f98`).
 | `crates/lab/tests/it/prior_cli.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/tests/it/property_suites.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/tests/it/security_and_ablation.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/web/build.rs` | `monoharness-web` | rust-source | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/Cargo.toml` | `monoharness-web` | manifest | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct ArtifactVersion`, `struct Artifact`, `struct ArtifactStore`, `fn open`, `fn list`, `fn get` (+8) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `struct WebAssets`, `const FALLBACK_HTML`, `fn inject_csrf`, `fn serve_asset` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const CSRF_HEADER`, `struct AuthState`, `fn generate`, `fn issue_session`, `fn revoke_session` (+31) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod plugin_ui`, `mod routes`, `mod server` (+3) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_dir`, `fn contributions_handler`, `fn ui_asset_handler`, `fn matching_pending_approval` (+2) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup`, `fn require_api_auth`, `fn auth_state_handler` (+61) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/server.rs` | `monoharness-web` | rust-source | `struct WebConfig`, `struct BootQuery`, `fn boot_handler`, `fn build_app`, `struct WebServerHandle`, `fn shutdown` (+1) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn value_text`, `fn event_text`, `fn event_place`, `fn event_actor`, `fn event_kind` (+3) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/web_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `examples/cleanroom-body/Cargo.lock` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/Cargo.toml` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/src/main.rs` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |

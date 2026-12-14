@@ -2,7 +2,7 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "65f0edf4eaf90a5c63859fb11f27cf77d7cd48c88b844bf0e29a9d913a717bca"
+content_hash: "2701a3dab8644e788dc793ade4336a1b641cefc2e4780e6573ee8e49b29ddc05"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -41,7 +41,7 @@ mono [--config <PATH>] [--json] [PERINTAH]
 
 ### Menjalankan Tanpa Subperintah
 
-- Jika `stdin` dan `stdout` keduanya adalah TTY interaktif dan `--json` **tidak** diberikan, menjalankan `mono` saja membuka antarmuka terminal interaktif (`tui`).
+- Jika `stdin` dan `stdout` keduanya adalah TTY interaktif dan `--json` **tidak** diberikan, menjalankan `mono` saja langsung membuka **WebUI** lokal (`mono web`).
 - Jika tidak (pipa non-TTY/CI atau memakai `--json`), `mono` mencetak galat ke stderr dan keluar dengan kode **`1`**.
 
 ### Kode Keluar Umum
@@ -51,22 +51,24 @@ mono [--config <PATH>] [--json] [PERINTAH]
 
 ---
 
-## `tui`
+## `web`
 
-Meluncurkan TUI obrolan terminal interaktif.
+Meluncurkan **WebUI** lokal bawaan (server Axum HTTP/SSE + SPA Vite/React tertanam) dan membukanya otomatis di browser. `crates/tui` lama telah diarsipkan ke luar repositori.
 
 ```bash
-mono tui [--data-dir <PATH>] [--lab] [--with-plugins]
+mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev-proxy <URL>]
 ```
 
 | Flag | Default | Keterangan |
 |---|---|---|
+| `--port <PORT>` | `3847` (fallback port acak) | Port loopback pada `127.0.0.1` (`0` memilih port bebas otomatis) |
+| `--no-open` | `false` | Mencetak URL localhost tanpa membuka tab browser otomatis |
 | `--data-dir <PATH>` | Dari konfigurasi / XDG | Menimpa direktori data/penyimpanan untuk sesi ini |
-| `--lab` | `false` | Memulai langsung dalam mode simulasi `/lab` |
-| `--with-plugins` | `false` | Menyalakan plugin aktif yang terkonfigurasi otomatis saat TUI dibuka |
+| `--with-plugins` | `false` | Menyalakan plugin aktif yang terkonfigurasi otomatis saat WebUI dibuka |
+| `--dev-proxy <URL>` | — | Memproksi aset frontend ke dev server Vite alih-alih `web/dist` tertanam |
 
 - Menolak `--json` dengan kode keluar `1`.
-- Otomatis menempel (*attach*) ke daemon `mono serve` yang sedang berjalan via `<data_dir>/gateway.sock` jika `gateway.lock` sedang dipegang.
+- Tetap menyala bersih meski belum ada API key penyedia sehingga pengguna baru dapat langsung menyelesaikan **Register Akun Owner** dan wizard **Getting Started** beranimasi di browser.
 
 ---
 
@@ -297,12 +299,12 @@ mono update [--check] [--version <TAG>] [--from-source]
 Menghasilkan, memasang, mencopot, atau memeriksa status layanan latar belakang OS yang membungkus `monoharness serve` untuk **systemd** (`--user`), **OpenRC**, dan **Windows Task Scheduler**.
 
 ```bash
-mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
+mono service [--platform <PLATFORM>] [--target <backend|web|both>] [--port <PORT>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
 ```
 
 | Subperintah | Keterangan |
 |---|---|
-| `install` | Menulis unit/skrip layanan (atau mendaftarkan tugas Windows Task Scheduler) lalu mengaktifkan dan menjalankannya |
+| `install` | Menulis unit/skrip layanan (atau tugas Windows Task Scheduler) lalu mengaktifkan dan menjalankannya (menampilkan pilihan interaktif `backend` / `both` / `web` saat `--target` tidak diberikan di TTY) |
 | `uninstall` | Menghentikan, menonaktifkan, dan menghapus unit/skrip atau tugas Windows Task Scheduler |
 | `status` | Memeriksa apakah layanan sudah terpasang dan sedang aktif (mendukung `--json`) |
 | `print` | Mencetak unit systemd, skrip OpenRC, atau skrip PowerShell ke stdout tanpa efek samping |
@@ -310,6 +312,8 @@ mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | unin
 | Flag | Default | Keterangan |
 |---|---|---|
 | `--platform <auto\|systemd\|openrc\|windows>` | `auto` | Target manajer layanan (`auto` mendeteksi Windows, OpenRC, atau systemd) |
+| `--target <backend\|web\|both>` | Interaktif / `backend` | Memilih service backend 24/7 (`<name>`), service WebUI persisten opsional (`<name>-web`), atau keduanya |
+| `--port <PORT>` | `3847` | Port loopback untuk service WebUI (`--target web` atau `--target both`) |
 | `--dry-run` | `false` | Menampilkan rencana berkas, isi, dan perintah tanpa menulis disk atau memanggil utilitas layanan |
 | `--name <NAME>` | `monoharness` | Nama unit layanan atau tugas Task Scheduler (`1..=64` alfanumerik ASCII, `-`, `_`, `.`) |
 

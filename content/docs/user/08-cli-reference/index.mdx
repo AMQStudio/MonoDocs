@@ -2,7 +2,7 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "1b96f98304ed82566cbb2c281d39acaf9f737c21"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
 last_verified: "2026-12-13"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "5948f3760fdd675b2fef54c25b8c566068d72e785d1b12e5a8426f77b537264c"
+content_hash: "954ad4c0aff2c78a1cf22ec4a5412fcd7cca3d6258aae13bf156891d43b3b940"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -41,7 +41,7 @@ mono [--config <PATH>] [--json] [COMMAND]
 
 ### Running Without a Subcommand
 
-- If both `stdin` and `stdout` are interactive TTYs and `--json` is **not** set, bare `mono` launches the interactive terminal UI (`tui`).
+- If both `stdin` and `stdout` are interactive TTYs and `--json` is **not** set, bare `mono` launches the localhost **WebUI** (`mono web`).
 - Otherwise (non-TTY pipe/CI or `--json` set), bare `mono` prints an error to stderr and exits with code **`1`**.
 
 ### General Exit Codes
@@ -51,22 +51,24 @@ mono [--config <PATH>] [--json] [COMMAND]
 
 ---
 
-## `tui`
+## `web`
 
-Launch the interactive terminal chat TUI.
+Launch the built-in localhost **WebUI** (Axum HTTP/SSE server + embedded Vite/React SPA) and open it in the default browser. Legacy `crates/tui` has been archived outside the repository.
 
 ```bash
-mono tui [--data-dir <PATH>] [--lab] [--with-plugins]
+mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev-proxy <URL>]
 ```
 
 | Flag | Default | Description |
 |---|---|---|
+| `--port <PORT>` | `3847` (ephemeral fallback) | Loopback port on `127.0.0.1` (`0` picks any free port) |
+| `--no-open` | `false` | Print the localhost URL without opening a browser tab |
 | `--data-dir <PATH>` | From config / XDG | Override data/store directory for this session |
-| `--lab` | `false` | Start directly in `/lab` simulation mode |
-| `--with-plugins` | `false` | Auto-start configured enabled plugins on TUI launch |
+| `--with-plugins` | `false` | Auto-start configured enabled plugins on WebUI launch |
+| `--dev-proxy <URL>` | — | Proxy frontend assets to a running Vite dev server instead of embedded `web/dist` |
 
 - Rejects `--json` with exit code `1`.
-- Automatically attaches to an already-running `mono serve` daemon via `<data_dir>/gateway.sock` if `gateway.lock` is held.
+- Boots cleanly even before any provider API key is set so first-time users can complete **Create Owner Account** and the animated **Getting Started** wizard in the browser.
 
 ---
 
@@ -297,12 +299,12 @@ mono update [--check] [--version <TAG>] [--from-source]
 Generate, install, uninstall, or inspect background OS service definitions wrapping `monoharness serve` for **systemd** (`--user`), **OpenRC**, and **Windows Task Scheduler**.
 
 ```bash
-mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
+mono service [--platform <PLATFORM>] [--target <backend|web|both>] [--port <PORT>] [--dry-run] [--name <NAME>] <install | uninstall | status | print>
 ```
 
 | Subcommand | Description |
 |---|---|
-| `install` | Write the service unit/script (or create the Windows scheduled task) and enable/start it |
+| `install` | Write the service unit/script (or create the Windows scheduled task) and enable/start it (prompts interactively for `backend` / `both` / `web` when `--target` is omitted in a TTY) |
 | `uninstall` | Stop, disable, and remove the service unit/script or Windows scheduled task |
 | `status` | Query whether the service is installed and currently active (`--json` supported) |
 | `print` | Print the generated unit, OpenRC script, or PowerShell registration script to stdout with zero side effects |
@@ -310,6 +312,8 @@ mono service [--platform <PLATFORM>] [--dry-run] [--name <NAME>] <install | unin
 | Flag | Default | Description |
 |---|---|---|
 | `--platform <auto\|systemd\|openrc\|windows>` | `auto` | Target service manager (`auto` detects Windows vs. OpenRC vs. systemd) |
+| `--target <backend\|web\|both>` | Interactive / `backend` | Select 24/7 Gateway backend (`<name>`), optional persistent WebUI (`<name>-web`), or both |
+| `--port <PORT>` | `3847` | Loopback port for the WebUI service (`--target web` or `--target both`) |
 | `--dry-run` | `false` | Show planned file paths, contents, and commands without writing files or invoking service tools |
 | `--name <NAME>` | `monoharness` | Service unit or Task Scheduler task name (`1..=64` ASCII alphanumeric, `-`, `_`, `.`) |
 

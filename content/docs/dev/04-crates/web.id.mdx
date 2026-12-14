@@ -1,0 +1,29 @@
+---
+title: "monoharness-web"
+description: "Server HTTP/SSE Axum lokal, autentikasi owner PBKDF2, host kontribusi UI plugin bergaya VS Code, dan SPA Vite/React tertanam."
+version: "0.1.0"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
+last_verified: "2026-12-14"
+status: "stable"
+source_files:
+  - crates/web/Cargo.toml
+  - crates/web/src/lib.rs
+  - crates/web/src/server.rs
+  - crates/web/src/auth.rs
+  - crates/web/src/routes.rs
+  - crates/web/src/sse.rs
+  - crates/web/src/assets.rs
+  - crates/web/src/artifacts.rs
+  - crates/web/src/plugin_ui.rs
+  - web/DESIGN.md
+content_hash: "7cf5c52795b9faad75b2523be559f6da05035725be571b0b0e1294c507ced600"
+---
+
+`monoharness-web` (`crates/web`) menyajikan **MonoHarness WebUI** pada loopback (`127.0.0.1`) langsung di atas `Arc<GatewayOwner>` dalam proses yang sama, dengan menanamkan bundle SPA Vite + React 19 (`web/dist/`) via `rust-embed` sehingga pengguna tidak memerlukan runtime Node.js.
+
+## Modul Utama
+
+- **`auth.rs`**: Registrasi akun owner pada kunjungan pertama (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterasi, rate limit 10/menit), cookie sesi `HttpOnly; SameSite=Strict`, penjagaan `Host`/`Origin` loopback, dan token `X-Mono-CSRF` per sesi.
+- **`routes.rs` & `sse.rs`**: API REST + SSE lengkap untuk multi-bot (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), sesi obrolan & streaming langsung, lampiran multimodal, artifact berversi interaktif, kredensial penyedia tulis-saja, siklus hidup & pairing plugin, approval human-first dari LLM (`human_prompt`, `soul_name`), serta seluruh endpoint operator (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
+- **`plugin_ui.rs`**: Endpoint kontribusi UI plugin bergaya VS Code (`/api/plugins/contributions`, penyajian aset terkurung `/api/plugins/:id/ui/*path`, dan `/api/plugins/:id/ui/invoke` yang tetap melewati Valve).
+- **`assets.rs`**: Menyajikan aset tertanam `web/dist/` (termasuk font variabel Figtree dan SVG resmi Mono Brand Kit) dengan opsi `--dev-proxy` untuk pengembangan frontend.

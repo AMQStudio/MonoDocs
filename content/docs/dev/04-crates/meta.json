@@ -8,6 +8,7 @@
     "valve",
     "reason",
     "gateway",
+    "web",
     "tui",
     "cli",
     "lab",

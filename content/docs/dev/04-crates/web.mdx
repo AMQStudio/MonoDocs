@@ -1,0 +1,29 @@
+---
+title: "monoharness-web"
+description: "Localhost Axum HTTP/SSE server, PBKDF2 owner auth, VS Code-style plugin UI contribution host, and embedded Vite/React SPA."
+version: "0.1.0"
+verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
+last_verified: "2026-12-14"
+status: "stable"
+source_files:
+  - crates/web/Cargo.toml
+  - crates/web/src/lib.rs
+  - crates/web/src/server.rs
+  - crates/web/src/auth.rs
+  - crates/web/src/routes.rs
+  - crates/web/src/sse.rs
+  - crates/web/src/assets.rs
+  - crates/web/src/artifacts.rs
+  - crates/web/src/plugin_ui.rs
+  - web/DESIGN.md
+content_hash: "fa1238f5efc78495bfc574082929bc5e2bdc795bb42c1d8448b2aedf082448e0"
+---
+
+`monoharness-web` (`crates/web`) hosts the single-binary **MonoHarness WebUI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users require zero Node.js runtime.
+
+## Key Modules
+
+- **`auth.rs`**: First-visit owner registration (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterations, 10/min rate limit), `HttpOnly; SameSite=Strict` session cookies, loopback `Host`/`Origin` enforcement, and per-session `X-Mono-CSRF` protection.
+- **`routes.rs` & `sse.rs`**: Complete REST + SSE API for multi-bot souls (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), chat sessions & live streaming, multimodal attachments, interactive versioned artifacts, write-only provider secrets, plugin lifecycle & pairing, human-first LLM approvals (`human_prompt`, `soul_name`), and full operator endpoints (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
+- **`plugin_ui.rs`**: VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
+- **`assets.rs`**: Serves embedded `web/dist/` assets (including bundled Figtree variable fonts and official Mono Brand Kit SVGs) with optional `--dev-proxy` for frontend hot reload.

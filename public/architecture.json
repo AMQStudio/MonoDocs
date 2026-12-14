@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "1b96f98304ed82566cbb2c281d39acaf9f737c21",
-  "generated_at": "2026-12-14T02:30:21.387Z",
+  "build_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
+  "generated_at": "2026-12-14T04:39:15.758Z",
   "stack_model": "Hourglass Stack",
   "c4_layers": [
     {
@@ -421,37 +421,6 @@
       ]
     },
     {
-      "name": "monoharness-tui",
-      "version": "0.1.0",
-      "edition": "2024",
-      "manifest_path": "crates/tui/Cargo.toml",
-      "internal_dependencies": [
-        "monoharness-core",
-        "monoharness-gateway",
-        "monoharness-protocol",
-        "monoharness-reason",
-        "monoharness-store",
-        "monoharness-valve"
-      ],
-      "internal_dev_dependencies": [],
-      "targets": [
-        {
-          "name": "monoharness_tui",
-          "kind": [
-            "lib"
-          ],
-          "src_path": "crates/tui/src/lib.rs"
-        },
-        {
-          "name": "it",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/tui/tests/it/main.rs"
-        }
-      ]
-    },
-    {
       "name": "monoharness-cli",
       "version": "0.1.0",
       "edition": "2024",
@@ -463,8 +432,8 @@
         "monoharness-protocol",
         "monoharness-reason",
         "monoharness-store",
-        "monoharness-tui",
-        "monoharness-valve"
+        "monoharness-valve",
+        "monoharness-web"
       ],
       "internal_dev_dependencies": [],
       "targets": [
@@ -516,27 +485,45 @@
             "test"
           ],
           "src_path": "crates/cli/tests/souls_cli_tests.rs"
+        }
+      ]
+    },
+    {
+      "name": "monoharness-web",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/web/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-core",
+        "monoharness-gateway",
+        "monoharness-protocol",
+        "monoharness-valve"
+      ],
+      "internal_dev_dependencies": [
+        "monoharness-core",
+        "monoharness-reason"
+      ],
+      "targets": [
+        {
+          "name": "monoharness_web",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/web/src/lib.rs"
         },
         {
-          "name": "tui_attach",
+          "name": "web_tests",
           "kind": [
             "test"
           ],
-          "src_path": "crates/cli/tests/tui_attach.rs"
+          "src_path": "crates/web/tests/web_tests.rs"
         },
         {
-          "name": "tui_conversation_pty",
+          "name": "build-script-build",
           "kind": [
-            "test"
+            "custom-build"
           ],
-          "src_path": "crates/cli/tests/tui_conversation_pty.rs"
-        },
-        {
-          "name": "tui_pty",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/cli/tests/tui_pty.rs"
+          "src_path": "crates/web/build.rs"
         }
       ]
     }
