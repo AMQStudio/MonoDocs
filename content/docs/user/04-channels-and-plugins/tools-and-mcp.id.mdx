@@ -2,15 +2,15 @@
 title: "Alat & MCP Bridge"
 description: "Pasang dan konfigurasi plugin kapabilitas referensi resmi: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "stable"
 source_files:
   - crates/gateway/src/plugin_presets.rs
   - docs/messaging-bodies.md
   - openspec/specs/capability-plugins-port/spec.md
   - openspec/specs/bodies/spec.md
-content_hash: "46980ee73b9bd4211b982dedf82f4af494c08e862143cb3c872a60170490950e"
+content_hash: "e440406024405b5ebc12e6b4b3b1077f9ac231f61a7428927d6e7b0592835770"
 ---
 
 Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`). Plugin di bawah ini adalah plugin referensi resmi yang dipasang lewat `mono plugin install <id>` (atau TUI `/marketplace`); plugin Waist-2 komunitas/pihak ketiga mana pun bekerja identik lewat `mono plugin install --repo <owner/repo>`.
@@ -57,12 +57,13 @@ mono plugin install workspace
 
 ### Kapabilitas
 
-- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — pembacaan dan penyuntingan berkas di dalam sandbox.
+- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`**, **`workspace.read_binary`**, **`workspace.write_binary`** — pembacaan, penyuntingan, dan transfer berkas biner di dalam sandbox (dipakai oleh pengelola Workspace App Mono serta pratinjau HTTP `Range` `GET /api/workspace/file`).
 - **`workspace.grep`**, **`workspace.glob`** — pencarian pola dan jalur terbatas di direktori aktor.
 - **`workspace.run`** — eksekusi perintah terbatas di dalam sandbox ruang kerja.
+- **`workspace.env_info`** — memeriksa `environment_mode` (`"local"` atau `"sandbox"`), OS/arsitektur host, batas waktu eksekusi, pemakaian kuota disk, status `proxy_configured`, serta `detected_runtimes` pada `PATH` efektif.
 - **Dukungan PDF (`pdf.*`)**: `plugin-workspace` itu sendiri (tempat `cap:workspace`) melayani baik penanganan lampiran `/attach` PDF di TUI maupun pengindeksan serta pencarian RAG bersitasi halaman (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) menggunakan `lopdf` dan BM25 (serta cosine hybrid RRF saat endpoint embedding dikonfigurasi), yang dikonfigurasi lewat `[pdf]` / `pdf_enabled` di `plugins/workspace.toml`—tidak ada biner terpisah `plugin-pdf-reader`.
 
-`plugin-workspace` mengelola sendiri `<config_dir>/plugins/workspace.toml` dan menyimpan status per aktor di `MONOHARNESS_PLUGIN_STATE_DIR`.
+`plugin-workspace` mengelola sendiri `<config_dir>/plugins/workspace.toml` dan menyimpan status per aktor di `MONOHARNESS_PLUGIN_STATE_DIR`. Pada `plugins/workspace.toml`, Anda dapat mengatur `environment_mode` (bawaan `"local"`, atau `"sandbox"`), menambahkan direktori runtime melalui `extra_path`, serta mengizinkan variabel lingkungan aman lewat `passthrough_env` (seperti `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`; nama variabel rahasia atau kredensial ditolak secara fail-closed).
 
 ## 3. Model Context Protocol (`mcp-bridge`)
 

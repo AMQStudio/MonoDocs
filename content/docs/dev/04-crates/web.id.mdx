@@ -2,8 +2,8 @@
 title: "monoharness-web"
 description: "Server HTTP/SSE Axum lokal, autentikasi owner PBKDF2, host kontribusi UI plugin bergaya VS Code, dan SPA Vite/React tertanam."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "stable"
 source_files:
   - crates/web/Cargo.toml
@@ -15,8 +15,9 @@ source_files:
   - crates/web/src/assets.rs
   - crates/web/src/artifacts.rs
   - crates/web/src/plugin_ui.rs
+  - crates/web/src/turn_registry.rs
   - web/DESIGN.md
-content_hash: "7cf5c52795b9faad75b2523be559f6da05035725be571b0b0e1294c507ced600"
+content_hash: "23de45358605e539ff18b783eb67d73efae58a0057a6a3b53829103e6a89675f"
 ---
 
 `monoharness-web` (`crates/web`) menyajikan **MonoHarness WebUI** pada loopback (`127.0.0.1`) langsung di atas `Arc<GatewayOwner>` dalam proses yang sama, dengan menanamkan bundle SPA Vite + React 19 (`web/dist/`) via `rust-embed` sehingga pengguna tidak memerlukan runtime Node.js.
@@ -24,6 +25,15 @@ content_hash: "7cf5c52795b9faad75b2523be559f6da05035725be571b0b0e1294c507ced600"
 ## Modul Utama
 
 - **`auth.rs`**: Registrasi akun owner pada kunjungan pertama (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterasi, rate limit 10/menit), cookie sesi `HttpOnly; SameSite=Strict`, penjagaan `Host`/`Origin` loopback, dan token `X-Mono-CSRF` per sesi.
-- **`routes.rs` & `sse.rs`**: API REST + SSE lengkap untuk multi-bot (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), sesi obrolan & streaming langsung, lampiran multimodal, artifact berversi interaktif, kredensial penyedia tulis-saja, siklus hidup & pairing plugin, approval human-first dari LLM (`human_prompt`, `soul_name`), serta seluruh endpoint operator (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
+- **`routes.rs` & `sse.rs`**: API REST + SSE lengkap untuk multi-bot (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), sesi obrolan & streaming langsung, lampiran multimodal, artifact berversi interaktif, streaming biner HTTP `Range` lewat `GET /api/workspace/file` (`206 Partial Content` / `416 Range Not Satisfiable`, header lampiran `download=1`, serta `Content-Security-Policy: sandbox` pada HTML/SVG inline melalui `workspace.read_binary` ber-RBAC), kredensial penyedia tulis-saja, siklus hidup & pairing plugin, approval human-first dari LLM (`human_prompt`, `soul_name`), serta seluruh endpoint operator (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
+- **`turn_registry.rs`**: Pelacakan turn aktif, persistensi atomik (`web_turn_traces.json`) untuk pemulihan setelah reload, dan penyisipan spasi batas kalimat penalaran dalam waktu linear (`join_reasoning_chunks`).
 - **`plugin_ui.rs`**: Endpoint kontribusi UI plugin bergaya VS Code (`/api/plugins/contributions`, penyajian aset terkurung `/api/plugins/:id/ui/*path`, dan `/api/plugins/:id/ui/invoke` yang tetap melewati Valve).
 - **`assets.rs`**: Menyajikan aset tertanam `web/dist/` (termasuk font variabel Figtree dan SVG resmi Mono Brand Kit) dengan opsi `--dev-proxy` untuk pengembangan frontend.
+
+## React Kit App Mono Tertanam (`web/src/kit/`)
+
+SPA tertanam dan ekspor `MonoKitComposition` (`web/src/kit/index.ts`) berbagi komponen yang sama untuk deployment lokal maupun terkelola di balik reverse proxy (dapat dikonfigurasi melalui `setMonoApiBasePrefix` / `getMonoApiBasePrefix`):
+
+- **`deploymentMode?: "local" | "managed"`**: Bawaannya `"local"`. Pada mode `"managed"`, `ScopedSettings` mengecualikan tab `providers` dan `runtime` dari `visibleTabs` bawaan, menampilkan plugin sebagai **Konektor** (`Aktif` / `Nonaktif`), menyembunyikan kontrol siklus hidup lokal (`Start`/`Stop`/`Restart`), instalasi Git, editor TOML mentah, serta ID paket internal, sementara `ChatCanvas` menambahkan popover cepat **Konektor** pada komposer dan menampilkan kartu galat ramah pengguna dengan `[Retry]` dan `[Switch Model]`.
+- **Pratinjau Berkas Universal (`UniversalFilePreview`)**: Menggerakkan `WorkspaceFilesPanel`, `ArtifactSplitPane`, dan kartu aset inline di `ChatCanvas` (`InlineAssetCards`) dengan unduhan satu klik serta penampil lazy-loaded (`DataTableView`, `SpreadsheetViewer`, `DocxViewer`, `PptxViewer`, `ThreeDViewer`) untuk gambar, audio/video lewat HTTP `Range`, PDF, HTML/SVG, Markdown, CSV/TSV/JSONL, buku kerja Excel, `.docx`, `.pptx`, dan model 3D (`.stl`, `.obj`, `.gltf`, `.glb`) lengkap dengan pelepasan Blob URL dan pembersihan konteks WebGL.
+- **Penyempurnaan UX Responsif**: Penjagaan anti-refresh obrolan aktif di `selectSession`, spasi batas kalimat penalaran (`appendReasoningChunk` / `normalizeReasoningSpacing`), penanganan laci seluler (`(max-width: 639px)` pada `MultiBotSidebar`), pratinjau `InlineDiagram` terukur ringkas (`160px`–`560px`), dan menu komposer `@` hierarkis dengan submenu `Artifacts` yang dapat dicari.

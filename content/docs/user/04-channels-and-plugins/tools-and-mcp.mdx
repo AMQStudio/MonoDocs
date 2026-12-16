@@ -2,15 +2,15 @@
 title: "Tools & MCP Bridge"
 description: "Install and configure official reference capability plugins: web-search, sandboxed workspace, PDF RAG, and MCP servers."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "stable"
 source_files:
   - crates/gateway/src/plugin_presets.rs
   - docs/messaging-bodies.md
   - openspec/specs/capability-plugins-port/spec.md
   - openspec/specs/bodies/spec.md
-content_hash: "953a7c7f2b2e79658b55699f9e6512216e173beae686284fc11c6d721611eaef"
+content_hash: "f8d2f7d822a5088b49442a82489b77efbb5afb0829fe5918f6e69f559ede4f47"
 ---
 
 Capability plugins (`kind = "capability"`) extend the agent with external tools while keeping network access, filesystem boundaries, and third-party protocols isolated behind Waist-2 (`monoharness.body.v1`). The plugins below are official reference plugins installed via `mono plugin install <id>` (or TUI `/marketplace`); any community or third-party Waist-2 plugin works identically via `mono plugin install --repo <owner/repo>`.
@@ -57,12 +57,13 @@ mono plugin install workspace
 
 ### Capabilities
 
-- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`** — sandboxed file inspection and editing.
+- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`**, **`workspace.read_binary`**, **`workspace.write_binary`** — sandboxed file inspection, editing, and binary asset transport (used by App Mono's Workspace manager and `GET /api/workspace/file` HTTP `Range` previews).
 - **`workspace.grep`**, **`workspace.glob`** — bounded pattern and path search inside the actor's directory.
 - **`workspace.run`** — bounded command execution inside the workspace sandbox.
+- **`workspace.env_info`** — inspects `environment_mode` (`"local"` or `"sandbox"`), host OS/arch, execution timeouts, disk quota usage, `proxy_configured` status, and `detected_runtimes` on the effective `PATH`.
 - **PDF support (`pdf.*`)**: `plugin-workspace` itself (place `cap:workspace`) serves both TUI `/attach` PDF handling and RAG-first page-cited PDF indexing and retrieval (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) backed by `lopdf` and BM25 (plus hybrid cosine RRF when an embedding endpoint is configured), configured via `[pdf]` / `pdf_enabled` in `plugins/workspace.toml`—there is no separate `plugin-pdf-reader` binary.
 
-`plugin-workspace` self-manages `<config_dir>/plugins/workspace.toml` and stores per-actor state under `MONOHARNESS_PLUGIN_STATE_DIR`.
+`plugin-workspace` self-manages `<config_dir>/plugins/workspace.toml` and stores per-actor state under `MONOHARNESS_PLUGIN_STATE_DIR`. In `plugins/workspace.toml`, you can set `environment_mode` (`"local"` by default, or `"sandbox"`), append runtime tool directories via `extra_path`, and allowlist safe subprocess environment variables via `passthrough_env` (such as `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`; secret and credential variable names are rejected fail-closed).
 
 ## 3. Model Context Protocol (`mcp-bridge`)
 
