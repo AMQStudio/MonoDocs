@@ -2,20 +2,20 @@
 title: "Crate Runtime Inti"
 description: "Atlas berkas untuk crate protocol, core, store, valve, dan reason."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "b2ce3cef06c28a2399c8295a22d7d3939506aa80b0e7fb7dc8f22b6e81371bb4"
+content_hash: "c8ae9e3a61bfd10e2f835a0dd9694507aead7e0b653ec1348f16c7abc73914ba"
 ---
 
 Mencakup lapisan Mind & Policy dasar: `crates/protocol`, `crates/core`, `crates/store`, `crates/valve`, dan `crates/reason`.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **235** (commit `d9ab29a`).
+Total berkas terindeks pada grup ini: **235** (commit `b178b1d`).
 </Callout>
 
 ## Pohon Berkas
@@ -331,14 +331,14 @@ Total berkas terindeks pada grup ini: **235** (commit `d9ab29a`).
 | `crates/core/src/event/codec_turn.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/event/mod.rs` | `monoharness-core` | rust-source | `fn new_root`, `fn derived_from`, `fn derived_from_chain`, `fn format`, `fn decision_trace`, `fn attached_embeddings` (+8) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/event/types.rs` | `monoharness-core` | rust-source | `enum DomainTransitionKind`, `fn code`, `fn from_code`, `struct DomainTransitionRecord`, `struct CredenceRebaseRecord`, `struct LogSeq` (+18) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/expectations/mod.rs` | `monoharness-core` | rust-source | `mod patience_sketch`, `struct EffectPredictionSpec`, `struct ResponsePredictionSpec`, `struct MonitorState`, `struct ExpectationRecord`, `fn is_terminal` (+40) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/expectations/mod.rs` | `monoharness-core` | rust-source | `mod patience_sketch`, `struct EffectPredictionSpec`, `struct ResponsePredictionSpec`, `struct MonitorState`, `struct ExpectationRecord`, `fn is_terminal` (+45) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/expectations/patience_sketch.rs` | `monoharness-core` | rust-source | `const PATIENCE_L_MIN_MS`, `const PATIENCE_L_MAX_MS`, `const PATIENCE_ALPHA_LAT`, `const PATIENCE_GAMMA`, `const PATIENCE_NUM_BUCKETS`, `fn bucket_for_ms` (+7) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/gate/backlog.rs` | `monoharness-core` | rust-source | `const MAX_CHUNKS_PER_WAKE`, `struct BacklogEventInput`, `struct PlaceBacklogChunk`, `struct BacklogScheduleResult`, `fn is_backlog_event`, `fn chunk_place_backlog` (+1) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/gate/decide.rs` | `monoharness-core` | rust-source | `enum DecisionReason`, `fn code`, `fn from_code`, `struct CommitmentInputs`, `fn any`, `struct DecisionTrace` (+5) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/gate/mod.rs` | `monoharness-core` | rust-source | `mod backlog`, `mod decide`, `mod types` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/gate/types.rs` | `monoharness-core` | rust-source | `struct FrozenDialogueActHead`, `fn score`, `struct CandidateMemory`, `struct ExpectationCue`, `struct PlaceHistoryEntry`, `struct PromiseSummary` (+3) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/ledger/mod.rs` | `monoharness-core` | rust-source | `struct WitnessedFactSummary`, `struct OpenRequestItem`, `struct ToldLedgerItem`, `struct FalseBeliefFlag`, `struct ActorCard`, `fn new` (+32) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+72) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+73) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/loop/mod.rs` | `monoharness-core` | rust-source | `mod queue` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/loop/queue.rs` | `monoharness-core` | rust-source | `const CLASS_A_CAPACITY`, `const CLASS_B_CAPACITY`, `const CLASS_C_CAPACITY`, `enum QueueClass`, `fn capacity`, `fn label` (+10) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/mem_store.rs` | `monoharness-core` | rust-source | `struct MemStore`, `fn new`, `fn insert_vector`, `fn fail_next_append`, `fn fail_next_append_for_kind`, `fn insert_raw_record_bytes` (+4) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
@@ -501,7 +501,7 @@ Total berkas terindeks pada grup ini: **235** (commit `d9ab29a`).
 | `crates/reason/src/model/generate_content.rs` | `monoharness-reason` | rust-source | `struct GenerateContentModelConfig`, `fn new`, `struct GenerateContentModelProvider` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/messages.rs` | `monoharness-reason` | rust-source | `struct MessagesModelConfig`, `fn new`, `struct MessagesModelProvider` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/mod.rs` | `monoharness-reason` | rust-source | `mod catalog`, `mod discovery`, `mod generate_content`, `mod messages`, `mod openai`, `mod scripted` (+20) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
-| `crates/reason/src/model/openai.rs` | `monoharness-reason` | rust-source | `enum ReasoningEffort`, `fn as_str`, `fn wire_str`, `fn description`, `fn supported_efforts_for_model`, `fn validate_extra_header_name` (+14) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
+| `crates/reason/src/model/openai.rs` | `monoharness-reason` | rust-source | `const DEFAULT_STREAM_IDLE_TIMEOUT_MS`, `const MAX_STREAM_TOTAL_CAP_MS`, `enum ReasoningEffort`, `fn as_str`, `fn wire_str`, `fn description` (+16) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/scripted.rs` | `monoharness-reason` | rust-source | `enum ScriptedReply`, `fn text`, `fn failure`, `struct ScriptedModelProvider`, `fn new`, `fn from_replies` (+4) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/sse.rs` | `monoharness-reason` | rust-source | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/parse.rs` | `monoharness-reason` | rust-source | `enum MotivationLevel`, `fn from_u8`, `struct DecodedRubric`, `fn decode_rubric`, `struct FailedWake`, `fn new` (+12) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |

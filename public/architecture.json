@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-  "generated_at": "2026-12-14T04:39:15.758Z",
+  "build_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+  "generated_at": "2026-12-16T07:56:20.518Z",
   "stack_model": "Hourglass Stack",
   "c4_layers": [
     {
@@ -337,7 +337,8 @@
         "monoharness-core",
         "monoharness-protocol",
         "monoharness-reason",
-        "monoharness-store"
+        "monoharness-store",
+        "monoharness-valve"
       ],
       "internal_dev_dependencies": [],
       "targets": [
@@ -368,6 +369,13 @@
             "bench"
           ],
           "src_path": "crates/lab/benches/r40_scale.rs"
+        },
+        {
+          "name": "runtime_microbench",
+          "kind": [
+            "bench"
+          ],
+          "src_path": "crates/lab/benches/runtime_microbench.rs"
         }
       ]
     },
@@ -510,6 +518,20 @@
             "lib"
           ],
           "src_path": "crates/web/src/lib.rs"
+        },
+        {
+          "name": "audit_regression_tests",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/web/tests/audit_regression_tests.rs"
+        },
+        {
+          "name": "turn_state_machine_proptest",
+          "kind": [
+            "test"
+          ],
+          "src_path": "crates/web/tests/turn_state_machine_proptest.rs"
         },
         {
           "name": "web_tests",

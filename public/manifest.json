@@ -1,9 +1,9 @@
 {
-  "build_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-  "commit_date": "2026-12-14",
+  "build_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+  "commit_date": "2026-12-16",
   "version": "0.1.0",
-  "generated_at": "2026-12-14T04:39:15.795Z",
-  "eligible_file_count": 1153,
+  "generated_at": "2026-12-16T07:56:20.590Z",
+  "eligible_file_count": 1188,
   "denied_excluded_count": 1,
   "excluded_patterns": [
     "lab/scenarios/sealed/**",
@@ -73,7 +73,7 @@
     {
       "id": "gateway-runtime-and-config",
       "declared_count": 13,
-      "description": "Single-owner Gateway runtime, multi-soul isolation & privacy erasure, multi-body daemon orchestration, TOML configuration & live reload, declarative `config.schema` registry, agent config concierge capabilities, people/identity stability, release integrity, and runtime hardening.",
+      "description": "Single-owner Gateway runtime, multi-soul isolation & privacy erasure, multi-body daemon orchestration, TOML configuration & live reload, declarative `config.schema` registry, agent config concierge capabilities (including catalog/soul/IANA-timezone schedule management & read-only subscription info), people/identity stability, release integrity, and runtime hardening.",
       "specs": [
         {
           "name": "gateway",
@@ -132,7 +132,7 @@
     {
       "id": "providers-and-embedders",
       "declared_count": 6,
-      "description": "Model provider catalog, multi-dialect wire adapters, per-provider secrets, model picker/login, purpose-based routing & usage tracking, and multi-provider fallback circuit breakers + Lab SIM/Pareto telemetry.",
+      "description": "Model provider catalog, multi-dialect wire adapters, per-provider secrets, managed/enabled providers, `off..max` (`XHigh`/`Max`) effort discovery & per-model selector preferences, model picker/login, purpose-based routing & usage tracking, and multi-provider fallback circuit breakers + Lab SIM/Pareto telemetry.",
       "specs": [
         {
           "name": "model-picker-login",
@@ -198,7 +198,7 @@
     {
       "id": "cli-and-tui",
       "declared_count": 28,
-      "description": "WebUI-first localhost server & embedded SPA (`webui-first`), interactive CLI, plugin lifecycle UX, split Backend/WebUI OS background service management (`mono service`), and historical TUI specifications.",
+      "description": "App Mono / WebUI-first localhost server & embedded SPA (`webui-first`, including persistent web sessions, `web_turn_traces.json` reload restore, `ActiveTurnRegistry`, Mono Continuum Thinking UI, Unified Workspace with ephemeral preview fallback, and `TimezonePicker`), interactive CLI, plugin lifecycle UX, split Backend/WebUI OS background service management (`mono service`), and historical TUI specifications.",
       "specs": [
         {
           "name": "webui-first",
@@ -1411,7 +1411,7 @@
       "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
       "last_verified": "2026-12-14",
       "status": "stable",
-      "content_hash": "pending"
+      "content_hash": "7cf5c52795b9faad75b2523be559f6da05035725be571b0b0e1294c507ced600"
     },
     {
       "file": "content/docs/dev/04-crates/web.mdx",
@@ -1422,7 +1422,7 @@
       "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
       "last_verified": "2026-12-14",
       "status": "stable",
-      "content_hash": "pending"
+      "content_hash": "fa1238f5efc78495bfc574082929bc5e2bdc795bb42c1d8448b2aedf082448e0"
     },
     {
       "file": "content/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks.id.mdx",
@@ -1672,10 +1672,10 @@
       "locale": "id",
       "title": "Crate Runtime Inti",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "b2ce3cef06c28a2399c8295a22d7d3939506aa80b0e7fb7dc8f22b6e81371bb4"
+      "content_hash": "c8ae9e3a61bfd10e2f835a0dd9694507aead7e0b653ec1348f16c7abc73914ba"
     },
     {
       "file": "content/docs/dev/file-atlas/core-runtime.mdx",
@@ -1683,10 +1683,10 @@
       "locale": "en",
       "title": "Core Runtime Crates",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "f053bed52be8a3bab097a464524e39c0427ae73c2c9d650f988f4752e84ed87c"
+      "content_hash": "1f7c27d6dbcbc127fb18c7735eed7f35fac66fe2d314b59784aadae35715c42d"
     },
     {
       "file": "content/docs/dev/file-atlas/gateway-and-interfaces.id.mdx",
@@ -1694,10 +1694,10 @@
       "locale": "id",
       "title": "Gateway, TUI & CLI",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "cca44372dcdca6b89edfa2f8d36432687dc9c48def2ebd494648bb363cee579a"
+      "content_hash": "010274b717c6f79863b8137bff44d7186c9a51095b70d356175f4acbef165eb5"
     },
     {
       "file": "content/docs/dev/file-atlas/gateway-and-interfaces.mdx",
@@ -1705,10 +1705,10 @@
       "locale": "en",
       "title": "Gateway, TUI & CLI",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "070391a0d6d01f4ad3b1709966b28f1a168ae0931c3657978d663c6952aeccc3"
+      "content_hash": "af9bcfd6b2abb9c56d5cdb091f3e9f6d3f285768d40e4e476e2a347b8079dbde"
     },
     {
       "file": "content/docs/dev/file-atlas/index.id.mdx",
@@ -1716,10 +1716,10 @@
       "locale": "id",
       "title": "Atlas Berkas",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "a5b75d05873d957bfaee5141fba6563966a376cb18b4c35cc1789e9364fcd33a"
+      "content_hash": "1348273e35d29df0006d1be711b7210f56c9c6fa9f92c73d28d97b81b5c4dc8e"
     },
     {
       "file": "content/docs/dev/file-atlas/index.mdx",
@@ -1727,10 +1727,10 @@
       "locale": "en",
       "title": "File Atlas",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "19578ea387a7f1172411c5fd9d7548345c44bc0543b5a0a94c85884fd2111628"
+      "content_hash": "9fb0ab82ed647f6ece317b56995c1d763e5086c55249f6ad63fa32946c454474"
     },
     {
       "file": "content/docs/dev/file-atlas/lab-and-conformance.id.mdx",
@@ -1738,10 +1738,10 @@
       "locale": "id",
       "title": "Lab, Konformansi, Fuzz & Contoh",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "936f4d3c1c5a489374ea0e59d16e2f2275add1f73998da151dea63fcab23431c"
+      "content_hash": "93eb3e558d60e5fc8709b5730aa3600f841311fd33a218d13610fa68428de5d3"
     },
     {
       "file": "content/docs/dev/file-atlas/lab-and-conformance.mdx",
@@ -1749,10 +1749,10 @@
       "locale": "en",
       "title": "Lab, Conformance, Fuzz & Examples",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "5bcab0fc5d4b93747acae847e2c3b72a1f7268140445c5fb4be43056812e4522"
+      "content_hash": "6bea4f8746df1064a097f1dcae5c894e511c6d1455196625d89fd9f0d32527dd"
     },
     {
       "file": "content/docs/dev/file-atlas/openspec-and-docs.id.mdx",
@@ -1760,10 +1760,10 @@
       "locale": "id",
       "title": "OpenSpec & Dokumen Desain",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "dedcbafe3ecee8233c7dbe8961fbecb14ee42ea08cc6027d86651f1d6b7c7eb2"
+      "content_hash": "3b6a916db3088b8b08fbdc0b5dcb66cc49c989bf44b941421b5919506833fd28"
     },
     {
       "file": "content/docs/dev/file-atlas/openspec-and-docs.mdx",
@@ -1771,10 +1771,10 @@
       "locale": "en",
       "title": "OpenSpec & Design Docs",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "d4e9f3d0f81a7c86ddf670166e6854f4bde19dcbd8451a3cbd58f440e11fb82c"
+      "content_hash": "bc99f6dfd85bec069351594759cf1dde160faaa36df2d522f4f7084483e139d2"
     },
     {
       "file": "content/docs/dev/file-atlas/research-and-repo.id.mdx",
@@ -1782,10 +1782,10 @@
       "locale": "id",
       "title": "Riset, Skrip & Akar Repositori",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "b7ba1a4d939639e60fa227ad6a3571dfd6610c747a782cbac5734288f1290da3"
+      "content_hash": "0c3db0ed61cc2d852bd3711e40b6599111572170106e362a56a7ef1f412f0445"
     },
     {
       "file": "content/docs/dev/file-atlas/research-and-repo.mdx",
@@ -1793,10 +1793,10 @@
       "locale": "en",
       "title": "Research, Scripts & Repo Root",
       "version": "0.1.0",
-      "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
-      "last_verified": "2026-12-14",
+      "verified_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
+      "last_verified": "2026-12-16",
       "status": "generated",
-      "content_hash": "e0d483c469549e66398372c900eac733baf9472a4b80f45e2860b1754507cabc"
+      "content_hash": "8807346bf982626ccc12ee916875714dcc4f472f104624ed29964d8666b1bb9d"
     },
     {
       "file": "content/docs/user/01-getting-started/first-conversation.id.mdx",
@@ -2599,7 +2599,7 @@
       "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "65f0edf4eaf90a5c63859fb11f27cf77d7cd48c88b844bf0e29a9d913a717bca"
+      "content_hash": "2701a3dab8644e788dc793ade4336a1b641cefc2e4780e6573ee8e49b29ddc05"
     },
     {
       "file": "content/docs/user/08-cli-reference/index.mdx",
@@ -2610,7 +2610,7 @@
       "verified_commit": "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c",
       "last_verified": "2026-12-13",
       "status": "stable",
-      "content_hash": "5948f3760fdd675b2fef54c25b8c566068d72e785d1b12e5a8426f77b537264c"
+      "content_hash": "954ad4c0aff2c78a1cf22ec4a5412fcd7cca3d6258aae13bf156891d43b3b940"
     }
   ]
 }

@@ -2,20 +2,20 @@
 title: "Riset, Skrip & Akar Repositori"
 description: "Atlas berkas untuk temuan riset, skrip, aset merek, alur kerja CI, dan berkas konfigurasi akar."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "b7ba1a4d939639e60fa227ad6a3571dfd6610c747a782cbac5734288f1290da3"
+content_hash: "0c3db0ed61cc2d852bd3711e40b6599111572170106e362a56a7ef1f412f0445"
 ---
 
 Mencakup `research/`, `scripts/`, `assets/`, `.github/`, `.agents/`, `.claude/`, dan manifes akar repositori.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **126** (commit `d9ab29a`).
+Total berkas terindeks pada grup ini: **134** (commit `b178b1d`).
 </Callout>
 
 ## Pohon Berkas
@@ -48,10 +48,12 @@ Total berkas terindeks pada grup ini: **126** (commit `d9ab29a`).
     <Folder name="workflows">
       <File name="ci.yml" />
       <File name="codeql.yml" />
+      <File name="desloppify.yml" />
+      <File name="install-and-e2e.yml" />
       <File name="nightly-quality.yml" />
       <File name="release.yml" />
-      <File name="sonar.yml" />
     </Folder>
+    <File name="desloppify-requirements.txt" />
     <File name="zizmor.yml" />
   </Folder>
   <Folder name="assets">
@@ -186,11 +188,17 @@ Total berkas terindeks pada grup ini: **126** (commit `d9ab29a`).
   </Folder>
   <Folder name="scripts">
     <File name="check-architecture.py" />
+    <File name="ci-local.sh" />
+    <File name="e2e-cli.sh" />
     <File name="generate-official-catalog.py" />
     <File name="install-fixtures.sh" />
     <File name="install.ps1" />
     <File name="install.sh" />
     <File name="lowres-cargo.sh" />
+    <File name="run-desloppify.py" />
+    <File name="vps-bench-run.sh" />
+    <File name="vps-bench-setup.sh" />
+    <File name="vps-bench-status.py" />
   </Folder>
   <File name=".gitignore" />
   <File name=".gitleaks.toml" />
@@ -222,11 +230,13 @@ Total berkas terindeks pada grup ini: **126** (commit `d9ab29a`).
 | `.agents/skills/openspec-propose/SKILL.md` | `.agents` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.agents/skills/openspec-sync-specs/SKILL.md` | `.agents` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.agents/skills/openspec-update-change/SKILL.md` | `.agents` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/desloppify-requirements.txt` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/ci.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/codeql.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/workflows/desloppify.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `.github/workflows/install-and-e2e.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/nightly-quality.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/workflows/release.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
-| `.github/workflows/sonar.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.github/zizmor.yml` | `.github` | repo-automation | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `.gitignore` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `.gitleaks.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
@@ -334,11 +344,17 @@ Total berkas terindeks pada grup ini: **126** (commit `d9ab29a`).
 | `rust-toolchain.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `rustfmt.toml` | `repo-root` | root-config | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `scripts/check-architecture.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/ci-local.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/e2e-cli.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/generate-official-catalog.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/install-fixtures.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/install.ps1` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/install.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `scripts/lowres-cargo.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/run-desloppify.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/vps-bench-run.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/vps-bench-setup.sh` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
+| `scripts/vps-bench-status.py` | `scripts` | script | — | [/id/docs/dev/09-contributing](/id/docs/dev/09-contributing) |
 | `SECURITY.md` | `repo-root` | root-doc | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 | `TRADEMARK.md` | `repo-root` | root-doc | — | [/id/docs/dev/01-architecture](/id/docs/dev/01-architecture) |
 

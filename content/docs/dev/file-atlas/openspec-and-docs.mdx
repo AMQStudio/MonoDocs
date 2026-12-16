@@ -2,20 +2,20 @@
 title: "OpenSpec & Design Docs"
 description: "File atlas for openspec/specs, openspec/changes, docs/, and prior/."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "d4e9f3d0f81a7c86ddf670166e6854f4bde19dcbd8451a3cbd58f440e11fb82c"
+content_hash: "bc99f6dfd85bec069351594759cf1dde160faaa36df2d522f4f7084483e139d2"
 ---
 
 Covers all 73 OpenSpec specifications, archived changes, repository design docs under `docs/`, and `prior/dispositions.json`.
 
 <Callout type="info">
-Total eligible tracked files in this group: **541** (commit `d9ab29a`).
+Total eligible tracked files in this group: **553** (commit `b178b1d`).
 </Callout>
 
 ## Directory Tree
@@ -30,6 +30,8 @@ Total eligible tracked files in this group: **541** (commit `d9ab29a`).
     </Folder>
     <File name="conformance.md" />
     <File name="lab-datasets.md" />
+    <File name="mechanisms-and-cases.id.md" />
+    <File name="mechanisms-and-cases.md" />
     <File name="memory-architecture.md" />
     <File name="messaging-bodies.md" />
     <File name="multi-soul.md" />
@@ -1141,6 +1143,30 @@ Total eligible tracked files in this group: **541** (commit `d9ab29a`).
         </Folder>
         <File name=".gitkeep" />
       </Folder>
+      <Folder name="lab-v01-full-eval">
+        <Folder name="specs">
+          <Folder name="fair-competitor-adapters">
+            <File name="spec.md" />
+          </Folder>
+          <Folder name="v01-mechanic-benchmarks">
+            <File name="spec.md" />
+          </Folder>
+        </Folder>
+        <File name=".openspec.yaml" />
+        <File name="design.md" />
+        <File name="proposal.md" />
+        <File name="tasks.md" />
+      </Folder>
+      <Folder name="web-waiting-status-and-model-picker">
+        <Folder name="specs">
+          <Folder name="webui-first">
+            <File name="spec.md" />
+          </Folder>
+        </Folder>
+        <File name="design.md" />
+        <File name="proposal.md" />
+        <File name="tasks.md" />
+      </Folder>
     </Folder>
     <Folder name="specs">
       <Folder name="adapter-identity-stability">
@@ -1382,6 +1408,8 @@ Total eligible tracked files in this group: **541** (commit `d9ab29a`).
 | `docs/eval-logs/hasil-percakapan-live-v3-chrono.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `docs/eval-logs/hasil-percakapan-live-v3.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `docs/lab-datasets.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/mechanisms-and-cases.id.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
+| `docs/mechanisms-and-cases.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `docs/memory-architecture.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `docs/messaging-bodies.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `docs/multi-soul.md` | `docs` | design-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
@@ -1840,6 +1868,16 @@ Total eligible tracked files in this group: **541** (commit `d9ab29a`).
 | `openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/proposal.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
 | `openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/specs/tui-multibot-ux/spec.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
 | `openspec/changes/archive/2026-12-14-tui-multibot-sidebar-and-scoped-settings/tasks.md` | `openspec:change/archive` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/.openspec.yaml` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/design.md` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/proposal.md` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/specs/fair-competitor-adapters/spec.md` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/specs/v01-mechanic-benchmarks/spec.md` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/lab-v01-full-eval/tasks.md` | `openspec:change/lab-v01-full-eval` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/web-waiting-status-and-model-picker/design.md` | `openspec:change/web-waiting-status-and-model-picker` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/web-waiting-status-and-model-picker/proposal.md` | `openspec:change/web-waiting-status-and-model-picker` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/web-waiting-status-and-model-picker/specs/webui-first/spec.md` | `openspec:change/web-waiting-status-and-model-picker` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
+| `openspec/changes/web-waiting-status-and-model-picker/tasks.md` | `openspec:change/web-waiting-status-and-model-picker` | openspec-change | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
 | `openspec/config.yaml` | `openspec` | openspec-config | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
 | `openspec/specs/.gitkeep` | `openspec:specs` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |
 | `openspec/specs/adapter-identity-stability/spec.md` | `openspec:gateway-runtime-and-config` | openspec-spec | — | [/docs/dev/07-openspec](/docs/dev/07-openspec) |

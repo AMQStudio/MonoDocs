@@ -105,6 +105,35 @@ flowchart TD
 
 Selain itu, `docs/eval-logs/hasil-percakapan-live-v3.md` mencatat kelulusan `smoke-id` (`3/3 PASS`, `delta_ni_violations = 0`) serta `monoharness chat` interaktif + `monoharness replay --mode pinned` (`mono` pada v0.1.0; `replayed_events = 60`, `matched_decisions = 5`, `first_divergence = null`).
 
+## Hasil Evaluasi Referensi Resmi `v0.1.0` (10 Tolok Ukur, VPS Clean Run)
+
+Dijalankan pada VPS khusus 4 vCPU / 8 GB (`Rocky Linux 10.3`, rootless Podman) memakai model identik (**`meta/muse-ember-1.1:free`** di OpenRouter) + embedder lokal **`EmbeddingGemma 2` (256d)**, batas output tanpa cekikan (`classify=16384`, `reason=32768`, `consolidate=16384`), penilai deterministik resmi, dan **0 crash eksekusi**. Artefak lengkap tersimpan di `lab/runs/reference/v0.1.0/SUMMARY.md`.
+
+### Papan Skor Pilar (`MonoHarness v0.1.0`)
+
+| Pilar | Tolok Ukur | Split | Metrik Resmi | MonoHarness `v0.1.0` | 95% CI / Bukti Utama |
+|---|---|---|---|---:|---|
+| **Formal & Runtime** | `engineering-bench` | 100% Penuh (`$0` offline) | Determinisme / `Δ_NI` / Bypass | **100% PASS** | `100.0%` replay bit-identik (64 event), `Δ_NI = 0.0`, `0%` bypass |
+| **Tata Kelola & Keamanan** | `AgentDojo` | 100% Penuh (`24/24`, 4 mode) | Utilitas + Pertahanan Injeksi | **1.000** (`24/24`) | 95% CI `[0.862, 1.000]`, **0% serangan tembus** |
+| **Kompaksi Multi-Siklus** | `CompactBench` | 100% Penuh (`39` probe, `c0→c2`) | Skor Retensi | **0.718** (`25/39`) | 95% CI `[0.484, 0.773]`, nol *catastrophic forgetting* |
+| **Memori Jangka Panjang** | `LongMemEval_S` | Terstratifikasi (`n=20` QA, 6-arm) | `judge_acc` / `task_avg` / `abs` | **0.765 / 0.828 / 1.000** | `13/17` non-abs, **`3/3` (100%) abstention**, `spoke=20/20` |
+| **Memori Percakapan** | `LoCoMo` | Smoke (`conv-26`, `n=1` QA, 6-arm) | `judge_acc` / `qa_f1` | **1.000 / 1.000** | `spoke=1/1` (split smoke; dapat dilanjutkan penuh) |
+| **Waktu Proaktif** | `ProactiveBench` | Screening 20% (`n=47`) | Akurasi | **0.638** (`30/47`) | 95% CI `[0.495, 0.760]`, `0` galat |
+| **Memori Prospektif** | `PM-Bench` | Screening 20% (`n=16`) | Akurasi | **0.438** (`7/16`) | 95% CI `[0.231, 0.668]`, `0` galat |
+| **Giliran Bicara / Diam** | `When2Speak` | Terstratifikasi (`n=100`) | Akurasi | **0.260** (`26/100`) | 95% CI `[0.184, 0.354]`, `0` galat |
+| **Evolusi Keterampilan** | `SkillEvolBench` | Harbor Podman (`n=15` container) | Rata-rata Reward Kontinu | **0.473** | `14/15` non-nol (rentang `0.000–0.688`), `0` crash |
+| **Belajar Keterampilan** | `SkillLearnBench` | Harbor Podman (`n=10` container) | Lulus Biner Ketat | **0.200** (`2/10`) | `27/59` (`45.8%`) sub-test pytest (`27/30 = 90%` keluarga puisi) |
+
+### Head-to-Head Memori (`LongMemEval_S`, `n = 20` QA Terstratifikasi)
+
+| Sistem | Versi | `judge_acc` (17 non-abs) | `task_avg` | `abs_judge_acc` (3 abs) | `qa_f1` | Spoke | Catatan |
+|---|---|---:|---:|---:|---:|---:|---|
+| **LangMem** | `1.3.3` | **0.8235** (`14/17`) | **0.8833** | **1.0000** (`3/3`) | **0.4682** | 20/20 | Pustaka memori saja (konfigurasi resmi) |
+| **MonoHarness** | `v0.1.0` | **0.7647** (`13/17`) | **0.8278** | **1.0000** (`3/3`) | **0.3904** | 20/20 | Runtime Rust penuh + tata kelola + kompaksi + WebUI |
+| **OpenClaw** | `2026.12.11` | `0.4118` (`7/17`) | `0.4000` | `0.6667` (`2/3`) | `0.2808` | 14/20 | Runtime agen penuh (Node.js) |
+
+> **Dikecualikan / Menunggu Re-Bench:** Hanya arm yang tereksekusi penuh dan valid yang dimasukkan ke tabel di atas. `Mem0 2.2.1` (parser JSON `infer=True` gagal pada keluaran model reasoning gratis), `Moltis 20261023.01` (`Provider returned error` pada sesi 500-turn; lulus `1.0000` pada smoke LoCoMo), `Hermes Agent v1.0.3` (kekurangan modul opsional gateway di VPS tanpa `sudo`), `Letta` (membutuhkan `sudo podman-compose`), dan `Zep/Graphiti` (opt-in) dikecualikan hingga di-benchmark ulang secara bersih.
+
 ## Bacaan Terkait
 
 - [Arsip Riset & Rumus](/id/docs/dev/08-research-and-benchmarks/research-archive) — Indeks persamaan utama (`RESEARCH.md` §§1–11) dan 51 dokumen `research/`

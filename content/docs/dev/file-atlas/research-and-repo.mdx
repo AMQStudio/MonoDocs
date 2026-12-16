@@ -2,20 +2,20 @@
 title: "Research, Scripts & Repo Root"
 description: "File atlas for research findings, scripts, brand assets, CI workflows, and root configuration files."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "e0d483c469549e66398372c900eac733baf9472a4b80f45e2860b1754507cabc"
+content_hash: "8807346bf982626ccc12ee916875714dcc4f472f104624ed29964d8666b1bb9d"
 ---
 
 Covers `research/`, `scripts/`, `assets/`, `.github/`, `.agents/`, `.claude/`, and root repository manifests.
 
 <Callout type="info">
-Total eligible tracked files in this group: **126** (commit `d9ab29a`).
+Total eligible tracked files in this group: **134** (commit `b178b1d`).
 </Callout>
 
 ## Directory Tree
@@ -48,10 +48,12 @@ Total eligible tracked files in this group: **126** (commit `d9ab29a`).
     <Folder name="workflows">
       <File name="ci.yml" />
       <File name="codeql.yml" />
+      <File name="desloppify.yml" />
+      <File name="install-and-e2e.yml" />
       <File name="nightly-quality.yml" />
       <File name="release.yml" />
-      <File name="sonar.yml" />
     </Folder>
+    <File name="desloppify-requirements.txt" />
     <File name="zizmor.yml" />
   </Folder>
   <Folder name="assets">
@@ -186,11 +188,17 @@ Total eligible tracked files in this group: **126** (commit `d9ab29a`).
   </Folder>
   <Folder name="scripts">
     <File name="check-architecture.py" />
+    <File name="ci-local.sh" />
+    <File name="e2e-cli.sh" />
     <File name="generate-official-catalog.py" />
     <File name="install-fixtures.sh" />
     <File name="install.ps1" />
     <File name="install.sh" />
     <File name="lowres-cargo.sh" />
+    <File name="run-desloppify.py" />
+    <File name="vps-bench-run.sh" />
+    <File name="vps-bench-setup.sh" />
+    <File name="vps-bench-status.py" />
   </Folder>
   <File name=".gitignore" />
   <File name=".gitleaks.toml" />
@@ -222,11 +230,13 @@ Total eligible tracked files in this group: **126** (commit `d9ab29a`).
 | `.agents/skills/openspec-propose/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.agents/skills/openspec-sync-specs/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.agents/skills/openspec-update-change/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/desloppify-requirements.txt` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/ci.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/codeql.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/desloppify.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/install-and-e2e.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/nightly-quality.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/release.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
-| `.github/workflows/sonar.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/zizmor.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.gitignore` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `.gitleaks.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
@@ -334,11 +344,17 @@ Total eligible tracked files in this group: **126** (commit `d9ab29a`).
 | `rust-toolchain.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `rustfmt.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `scripts/check-architecture.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/ci-local.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/e2e-cli.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/generate-official-catalog.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install-fixtures.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install.ps1` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/lowres-cargo.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/run-desloppify.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/vps-bench-run.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/vps-bench-setup.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/vps-bench-status.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `SECURITY.md` | `repo-root` | root-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `TRADEMARK.md` | `repo-root` | root-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 

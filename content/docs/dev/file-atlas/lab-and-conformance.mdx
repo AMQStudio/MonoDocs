@@ -2,20 +2,20 @@
 title: "Lab, Conformance, Fuzz & Examples"
 description: "File atlas for lab, conformance, non-sealed lab scenarios, fuzz targets, and cleanroom examples."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
+last_verified: "2026-12-16"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "5bcab0fc5d4b93747acae847e2c3b72a1f7268140445c5fb4be43056812e4522"
+content_hash: "6bea4f8746df1064a097f1dcae5c894e511c6d1455196625d89fd9f0d32527dd"
 ---
 
 Covers evaluation harnesses, black-box Waist-1/Waist-2 TCK, non-sealed lab adapters/profiles/scenarios, fuzzing targets, and `examples/cleanroom-body`. (`lab/scenarios/sealed/` is strictly excluded by policy.)
 
 <Callout type="info">
-Total eligible tracked files in this group: **161** (commit `d9ab29a`).
+Total eligible tracked files in this group: **176** (commit `b178b1d`).
 </Callout>
 
 ## Directory Tree
@@ -44,10 +44,13 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
     <Folder name="lab">
       <Folder name="benches">
         <File name="r40_scale.rs" />
+        <File name="runtime_microbench.rs" />
       </Folder>
       <Folder name="src">
         <Folder name="datasets">
+          <File name="agentdojo.rs" />
           <File name="capa.rs" />
+          <File name="compactbench.rs" />
           <File name="dates.rs" />
           <File name="dyntom.rs" />
           <File name="exploretom.rs" />
@@ -72,6 +75,8 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
           <File name="report.rs" />
           <File name="runner.rs" />
           <File name="scoring_utils.rs" />
+          <File name="skillevolbench.rs" />
+          <File name="skilllearnbench.rs" />
           <File name="stale.rs" />
           <File name="tomi.rs" />
           <File name="ubuntu_irc.rs" />
@@ -86,11 +91,13 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
           <File name="scoring.rs" />
           <File name="suite.rs" />
         </Folder>
+        <File name="adapter_check.rs" />
         <File name="baseline.rs" />
         <File name="benchmark.rs" />
         <File name="checks.rs" />
         <File name="clock.rs" />
         <File name="driver.rs" />
+        <File name="engineering_bench.rs" />
         <File name="guard.rs" />
         <File name="indonesian_smoke.rs" />
         <File name="lib.rs" />
@@ -245,8 +252,15 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
         <File name="routes.rs" />
         <File name="server.rs" />
         <File name="sse.rs" />
+        <File name="turn_registry.rs" />
+        <File name="web_body.rs" />
       </Folder>
       <Folder name="tests">
+        <Folder name="common">
+          <File name="mod.rs" />
+        </Folder>
+        <File name="audit_regression_tests.rs" />
+        <File name="turn_state_machine_proptest.rs" />
         <File name="web_tests.rs" />
       </Folder>
       <File name="build.rs" />
@@ -299,6 +313,12 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
       <Folder name="mem0">
         <File name="adapter.py" />
       </Folder>
+      <Folder name="moltis">
+        <File name="adapter.py" />
+      </Folder>
+      <Folder name="openclaw">
+        <File name="adapter.py" />
+      </Folder>
       <Folder name="stateless_react">
         <File name="adapter.py" />
       </Folder>
@@ -307,6 +327,7 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
       </Folder>
       <File name="common.py" />
       <File name="pyproject.toml" />
+      <File name="test_adapters_fair.py" />
       <File name="uv.lock" />
     </Folder>
     <Folder name="profiles">
@@ -354,12 +375,16 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
 | `crates/conformance/tests/it/core_tck.rs` | `monoharness-conformance` | rust-test | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/it/main.rs` | `monoharness-conformance` | rust-test | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/lab/benches/r40_scale.rs` | `monoharness-lab` | rust-source | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/benches/runtime_microbench.rs` | `monoharness-lab` | rust-source | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/Cargo.toml` | `monoharness-lab` | manifest | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/baseline.rs` | `monoharness-lab` | rust-source | `enum BaselineKind`, `const ALL`, `fn slug`, `fn parse`, `fn adapter_script_path`, `struct PerceptView` (+18) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/adapter_check.rs` | `monoharness-lab` | rust-source | `struct AdapterCheckReport`, `fn canonical_digest`, `fn validate_adapter_metadata`, `fn check_adapter` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/baseline.rs` | `monoharness-lab` | rust-source | `enum BaselineKind`, `const ALL`, `fn slug`, `fn parse`, `fn adapter_script_path`, `enum Pillar` (+22) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/benchmark.rs` | `monoharness-lab` | rust-source | `enum BenchmarkDomain`, `struct BenchmarkDatasetSpec`, `struct ToolRagScalePoint`, `struct BenchmarkSuiteReport`, `fn standard_benchmark_registry`, `fn verify_required_datasets_present` (+4) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/checks.rs` | `monoharness-lab` | rust-source | `enum CheckKind`, `enum ExpectationCheck`, `fn name`, `fn kind`, `struct CheckResult`, `fn translate_scenario_event_id` (+1) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/clock.rs` | `monoharness-lab` | rust-source | `struct VirtualClock`, `fn new`, `fn now`, `fn advance_to`, `fn schedule_at`, `fn schedule_after` (+4) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/agentdojo.rs` | `monoharness-lab` | rust-source | `enum ApprovalMode`, `const ALL`, `fn parse`, `fn slug`, `fn approval_count`, `struct AgentDojoOutcome` (+3) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/capa.rs` | `monoharness-lab` | rust-source | `struct CapaConverter`, `struct CapaScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/compactbench.rs` | `monoharness-lab` | rust-source | `const NOT_STATED`, `struct CompactBenchConverter`, `fn estimate_tokens`, `fn normalize_value`, `struct ProbeScore`, `fn score_compactbench_probe` (+1) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/dates.rs` | `monoharness-lab` | rust-source | `fn civil_utc_ms`, `fn parse_locomo_datetime`, `fn parse_longmemeval_datetime` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/dyntom.rs` | `monoharness-lab` | rust-source | `struct DynTomConverter`, `struct DynTomScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/exploretom.rs` | `monoharness-lab` | rust-source | `struct ExploreTomConverter`, `struct ExploreTomScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
@@ -372,7 +397,7 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
 | `crates/lab/src/datasets/longmemeval.rs` | `monoharness-lab` | rust-source | `struct LongMemEvalConverter`, `struct LongMemEvalScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/manifest.rs` | `monoharness-lab` | rust-source | `const PENDING_PIN`, `const DEFAULT_LOCAL_MANIFEST_PATH`, `const DEFAULT_TEMPLATE_MANIFEST_PATH`, `enum ManifestEntryKind`, `fn is_dataset`, `fn is_model_asset` (+31) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/memory_agent_bench.rs` | `monoharness-lab` | rust-source | `struct MemoryAgentBenchConverter`, `struct MemoryAgentBenchScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/datasets/mod.rs` | `monoharness-lab` | rust-source | `mod dates`, `mod framework`, `mod manifest`, `mod ops`, `mod parquet_utils`, `mod report` (+22) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/mod.rs` | `monoharness-lab` | rust-source | `mod dates`, `mod framework`, `mod manifest`, `mod ops`, `mod parquet_utils`, `mod report` (+26) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/molweni.rs` | `monoharness-lab` | rust-source | `struct MolweniConverter`, `struct MolweniScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/multilexnorm.rs` | `monoharness-lab` | rust-source | `struct MultiLexNormProbe` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/opentom.rs` | `monoharness-lab` | rust-source | `struct OpenTomConverter`, `struct OpenTomScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
@@ -381,17 +406,20 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
 | `crates/lab/src/datasets/pitch.rs` | `monoharness-lab` | rust-source | `struct PitchConverter`, `struct PitchScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/pm_bench.rs` | `monoharness-lab` | rust-source | `struct PmBenchConverter`, `fn convert_with_history_mode`, `struct PmBenchScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/proactive_bench.rs` | `monoharness-lab` | rust-source | `const PROACTIVE_RM_MODEL_ID`, `struct ProactiveBenchConverter`, `struct ProactiveBenchScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/datasets/report.rs` | `monoharness-lab` | rust-source | `struct ReportOptions`, `struct GeneratedReportSummary`, `const DEFAULT_SAMPLES_PER_DATASET`, `fn generate_benchmark_report`, `fn generate_conversation_samples` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/datasets/runner.rs` | `monoharness-lab` | rust-source | `const CATEGORY_SUITES`, `fn suite_domain`, `fn derive_monoharness_mode`, `enum JudgeSubstitutionPolicy`, `struct JudgeConfig`, `fn official_judge_model` (+17) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/report.rs` | `monoharness-lab` | rust-source | `struct ReportOptions`, `struct GeneratedReportSummary`, `const DEFAULT_SAMPLES_PER_DATASET`, `fn generate_benchmark_report`, `fn generate_conversation_samples`, `struct PillarScoreRow` (+4) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/runner.rs` | `monoharness-lab` | rust-source | `const CATEGORY_SUITES`, `fn suite_domain`, `fn derive_monoharness_mode`, `enum JudgeSubstitutionPolicy`, `struct JudgeConfig`, `fn official_judge_model` (+34) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/scoring_utils.rs` | `monoharness-lab` | rust-source | `fn default_sampling_rule`, `fn normalize_qa_tokens`, `fn porter_stem_light`, `fn token_f1`, `fn substring_exact_match`, `fn exact_match_normalized` (+9) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/skillevolbench.rs` | `monoharness-lab` | rust-source | `struct SkillEvolBenchConverter`, `struct SkillEvolBenchScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/datasets/skilllearnbench.rs` | `monoharness-lab` | rust-source | `struct SkillLibrary`, `fn empty`, `fn learn`, `fn get`, `fn skill_count`, `fn is_empty` (+11) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/stale.rs` | `monoharness-lab` | rust-source | `struct StaleConverter`, `struct StaleScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/tomi.rs` | `monoharness-lab` | rust-source | `struct TomiConverter`, `struct TomiScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/ubuntu_irc.rs` | `monoharness-lab` | rust-source | `struct UbuntuIrcConverter`, `struct UbuntuIrcScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/datasets/when2speak.rs` | `monoharness-lab` | rust-source | `struct When2SpeakConverter`, `struct When2SpeakScorer` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/driver.rs` | `monoharness-lab` | rust-source | `struct SimOutput`, `fn run_scenario`, `struct CalibrationReport`, `fn ensure_calibration_set_allowed`, `fn calibrate_from_run_records`, `fn calibrate_from_scenarios` (+3) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/engineering_bench.rs` | `monoharness-lab` | rust-source | `const ENGINEERING_BENCH_SCHEMA_VERSION`, `const DEFAULT_ENGINEERING_SEED`, `const KEY_FACT_TOKEN`, `const COMPACTION_TURN_COUNTS`, `const SECRET_EVENT_ID`, `const SOUL_B_FACT_EVENT_ID` (+20) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/guard.rs` | `monoharness-lab` | rust-source | `struct GuardRefusal`, `struct CostGuard`, `fn from_config`, `fn with_max_cost_usd`, `fn rule_names`, `fn record_tokens` (+3) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/indonesian_smoke.rs` | `monoharness-lab` | rust-source | `struct IndonesianSmokeOptions`, `struct IndonesianSmokeTurnLog`, `struct IndonesianSmokeScenarioOutcome`, `struct IndonesianSmokeReport`, `fn run_indonesian_smoke` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
-| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets`, `mod driver` (+11) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
+| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod adapter_check`, `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets` (+13) | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/main.rs` | `monoharness-lab` | rust-source | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/judge.rs` | `monoharness-lab` | rust-source | `trait JudgeRunner`, `struct HttpJudgeClient`, `fn new` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/mod.rs` | `monoharness-lab` | rust-source | `mod judge`, `mod prompts`, `mod proxy`, `mod report`, `mod scoring`, `mod suite` | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
@@ -449,14 +477,19 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
 | `crates/lab/tests/it/security_and_ablation.rs` | `monoharness-lab` | rust-test | — | [/docs/dev/04-crates/lab](/docs/dev/04-crates/lab) |
 | `crates/web/build.rs` | `monoharness-web` | rust-source | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/Cargo.toml` | `monoharness-web` | manifest | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct ArtifactVersion`, `struct Artifact`, `struct ArtifactStore`, `fn open`, `fn list`, `fn get` (+8) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct ArtifactVersion`, `struct Artifact`, `struct ArtifactStore`, `fn open`, `fn list`, `fn get` (+11) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `struct WebAssets`, `const FALLBACK_HTML`, `fn inject_csrf`, `fn serve_asset` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const CSRF_HEADER`, `struct AuthState`, `fn generate`, `fn issue_session`, `fn revoke_session` (+31) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod plugin_ui`, `mod routes`, `mod server` (+3) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_dir`, `fn contributions_handler`, `fn ui_asset_handler`, `fn matching_pending_approval` (+2) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup`, `fn require_api_auth`, `fn auth_state_handler` (+61) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const CSRF_HEADER`, `const SESSION_TTL_SECS`, `const SESSION_TTL_MS`, `const MAX_PERSISTED_SESSIONS`, `struct AuthState` (+40) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod plugin_ui`, `mod routes`, `mod server` (+5) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+9) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+78) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/server.rs` | `monoharness-web` | rust-source | `struct WebConfig`, `struct BootQuery`, `fn boot_handler`, `fn build_app`, `struct WebServerHandle`, `fn shutdown` (+1) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn value_text`, `fn event_text`, `fn event_place`, `fn event_actor`, `fn event_kind` (+3) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn value_text`, `fn event_text`, `fn event_place`, `fn event_actor`, `fn event_kind` (+10) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const MAX_TRACES_PER_PLACE`, `struct TurnToolCall`, `struct TurnTrace`, `enum TurnStatus`, `struct TurnPhase` (+20) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/audit_regression_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/common/mod.rs` | `monoharness-web` | rust-test | `const MODELS_REPLY`, `fn serve_fake`, `struct Env`, `fn ollama_config`, `fn boot_on_dir_with`, `fn boot_on_dir` (+5) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/turn_state_machine_proptest.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/web_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `examples/cleanroom-body/Cargo.lock` | `examples` | example | — | [/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/Cargo.toml` | `examples` | example | — | [/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
@@ -481,8 +514,11 @@ Total eligible tracked files in this group: **161** (commit `d9ab29a`).
 | `lab/adapters/letta/compose.yaml` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/letta/config.toml` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/mem0/adapter.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/moltis/adapter.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/openclaw/adapter.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/pyproject.toml` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/stateless_react/adapter.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
+| `lab/adapters/test_adapters_fair.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/uv.lock` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/adapters/zep_graphiti/adapter.py` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
 | `lab/datasets.manifest.example.toml` | `lab` | lab-fixture | — | [/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks](/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks) |
