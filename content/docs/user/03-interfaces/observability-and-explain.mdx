@@ -2,14 +2,14 @@
 title: "Observability & Explain"
 description: "Inspect every agent decision, silence reason, adapter message feed, event log trace, and Valve rule with TUI panels and CLI tools."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/ChatCanvas.tsx
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/cli/src/commands/inspect.rs
-content_hash: "cba4a7beea816272ad3cefba8b399bb35373afdb7ccb3c7fc600fc04d726669f"
+content_hash: "0371979ee2f5d77d59eb4933fb57a158531ed91e23d3a4b4ad8f2c3b86e43a76"
 ---
 
 MonoHarness is designed with **zero black boxes**. Whether the agent replied, triggered a tool, held an action for approval, or chose to stay silent in a group chat, every step is recorded in the event log and inspectable in seconds.
@@ -62,6 +62,6 @@ Run `/log` to view the masked live runtime log ring (up to 5,000 entries from Ga
 
 ## 5. `/policy`, `/promises`, and `/status`
 
-- **`/policy`:** Read-only view of `valve.mode`, `cedar-policy-symcc` (`cvc5`) proof status and counterexamples, the 8 rule toggles, the Two Absolute Lines, active Cedar rules, and RBAC summary (matches `mono inspector`).
+- **`/policy`:** Read-only view of `valve.mode`, rule toggles, the Two Absolute Lines, the deterministic allow/ask/deny policy table, and RBAC summary (matches `mono inspector`).
 - **`/promises`:** Lists tracked commitments and reminders grouped into **Overdue**, **Due Today**, **Upcoming**, and **Recently Resolved** (last 10).
 - **`/status`:** Displays Gateway owner PID & mode (`hosting` vs `attached`), `data_dir`, `gateway.lock` path, active provider/model/embedder, queue depth, daily token budget used/left, per-soul status, and plugin states.

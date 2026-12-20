@@ -2,15 +2,15 @@
 title: "Tolok Ukur Efektivitas Agen (Protokol A/B MonoDocs)"
 description: "Protokol evaluasi A/B terkontrol yang membandingkan agen coding pada MonoHarness dengan vs tanpa MonoDocs lintas efisiensi token/giliran, akurasi simbol/jalur, kepatuhan invarian, dan analisis statistik."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
   - AGENTS.md
   - crates/lab/src/benchmark.rs
   - docs/README.md
-content_hash: "f70ffc98bc89de12a132d0bb66c5471009249548c2e2c67ad68616d7de2302e8"
+content_hash: "af067b8a25a24c38ff4a52c7a894ff40727af88b02fdbf26bd35190fd8acd6a4"
 ---
 
 MonoDocs dirancang tidak hanya untuk kontributor manusia, tetapi juga sebagai antarmuka dokumentasi ramah-AI (`/llms.txt`, `/llms-full.txt`, negosiasi konten `.md`, `/mcp`, `/manifest.json`, `/architecture.json`, `/file-map.json`). Untuk memverifikasi apakah MonoDocs secara terukur meningkatkan kinerja agen coding pada `MonoHarness` tanpa demo pilihan, protokol ini menetapkan **tolok ukur A/B berpasangan dan tersamar**.
@@ -38,7 +38,7 @@ flowchart LR
 Untuk menghindari overfitting terhadap pencarian fakta sepele, suite tugas mencakup lima kategori rekayasa realistis di `MonoHarness`:
 
 1. **Penyambungan Fitur Lintas-Lapisan (`Waist-1` -> `Core` -> `Gateway`):** Menambahkan field terbatas atau rute kapabilitas sambil menjaga batas sans-IO `Core` dan `#![forbid(unsafe_code)]`.
-2. **Penegakan Kebijakan & Privasi (`Valve` / `Store`):** Mengimplementasikan atau memperbaiki pemeriksaan `VisibleScope`, karantina taint, atau `PendingApproval` (`H_act`) tanpa melemahkan invarian `cedar-policy-symcc`.
+2. **Penegakan Kebijakan & Privasi (`Valve` / `Store`):** Mengimplementasikan atau memperbaiki pemeriksaan `VisibleScope`, karantina taint, atau `PendingApproval` (`H_act`) tanpa melemahkan invarian Guardrails.
 3. **Integrasi Body Eksternal Waist-2:** Membangun atau memperbaiki handler JSON-RPC 2.0 (`monoharness.body.v1`) yang lolos `monoharness-conformance body --level should`.
 4. **Penyambungan Lab & Tolok Ukur (`crates/lab`):** Menambahkan konverter dataset atau pemeriksaan preflight yang menegakkan `VisibleScope::allows` dan `CostGuard`.
 5. **Lokalisasi Bug & Pembatasan OpenSpec:** Mendiagnosis regresi lintas-crate dan menemukan spesifikasi pengatur yang tepat di `openspec/specs/` serta `openspec/changes/`.

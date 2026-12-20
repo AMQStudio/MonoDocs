@@ -1,9 +1,9 @@
 ---
 title: "Log Event-Sourced dan Segmented Store"
-description: "Skema kanonik 30 varian EventKind, pengurutan LogSeq monotonik, SegmentedStore hot.db WAL, shard temporal read-only, snapshot postcard ber-checksum BLAKE3, codec biner MGEV/MGSN, dan upcasting di memori."
+description: "Skema kanonik 30 varian EventKind, pengurutan LogSeq monotonik, SegmentedStore hot.db WAL, shard temporal read-only, dan codec state serde/MessagePack MGEV v3 / MGSN v18."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/event/types.rs
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "c6af063164cf97b6b4ef6c7bd43cb6bd7c5b07e1fc4bac5855642248ae77b00d"
+content_hash: "57962eb244cd91508681678de7b485e9d6f99b2579a63f777f10e2c1e0199855"
 ---
 
 Setiap transisi state di MonoHarness diturunkan dari log peristiwa append-only yang immutable. Skema log dan pembingkaian biner berada di `crates/core/src/event/`, sedangkan persistensi tahan-lama diimplementasikan oleh `SegmentedStore` di `crates/store/src/`.
@@ -98,12 +98,12 @@ flowchart LR
 ### 3. Snapshot `blake3` + `postcard` (`MGSN` & `MGSP`)
 
 Snapshot state menggunakan desain biner dua lapis tanpa `bincode` (`RUSTSEC-2025-0141`):
-1. **Payload State Dalam (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) menserialisasi `CoreState` (termasuk `WorkingMemoryState` per-soul, catatan SIM `SkillBook`, penyimpanan `ReceiptArtifact` spillover, dan sidik jari anti-loop tool per ruang) secara deterministik melalui sub-codec `core`, `books`, dan `tail` dengan magic `b"MGSN"` serta `SNAPSHOT_VERSION = 17` (kompatibel mundur dengan `v15` dan `v16`).
+1. **Payload State Dalam (`MGSN` v18):** `encode_snapshot` / `decode_snapshot` di `monoharness-core` menserialisasi `CoreState` memakai `#[derive(Serialize, Deserialize)]` dan MessagePack (`rmp-serde::to_vec_named` / struct-as-map) dengan tata letak bingkai `[4-byte magic b"MGSN"][u16 LE format_version = 18][32-byte blake3 checksum][rmp_serde(CoreState)]`. Versi snapshot lama (`<= 17`), magic salah, ketidakcocokan checksum, isi rusak, dan byte berlebih gagal tertutup dengan `EventFormatError::MalformedRecord`.
 2. **Amplop Snapshot Atomik (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) menghitung hash `blake3` payload, membungkusnya ke `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), menambahkan awalan `b"MGSP"` + `outer_hash` (32-byte `blake3`), menulis ke berkas sementara dengan `sync_all()`, mengganti nama secara atomik menjadi `snap_<epoch>_<cursor>_<generation>.snap`, dan menyinkronkan direktori. `read_snapshot_file` memverifikasi `outer_hash` maupun `payload_blake3`, mengembalikan `StoreError::SnapshotCorrupted` jika tidak cocok.
 
-## Pembingkaian `MGEV` Berversi & Upcasting
+## Pembingkaian `MGEV` v3 (serde / MessagePack)
 
-Record event individual diserialisasi memakai codec biner khusus (`crates/core/src/event/mod.rs`) berawalan 4-byte magic `MGEV`, `kind.code()` (`u16`), dan `format_version` (`u16`). Saat ini `min_supported_version() == 1` dan `current_version() == 2` untuk ke-30 jenis event:
+Record event individual diserialisasi memakai `#[derive(Serialize, Deserialize)]` dan MessagePack (`rmp-serde::to_vec_named`) dengan tata letak bingkai `[4-byte magic b"MGEV"][u16 LE format_version = 3][rmp_serde(EventRecord)]`. Record event lama `v1`/`v2` tidak lagi di-upcast dan gagal tertutup dengan `EventFormatError::UnsupportedLegacyVersion`. Log event dan snapshot lama di-reset saat rollout.
 
 - **Upcasting Warisan `v1 -> v2`:** `EventRecord::decode_and_upcast` mendekode payload `EventRecordV1` melalui `EventRecord::from_v1` di memori (memetakan `Option<EventId>` tunggal `caused_by` ke `Vec<EventId>`, mengisi nilai bawaan `numeric_features` dan `detail`), tanpa mengubah baris log immutable di disk.
 - **Pemeriksaan Versi Fail-Closed:** Record dengan `version < min_supported` gagal dengan `EventFormatError::UnsupportedLegacyVersion`, sedangkan record dari biner lebih baru (`version > current_version()`) gagal secara eksplisit dengan `EventFormatError::UnsupportedFutureVersion`.

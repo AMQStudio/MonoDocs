@@ -2,8 +2,8 @@
 title: "Research Foundations and Brain Map Crosswalk"
 description: "Bridging RESEARCH.md §§1–11, the 22 Brain Map mechanisms (M01–M22), Slim Core V2 disposition in CoreConfig, and [PR]/[PP]/[IND] literature citations."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - RESEARCH.md
@@ -11,11 +11,10 @@ source_files:
   - crates/core/src/config.rs
   - crates/core/src/lib.rs
   - openspec/specs/slim-core-harness/spec.md
-  - research/findings/run-5-notes/01_mechanism_and_loc_audit.md
-content_hash: "b500da323c6cf34a4c3068d326fe6f43eae07918fbb52b94fa5c7e5290ecaf48"
+content_hash: "f5a2bd91c6a0e88313bf9682a751d89eec406fabbd6b220c7bb7f8f07c18665b"
 ---
 
-MonoHarness's memory and attention design is anchored in cognitive science, active inference, and capability-based systems security, indexed in `RESEARCH.md` (§§1–11) and audited across `research/findings/`. Citations use three provenance tags: **`[PR]`** (peer-reviewed), **`[PP]`** (preprint), and **`[IND]`** (industry specification, crate, or regulation).
+MonoHarness's memory and attention design is anchored in cognitive science, active inference, and capability-based systems security, indexed in `RESEARCH.md` (§§1–11). Citations use three provenance tags: **`[PR]`** (peer-reviewed), **`[PP]`** (preprint), and **`[IND]`** (industry specification, crate, or regulation).
 
 ## `RESEARCH.md` §§1–11 Summary Map
 
@@ -35,7 +34,7 @@ MonoHarness's memory and attention design is anchored in cognitive science, acti
 
 ## The 22 Brain Map Mechanisms (`M01`–`M22`) & Slim Core V2 Disposition
 
-In V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHarness cataloged 22 registered cognitive mechanisms (`M01`–`M22`) and 184 `Prior` fields. Under `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** collapsed `Prior` into the 19-field `CoreConfig` (`crates/core/src/config.rs`), keeping **hard deterministic safety, privacy, commitments, self-echo agency, and replay** in Core while pruning or simplifying redundant V1 heuristic machinery:
+In V1, MonoHarness cataloged 22 registered cognitive mechanisms (`M01`–`M22`) and 184 `Prior` fields. Under `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** collapsed `Prior` into the 19-field `CoreConfig` (`crates/core/src/config.rs`), keeping **hard deterministic safety, privacy, commitments, self-echo agency, and replay** in Core while pruning or simplifying redundant V1 heuristic machinery:
 
 | ID | Brain Map Mechanism | Category | Slim Core V2 Disposition & Current Code Anchor |
 |---|---|---|---|
@@ -46,7 +45,7 @@ In V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHarne
 | `M05` | `FamiliarityReserve` | Soft scoring | `place_familiarity` & `closeness_from_trace` retained in `crates/core/src/activation.rs` |
 | `M06` | `StochasticGoNoGo` | Seeded draw rule | Deterministic `SeededRng` (`crates/core/src/rng.rs`) + `DecisionTrace` pinned in `replay.rs` |
 | `M07` | `CommitmentBreaker` | **Hard commitment / safety** | **Kept deterministic** in `crates/core/src/gate/decide.rs` (`CommitmentInputs`) |
-| `M08` | `Patience` | Soft timing | `LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`) + `max_wait_ms` in `CoreConfig` |
+| `M08` | `Patience` | Soft timing | Fixed `DEFAULT_PATIENCE_MS` / body-declared `typical_latency_ms` + `max_wait_ms` in `CoreConfig` (`LatencySketch` removed) |
 | `M09` | `ReportBarOnThought` | Soft metacognition | `certainty_bar` in `CoreConfig` & `Guard 5` in `crates/core/src/turn/actions.rs` |
 | `M10` | `ActivationRecall` | Soft ranking | Petrov `B` + cosine + importance in `crates/core/src/recall/engine.rs` (V1 SR map step pruned) |
 | `M11` | `VectorFade` | **Hard lifecycle / storage bound** | **Kept deterministic** (`vector_fade_threshold = -3.29`, `select_fade_candidates_guarded` in `consolidation/fade.rs`) |

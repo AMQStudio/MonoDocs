@@ -2,8 +2,8 @@
 title: "monoharness-store"
 description: "Segmented durable storage: WAL-mode hot.db, read-only sealed temporal shards, FTS5 secure-delete, VectorIndex (usearch/hnsw_rs/Flat), postcard+blake3 snapshots, and atomic hard_forget."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/store/Cargo.toml
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/snapshots.rs
   - crates/store/src/forget.rs
   - crates/store/src/prior_file.rs
-content_hash: "4c39ca8dd10396d4ea81c2e3e2673bd6d16014a1d7f5c42f69d93bff06a1359e"
+content_hash: "f146d2e047ad3bae830873f966c3559f70cb1ce3715660acdd2c6c5c908b6b04"
 ---
 
 `monoharness-store` implements the `monoharness_core::Store` trait (`#![forbid(unsafe_code)]`) over SQLite, FTS5, partitioned vector indices, and `blake3`-checksummed `postcard` snapshots via `SegmentedStore`.
@@ -50,8 +50,7 @@ The schema (`STORE_SCHEMA_VERSION = 1`) tracks `store_meta` (`schema_version`, `
 
 `VectorIndex` partitions vectors strictly by `EmbeddingTag` (`(embed_model_ver, dim_d, prompt_regime_id)`) and evaluates an `IdBitmap` (`live ∩ visible`) **during HNSW traversal** rather than post-filtering:
 
-- **`UsearchVectorIndex`** (default via `feature = "usearch"`): `usearch` HNSW index supporting `UsearchQuantization::Bf16` (default) or `I8`.
-- **`HnswRsVectorIndex`**: `hnsw_rs` `DistCosine` index using `FilterT` traversal filtering.
+- **`BruteForceFlatIndex`**: The sole `VectorIndex` backend (`UsearchVectorIndex` and `HnswRsVectorIndex` were removed).
 - **`BruteForceFlatIndex`**: Exact cosine scan fallback for small corpora or testing.
 
 `SegmentedStore::fade_vectors` / `fade_stale_vectors_by_log_age` evaluates Petrov base-level activation (`B < fade_threshold`) and releases faded vectors from `VectorIndex` and `event_vectors` (`faded = 1`) while leaving all underlying events intact in the log.

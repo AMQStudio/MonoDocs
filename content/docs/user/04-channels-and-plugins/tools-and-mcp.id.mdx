@@ -1,81 +1,51 @@
 ---
-title: "Alat & MCP Bridge"
-description: "Pasang dan konfigurasi plugin kapabilitas referensi resmi: pencarian web, ruang kerja ter-sandbox, PDF RAG, dan server MCP."
+title: "Alat & Server MCP"
+description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*] dan plugin kapabilitas di atas Waist-2."
 version: "0.1.0"
-verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
-last_verified: "2026-12-16"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - crates/gateway/src/plugin_presets.rs
-  - docs/messaging-bodies.md
-  - openspec/specs/capability-plugins-port/spec.md
-  - openspec/specs/bodies/spec.md
-content_hash: "e440406024405b5ebc12e6b4b3b1077f9ac231f61a7428927d6e7b0592835770"
+  - docs/extension-api.md
+  - openspec/changes/archive/2026-12-20-plugin-mcp-separation/specs/official-plugin-marketplace/spec.md
+content_hash: "3f36d3d5de7ff86e7b5922238618691ae96ca05ddde398648e392facf05e7ca2"
 ---
 
-Plugin kapabilitas (`kind = "capability"`) memperluas kemampuan agen dengan alat eksternal sembari menjaga akses jaringan, batas sistem berkas, dan protokol pihak ketiga tetap terisolasi di balik batas Waist-2 (`monoharness.body.v1`). Plugin di bawah ini adalah plugin referensi resmi yang dipasang lewat `mono plugin install <id>` (atau TUI `/marketplace`); plugin Waist-2 komunitas/pihak ketiga mana pun bekerja identik lewat `mono plugin install --repo <owner/repo>`.
+MonoHarness memisahkan secara tegas antara **server MCP** dan **plugin Waist-2**:
 
-## 1. Pencarian Web (`web-search`)
+- **Server MCP** adalah fitur host bawaan yang dihubungkan langsung oleh `gateway::mcp_client` dan dikonfigurasi di bawah `[mcp_servers.<id>]`. Server MCP tidak pernah dibungkus sebagai plugin (preset lama `mcp-bridge` telah dihapus).
+- **Plugin kapabilitas** (`kind = "capability"`) adalah proses Waist-2 mandiri dengan kontribusi manifes penuh (`[contributes.*]`), panel UI, hook, event, dan cakupan per-soul.
 
-`plugin-web-search` menyediakan dua kapabilitas:
+## 1. Server MCP yang Dikelola Host (`[mcp_servers.<id>]`)
 
-- **`web.search`**: Pencarian web terstruktur melalui penyedia yang dapat dikonfigurasi (`searxng`, `tavily`, `brave`, `duckduckgo`).
-- **`web.fetch`**: Pengambilan halaman dan ekstraksi teks dengan **proteksi SSRF fail-closed** yang memblokir alamat IP privat, loopback, link-local (seperti `169.254.169.254`), rentang IP cadangan, dan port yang tidak diizinkan.
+Konfigurasikan setiap server MCP langsung di `monoharness.toml`:
 
-### Pemasangan & Rahasia
-
-```sh
-mono plugin install web-search
+```toml
+[mcp_servers.docs]
+transport = "stdio"        # atau endpoint HTTP dengan url
+command = "mcp-docs-server"
+args = ["--stdio"]
+env = {}
+headers = {}
+assistant_scope = "global" # atau dibatasi per soul
+enabled = true
 ```
 
-Jika Anda menggunakan Tavily atau Brave Search, simpan kunci API di `[env]` pada `secrets.toml`:
+### Cara Kerja Klien MCP Gateway
 
-```sh
-mono secret set TAVILY_API_KEY --env --stdin
-mono secret set BRAVE_API_KEY --env --stdin
-```
-
-### `plugins/web-search.toml` & Sidecar SearXNG Terkelola
-
-`plugin-web-search` mengelola `<config_dir>/plugins/web-search.toml` melalui `MONOHARNESS_PLUGIN_CONFIG`. Berkas ini mendukung blok `[searxng]` opsional:
-
-- `mode = "off"` (bawaan): tidak pernah memanggil runtime kontainer; memakai `searxng_url` / `SEARXNG_URL` jika diatur atau meneruskan ke rantai cadangan (`tavily`, `brave`, `duckduckgo`).
-- `mode = "external"`: mengirim kueri ke instans SearXNG eksternal yang Anda jalankan terpisah.
-- `mode = "sidecar"`: membuat `settings.yml` di bawah `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, menjalankan kontainer SearXNG via `podman` atau `docker` yang terikat ketat ke `127.0.0.1:<port>`, dan menghentikannya saat `body/shutdown`.
+- Mendukung `tools/list`, `tools/call`, `resources/list`, `resources/read`, serta metadata UI MCP Apps opsional (`_meta.ui.resourceUri`).
+- Setiap pemanggilan tool melewati **Guardrails** (`allow` / `ask` / `deny` dan pemeriksaan taint) sebelum dieksekusi.
+- Periksa server terkonfigurasi lewat `GET /api/mcp-servers` atau di tab **MCP Servers** yang terpisah di direktori Plugin WebUI.
 
 <Callout type="info">
-Meskipun `[searxng].mode = "sidecar"` aktif, `web.fetch` tetap menolak alamat loopback dan IP privat (`ERR_SSRF_BLOCKED`) sehingga proteksi SSRF tidak pernah dilonggarkan.
+Entri lama `[plugins.mcp-bridge]` tidak dimigrasikan dan harus diganti dengan tabel `[mcp_servers.<id>]`.
 </Callout>
 
-## 2. Ruang Kerja Ter-Sandbox & PDF RAG (`workspace`)
+## 2. Plugin Kapabilitas (Waist-2)
 
-`plugin-workspace` memberi setiap aktor alat berkas yang terisolasi di dalam direktori sandbox miliknya, mencegah traversal jalur `../` serta menegakkan batas ukuran berkas dan kuota peran RBAC opsional (`optional_dependencies = ["rbac"]`).
+Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal.
 
-```sh
-mono plugin install workspace
-```
+- **`web-search`** (`AMQStudio/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
+- **`workspace`** (`AMQStudio/mono-workspace`, plugin eksternal): menyediakan alat berkas ter-sandbox, eksekusi perintah terbatas, serta pengindeksan/pencarian PDF. Berkas hasil disimpan oleh plugin dan dirender lewat `ui_parts` (`plugin:<plugin_id>/<kind>`) dan `GET /api/plugins/{id}/blob/{handle}`—bukan lewat rute artefak kernel.
 
-### Kapabilitas
-
-- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`**, **`workspace.read_binary`**, **`workspace.write_binary`** — pembacaan, penyuntingan, dan transfer berkas biner di dalam sandbox (dipakai oleh pengelola Workspace App Mono serta pratinjau HTTP `Range` `GET /api/workspace/file`).
-- **`workspace.grep`**, **`workspace.glob`** — pencarian pola dan jalur terbatas di direktori aktor.
-- **`workspace.run`** — eksekusi perintah terbatas di dalam sandbox ruang kerja.
-- **`workspace.env_info`** — memeriksa `environment_mode` (`"local"` atau `"sandbox"`), OS/arsitektur host, batas waktu eksekusi, pemakaian kuota disk, status `proxy_configured`, serta `detected_runtimes` pada `PATH` efektif.
-- **Dukungan PDF (`pdf.*`)**: `plugin-workspace` itu sendiri (tempat `cap:workspace`) melayani baik penanganan lampiran `/attach` PDF di TUI maupun pengindeksan serta pencarian RAG bersitasi halaman (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) menggunakan `lopdf` dan BM25 (serta cosine hybrid RRF saat endpoint embedding dikonfigurasi), yang dikonfigurasi lewat `[pdf]` / `pdf_enabled` di `plugins/workspace.toml`—tidak ada biner terpisah `plugin-pdf-reader`.
-
-`plugin-workspace` mengelola sendiri `<config_dir>/plugins/workspace.toml` dan menyimpan status per aktor di `MONOHARNESS_PLUGIN_STATE_DIR`. Pada `plugins/workspace.toml`, Anda dapat mengatur `environment_mode` (bawaan `"local"`, atau `"sandbox"`), menambahkan direktori runtime melalui `extra_path`, serta mengizinkan variabel lingkungan aman lewat `passthrough_env` (seperti `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`; nama variabel rahasia atau kredensial ditolak secara fail-closed).
-
-## 3. Model Context Protocol (`mcp-bridge`)
-
-`body-mcp-bridge` mengadaptasi server alat eksternal **Model Context Protocol (MCP)** (`2026-07-28`, dengan cadangan `2025-11-25`) menjadi kapabilitas Waist-2 standar.
-
-```sh
-mono plugin install mcp-bridge
-```
-
-### Cara Kerja `body-mcp-bridge`
-
-- **Isolasi tempat virtual**: Setiap server MCP yang dikonfigurasi diisolasi di balik tempat virtual `mcp:<server_id>` agar aksi dan status antarserver tidak bercampur.
-- **Prompt elisitasi & OAuth**: Prompt `input_required` dari MCP (seperti persetujuan OAuth atau elisitasi interaktif) dipetakan langsung ke tanda terima `held` Waist-2.
-- **Tugas asinkron terbatas**: Polling tugas MCP yang berjalan lama diselesaikan secara bersih menjadi tepat satu `action/receipt` terminal.
-- **Pelacakan perubahan skema**: Pembaruan skema alat pada server MCP memperbarui metadata `capability_schema_hash` agar Core dan Valve selalu sinkron.
+Lihat [Spesifikasi Waist-2 & Extension API](/id/docs/dev/05-plugins-and-waist2/waist2-spec) untuk kontrak manifes `[contributes.*]` lengkap.

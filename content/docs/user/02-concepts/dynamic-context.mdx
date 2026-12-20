@@ -2,14 +2,14 @@
 title: "Dynamic Context"
 description: "How MonoHarness builds a bounded, fresh working context on every turn instead of stuffing an ever-growing rolling chat transcript."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "8288cdd6e6f760261baeb6dbefdd6489d5564ef053158b8d8f432dc9021962d2"
+content_hash: "01539355f182126058c155dfae9b3553ee6d2afa7465b9ac8b56f9f961ff9480"
 ---
 
 Traditional agents treat the LLM prompt like a tape recorder: they append every user message, tool output, and assistant reply into a single rolling transcript until the context window fills up. That approach gets slower and more expensive every turn, suffers from "lost in the middle" attention decay, and abruptly forgets early facts once compaction drops them.
@@ -22,13 +22,13 @@ On each wake, MonoHarness's core assembles a fresh, bounded `ContextPlan` from d
 
 1. **Slot 0 Identity Anchor (`Slot0Anchor`):** The owner-signed soul identity and hard principles, pinned so untrusted chat input can never rewrite who the agent is.
 2. **Active Governance, Capabilities & Out-of-the-Box Discipline (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`, `[CAPABILITY_DISCIPLINE]`):** Progressive capability selection ("Tool RAG") includes only the capabilities relevant to the current turn and permitted in the current place/role, avoiding giant tool schemas on every call. Whenever workspace/shell or web/MCP capabilities are disclosed, MonoHarness automatically injects `[CAPABILITY_DISCIPLINE]` out of the box (no manual role presets required) to enforce read-before-edit, test verification, and strict source grounding.
-3. **Hybrid Memory Recall (Memory v4):** Before calling the reasoning model, MonoHarness retrieves visible candidate memories combining:
+3. **Automatic Memory Recall (Core-Injected):** Memory recall is not exposed as a model-callable tool. Instead, Core runs hybrid recall automatically on head turn start, thread task start, and new thread messages (not on tool-receipt continuation steps), filters by audience before ranking, and appends `[RECALLED]` at the end of rendered working context (after `[TRIGGER]`) with minimum relevance filtering, active-context `EventId` deduplication, and context-window-scaled limits. It combines:
    - **Vector similarity (`DEFAULT_VECTOR_TOP_K = 40`)** powered by multilingual **EmbeddingGemma 2** (when an [Embedder](/docs/user/05-models-and-providers/embedders) is configured),
    - **Language-agnostic FTS5 full-text search (`DEFAULT_TEXT_TOP_K = 20`)** using corpus BM25 IDF with zero hardcoded stopwords, and
-   - **Hybrid recall scoring** (`crates/core/src/recall/engine.rs`) combining bounded Petrov recency (`0.08 * sigmoid(B)`), semantic cosine similarity (`0.50 * cosine`), normalized Reciprocal Rank Fusion over vector + BM25 ranks (`0.35 * rrf_norm`, `RRF_K = 60`), and importance (`0.12 * importance`), plus additive wake-context bonuses (`+0.15` exact match, or partial `+0.06` place, `+0.04` people, `+0.02` time).
-4. **Open Expectations, Working Memory, SIM Skill Lessons & Recent Room Tail:** Active promises, overdue reminders, structured `[WORKING_MEMORY]` (`WorkingMemoryState`, updated incrementally via `working_memory.update` for plans, touched files, verification results, and open questions), retrieved **`[SKILLS_SIM]`** lessons (root-cause grouped skill records preserving both proven fixes and failed/rejected *negative carry-over* attempts, ranked via hybrid recall inside `VisibleScope`), and the recent activity tail in the current room (`PlaceId`).
-5. **Tool Output Artifact Spillover & Anti-Loop Protection:** Tool receipts larger than `4,096` bytes are spilled into a bounded content-addressed (`blake3`) `ReceiptArtifact` store with a loss-aware head+tail summary and an internal `artifact.read` pointer (enforcing `VisibleScope` and `hard_forget`). Repeated identical or `A -> B -> A -> B` ping-pong tool calls trip a deterministic `tool_loop_brake` that injects a recovery cue and resets on the next human percept.
-6. **Spotlighting Trust Delimiters:** Every segment in the context is tagged strictly by provenance (`System`, `Anchor`, `Trusted`, or `UntrustedQuoted`), so input from external users or fetched web content is always isolated from system instructions.
+   - **Hybrid recall scoring** (`recall::engine` in `monoharness-core`) combining bounded Petrov recency (`0.08 * sigmoid(B)`), semantic cosine similarity (`0.50 * cosine`), normalized Reciprocal Rank Fusion over vector + BM25 ranks (`0.35 * rrf_norm`, `RRF_K = 60`), and importance (`0.12 * importance`), plus additive wake-context bonuses (`+0.15` exact match, or partial `+0.06` place, `+0.04` people, `+0.02` time).
+4. **Open Commitments, Working Memory, SIM Skill Lessons & Recent Room Tail:** Active promises, schedules, pending approvals, delegation waits, and user questions all live in one Commitment book (`ExpectationBook` in `monoharness-core`). Structured `[WORKING_MEMORY]` (`WorkingMemoryState`), retrieved **`[SKILLS_SIM]`** lessons (ranked via hybrid recall inside `VisibleScope`), and the recent activity tail in the current room (`PlaceId`) are rendered ahead of `[RECALLED]`.
+5. **Tool Output Spillover & Anti-Loop Protection:** Tool receipts larger than `4,096` bytes are spilled into a bounded content-addressed (`blake3`) store with a head+tail summary and an internal `receipt.read` pointer (enforcing `VisibleScope` and `hard_forget`). Repeated identical or `A -> B -> A -> B` ping-pong tool calls trip a deterministic `tool_loop_brake` that injects a recovery cue and resets on the next human percept.
+6. **Spotlighting Trust Delimiters:** Every segment in the context uses two strict trust levels (`Untrusted < Trusted`), so input from external users or fetched web content is always isolated from system instructions.
 
 ## Why This Matters in Daily Use
 

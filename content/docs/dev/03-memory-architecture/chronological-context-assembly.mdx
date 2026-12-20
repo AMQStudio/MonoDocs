@@ -2,8 +2,8 @@
 title: "Chronological Context Assembly"
 description: "ContextPlan and ContextSections ordering, Spotlighting trust delimiters ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), static prefix BLAKE3 digest, chronological [RECALLED] and [PLACE_TAIL], enforce_context_budget, progressive Tool RAG, and report control P_rc with 0..20 confidence."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/ports.rs
@@ -13,7 +13,7 @@ source_files:
   - crates/core/src/turn/actions.rs
   - crates/reason/src/render.rs
   - crates/reason/src/tools.rs
-content_hash: "324e874a7a82b2e4f2bb478b3d61874a410b3d911dd5ef089ca306291996d669"
+content_hash: "a70431e275538eb480d90cab7ace3591b8b0f216004caa83cbef5c5a2aa3c934"
 ---
 
 When the Core gate fires `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) constructs a fresh, bounded `ContextPlan` (`crates/core/src/ports.rs`) strictly from `VisibleScope`-permitted events—ordered static-to-volatile for prompt-prefix cache reuse (`~88%` replay hit rate in `RESEARCH.md`).
@@ -66,7 +66,7 @@ Authoritative Valve state attached via `Doors::context` is rendered inside `[TRU
 
 `assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) populates:
 - **`[WORKING_MEMORY]` (Event-Sourced Long-Horizon Ledger, [`crates/core/src/working_memory.rs`](https://github.com/AMQStudio/MonoHarness/blob/main/crates/core/src/working_memory.rs)):** Maintains per-soul `WorkingMemoryState` (`active_goal`, `constraints`, `plan_steps` with `pending | in_progress | done | blocked`, `touched_artifacts`, `verification_state`, and `decisions`), persisted via `EventKind::LearningChange` (`EventDetail::WorkingMemoryUpdated`, `SNAPSHOT_VERSION = 16`) from both automatic tool-receipt extraction and `working_memory.update` acts. When non-empty and within `VisibleScope` (`Δ_NI = 0`), `[WORKING_MEMORY]` is pinned ahead of `[WORKING_SET]`, `[RECALLED]`, and `[PLACE_TAIL]` and is **never** evicted by `enforce_context_budget`.
-- **`[CAPABILITY_DISCIPLINE]` (Out-of-the-Box Adaptive Guidance, `crates/reason/src/render.rs`):** With zero manual role presets, `ModelPurpose::Reason` keeps `[ANCHOR]` balanced (encouraging `memory.recall` before refusing) and `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), while automatically injecting `[CAPABILITY_DISCIPLINE]` strictly from `SelectedTools`—engineering discipline (`read before edit`, scoped changes, test/lint verification, keeping `[WORKING_MEMORY]` updated) when workspace/file/shell tools are active, and citation-grounding discipline when web-search/MCP tools are active (omitted completely when absent).
+- **`[CAPABILITY_DISCIPLINE]` (Out-of-the-Box Adaptive Guidance, `crates/reason/src/render.rs`):** With zero manual role presets, `ModelPurpose::Reason` keeps `[ANCHOR]` balanced and `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), while automatically injecting `[CAPABILITY_DISCIPLINE]` strictly from `SelectedTools`—engineering discipline (`read before edit`, scoped changes, test/lint verification, keeping `[WORKING_MEMORY]` updated) when workspace/file/shell tools are active, and citation-grounding discipline when web-search/MCP tools are active (omitted completely when absent).
 - **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Causal chain thoughts/actions (`EventKind::Thought | EventKind::Action`) plus chain observations; older non-soul observations beyond the most recent 12 turn into 64-byte reference-only entries.
 - **`[RECALLED]`:** Visible items from `run_recall`, wrapped via `segment_from_recalled` and rendered inside `[RECALLED]` ... `[/RECALLED]` with provenance, timestamp, `basis`, and `is_gist` metadata.
 - **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Only `EventKind::Percept | EventKind::Action` records at the trigger's `place` with non-empty payloads and not already in `recalled_set` (Core bookkeeping like `Decision`, `Withheld`, `ModelCall`, `Receipt` never pollutes conversation history). `select_thread_aware_place_tail` prioritizes siblings matching `trigger_thread` (`"place_tail_thread"`) ahead of interleaved off-thread messages while preserving chronological order.
@@ -97,4 +97,4 @@ Reasoning reports emit an integer `confidence_0_20` (`0..=20`) and `1..=5` motiv
 P_rc = clamp(cost / (value + cost), certainty_bar, 0.99)
 ```
   with `0 / 0 -> certainty_bar` (default `0.5`) and `0.0` when disabled.
-- **Auto-Recall & Withhold Loop:** If `c_cal < P_rc`, Core triggers up to `AUTO_RECALL_MAX_ATTEMPTS = 2` synthetic `memory.recall` actions (`below_p_rc`). If still below bar, communicative capabilities get one `coarser_grain_allowed = true` pass before emitting `EventKind::Withheld`.
+- **Core-Injected Auto-Recall:** Memory recall is performed automatically by Core on head turn start, thread task start, and new thread messages (not via a model-callable `memory.recall` tool), appending `[RECALLED]` after `[TRIGGER]` with relevance filtering and `EventId` deduplication.

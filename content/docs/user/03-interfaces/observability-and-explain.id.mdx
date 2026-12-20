@@ -2,14 +2,14 @@
 title: "Keteramatan & Penjelasan Keputusan"
 description: "Periksa setiap keputusan agen, alasan diam, lalu lintas adapter, jejak log peristiwa, dan aturan Valve lewat panel TUI dan CLI."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/ChatCanvas.tsx
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/cli/src/commands/inspect.rs
-content_hash: "558bd5d18eea7c81bb1715476ba346a9309029d3f32b8f69aea694bc27d17645"
+content_hash: "ef897c932c56d8d53d8f8ff16fdbeca653fb38c01c1e875170b081e6b897da9f"
 ---
 
 MonoHarness dibangun **tanpa kotak hitam**. Baik saat agen membalas, menjalankan alat, menahan aksi untuk persetujuan, maupun memilih diam di grup chat, setiap langkah dicatat di log peristiwa dan dapat diperiksa dalam hitungan detik.
@@ -62,6 +62,6 @@ Jalankan `/log` untuk melihat cincin log runtime langsung yang sudah disensor ra
 
 ## 5. `/policy`, `/promises`, dan `/status`
 
-- **`/policy`:** Tampilan baca-saja untuk `valve.mode`, status pembuktian `cedar-policy-symcc` (`cvc5`) dan contoh penyangkal, 8 toggle aturan, Dua Garis Mutlak, aturan Cedar aktif, dan ringkasan RBAC (selaras dengan `mono inspector`).
+- **`/policy`:** Tampilan baca-saja untuk `valve.mode`, toggle aturan, Dua Garis Mutlak, tabel kebijakan deterministik allow/ask/deny, dan ringkasan RBAC (selaras dengan `mono inspector`).
 - **`/promises`:** Menampilkan komitmen dan pengingat aktif yang dikelompokkan menjadi **Overdue**, **Due Today**, **Upcoming**, dan **Recently Resolved** (10 terakhir).
 - **`/status`:** Menampilkan PID & mode pemilik Gateway (`hosting` vs `attached`), `data_dir`, lokasi `gateway.lock`, penyedia/model/embedder aktif, kedalaman antrean, pemakaian/sisa anggaran token harian, status per-soul, dan status plugin.

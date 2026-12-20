@@ -2,12 +2,12 @@
 title: "Mengapa MonoHarness?"
 description: "Perbandingan MonoHarness dengan harness agen AI tradisional berbasis sesi dan berkas Markdown."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
-content_hash: "2fafe7b1cb0af90187f8c387e28723ff7d85b8cc54972e4f6dab205782283168"
+content_hash: "6212ee81105539a670faed74a1355770dfaa7b23b6538f910cf7c3694b7db846"
 ---
 
 Sebagian besar harness agen AI dibangun di atas **sesi chat sekali pakai**, **transkrip mentah bergulir**, dan **berkas memori Markdown datar**. Pola tersebut cukup untuk tugas pemrograman singkat sekali jalan, tetapi cepat rapuh begitu Anda menginginkan **satu agen berumur panjang** yang aktif di terminal, DM pribadi, grup chat bersama, dan alat dunia nyata.
@@ -21,7 +21,7 @@ Sebagian besar harness agen AI dibangun di atas **sesi chat sekali pakai**, **tr
 | **Konfigurasi & pengoperasian** | Edit berkas konfigurasi manual atau skrip CLI terpisah | **Swakelola percakapan.** Minta langsung [System Concierge](/id/docs/user/02-concepts/system-concierge) di chat untuk mengubah pengaturan, mengelola plugin, atau mengatur RBAC — tetap dijaga persetujuan pemilik. |
 | **Privasi DM vs. grup chat** | Berkas memori global terbagi ke semua chat kecuali dipisah profil manual atau layanan eksternal | **Cakupan per audiens & ruang di lapisan runtime.** Satu agen melayani DM dan grup dengan isolasi struktural (`VisibleScope`) agar fakta DM tidak bocor ke grup. |
 | **Perilaku di grup chat** | Bergantung kaku pada `@mention` / perintah, atau memanggil LLM di setiap pesan | **Gerbang bangun & diam adaptif.** Memutuskan secara deterministik kapan diam, kapan menunggu, dan kapan menyahut secara alami. |
-| **Izin & keamanan** | Bergantung pada prompt persetujuan perintah, daftar pola regex, atau aturan di system prompt | **Katup kebijakan empat pintu di luar LLM.** Menggabungkan Cedar ABAC, verifikasi SMT (`cvc5`), penyempitan RBAC, persetujuan bertingkat (`R0..R3`), jam tenang, dan karantina *taint* 3-pintu. |
+| **Izin & keamanan** | Bergantung pada prompt persetujuan perintah, daftar pola regex, atau aturan di system prompt | **Guardrails di luar LLM.** Empat pintu yang menggabungkan tabel kebijakan deterministik allow/ask/deny (dengan Garis Absolut 1 ditegakkan langsung di Rust sebelum pencarian tabel), penyempitan RBAC, persetujuan bertingkat (`R0..R3`), jam tenang, dan karantina *taint* dua tingkat kepercayaan (`Untrusted` / `Trusted`). |
 | **Ekstensibilitas & jejak sumber daya** | Sering mengikat alat dalam satu runtime Python/Node yang berat | **Satu biner Rust native + protokol JSON-RPC terbuka.** Start instan, hemat memori, `mono update`, dan plugin terisolasi dalam Rust, TypeScript, atau Python. |
 
 ## Kapan MonoHarness Paling Tepat

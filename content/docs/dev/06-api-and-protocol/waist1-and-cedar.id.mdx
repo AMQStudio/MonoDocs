@@ -1,38 +1,38 @@
 ---
 title: "Waist-1 & Katup Kebijakan Cedar"
-description: "Referensi mendalam tentang fakta domain Waist-1, skema Cedar ABAC, bukti SMT cedar-policy-symcc cvc5, mediasi Empat Pintu, RiskTier R0..R3, dan pengikatan persetujuan H_act."
+description: "Referensi mendalam tentang fakta domain Waist-1, tabel kebijakan deterministik allow/ask/deny PolicyBundle, mediasi Empat Pintu, RiskTier R0..R3, taint dua tingkat, dan pengikatan persetujuan H_act."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/valve.md
   - crates/protocol/src/facts.rs
-  - crates/valve/policies/default.cedar
-  - crates/valve/policies/default.cedarschema
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
   - crates/valve/src/policy.rs
   - crates/valve/src/valve.rs
   - crates/valve/src/approvals.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "d9f79d2fe44633cab29737ece6fc6398de63a2e3c09485e4f2389971951dc14f"
+content_hash: "8403cf1d78c5bc154742d0d41cba2243dc86a40fa1566cfce2d1581dcc9a86cc"
 ---
 
 Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.
 
 ---
 
-## Skema Cedar & Bukti SMT `cedar-policy-symcc`
+## Tabel Kebijakan Polos Allow/Ask/Deny (`PolicyBundle`)
 
 `crates/valve/policies/default.cedarschema` mendefinisikan model entitas dan permukaan aksi yang dievaluasi oleh `PolicyBundle`:
 
 - **Entitas:** `Role`, `Actor in [Role]`, `Place`, `Capability { identity_changing: Bool, irreversible: Bool, communicative: Bool }`, `MemoryItem { is_procedure: Bool, owner_signed: Bool, trusted: Bool }`.
 - **Aksi:** `InboundPercept`, `ContextAssemble`, `InvokeCapability`, `SelfModify`, `WriteMemory`.
-- **Verifikasi SMT Statis (`crates/valve/src/policy.rs`):** Pada setiap startup atau pemuatan ulang kebijakan, `PolicyBundle` mengompilasi kebijakan dengan `cedar-policy-symcc` dan membuktikan melalui `LocalSolver::cvc5()` (`/usr/bin/cvc5`) bahwa:
+- **Evaluasi Rust Deterministik (`policy` di `monoharness-valve`):** `PolicyBundle` mengganti `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) dengan tabel allow/ask/deny polos (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) berisi 9 aturan per tool dan tingkat risiko (`R0..R3`). Garis Mutlak 1 ditegakkan langsung di kode Rust sebelum pencarian tabel.
+- Tidak ada solver SMT eksternal yang diperlukan saat startup, dan JSON inspector menghilangkan `symcc_proof`.
   1. Tidak ada prinsipal non-pemilik yang dapat memenuhi `Action::"SelfModify"` (`SPEC_SELF_MODIFY_OWNER_ONLY`).
   2. Tidak ada prinsipal non-pemilik yang dapat memenuhi `Action::"InvokeCapability"` saat `resource.identity_changing == true` (`SPEC_INVOKE_CAPABILITY_OWNER_ONLY`).
-  Jika `cvc5` tidak tersedia atau mengembalikan contoh penyangkal (`ProofStatus` bukan `Unsat`), startup **berhenti fail-closed**.
+  *(Tanpa ketergantungan solver SMT eksternal.)*
 
 ---
 
@@ -78,6 +78,6 @@ Didefinisikan di `crates/valve/src/approvals.rs`:
 
 ## Karantina Taint, Jam Tenang, & `ValveReasonTag` Lengkap
 
-- **Karantina Taint Tiga Pintu (`crates/valve/src/taint.rs`):** `Taint` mematuhi urutan kisi `Untrusted < Provisional < Trusted` melalui `combine_taint` (`min`). Di bawah `tau_turn < Trusted`, balasan `R0` tetap diizinkan, sedangkan `>= R2`, penulisan `procedure`, atau aksi `identity_changing` pemilik memerlukan `ApprovalGrant(H_act)` eksplisit.
+- **Karantina Taint Tiga Pintu (`taint` di `monoharness-valve`):** `Taint` mematuhi urutan kisi dua tingkat `Untrusted < Trusted` (kode biner `0` dan `1`) melalui `combine_taint` (`min`). Di bawah `tau_turn < Trusted`, balasan `R0` tetap diizinkan, sedangkan `>= R2`, penulisan `procedure`, atau aksi `identity_changing` pemilik memerlukan `ApprovalGrant(H_act)` eksplisit.
 - **Jam Tenang Aman-DST (`crates/valve/src/quiet_hours.rs`):** Mengevaluasi zona waktu IANA melalui `jiff::tz::TimeZone` melintasi `[22:00, 07:00)`. Notifikasi non-mendesak dikumpulkan menjadi `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), sedangkan urgensi `>= EMERGENCY_URGENCY_CUTOFF (0.90)` melewati jam tenang dan batas harian.
 - **15 Varian Kanonik `ValveReasonTag` (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, dan `PeerLoopBrake`. Ke-15 varian dipetakan secara lengkap ke isyarat `ValveGuideEntry` yang tidak membocorkan aturan di dalam `[SELF_GUIDE]`.

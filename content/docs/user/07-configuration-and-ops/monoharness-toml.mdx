@@ -2,8 +2,8 @@
 title: "monoharness.toml Reference"
 description: "Complete reference for path resolution, sections, defaults, valid ranges, and reload behavior in monoharness.toml."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/mod.rs
@@ -12,10 +12,10 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/config/embed.rs
   - crates/gateway/src/config/people.rs
-  - crates/gateway/src/config/migrate.rs
+  - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "4d4b794ccb4878237f41b786f347edb713faa68af171cefbdca97736639780de"
+content_hash: "5f558ac0f529f8bc4b4e53f9b4ba1ceec44feef18fadf114bb1a330d5508a760"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -58,7 +58,7 @@ All `[runtime]` keys require a gateway restart to take effect (`[Restart require
 |---|---|---|---|---|
 | `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Body handshake and hook timeout (ms) |
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Action execution timeout (ms) |
-| `runtime.model_timeout_ms` | `30000` | `1..=600000` | — | Model HTTP request timeout (ms) |
+| `runtime.model_timeout_ms` | `0` | `0` or positive ms | — | Model HTTP request timeout (`0` = no limit; only Stop cancels long calls) |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Max transient HTTP retries per model call (`0` disables) |
 | `runtime.working_cue_ms` | `2000` | `1..=60000` | — | Delay before emitting an honest working cue (ms) |
 | `runtime.progress_note_ms` | `12000` | `1..=600000` | `>= working_cue_ms` | Delay before emitting a progress note (ms) |
@@ -92,7 +92,7 @@ All `[model]` and `[providers]` settings hot-reload `[Live]`.
 | `providers.custom.<name>.dialect` | enum | `"openai_chat"` | `"openai_chat"`, `"messages_api"`, or `"generate_content_api"` |
 | `providers.custom.<name>.keyless` | bool | `false` | Whether the custom provider requires no API key |
 
-> **Legacy migration:** `"openai_compatible"` remains the legacy parser default and is still accepted by the parser. If your config pairs the legacy `openai_compatible` provider with legacy `model_endpoint` / `model_api_key` secrets, MonoHarness automatically migrates it once on startup into a matching catalog entry or `[providers.custom.<name>]` and writes `.bak` backups first.
+> **Model registry:** Providers and immutable model aliases are configured in `models.toml` (see [Providers Catalog & Model Registry](/docs/user/05-models-and-providers/providers-catalog)). The legacy `migrate.rs` auto-migration module has been removed.
 
 ## `[valve]`, `[roles]`, `[places]`, `[permission_bases]`
 

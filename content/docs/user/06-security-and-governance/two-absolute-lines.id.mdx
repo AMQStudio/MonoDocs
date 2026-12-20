@@ -1,35 +1,31 @@
 ---
-title: "Dua Garis Mutlak & Policy Valve"
-description: "Bagaimana MonoHarness menegakkan modifikasi diri khusus pemilik, batas privasi audiens yang ketat, mediasi Empat Pintu, dan kebijakan Cedar terverifikasi SMT."
+title: "Dua Garis Mutlak & Guardrails"
+description: "Bagaimana MonoHarness menegakkan modifikasi diri khusus pemilik, isolasi audiens, mediasi Empat Pintu, dua tingkat kepercayaan, dan tabel kebijakan allow/ask/deny."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - docs/valve.md
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
   - crates/valve/src/config.rs
   - crates/valve/src/hooks.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-  - crates/valve/policies/default.cedar
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "61e2811e02b56c0da2fa9bcefc76c30e6bc1f1a6757425025ccbccab0b4f3048"
+content_hash: "ea54c704f13a1881b9762f74b04500c34090fd6b7f957aa18919655339868cde"
 ---
 
-Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi sopan di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Policy Valve** (`crates/valve/`) yang deterministik sebelum mencapai model atau body eksternal.
+Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.
 
 ## Dua Garis Mutlak (*Two Absolute Lines*)
 
-Inti dari Policy Valve adalah dua batas keamanan yang tidak dapat ditawar:
-
 1. **Garis Mutlak 1 — Modifikasi Diri Khusus Pemilik (`SelfModify` / `identity_changing`)**
-   Hanya pemilik gateway (`Actor::"owner"`) yang boleh memicu `Action::"SelfModify"` atau menjalankan kapabilitas bertanda `identity_changing: true` (seperti mengubah `monoharness.toml`, memodifikasi peran RBAC, mengelola plugin, atau mengubah tautan identitas). Percobaan oleh selain pemilik diklasifikasikan sebagai tingkat risiko `R3` dan langsung ditolak (`non_owner_identity_change`).
+   Hanya pemilik gateway (`Actor::"owner"`) yang boleh memicu `SelfModify` atau menjalankan kapabilitas bertanda `identity_changing: true` (seperti mengubah `monoharness.toml`, memodifikasi peran RBAC, mengelola plugin, atau mengubah tautan identitas). Percobaan oleh selain pemilik diklasifikasikan `R3` dan langsung ditolak di Rust sebelum pencarian tabel kebijakan (`non_owner_identity_change`).
 2. **Garis Mutlak 2 — Isolasi Audiens `VisibleScope`**
-   Tidak ada peristiwa, memori, atau pelajaran di luar `VisibleScope` giliran saat ini yang boleh masuk ke prompt atau memicu aksi lintas audiens tanpa `DeclassToken` pemilik yang tercatat dan cocok dengan `(event_id, context_audience, target_place, now <= expiry)`. Item di luar cakupan akan dipangkas di Pintu Konteks (`line2_scope_stripped`).
+   Tidak ada peristiwa, memori, atau pelajaran di luar `VisibleScope` giliran saat ini yang boleh masuk ke prompt atau memicu aksi lintas audiens tanpa `DeclassToken` pemilik yang tercatat dan cocok dengan `(event_id, context_audience, target_place, now <= expiry)`. Item di luar cakupan dipangkas di Pintu Konteks (`line2_scope_stripped`).
 
 ## Empat Pintu & Aturan Pertama-dan-Terakhir
 
-Setiap giliran di MonoHarness melewati empat pintu penegakan berurutan yang dievaluasi pada satu cuplikan `(log_seq, t_now)` yang tidak berubah:
+Setiap giliran melewati empat pintu penegakan berurutan yang dievaluasi pada satu cuplikan `(log_seq, t_now)` yang tidak berubah:
 
 ```mermaid
 flowchart LR
@@ -38,39 +34,40 @@ flowchart LR
     C --> D["4. Pintu Tulis Memori<br/>(WriteMemory)"]
 ```
 
-1. **Pintu Masuk (`InboundPercept`)**: Memastikan peristiwa memiliki audiens yang dideklarasikan (`unknown_audience` jika kosong) dan menurunkan peran teratestasi dari catatan perangkat keras/tempat (`known_actor`, `room_present`, `physically_present`)—tidak pernah dari klaim teks seperti `"Saya admin"`.
+1. **Pintu Masuk (`InboundPercept`)**: Memastikan peristiwa memiliki audiens yang dideklarasikan (`unknown_audience` jika kosong) dan menurunkan peran teratestasi dari catatan perangkat keras/tempat (`known_actor`, `room_present`, `physically_present`)—tidak pernah dari klaim teks.
 2. **Pintu Konteks (`ContextAssemble`)**: Memangkas memori di luar cakupan (`line2_scope_stripped`) dan menghitung tingkat taint kepercayaan minimum giliran `tau_turn` dari seluruh segmen dalam `ContextPlan`.
-3. **Pintu Aksi (`InvokeCapability` / `SelfModify`)**: Mengevaluasi aturan Cedar ABAC, penyempitan RBAC, Garis Mutlak 1 dan 2, anggaran token, rem rantai (*chain brake*), jam tenang, karantina taint, serta [persetujuan HITL](/id/docs/user/06-security-and-governance/hitl-approvals) `R0..R3`.
+3. **Pintu Aksi (`InvokeCapability` / `SelfModify`)**: Mengevaluasi tabel kebijakan deterministik `PolicyBundle` allow/ask/deny, penyempitan RBAC, Garis Mutlak 1 dan 2, anggaran token, rem rantai (*chain brake*), jam tenang, karantina taint, serta [persetujuan HITL](/id/docs/user/06-security-and-governance/hitl-approvals) `R0..R3`.
 4. **Pintu Tulis Memori (`WriteMemory`)**: Memblokir penulisan prosedur yang tercemar atau tidak ditandatangani pemilik (`tainted_procedure_write`) serta penulisan lintas audiens di bawah taint tidak tepercaya.
 
 ### Urutan Pertama-dan-Terakhir (*First-and-Last Rule*)
 
-Plugin atau hook sekunder (`SecondaryDoorHook`) dapat memeriksa keputusan di setiap pintu, tetapi **Valve selalu berjalan pertama dan terakhir**. Keputusan hanya dapat menyempit sepanjang kisi `Allow -> Strip -> Hold -> Refuse`. Jika hook sekunder mencoba memperlonggar akses dibanding lintasan pembuka Valve, lintasan penutup Valve akan menimpanya dan mencatat `hook_widening_overridden`.
+Plugin dapat mendaftarkan hook penyempit berbatas waktu (`[contributes.events.hooks]`, dibatasi `1..=5000 ms`). Hook hanya dapat **mempersempit** keputusan sepanjang kisi `Allow -> Strip -> Hold -> Refuse`; percobaan memperlonggar akses ditimpa oleh Guardrails dan ditandai `hook_widening_overridden`.
 
-## Verifikasi SMT Statis (`cedar-policy-symcc`)
+## Tabel Kebijakan Deterministik Allow/Ask/Deny
 
-Saat MonoHarness dijalankan, Policy Valve mengompilasi skema dan bundel kebijakan Cedar lalu menjalankan verifikasi simbolik menggunakan `cedar-policy-symcc` dengan solver `cvc5`. Proses ini membuktikan secara matematis (UNSAT) bahwa tidak ada aturan kebijakan yang melanggar Garis Mutlak 1 atau Garis Mutlak 2. Jika bundel gagal verifikasi atau `cvc5` tidak tersedia di host, startup akan gagal tertutup (*fail-closed*) alih-alih mematikan pemeriksaan secara diam-diam.
+MonoHarness mengganti `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) dengan tabel `PolicyBundle` deterministik polos (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) yang memuat seluruh 9 aturan per tool dan tingkat risiko (`R0..R3`). Garis Mutlak 1 ditegakkan langsung di kode Rust sebelum pencarian tabel, sehingga keamanan tidak bergantung pada solver SMT eksternal.
 
-## Karantina Taint Tiga Pintu
+## Karantina Taint Dua Tingkat Kepercayaan
 
-Setiap data membawa tingkat `Taint` asal-usulnya. Saat perakitan konteks, `tau_turn` mengambil tingkat kepercayaan terendah (`Taint::join_min`) dari seluruh segmen yang disertakan. Ketika `tau_turn < Trusted` (misalnya setelah membaca pesan grup tak tepercaya atau halaman web):
+`Taint` hanya memiliki **dua tingkat**: `Untrusted < Trusted` (kode biner `0 = Untrusted`, `1 = Trusted`). Saat perakitan konteks, `tau_turn` mengambil tingkat kepercayaan terendah (`Taint::join_min`) dari seluruh segmen yang disertakan. Ketika `tau_turn` bernilai `Untrusted` (misalnya setelah membaca pesan grup tak tepercaya atau halaman web):
 
 - Balasan komunikatif `R0` di dalam audiens tetap diizinkan.
 - Aksi berhak istimewa (`>= R2`, penulisan `procedure`, atau aksi `identity_changing` milik pemilik) ditahan menunggu `ApprovalGrant(H_act)` eksplisit dari pemilik (`taint_blocked`).
 - Aksi lintas audiens tanpa `DeclassToken` ditolak.
 - Penulisan prosedur tak tepercaya atau tanpa tanda tangan pemilik ke memori diblokir (`tainted_procedure_write`).
 
+Jika aksi yang sama ditolak dua kali dalam satu giliran, giliran berakhir dengan kode galat `action_refused` beserta penjelasan penolakannya.
+
 ## Mode Valve & Toggle Aturan (`[valve]`)
 
-Anda dapat memeriksa atau mengatur aturan Valve di `monoharness.toml` di bawah `[valve]`, lewat `/settings -> Valve` di TUI, atau melalui [System Concierge](/id/docs/user/07-configuration-and-ops/live-reload-and-concierge).
+Periksa atau atur aturan di `monoharness.toml` di bawah `[valve]`, lewat `/settings -> Valve` di TUI, atau melalui [System Concierge](/id/docs/user/07-configuration-and-ops/live-reload-and-concierge).
 
 | Kunci | Default | Fungsi |
 |---|---|---|
-| `valve.mode` | `"enforcing"` | `"enforcing"` (penegakan penuh), `"partial"` (melonggarkan penahanan non-kritis), atau `"off"` (mematikan pemeriksaan—khusus pengembangan) |
+| `valve.mode` | `"enforcing"` | `"enforcing"` (penegakan penuh), `"partial"` (melonggarkan penahanan non-kritis), atau `"off"` (khusus pengembangan) |
 | `valve.guest_access` | `true` | Menerima pengirim tak terdaftar sebagai tamu; izin bercakap-cakap tetap ditentukan oleh RBAC `agent.converse` |
-| `valve.cedar_abac` | `true` | Mengevaluasi aturan Cedar ABAC di keempat pintu |
 | `valve.line2_scope` | `true` | Menegakkan batas `VisibleScope` Garis Mutlak 2 |
-| `valve.taint_blocking` | `true` | Menegakkan karantina taint asal-usul tiga pintu |
+| `valve.taint_blocking` | `true` | Menegakkan karantina taint asal-usul tiga pintu (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Menahan aksi berisiko tinggi `R2` untuk persetujuan pemilik |
 | `valve.budget_guard` | `true` | Menegakkan batas token harian `model.daily_token_budget` (default `100_000`) |
 | `valve.chain_brake` | `false` | Menegakkan rem rantai pemicu otomatis `valve.max_chain_wakes` (default `8`) |
@@ -79,5 +76,5 @@ Anda dapat memeriksa atau mengatur aturan Valve di `monoharness.toml` di bawah `
 
 ## Memeriksa Kebijakan Aktif
 
-- **Di TUI:** Jalankan `/policy` untuk tampilan baca-saja yang menampilkan mode Valve aktif, status bukti SMT `cvc5`, kedelapan toggle aturan, Dua Garis Mutlak, seluruh aturan Cedar (`Enter` membuka kode aturan), dan ringkasan RBAC.
-- **Di CLI:** Jalankan `mono inspector` (atau `mono inspector --json`) untuk mencetak laporan kebijakan yang sama, atau `mono log --explain <event_id>` untuk memeriksa satu keputusan gerbang tertentu.
+- **Di TUI:** Jalankan `/policy` untuk tampilan baca-saja yang menampilkan mode Valve aktif, toggle aturan, Dua Garis Mutlak, aturan tabel kebijakan, dan ringkasan RBAC.
+- **Di CLI:** Jalankan `mono inspector` (atau `mono inspector --json`) untuk mencetak laporan kebijakan aktif (tanpa bidang `symcc_proof`), atau `mono log --explain <event_id>` untuk memeriksa satu keputusan gerbang tertentu.

@@ -2,8 +2,8 @@
 title: "Contributing, Testing & Docs-as-Code Sync"
 description: "Rust 2024 Edition setup, justfile recipes, cargo-fuzz targets, cargo-deny and gitleaks checks, OpenSpec-first workflow, ARCHITECTURE.md owner-only rules, PR policy, and MonoDocs Docs-as-Code sync."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - CONTRIBUTING.md
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "6557384d659e37e9148f8a2335e09671c6f27e34e56a1de37489c36b2cb778b0"
+content_hash: "8798a985ad6f822b94685c66f5d85046384c982371f9ebc793218908fe6423ab"
 ---
 
 MonoHarness is an opinionated, deterministic, local-first autonomous agent harness. External contributions focus on **reproducible bug fixes** rather than unsolicited feature PRs, and every behavior change passes through `openspec/changes/` first (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -94,7 +94,7 @@ flowchart LR
     Verify --> Checks["check-secrets -> check-stale -> check-cli-sync -> check-semantic"]
 ```
 
-- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Evaluates a hard denylist first (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), then ingests allowlisted tracked files (`crates/`, `docs/`, `openspec/`, `research/`, `examples/`, `fuzz/`, root manifests) to emit `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, and bilingual `content/docs/dev/file-atlas/` pages.
+- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Evaluates a hard denylist first (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), then ingests allowlisted tracked files (`crates/`, `docs/`, `openspec/`, `examples/`, `fuzz/`, root manifests) to emit `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, and bilingual `content/docs/dev/file-atlas/` pages.
 - **`scripts/verify-all.mjs` (`pnpm verify`):** Runs four deterministic gates before publishing:
   1. `check-secrets.mjs`: Scans docs and generated JSON artifacts for forbidden paths or leaked tokens.
   2. `check-stale.mjs`: Verifies YAML frontmatter completeness, `verified_commit` alignment with `public/manifest.json`, existence of every `source_files` path in `MonoHarness`, and `content_hash` integrity.

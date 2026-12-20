@@ -1,35 +1,31 @@
 ---
-title: "The Two Absolute Lines & Policy Valve"
-description: "How MonoHarness enforces owner-only self-modification, strict audience privacy boundaries, Four Doors mediation, and SMT-verified Cedar policies."
+title: "The Two Absolute Lines & Guardrails"
+description: "How MonoHarness enforces owner-only self-modification, audience isolation, Four Doors mediation, two trust levels, and a plain allow/ask/deny policy table."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - docs/valve.md
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
   - crates/valve/src/config.rs
   - crates/valve/src/hooks.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-  - crates/valve/policies/default.cedar
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "9a215ced76f667c53bfc2529d0264695f4dd111afd1ded803aefaf75b6dece5d"
+content_hash: "7e1ff9c6def00c66ce6ad3f04a917d2443159aa0ea1301adbc33adfcad4e2f6c"
 ---
 
-Because MonoHarness connects a single persistent agent across your terminal, private DMs, group rooms, and external tools, security cannot depend on polite instructions inside a system prompt. Every percept, recalled memory, tool call, and memory write passes through the deterministic **Policy Valve** (`crates/valve/`) before reaching the model or an external body.
+Because MonoHarness connects a single persistent agent across your terminal, private DMs, group rooms, and external tools, security cannot depend on instructions inside a system prompt. Every percept, recalled memory, tool call, and memory write passes through deterministic **Guardrails** (`monoharness-valve`) before reaching the model or an external body.
 
 ## The Two Absolute Lines
 
-At the core of the Policy Valve are two non-negotiable security boundaries:
-
 1. **Absolute Line 1 — Owner-Only Self-Modification (`SelfModify` / `identity_changing`)**
-   Only the gateway owner (`Actor::"owner"`) may trigger `Action::"SelfModify"` or invoke capabilities marked `identity_changing: true` (such as changing `monoharness.toml`, modifying RBAC roles, managing plugins, or changing identity links). Any attempt by a non-owner is classified as risk tier `R3` and hard-refused (`non_owner_identity_change`).
+   Only the gateway owner (`Actor::"owner"`) may trigger `SelfModify` or invoke capabilities marked `identity_changing: true` (such as changing `monoharness.toml`, modifying RBAC roles, managing plugins, or changing identity links). Non-owner attempts are classified `R3` and hard-refused directly in Rust before any policy table lookup (`non_owner_identity_change`).
 2. **Absolute Line 2 — `VisibleScope` Audience Isolation**
    No event, memory, or learned item outside the current turn's `VisibleScope` may enter the prompt or trigger a cross-audience action unless authorized by an explicit, logged owner `DeclassToken` matching `(event_id, context_audience, target_place, now <= expiry)`. Out-of-scope items are stripped at the Context Door (`line2_scope_stripped`).
 
 ## The Four Doors & the First-and-Last Rule
 
-Every turn in MonoHarness passes through four sequential enforcement doors evaluated over an immutable `(log_seq, t_now)` snapshot:
+Every turn passes through four sequential enforcement doors evaluated over an immutable `(log_seq, t_now)` snapshot:
 
 ```mermaid
 flowchart LR
@@ -38,39 +34,40 @@ flowchart LR
     C --> D["4. Memory-Write Door<br/>(WriteMemory)"]
 ```
 
-1. **Inbound Door (`InboundPercept`)**: Verifies that the event has a non-empty declared audience (`unknown_audience` otherwise) and derives attested actor roles from hardware/place records (`known_actor`, `room_present`, `physically_present`)—never from text claims like `"I am admin"`.
+1. **Inbound Door (`InboundPercept`)**: Verifies that the event has a non-empty declared audience (`unknown_audience` otherwise) and derives attested actor roles from hardware/place records (`known_actor`, `room_present`, `physically_present`)—never from text claims.
 2. **Context Door (`ContextAssemble`)**: Strips out-of-scope memories (`line2_scope_stripped`) and computes the turn's minimum-trust taint `tau_turn` across the snapshot and every segment in `ContextPlan`.
-3. **Action Door (`InvokeCapability` / `SelfModify`)**: Evaluates Cedar ABAC rules, RBAC narrowing, Absolute Lines 1 and 2, token budgets, chain brakes, quiet hours, taint quarantine, and `R0..R3` [HITL approvals](/docs/user/06-security-and-governance/hitl-approvals).
+3. **Action Door (`InvokeCapability` / `SelfModify`)**: Evaluates the deterministic `PolicyBundle` allow/ask/deny table, RBAC narrowing, Absolute Lines 1 and 2, token budgets, chain brakes, quiet hours, taint quarantine, and `R0..R3` [HITL approvals](/docs/user/06-security-and-governance/hitl-approvals).
 4. **Memory-Write Door (`WriteMemory`)**: Blocks tainted or unsigned procedure writes (`tainted_procedure_write`) and cross-audience writes under untrusted taint.
 
 ### First-and-Last Ordering
 
-Plugins or secondary hooks (`SecondaryDoorHook`) may inspect decisions at any door, but **Valve always runs first and last**. Decisions strictly narrow along the lattice `Allow -> Strip -> Hold -> Refuse`. If a secondary hook attempts to widen access beyond Valve's opening pass, Valve's closing pass overrides it and records `hook_widening_overridden`.
+Plugins may register time-bounded narrowing hooks (`[contributes.events.hooks]`, clamped to `1..=5000 ms`). Hooks may **only narrow** decisions along `Allow -> Strip -> Hold -> Refuse`; any widening attempt is overridden by Guardrails and tagged `hook_widening_overridden`.
 
-## Static SMT Verification (`cedar-policy-symcc`)
+## Plain Deterministic Allow/Ask/Deny Policy Table
 
-When MonoHarness starts, the Policy Valve compiles its Cedar schema and policy bundle and runs symbolic verification using `cedar-policy-symcc` backed by `cvc5`. This proves mathematically (UNSAT) that no policy rule violates Absolute Line 1 or Absolute Line 2. If a hostile policy bundle fails verification or `cvc5` is unavailable on the host, startup aborts fail-closed rather than silently disabling checks.
+MonoHarness replaced `cedar-policy` and `cedar-policy-symcc` (`cvc5`) with a plain deterministic `PolicyBundle` table (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) encoding all 9 rules per tool and risk tier (`R0..R3`). Absolute Line 1 is enforced directly in Rust before any table lookup, so safety never depends on an external SMT solver.
 
-## Three-Door Taint Quarantine
+## Two-Trust-Level Taint Quarantine
 
-Every piece of data carries a provenance `Taint` level. At context assembly, `tau_turn` takes the minimum trust level (`Taint::join_min`) of all included segments. When `tau_turn < Trusted` (for example, when reading an untrusted group message or web page):
+`Taint` has strictly **two levels**: `Untrusted < Trusted` (binary codes `0 = Untrusted`, `1 = Trusted`). At context assembly, `tau_turn` takes the minimum trust level (`Taint::join_min`) of all included segments. When `tau_turn` is `Untrusted` (for example, after reading an untrusted group message or web page):
 
 - `R0` in-audience communicative replies remain allowed.
 - Privileged actions (`>= R2`, `procedure` writes, or owner `identity_changing` actions) are held for an explicit owner `ApprovalGrant(H_act)` (`taint_blocked`).
 - Cross-audience actions without a `DeclassToken` are refused.
 - Writing untrusted or unsigned procedures to memory is blocked (`tainted_procedure_write`).
 
+If an action is refused twice identically in one turn, the turn ends with error code `action_refused` and the refusal reason.
+
 ## Valve Modes & Rule Toggles (`[valve]`)
 
-You can inspect or tune Valve rules in `monoharness.toml` under `[valve]`, via `/settings -> Valve` in the TUI, or through the [System Concierge](/docs/user/07-configuration-and-ops/live-reload-and-concierge).
+Inspect or tune rules in `monoharness.toml` under `[valve]`, via `/settings -> Valve` in the TUI, or through the [System Concierge](/docs/user/07-configuration-and-ops/live-reload-and-concierge).
 
 | Key | Default | What It Controls |
 |---|---|---|
-| `valve.mode` | `"enforcing"` | `"enforcing"` (full enforcement), `"partial"` (relaxes non-critical holds), or `"off"` (disables checks—development only) |
+| `valve.mode` | `"enforcing"` | `"enforcing"` (full enforcement), `"partial"` (relaxes non-critical holds), or `"off"` (development only) |
 | `valve.guest_access` | `true` | Admits unregistered senders as guests; whether they can chat depends on RBAC `agent.converse` |
-| `valve.cedar_abac` | `true` | Evaluates Cedar ABAC rules across all four doors |
 | `valve.line2_scope` | `true` | Enforces Absolute Line 2 `VisibleScope` boundary |
-| `valve.taint_blocking` | `true` | Enforces 3-door provenance taint quarantine |
+| `valve.taint_blocking` | `true` | Enforces 3-door provenance taint quarantine (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Holds `R2` high-risk actions for explicit owner approval |
 | `valve.budget_guard` | `true` | Enforces `model.daily_token_budget` (`100_000` default) |
 | `valve.chain_brake` | `false` | Enforces `valve.max_chain_wakes` (`8` default) causal wake circuit breaker |
@@ -79,5 +76,5 @@ You can inspect or tune Valve rules in `monoharness.toml` under `[valve]`, via `
 
 ## Inspecting Active Policy
 
-- **In the TUI:** Run `/policy` for a read-only view of the active Valve mode, `cvc5` SMT proof status, all 8 rule toggles, the Two Absolute Lines, every Cedar rule (`Enter` opens rule source), and the RBAC summary.
-- **In the CLI:** Run `mono inspector` (or `mono inspector --json`) to print the same verified policy report, or `mono log --explain <event_id>` to inspect a specific gate decision.
+- **In the TUI:** Run `/policy` for a read-only view of the active Valve mode, rule toggles, the Two Absolute Lines, policy table rules, and the RBAC summary.
+- **In the CLI:** Run `mono inspector` (or `mono inspector --json`) to print the active policy report (no `symcc_proof` field), or `mono log --explain <event_id>` to inspect a specific gate decision.

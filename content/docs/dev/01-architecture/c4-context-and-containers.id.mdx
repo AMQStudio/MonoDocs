@@ -2,8 +2,8 @@
 title: "C4 Konteks, Kontainer, dan Komponen"
 description: "Tampilan arsitektur C4 Level 1 (Konteks Sistem), Level 2 (Kontainer), dan Level 3 (Komponen) pada MonoHarness."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/web/src/server.rs
-content_hash: "8b3d3548f8438f9478062a0530a484f71c068436a551ad29b3bbe98b08f76641"
+content_hash: "fe2643cbbcfae5a16a4c09d69c531a5fd24a19a54ecbb06a8db81b4c353622f0"
 ---
 
 Halaman ini memetakan MonoHarness melintasi C4 Level 1–3 menggunakan crate workspace, batas transport, dan dependensi eksternal yang terverifikasi.
@@ -58,7 +58,7 @@ flowchart TD
 
     subgraph ChildPlugins ["Proses Plugin Terisolasi (Repo Saudara)"]
         Adapters["Adapter Chat (telegram, whatsapp, body Waist-2 kustom)"]
-        Caps["Plugin Kapabilitas (workspace, web-search, mcp-bridge)"]
+        Caps["Plugin Kapabilitas (Waist-2) & Klien MCP Host"]
     end
 
     CLI -- "Menjalankan atau menyambung UDS" --> Gateway
@@ -75,10 +75,10 @@ flowchart TD
 
 - **`monoharness-cli` & `monoharness-tui`:** Titik masuk operator. TUI mengakses gateway secara eksklusif melalui `GatewayClient` (`crates/tui/src/client.rs`), yang mengabstraksi `InProcessClient` (pemegang kunci) dan `SocketClient` (menempel lewat `<data_dir>/gateway.sock` menggunakan `body.attach`).
 - **`monoharness-gateway`:** Memiliki `DataDirLock`, `IngressQueue` 3-kelas terbatas, loop pemilik Core tunggal / dispatcher multi-soul, soket Unix `AdminServer`, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, dan `BodyRouter`.
-- **`monoharness-valve`:** Mesin kebijakan deterministik yang dikompilasi dengan `cedar-policy` dan diverifikasi secara statis saat pemuatan melalui `cedar-policy-symcc` (`LocalSolver::cvc5()`).
+- **`monoharness-valve`:** Evaluator kebijakan deterministik berbasis tabel `PolicyBundle` allow/ask/deny polos dengan Garis Mutlak 1 ditegakkan langsung di Rust sebelum pencarian tabel.
 - **`monoharness-core`:** Mesin status deterministik murni (`Core<S: Store>`). Mengonsumsi `Input` dan mengeluarkan `Effect::Model` atau `Effect::Dispatch`.
 - **`monoharness-store`:** `SegmentedStore` persisten yang menggabungkan `hot.db` (mode WAL, `PRAGMA secure_delete = ON`), shard temporal tersegel baca-saja, indeks FTS5, `VectorIndex` terpartisi (`usearch` HNSW `Bf16`/`I8` utama, fallback `hnsw_rs` atau `BruteForceFlat`), serta snapshot `postcard` + `blake3`.
-- **`monoharness-reason`:** Adapter dialek model nir-status (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), parser skema ketat, renderer Spotlighting `ContextPlan`, klien `EmbeddingGemma 2`, `InfoGapClassifier`, dan redaksi rahasia.
+- **`monoharness-reason`:** Adapter dialek model nir-status (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), parser skema ketat, renderer Spotlighting `ContextPlan`, klien `EmbeddingGemma 2`, dan redaksi rahasia. (`InfoGapClassifier` dipindahkan ke workspace mandiri `monoharness-lab`.)
 
 ## Level 3: Komponen Gateway & Core
 

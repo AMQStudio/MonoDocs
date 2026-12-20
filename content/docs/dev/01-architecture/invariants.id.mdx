@@ -2,8 +2,8 @@
 title: "Invarian Arsitektur"
 description: "Seluruh 12 Invarian Arsitektur dari ARCHITECTURE.md yang dipetakan ke modul Rust, pengujian, dan penjagaan Cedar/Core."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/hooks.rs
   - crates/gateway/src/runtime.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "7ea116eb6e8cb16c98ff60b72f6e8f1b55acbae86bdf08d32060fd6b78db87f3"
+content_hash: "268144cf42f36742a21ac8cb40d8fe2759067ef55ed41a2fdda168dad0ef5b40"
 ---
 
 Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) adalah garis keras yang dipertahankan oleh desain. Hanya pemilik repositori yang boleh mengubah `ARCHITECTURE.md`; segala hal lain dapat didesain ulang hanya selama seluruh 12 invarian tetap terjaga.
@@ -53,7 +53,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 > *Translasi terjadi hanya di tepi. Semua hal yang spesifik terhadap platform, perangkat, atau fitur diterjemahkan oleh plugin-nya menjadi enam fakta. Tidak ada hal lain yang melintas.*
 
 - **Jalur Kode:** `DomainFactKind` di `crates/protocol/src/facts.rs` mendefinisikan enam fakta domain kanonik: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
-- **Batas:** Adapter Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), `mcp-bridge`, `workspace`, `web-search`, dan body Waist-2 kustom berjalan di luar proses melalui Waist-2 serta menerjemahkan payload eksternal menjadi `Percept` dan `Receipt` sebelum Gateway atau Core melihatnya.
+- **Batas:** Plugin pesan dan kapabilitas eksternal berjalan di luar proses melalui Waist-2 serta menerjemahkan payload eksternal menjadi `Percept` dan `Receipt` sebelum Gateway atau Core melihatnya. Server MCP terhubung langsung melalui `gateway::mcp_client`.
 
 ### 3. Core Buta Konten & Bicara sebagai Kapabilitas
 > *Core hanya mengenal ID buram, angka, dan deskripsi. Ia tidak pernah membaca konten mentah event atau labelnya, dan tidak memiliki konsep orang, pemilik, grup, peran, platform, plugin, atau penyedia model. Berbicara adalah kapabilitas seperti yang lain, tidak pernah di-hardcode.*
@@ -74,7 +74,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 ### 6. Tanpa Emosi Simulasi atau Daftar Kata
 > *Tidak ada emosi, suasana hati, atau perasaan simulasi, dan tidak ada daftar kata hard-coded untuk memahami bahasa. Pemahaman milik penalaran.*
 
-- **Jalur Kode:** Fitur suara/prosodi multimodal memakai vektor akustik struktural 10-elemen `FModal([f32; 10])` di `crates/protocol/src/message.rs` tanpa label emosi. Penilaian celah dialog eksternal (`A-14`) memakai `InfoGapClassifier` (`crates/reason/src/info_gap_clf.rs`) atas embedding `EmbeddingGemma 2`, bukan daftar kata kunci.
+- **Jalur Kode:** Fitur suara/prosodi multimodal memakai vektor akustik struktural 10-elemen `FModal([f32; 10])` di `monoharness-protocol` tanpa label emosi. Penilaian celah dialog eksternal (`A-14`) dipindahkan ke workspace mandiri `monoharness-lab` (`InfoGapClassifier`).
 
 ### 7. Gateway Generik
 > *Gateway sama generiknya dengan core. Ia tidak mengenal platform dan tidak menerjemahkan apa pun.*
@@ -94,7 +94,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 ### 10. Valve Deterministik Berbasis Fakta
 > *Valve memutuskan dari fakta, secara deterministik, tidak pernah melalui model.*
 
-- **Jalur Kode:** `crates/valve/src/policy.rs` mengevaluasi kebijakan Cedar terkompilasi (`default.cedar`) yang diverifikasi saat startup melalui `cedar-policy-symcc` (`LocalSolver::cvc5()`). Atestasi peran (`room_present`, `physically_present`) diturunkan ketat dari TTL `ValveSnapshot` (`crates/valve/src/roles.rs`), tidak pernah dari teks prompt.
+- **Jalur Kode:** `policy` di `monoharness-valve` mengevaluasi tabel kebijakan deterministik allow/ask/deny `PolicyBundle` dengan Garis Mutlak 1 ditegakkan langsung di Rust sebelum pencarian tabel. Atestasi peran (`room_present`, `physically_present`) diturunkan ketat dari TTL `ValveSnapshot` (`roles` di `monoharness-valve`), tidak pernah dari teks prompt.
 
 ### 11. Adapter Tidak Berpikir & Isolasi Kegagalan
 > *Adapter tidak pernah berpikir. Ia tidak pernah memutuskan bagi soul apakah sesuatu layak dirasakan, dikatakan, atau dilakukan. Ia mengindera, menerjemahkan, dan melaksanakan.*

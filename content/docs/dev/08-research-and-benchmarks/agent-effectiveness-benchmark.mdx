@@ -2,15 +2,15 @@
 title: "Agent Effectiveness Benchmark (MonoDocs A/B Protocol)"
 description: "Controlled A/B evaluation protocol comparing coding agents working on MonoHarness with vs without MonoDocs across efficiency, symbol/path accuracy, invariant compliance, and statistical rigor."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
   - AGENTS.md
   - crates/lab/src/benchmark.rs
   - docs/README.md
-content_hash: "d2599c3f15cd3431b025ec77fbc70fa147b6bb1b8d06be8eecfc3c755ef084e4"
+content_hash: "3fd78cad91d4fee4a4513f19d8c8c93214dbf9e88260843510d23fb6266a084d"
 ---
 
 MonoDocs is engineered not only for human contributors, but also as an AI-native documentation surface (`/llms.txt`, `/llms-full.txt`, `.md` content negotiation, `/mcp`, `/manifest.json`, `/architecture.json`, `/file-map.json`). To verify whether MonoDocs measurably improves coding-agent performance on `MonoHarness` without cherry-picked demos, this protocol specifies a **paired, blinded A/B benchmark**.
@@ -38,7 +38,7 @@ flowchart LR
 To avoid overfitting to trivia lookup, the task suite spans five realistic engineering categories across `MonoHarness`:
 
 1. **Cross-Layer Feature Wiring (`Waist-1` -> `Core` -> `Gateway`):** Add a bounded field or capability route while respecting `Core`'s sans-IO boundary and `#![forbid(unsafe_code)]`.
-2. **Policy & Privacy Enforcement (`Valve` / `Store`):** Implement or fix a `VisibleScope`, taint-quarantine, or `PendingApproval` (`H_act`) check without weakening `cedar-policy-symcc` invariants.
+2. **Policy & Privacy Enforcement (`Valve` / `Store`):** Implement or fix a `VisibleScope`, taint-quarantine, or `PendingApproval` (`H_act`) check without weakening Guardrails invariants.
 3. **Waist-2 External Body Integration:** Build or repair a JSON-RPC 2.0 handler (`monoharness.body.v1`) passing `monoharness-conformance body --level should`.
 4. **Lab & Benchmark Wiring (`crates/lab`):** Add a dataset converter or preflight check enforcing `VisibleScope::allows` and `CostGuard`.
 5. **Bug Localization & OpenSpec Scoping:** Diagnose a cross-crate regression and locate the exact governing spec in `openspec/specs/` and `openspec/changes/`.

@@ -2,8 +2,8 @@
 title: "monoharness-gateway"
 description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver κ(b,a), AttachmentStore XChaCha20Poly1305, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), dan Marketplace."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/Cargo.toml
@@ -19,10 +19,10 @@ source_files:
   - crates/gateway/src/provider.rs
   - crates/gateway/src/concierge.rs
   - crates/gateway/src/marketplace.rs
-  - crates/gateway/src/official-catalog.json
+  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "5e13ce261ff2f3affa4574d920004fffcbd5b09bed0d5195bf60ce3f305f6100"
+content_hash: "7932411a2fc73e2baefffc044a4da93e082b317cd0de6c1501341eea05793044"
 ---
 
 `monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (badan eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan **satu titik teraudit `#[allow(unsafe_code)]`** pada `supervisor.rs` (`apply_sandbox_pre_exec`) untuk pendaftaran sandbox Landlock `Command::pre_exec`.
@@ -65,4 +65,4 @@ content_hash: "5e13ce261ff2f3affa4574d920004fffcbd5b09bed0d5195bf60ce3f305f6100"
 ## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
 
 - **`PluginSupervisor` (`supervisor.rs`)**: Menjalankan otomatis plugin `enabled = true` dalam urutan dependensi topologis (`resolve_plugin_boot_order`), menjaga tiap plugin dengan `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), menyimpan 20 baris terakhir stderr (`STDERR_TAIL_LINES = 20`), memulai ulang dengan backoff `RestartPolicy` (`1 dtk / 5 dtk / 30 dtk`, menyerah pada kegagalan ke-`4` dalam `10 menit`), serta mengisolasi setiap child pre-exec lewat Landlock ABI V5 (`CompatLevel::HardRequirement`: baca/eksekusi sistem, tulis hanya direktori status instans + `/dev/null`, jaringan ditolak total; gagal tertutup bila Landlock tidak aktif).
-- **`OfficialCatalog` (`marketplace.rs`)**: Memuat `official-catalog.json` tersemat (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) berisi preset bawaan, salinan terlokalisasi (`en`, `id`), rentang `Waist2Compatibility`, `RequestedAccess` (hanya nama rahasia), serta `ArtifactMetadata` (entri tersemat memakai default `ArtifactKind::LocalBuild` / `VerificationStatus::Unverified` untuk build lokal, sementara `marketplace.rs` mendukung instalasi rilis GitHub terverifikasi SHA-256 dan instalasi dari sumber bagi plugin resmi di `OFFICIAL_PLUGIN_RELEASE_REPOS` maupun target pihak ketiga `--repo`).
+- **Katalog Jarak Jauh (`marketplace`)**: Mengambil dan memvalidasi katalog JSON `schema_version: 2` opsional dari `plugin_catalog_url` (kosong secara default, hanya `https://` kecuali loopback, timeout 10 detik, batas 1 MiB, fallback `plugin-catalog-cache.json`). Tidak ada katalog resmi tertanam atau preset plugin di kernel. Plugin hanya dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal (`InstallProvenance`: `github` | `local`).

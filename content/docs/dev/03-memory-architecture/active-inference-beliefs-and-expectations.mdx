@@ -1,18 +1,17 @@
 ---
 title: "Active Inference: Beliefs, Agency, and Expectations"
-description: "BetaCredence reputation and decay, basis verification (Observed/Told/Inferred/SelfCaused), k_corrob corroboration, R-32 convention discounting, 7 ExpectKind subtypes, Response vs Effect predictions with self_caused echo suppression, LatencySketch, and CommitCheck."
+description: "BetaCredence reputation and decay, basis verification (Observed/Told/Inferred/SelfCaused), k_corrob corroboration, R-32 convention discounting, single Commitment book (ExpectationBook), and Response vs Effect predictions."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/beliefs/credence.rs
   - crates/core/src/expectations/mod.rs
-  - crates/core/src/expectations/patience_sketch.rs
   - crates/core/src/turn/actions.rs
   - crates/protocol/src/thought.rs
-content_hash: "babf3b1a31958b24f0443ee49fe37c5bdd6d5c16034531ffdf8593b9f63c9664"
+content_hash: "15cc7d34f0647cda5f3a0868c4d98dd525626a9e90b18fcb81a4bb6e5a9f94b0"
 ---
 
 MonoHarness models epistemic certainty, social conventions, grounding, physical agency, and prospective obligations deterministically inside `crates/core/src/beliefs/` and `crates/core/src/expectations/`.
@@ -78,7 +77,8 @@ flowchart TD
 2. **Response Protection:** Any percept matching `matches_any_response_prediction` (e.g., an addressee replying in chat) is **never** marked `self_caused`—it routes through the circuit breaker as grounding/repair feedback.
 3. **Physical Sensor Comparator:** When `declared_sensor == true` and `numeric_features.delta_obs` is finite within `[created_at_ms + lat_min_ms, created_at_ms + lat_max_ms]` and `|delta_obs - delta_pred| <= 2.5 * sigma_channel` (`DEFAULT_AGENCY_TOLERANCE_K = 2.5`), the percept is tagged `self_caused` so the agent does not re-trigger on its own actuator echoes.
 
-## `LatencySketch` & Pre-Utterance `CommitCheck`
+## Response Windows & Pre-Utterance `CommitCheck`
 
-- **`LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`):** A 242-bucket log-spaced DDSketch (`[1 ms, 365 d]`, `PATIENCE_ALPHA_LAT = 0.05`, `gamma = 1.05 / 0.95`) maintaining separate `events` (observed replies) and `censored` (expired waits) histograms with exponential forgetting `rho`, computing a discrete Kaplan-Meier survival CDF (`kaplan_meier_cdf`) for adaptive `wait` patience.
+- **Fixed / Body-Declared Patience Windows:** Unused calibrators (`WakeGateCalibrator`, `ConditionVerdictRecord`, `PlaceDistanceStats`, `ContentMissReport`, `ResponseLatencyTracker`, `LatencySketch`) have been removed from `ExpectationBook`. Response/silence windows now use body-declared `typical_latency_ms` or fixed `DEFAULT_PATIENCE_MS`, and free-text condition classification uses fixed `DEFAULT_WAKE_GATE_LO` (`0.35`).
+- **Single Commitment Book:** `ExpectationBook` in `monoharness-core` holds schedules (`ExpectKind::Monitor`), delegation waits (`ExpectKind::Wait`), user questions (`ExpectKind::Response` with `question:` prefix), and promises—there is no separate `schedules.json` store or duplicate pending approval maps in `ApprovalManager`.
 - **`CommitCheck` (`ExpectationBook::check_conflict` + `crates/core/src/turn/actions.rs` Guard 4):** Before emitting any action linked to an exclusive/conflicting `PromiseMeta`, Core scans active `Promise` and `PendingApproval` records for overlapping `places` or matching `conflict_key`. Conflicts increment `contradiction_flags` and `principle_beta`, emit a refusal (`commit_check`), and block impossible commitments before utterance.

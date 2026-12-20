@@ -2,8 +2,8 @@
 title: "monoharness-tui"
 description: "Ratatui + Crossterm + TachyonFX terminal UI: GatewayClient parity (InProcessClient vs SocketClient), governance views, OverlayStack, slash commands, and 8-tab Settings."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/web/Cargo.toml
@@ -20,7 +20,7 @@ source_files:
   - web/src/kit/settings/RuntimeHub.tsx
   - web/src/kit/Drawers.tsx
   - web/src/kit/settings/RbacMatrix.tsx
-content_hash: "adb41250223f63f6d0ca50532aae2ab9879faffcbd4a55a3c4499b6487766a04"
+content_hash: "6ea6e000017808249945233f1d0ecc0faea2f89888a0ab14017784f452d7ebd7"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) is MonoHarness's interactive terminal UI built on **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, and **`tokio`**. It keeps zero policy or memory authority of its own; every operational query or mutation passes through `GatewayClient`.
@@ -46,7 +46,7 @@ content_hash: "adb41250223f63f6d0ca50532aae2ab9879faffcbd4a55a3c4499b6487766a04"
 | `/activity` | `Panel::Activity` | `views/activity.rs` | Read-only feed of adapter messages and soul actions |
 | `/events` | `Panel::Events` | `views/events.rs` | Filterable event log with `--explain` and `traceparent` inspection |
 | `/status` | `Panel::Status` | `views/status.rs` | Gateway owner, data dir, active model, plugins, queue, and budget |
-| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Browse official catalog and install official or GitHub plugins online |
+| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Browse optional `plugin_catalog_url` catalog and install GitHub release or local binary plugins |
 
 ## Overlay Stack & Effects (`core/overlay.rs`, `effects.rs`, `palette.rs`)
 

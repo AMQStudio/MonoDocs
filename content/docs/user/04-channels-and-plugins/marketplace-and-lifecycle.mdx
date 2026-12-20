@@ -1,29 +1,54 @@
 ---
 title: "Marketplace & Lifecycle"
-description: "Inspect the official plugin catalog, manage plugin installation, supervision, Landlock sandboxing, and RBAC commands."
+description: "Configure an optional plugin_catalog_url, install plugins from GitHub releases or local binaries, and manage supervision and Landlock sandboxing."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
+  - docs/plugin-catalog.md
+  - docs/catalog.example.json
   - crates/gateway/src/marketplace.rs
-  - crates/gateway/src/official-catalog.json
   - crates/gateway/src/supervisor.rs
   - crates/gateway/src/readiness.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "9610a41bebe150c7c2f69d56a15363a9854d9fd6ac0dd23b92cbd8a2af1f8424"
+content_hash: "886745f39811d0db4683f95d043b9ce2ebcb1116b2ded5aa307ad6c17eafec7b"
 ---
 
-MonoHarness separates **discovering official plugins** from **configuring and supervising local plugin processes**.
+MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
 
-## Official Plugin Catalog (`mono plugin catalog`)
+## Optional Plugin Catalog (`plugin_catalog_url`)
 
-Gateway embeds a versioned local catalog (`official-catalog.json`, `schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`), which currently lists `telegram` and `whatsapp` with `local_build` / `unverified` artifact metadata. By contrast, `mono plugin install <id>` and TUI `/marketplace` cover all **5 published official reference Waist-2 plugins** (`AMQStudio/mono-*`: `telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) for SHA-256-verified online release or source installation, alongside third-party GitHub `--repo <owner/repo>` installs.
+Operators and communities can host a static `schema_version: 2` JSON catalog and point MonoHarness at it in `monoharness.toml`:
+
+```toml
+plugin_catalog_url = "https://example.com/catalog.json"
+```
+
+- **Default:** empty (`""`).
+- **Transport rules:** only `https://` URLs are allowed, except `http://` on loopback (`localhost`, `127.0.0.1`, `[::1]`).
+- **Safety limits:** 10-second timeout and 1 MiB response limit.
+- **Offline fallback:** the last valid catalog is cached as `plugin-catalog-cache.json` inside the gateway data directory. If a refresh fails or returns invalid JSON, the cached catalog is returned marked stale (`stale: true`).
+
+### Catalog Format (`schema_version: 2`)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `schema_version` | integer | yes | Must be `2`. |
+| `entries` | array | yes | List of unique plugin entries. |
+| `entries[].id` | string | yes | Unique plugin slug (ASCII letters, digits, `-`, `_`, max 64 chars). |
+| `entries[].repo` | string | yes | Strict `owner/repo` GitHub repository slug. |
+| `entries[].display_name` | object | yes | Map of locale tag to display name (at least one non-empty entry). |
+| `entries[].summary` | object | yes | Map of locale tag to short description (at least one non-empty entry). |
+| `entries[].icon_svg` | string | no | Optional self-contained inline `<svg>` icon. |
+| `entries[].kind` | string | yes | `"adapter"` or `"capability"`. |
+
+Unknown fields are rejected. Binary integrity always comes from the GitHub release `SHA256SUMS.txt`, and runtime permissions always come from Guardrails.
 
 ```sh
-# List embedded official catalog entries (default locale: id)
+# Browse the configured catalog (requires plugin_catalog_url)
 mono plugin catalog
 
 # View a specific entry in English
@@ -33,73 +58,53 @@ mono plugin catalog telegram --locale en
 mono plugin catalog --json
 ```
 
-Each catalog entry displays beginner-friendly copy (`summary`, `description`, `setup_guidance`, `permissions`, capability labels) alongside technical metadata (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
-
 ## Installing & Managing Plugins
 
-Use `mono plugin` to install official reference Waist-2 plugins (`AMQStudio/mono-*`), third-party GitHub plugins (`--repo <owner/repo>`), or custom local binaries into `[plugins.<id>]` in `monoharness.toml` (edits create a `.bak` backup automatically):
+Install plugins into `[plugins.<id>]` in `monoharness.toml` (edits create a `.bak` backup automatically). Provenance (`InstallProvenance`) is recorded as either `github` or `local`.
 
-### Official Reference Waist-2 Plugins (`AMQStudio/mono-*`)
-
-For the **5 published official reference plugins** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` downloads the prebuilt release archive for your platform from `AMQStudio/mono-*` GitHub Releases, verifies `SHA256SUMS.txt` **fail-closed**, installs the binary atomically to `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), and writes `[plugins.<id>]`:
-
-```sh
-# Install one or more published plugins from GitHub Releases (SHA-256 verified)
-mono plugin install telegram whatsapp web-search workspace mcp-bridge
-
-# Pin a specific release tag or build directly from source via Cargo
-mono plugin install whatsapp --version v0.1.0
-mono plugin install telegram --from-source
-
-# Configure the preset in monoharness.toml without downloading
-mono plugin install telegram --no-download
-```
-
-### Third-Party GitHub Plugins (`--repo`)
-
-You can also install unofficial / third-party plugins hosted on GitHub via `--repo <owner/repo>` (or positional `github:owner/repo` / `https://github.com/owner/repo`):
+### From a GitHub Release (`--repo`)
 
 ```sh
 # Fail-closed by default (requires matching entry in SHA256SUMS.txt)
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
-# Positional GitHub target + build from source
-mono plugin install github:acme/mono-custom-tool --from-source
+# Pin a specific release tag
+mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
 
-# Opt-in when a third-party release lacks SHA256SUMS.txt (checksum mismatches STILL fail closed)
+# Opt-in when a third-party release lacks SHA256SUMS.txt (checksum mismatches still fail closed)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified
 ```
 
-CLI and `--json` outputs explicitly record provenance (`source`: `official` | `github-third-party` | `local`) and verification status (`integrity`: `sha256-verified` | `unverified-override` | `source-built` | `local`).
+Concierge `system.plugin_manage` never auto-registers uninstalled plugins. Calling `enable`, `start`, or `setup` for an uninstalled plugin returns `NOT_INSTALLED` with an install hint (and the catalog `repo` when present).
 
-### Custom Local Binaries, Sockets & Lifecycle
+### Local Binaries, Sockets & Lifecycle
 
 ```sh
 # List configured plugins and discovered plugin binaries
 mono plugin list
 
-# Install a custom stdio plugin or override a binary path
+# Register a local stdio plugin
 mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
 
-# Install a plugin connected over a Unix domain socket
+# Register a plugin connected over a Unix domain socket
 mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
 
 # Enable, disable, or remove a configured plugin
-mono plugin enable telegram
-mono plugin disable telegram
-mono plugin remove telegram
+mono plugin enable my-tool
+mono plugin disable my-tool
+mono plugin remove my-tool
 ```
 
-You can also browse and install plugins interactively in the TUI via **`/marketplace`** (`Panel::Marketplace`, or press `m` from `/settings` -> **Plugins**): press `Enter` or `i` to install an official release, `b` to build from source, or `g` to enter a third-party GitHub `owner/repo` target with identical parity. Manage installed plugins anytime under `/settings` -> **Plugins**.
+In the WebUI, the **Plugins** tab displays catalog entries when `plugin_catalog_url` is configured and always allows installing directly from `owner/repo`. **MCP Servers** live in a separate tab.
 
 ## Supervision, Boot Order & Readiness
 
 When `mono serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor** manages every enabled plugin:
 
-1. **Topological dependency order**: Plugins boot in deterministic order across `dependencies` and satisfied `optional_dependencies` (including built-in features such as `"rbac"`). Disabled plugins or plugins missing a required dependency are skipped cleanly without blocking sibling plugins.
-2. **Readiness & `needs_setup`**: Before spawning, Gateway runs `<binary> status --json` (or falls back to inspecting `--*-env` flags). If pairing or a secret is missing, the plugin enters `needs_setup` and Gateway polls every `2 s`, starting it automatically once setup completes.
-3. **Advisory file locks**: Each plugin holds `<data_dir>/plugins/<id>.lock`. If another Gateway process already runs that plugin, its state reports `running_elsewhere` without spawning a duplicate process.
-4. **Crash backoff & stderr logs**: Unexpected exits or RPC disconnects trigger automatic restarts at `1 s`, `5 s`, and `30 s`, stopping after the **4th failure within 10 minutes** (`failed` state). The last `20` lines of `stderr` are retained in memory and logged under `plugin:<id>`.
+1. **Topological dependency order**: Plugins boot in deterministic order across `dependencies` and satisfied `optional_dependencies` (including built-in features such as `"rbac"`).
+2. **Readiness & `needs_setup`**: Before spawning, Gateway runs `<binary> status --json` (or inspects `--*-env` flags). If pairing or a secret is missing, the plugin enters `needs_setup` and Gateway polls every `2 s`, starting it automatically once setup completes.
+3. **Advisory file locks**: Each plugin holds `<data_dir>/plugins/<id>.lock`. If another Gateway process already runs that plugin, its state reports `running_elsewhere`.
+4. **Crash backoff & stderr logs**: Unexpected exits or RPC disconnects restart at `1 s`, `5 s`, and `30 s`, stopping after the **4th failure within 10 minutes** (`failed` state). The last `20` lines of `stderr` are retained in memory and logged under `plugin:<id>`.
 5. **Graceful shutdown**: On exit or disable, Gateway sends `body/shutdown` with a `2 s` grace period.
 
 ## Landlock Sandboxing (`sandbox = true`)
@@ -107,10 +112,10 @@ When `mono serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor**
 Set `sandbox = true` on any `[plugins.<id>]` table to confine the child process with Linux **Landlock** mediation (writes confined to its state root) applied pre-`exec`:
 
 ```toml
-[plugins.web-search]
+[plugins.my-tool]
 enabled = true
 kind = "capability"
-command = "/path/to/plugin-web-search"
+command = "/path/to/plugin-my-tool"
 sandbox = true
 ```
 

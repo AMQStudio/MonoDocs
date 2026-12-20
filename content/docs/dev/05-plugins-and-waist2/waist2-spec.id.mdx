@@ -2,8 +2,8 @@
 title: "Protokol Waist-2 (monoharness.body.v1)"
 description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, 12 metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/waist2.md
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "ed23c459d74e339554cbc955aeda1dab1140735b09dd41e4bf9f19879e08af1a"
+content_hash: "53a89a3fff1f0a58280af3524b00ed016c84be740e3174d03df1fa93fbee3977"
 ---
 
 **Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.
@@ -141,3 +141,33 @@ Setiap `Receipt` (`crates/protocol/src/facts.rs`) mempertahankan lima hasil kano
 
 - [Integrasi Messaging Bodies](/id/docs/dev/05-plugins-and-waist2/messaging-bodies) — Konvensi `PlaceId`, prioritas `ActorId`, `VisibleScope`, dan bridge saudara Telegram/WhatsApp
 - [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) — Penelusuran `examples/cleanroom-body/src/main.rs` dan kontrak `mono-sdk`
+
+## 8. Kontrak Extension API (`[contributes]`)
+
+MonoHarness menjaga privasi, keamanan, replay event, Guardrails, dan host plugin di dalam kernel; setiap fitur lain berjalan di luar proses melalui Waist-2 dengan hak setara. Kode kernel, gateway, dan web shell tidak pernah menyebut ID plugin, nama kapabilitas plugin, atau kode error plugin tertentu.
+
+### Kontribusi Manifes (`mono.plugin.toml`)
+
+- `activation_events`: `on_startup`, `on_place:<prefix>`, `on_capability:<id>`, `on_ui:<surface>`
+- `[contributes.ui]`: `sidebar_views`, `chat_panels`, `message_parts`, `composer_actions`, `commands`
+- `[contributes.capabilities.<id>]`: `kind = "read" | "write" | "exec" | "network"`, `spill = true | false`, `label`
+- `[contributes.channel]`: `place_prefixes`, `text_path`
+- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) dan `hooks` penyempit berbatas waktu (`timeout_ms` dibatasi `1..=5000`; hook hanya boleh mempersempit keputusan Guardrails)
+
+Manifes tanpa `[contributes]` tetap valid dan berjalan tanpa kontribusi UI.
+
+### Jembatan UI Ter-sandbox (`postMessage`)
+
+Panel UI plugin berjalan di dalam iframe ter-sandbox (`sandbox="allow-scripts"`, tanpa `allow-same-origin`). Host memverifikasi `event.source` dan `event.origin === "null"` pada setiap pesan masuk:
+
+- **Host ke plugin:** `mono:theme`, `mono:context` (memuat `part` untuk perender `message_parts`), `mono:event`, `mono:invoke_result`
+- **Plugin ke host:** `mono:invoke`, `mono:open_panel`, `mono:insert_ref`, `mono:preview`, `mono:download` (`{ type, handle, name? }`, di mana host mengunduh `/api/plugins/{id}/blob/{handle}` dari origin terautentikasinya sendiri karena iframe ter-sandbox tidak memiliki sesi)
+
+### Rute HTTP Generik
+
+- `GET /api/plugins/contributions` — gabungan kontribusi UI dari seluruh plugin aktif
+- `GET /api/plugins/{id}/ui/{entry}` — menyajikan aset statis di dalam direktori `ui/` plugin dengan CSP ketat (`default-src 'self'`)
+- `POST /api/plugins/{id}/ui/invoke` — memanggil kapabilitas terdeklarasi melalui Guardrails dan RBAC (`503 plugin_unavailable` saat offline, `404 plugin_not_found` saat belum terpasang)
+- `GET /api/plugins/{id}/blob/{handle}` — mengalirkan blob plugin via Waist-2 `blob/get` dengan `Content-Type`, `Accept-Ranges: bytes`, dan HTTP `Range` (`206 Partial Content`, `416 Range Not Satisfiable`)
+
+Rute kernel khusus plugin (`/api/artifacts*`, `/api/workspace/file`) dan `chat.send_media presentation="artifact"` telah dihapus. Berkas hasil disimpan oleh tool plugin dan dirender lewat `ui_parts` (`plugin:<plugin_id>/<kind>`).

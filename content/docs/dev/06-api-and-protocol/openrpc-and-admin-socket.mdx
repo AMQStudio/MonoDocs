@@ -2,8 +2,8 @@
 title: "OpenRPC Spec & Gateway Admin Socket"
 description: "Reference for the normative Waist-2 OpenRPC 1.4.1 / Draft 2020-12 JSON Schemas and the peer-authenticated Gateway Admin Unix Socket (gateway.sock)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "57de1a971ec923e9e4c19f70d3a7a861db73fa4e10f3dec4cb49eb52018bcff3"
+content_hash: "d6c4200802007a48faf074d6a69bf17c891e874562490aea756d6be84a1a77c4"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
@@ -30,8 +30,8 @@ MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
 
 ### Core Event & Capability Protocol Additions
 
-- **`EventDetail::WorkingMemoryUpdated` (`MGEV` tag `43`, `SNAPSHOT_VERSION = 16`):** Event-sourced working-memory update variant serialized under `EventKind::LearningChange` (`crates/core/src/event/codec_percept.rs`) and persisted inside `CoreState` snapshots (`crates/core/src/state/snapshot/mod.rs`, backward-compatible with `v15`). See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly).
-- **`core:memory.recall:v1` (`CapabilitySchemaHash`):** Built-in `memory.recall` capability pinned in `[STATIC_CORE_CAPABILITIES]` (`crates/core/src/turn/context_emit.rs`) with `places: []` so `static_prefix_digest` stays identical across places. See [Vector & Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 18`):** Event-sourced working-memory update variant serialized with `#[derive(Serialize, Deserialize)]` and MessagePack (`rmp-serde::to_vec_named`) under `EventKind::LearningChange` and persisted inside `CoreState` snapshots. See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **Automatic Core-Injected Recall:** The model-callable `memory.recall` tool has been removed; Core performs hybrid recall automatically and appends `[RECALLED]` after `[TRIGGER]`. See [Vector & Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
 
@@ -72,8 +72,8 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 | `secrets.set` | `{ provider, api_key }` or `{ env\|key, value? }` | Write-only update to `secrets.toml` (`0600`); **never echoes values** |
 | `plugins.list` | `{ soul_id? }` | Lists configured plugins & runtime `PluginState` (per-soul supervisor plugins for extra souls) |
 | `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Lifecycle control via `PluginSupervisor` (or `soul_supervisor` when `soul_id` is set) |
-| `marketplace.{catalog,info}` | `{ id?, locale? }` | Queries embedded `official-catalog.json` |
-| `marketplace.install` | `{ id \| repo, version?, from_source?, allow_unverified? }` | Downloads/verifies (`SHA256SUMS.txt` or `--from-source`) an official preset or GitHub repo plugin and registers it in `monoharness.toml` |
+| `marketplace.{catalog,info}` | `{ id?, locale? }` | Fetches and validates `plugin_catalog_url` (`schema_version: 2`, empty by default) with `plugin-catalog-cache.json` fallback |
+| `marketplace.install` | `{ repo, version?, allow_unverified? }` | Downloads/verifies (`SHA256SUMS.txt`) a prebuilt GitHub release or registers a local binary path (no `from_source` option) |
 | `interactions.{list,submit,cancel}` | `{ id, soul_id?, value\|values\|confirmed }` | Surface-agnostic setup flows (`SecretInput`, `Form`, `LiveStatus`, `QrOrCode`, `OAuthLink`) |
 
 #### Subscriptions & Body Attachment (`admin.rs`)

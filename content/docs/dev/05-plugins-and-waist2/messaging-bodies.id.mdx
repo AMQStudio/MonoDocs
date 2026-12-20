@@ -2,20 +2,20 @@
 title: "Messaging Bodies & Integrasi Lintas Platform"
 description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
   - crates/gateway/src/identity.rs
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
-  - crates/gateway/src/plugin_presets.rs
+  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "60b598e3455252d2df91a6e714e0a2a958e03f9c574fcdeef190cc15fd228f2a"
+content_hash: "2af219850cd6c8929b285acb4201eb140e11497c0c565dd7675a84bc9fd1088f"
 ---
 
-Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas pihak pertama berada di repositori saudara (`../mono-telegram`, `../mono-whatsapp`, dll.), bukan di dalam repositori `MonoHarness`, sedangkan metadata preset bawaan serta injeksi environment berada di `crates/gateway/src/plugin_presets.rs` dan `crates/gateway/src/plugins.rs`.
+Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas berada di repositori mandiri dan dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal; kernel tidak menyematkan preset plugin.
 
 ## 1. Konvensi `PlaceId` Kanonik
 
@@ -73,7 +73,7 @@ Awalan panjang pada `canonical_kappa` mencegah tabrakan delimiter pada MXID Matr
 
 ## 5. Plugin Pesan Saudara (`mono-telegram` & `mono-whatsapp`)
 
-`crates/gateway/src/plugin_presets.rs` mendaftarkan kedua adapter pesan pihak pertama tersebut di bawah `PluginTier::Production` (`kind = PluginKind::Adapter`):
+Adapter mendeklarasikan `kind = "adapter"` dan `[contributes.channel]` (`place_prefixes`, `text_path`) di manifes pluginnya:
 
 | Kapabilitas | `body-telegram` (`../mono-telegram`) | `body-whatsapp` (`../mono-whatsapp`) |
 |---|---|---|

@@ -2,8 +2,8 @@
 title: "monoharness-protocol"
 description: "Waist 1 and Waist 2 protocol contracts: six domain facts, opaque IDs, ThoughtAct/ThoughtBatch, JSON-RPC 2.0 envelopes, and OpenRPC 1.4.1 schema generation."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/Cargo.toml
@@ -16,7 +16,7 @@ source_files:
   - crates/protocol/src/waist2.rs
   - crates/protocol/src/schema.rs
   - crates/protocol/src/bin/gen_openrpc.rs
-content_hash: "2a8302fcf39e89d88e7ae3a5cdf5900b9552ec9cd53022b0320e7e57543b9bbf"
+content_hash: "838703c9d3c84ccf2384c1265c29b1bc6619ab51ac14f0979b9c4f2cedc0a13f"
 ---
 
 `monoharness-protocol` is the skin of the [Hourglass Stack](/docs/dev/01-architecture) (`#![forbid(unsafe_code)]`). It defines every type crossing **Waist 1** (`Core <-> Gateway`) and **Waist 2** (`Gateway <-> Plugins`) with zero IO, networking, or transport runtime dependencies. Its only required runtime dependency is `serde`; the optional `schema` feature enables `schemars` and `serde_json` for Draft 2020-12 JSON Schema and OpenRPC 1.4.1 generation.
@@ -30,7 +30,7 @@ Waist 1 describes every platform or embodiment through six canonical facts repre
 | **Actor** | `ActorId`, `OriginActor`, `ActorFacts` | `OriginActor` propagates monotonically along `caused_by` chains; `PrincipalLink` tracks bilateral `Pending`/`Linked`/`Unlinked` states |
 | **Place** | `PlaceId` | Opaque routing destination; actions must specify at least one `PlaceId` |
 | **Audience** | `Audience` (`BTreeSet<ActorId>`), `VisibleScope` | Emitted percepts require a non-empty `Audience`; `VisibleScope` restricts recall and context assembly |
-| **Event** | `Percept`, `EventId`, `OpaquePayload` | Carries `Taint` (`Untrusted < Provisional < Trusted` min-trust join), `FModal`, `OrientScore`, and `TaggedEmbedding` |
+| **Event** | `Percept`, `EventId`, `OpaquePayload` | Carries `Taint` (`Untrusted < Trusted` min-trust join; codes `0` and `1`), `FModal`, `OrientScore`, and `TaggedEmbedding` |
 | **Capability** | `CapabilityDescriptor`, `CapabilityFlags`, `CapabilitySchemaHash` | Sorted deterministically via `sort_capabilities`; `CapabilityFlags` marks `communicative`, `identity_changing`, `irreversible`, `pin_static_core`, `gateway_internal` |
 | **Receipt** | `Receipt`, `ReceiptOutcome`, `TerminationReason` | Option A outcome contract (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) with non-empty `ActionId` |
 

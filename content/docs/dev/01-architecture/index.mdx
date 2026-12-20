@@ -2,8 +2,8 @@
 title: "The Hourglass Stack & System Overview"
 description: "How MonoHarness separates translation, routing, policy mediation, and sans-IO cognition across its four-layer Hourglass Stack plus the Lab."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "35b3c58735846653340c442fc74ba96a67c4b52e19e1e65abac48ec4730e2373"
+content_hash: "cb6be9dd3a62f09d63309f49eee7dc563eefd048f5728a021a22dfce7c87b1aa"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -47,7 +47,7 @@ The division of responsibility between layers follows a single rule from [`ARCHI
 Two narrow waists (**Waist-1** and **Waist-2**) constrain coupling so dependencies strictly point inward/downward:
 
 1. **Plugins (Outer Edge):** Everything external to `Core` and `Gateway`. A plugin package can contribute an adapter (a body and its world), tools, hooks, commands, skills, or knob offsets. Out-of-process plugins run as isolated child processes over **Waist-2**, so a plugin crash never takes down the soul.
-2. **Gateway & Valve (Middle Home):** `monoharness-gateway` runs plugins, resolves cross-platform identities (`κ(b, a)`), manages attachments (`BLAKE3` + `XChaCha20Poly1305`), executes pre-queue enrichment (`EmbeddingGemma 2` + Tool RAG), talks to model providers via `monoharness-reason`, and persists events via `monoharness-store`. Inside the Gateway's doors sits **`monoharness-valve`**, enforcing Cedar ABAC policies (`cedar-policy` + `cedar-policy-symcc` `cvc5` proofs), Absolute Lines 1 & 2, taint quarantine, risk tiers (`R0..R3`), and quiet hours.
+2. **Gateway & Guardrails (Middle Home):** `monoharness-gateway` runs plugins, connects MCP servers directly (`gateway::mcp_client`), resolves cross-platform identities (`κ(b, a)`), manages attachments (`BLAKE3` + `XChaCha20Poly1305`), executes pre-queue enrichment (`EmbeddingGemma 2` + Tool RAG), talks to model providers via `monoharness-reason`, and persists events via `monoharness-store`. Inside the Gateway's doors sits **`monoharness-valve`**, enforcing a plain deterministic allow/ask/deny policy table (Absolute Line 1 in Rust before lookup), Absolute Line 2 (`VisibleScope`), two-trust-level (`Untrusted` / `Trusted`) taint quarantine, risk tiers (`R0..R3`), and quiet hours.
 3. **Core (Inner Mind):** `monoharness-core` is strictly sans-IO (`#![forbid(unsafe_code)]`, depending only on `monoharness-protocol` and `serde`). It operates purely over opaque IDs, timestamps from an injected clock, seeded PRNG draws, and numeric features. It never reads raw message bytes, platform names, or model provider details.
 4. **Lab & Conformance (Beside the Stack):** `monoharness-lab` runs deterministic virtual-clock ablations and multi-domain (8 active + 4 gap-fill) benchmarks against held-out scenarios, while `monoharness-conformance` executes black-box TCK suites over real NDJSON `stdio` against external bodies and Core harnesses.
 
@@ -58,7 +58,7 @@ Two narrow waists (**Waist-1** and **Waist-2**) constrain coupling so dependenci
 | **Waist-1 & Waist-2 Contract** | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Six domain facts, `Waist2Method`, `ThoughtAct`, OpenRPC & JSON Schemas |
 | **Cognitive Core** | `monoharness-core` | `#![forbid(unsafe_code)]` | Event-sourced `Core<S>`, 3-class queue, gate, memory, replay, books |
 | **Storage Port** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shards, FTS5, `usearch`/`hnsw_rs`, `hard_forget`) |
-| **Policy Valve** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Cedar ABAC, `symcc`/`cvc5` proofs, 4 doors, `H_act` approvals, taint, quiet hours |
+| **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Plain allow/ask/deny policy table, 4 doors, `H_act` approvals, 2-level taint, quiet hours |
 | **Reasoning & Embeddings** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ provider dialects, `ContextPlan` Spotlighting renderer, `EmbeddingGemma 2`, Tool RAG |
 | **Gateway Runtime** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single-owner dispatcher, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |
 | **Operator Interfaces** | `monoharness-tui`, `monoharness-cli` | `#![forbid(unsafe_code)]` | Ratatui TUI (`InProcessClient`/`SocketClient`) and `clap` CLI daemon/inspector |

@@ -1,16 +1,17 @@
 ---
 title: "Instalasi"
-description: "Pasang MonoHarness di Linux, macOS, WSL2, atau Windows, verifikasi checksum, atau bangun dari source."
+description: "Pasang MonoHarness di Linux, macOS, WSL2, atau Windows, bangun dari source bersama WebUI, dan selesaikan penyiapan awal."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
+  - docs/install.md
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "ad51c710e609188ec7c6cadbf084f76354cd63d1ab9bef71e523a58533d8396e"
+content_hash: "3244da2d5c612402eb8f382f6718d112f9ec7c6a3700844a642767e436bb9949"
 ---
 
 MonoHarness hadir sebagai satu biner native Rust (`monoharness`) dengan alias perintah singkat (`mono`). Seluruh perintah CLI bekerja identik baik saat Anda mengetik `mono` maupun `monoharness`.
@@ -39,7 +40,7 @@ Yang dilakukan oleh `install.sh`:
 
 Opsi pemasang dapat diteruskan melalui `bash -s --`:
 - `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`).
-- `--from-source`: membangun langsung dari branch `main` GitHub memakai Cargo.
+- `--from-source`: membangun langsung dari branch `main` GitHub memakai Cargo. Pemasang membangun SPA WebUI sebelum `cargo build --release` bila Node.js tersedia.
 - `--dir <path>`: mengubah direktori tujuan biner (default: `~/.local/bin`, atau `MONO_INSTALL_DIR`).
 
 Jika `~/.local/bin` belum masuk dalam `PATH` Anda, tambahkan ke profil shell:
@@ -64,18 +65,41 @@ Di Windows, `install.ps1` memasang `monoharness.exe` dan `mono.exe` ke `%LOCALAP
 
 ## Membangun dari Source
 
-Untuk membangun langsung dari repositori lokal (membutuhkan Rust stable, Edition 2024):
+Untuk membangun langsung dari repositori lokal (membutuhkan Rust stable, Edition 2024, dan Node.js untuk menyematkan WebUI):
 
 ```bash
 git clone https://github.com/AMQStudio/MonoHarness.git
 cd MonoHarness
 source "$HOME/.cargo/env"
 
+cd web && npm ci --ignore-scripts && npm run build
+cd ..
 cargo build --release -p monoharness-cli
 ./target/release/monoharness --help
 ```
 
-> **Catatan tentang `cvc5`:** [Policy Valve](/id/docs/user/06-security-and-governance/two-absolute-lines) di MonoHarness menggunakan `cedar-policy-symcc` bersama solver SMT `cvc5` saat memverifikasi bundel kebijakan. Di host Linux, pastikan `cvc5` terpasang (misalnya di `/usr/bin/cvc5`) jika menjalankan verifikasi Valve dari source.
+Bangun WebUI terlebih dahulu agar `monoharness` menyematkan SPA yang sebenarnya, bukan halaman placeholder. Alur kerja rilis memverifikasi bahwa `index.html` hasil build bukan halaman placeholder sebelum mengompilasi `monoharness-cli`.
+
+### Penemuan WebUI saat Runtime
+
+Jika biner dikompilasi sebelum WebUI dibangun (hanya bundel placeholder yang tertanam), `monoharness web` menampilkan peringatan dan memeriksa lokasi berikut secara berurutan:
+
+1. `MONOHARNESS_WEB_DIR` (jika diatur dan memuat `index.html`),
+2. direktori `web/dist` pada checkout tempat biner dibangun,
+3. folder `web` di sebelah berkas executable.
+
+Jika tidak ada yang memuat SPA hasil build, server menyajikan halaman panduan untuk membangun frontend atau mengatur `MONOHARNESS_WEB_DIR`.
+
+## Jalan Pertama & Boot Link
+
+Saat `monoharness.toml` belum ada, MonoHarness membuat:
+
+- berkas awal `models.toml` yang kosong (hanya jika belum ada), dan
+- `monoharness.toml` dengan `[registry] path = "models.toml"`.
+
+Berkas `models.toml` dan `monoharness.toml` yang sudah ada tidak pernah ditimpa. Ketika belum ada registri model yang dimuat, concierge bawaan melaporkan `model.configured: false` dan pesan `"No model configured yet"` pada `system.status_diagnose`.
+
+Buka URL WebUI yang dicetak di terminal untuk mendaftarkan akun pemilik. Menjalankan ulang server akan membuat boot link baru. WebUI memetakan kode galat autentikasi server (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) ke pesan bahasa Indonesia dan Inggris yang jelas.
 
 ## Memperbarui MonoHarness
 

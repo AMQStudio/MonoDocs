@@ -2,8 +2,8 @@
 title: "monoharness-core"
 description: "Sans-IO deterministic cognitive core: Core<S>, Input/Effect ports, CoreState projection, 3-class queue, 8-step turn loop, Trace-Pinned replay, and state books."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/Cargo.toml
@@ -21,7 +21,7 @@ source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/expectations/mod.rs
   - crates/core/src/consolidation/mod.rs
-content_hash: "3fd0aec38fa2900e481d9e3648f00182888bbfd87bf6bf16668c1a954489005c"
+content_hash: "7c2c07fa3eb2157da20e137f72641a595e5cc257f8aaeeccc2dd64af370a6f77"
 ---
 
 `monoharness-core` is the sans-IO cognitive mind of MonoHarness (`#![forbid(unsafe_code)]`). It depends exclusively on `monoharness-protocol` and `serde`, performing zero filesystem, network, OS clock, or process IO directly. Every external interaction flows through two synchronous traits in `ports.rs`—`Store` and `Doors`—and returns synchronous `Effect` values for the Gateway to execute asynchronously.
@@ -83,7 +83,7 @@ On idle `Tick` inputs (`handle_tick_input` in `turn/wake.rs`), Core checks `star
 | Book / Subsystem | Module | Responsibility |
 | :--- | :--- | :--- |
 | **Beliefs** | `beliefs/` (`BeliefBook`, `BetaCredence`) | Grounded vs inferred credence (`Observed` -> `Inferred` downgrade via `verify_claimed_basis`), absolute validity timestamps, source-prior initialization |
-| **Expectations** | `expectations/` (`ExpectationBook`, `LatencySketch`) | Tracks `Effect`, `Response`, `Wait`, `Promise`, `Goal`, `Monitor`, and `PendingApproval` states, recurrence schedules, `WakeGateCalibrator`, and promise conflicts |
+| **Commitments** | `expectations` (`ExpectationBook`) | Single book holding `Effect`, `Response` (incl. `question:` user questions), `Wait` (incl. delegation waits), `Promise`, `Goal`, `Monitor` (incl. recurrence schedules with IANA timezone), and `PendingApproval` states |
 | **Consolidation** | `consolidation/` (`EpisodeBook`, `SkillBook`) | Episode admission, snapshot-isolated sleep consolidation (`PendingSleepRun`), contrastive `LessonEntry` extraction, `TrackedProcedure` CUSUM monitoring, and Petrov fade candidates |
 | **Gate** | `gate/` (`decide_gate`, `DecisionTrace`) | Single deterministic appraisal path combining commitments, expectation cues, backlog chunking (`MAX_CHUNKS_PER_WAKE`), and seeded Bernoulli draw (`SeededRng`) |
 | **Ledger** | `ledger/` (`PerceptionLedger`) | `ActorCard`, `SourceLedgerCard`, `ToldLedgerItem`, `CapabilityHealthStats`, false-belief flags, and self-calibration stats |

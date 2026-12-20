@@ -2,15 +2,15 @@
 title: "Telegram"
 description: "Pasang dan jalankan adaptor resmi Telegram Bot API berbahasa Rust (body-telegram)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
-  - crates/gateway/src/plugin_presets.rs
-  - crates/gateway/src/official-catalog.json
+  - docs/plugin-catalog.md
+  - docs/messaging-bodies.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "94151b6c6b056fac893adae9f6d5982f059a5cec6b97c4231daffb60ab5bc8c9"
+content_hash: "d5736d79ded86df9c8cbeca34fdeb2b163b762a25a377ef9e0704711aef2dff9"
 ---
 
 `mono-telegram` (biner `body-telegram`) adalah salah satu plugin pesan Waist-2 referensi resmi berbahasa Rust murni di atas Telegram Bot API (`reqwest` + `tokio`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti, mendukung chat pribadi (`tg:dm:<chat_id>`) dan grup (`tg:group:<chat_id>`), serta lolos uji `monoharness-conformance body --level should`.
@@ -38,7 +38,7 @@ Pasang `telegram` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-25
 mono plugin install telegram
 ```
 
-*(Opsional: tambahkan `--version <tag>` untuk memilih versi tertentu, atau `--from-source` untuk membangun dengan Cargo.)*
+*(Opsional: tambahkan `--version <tag>` untuk memilih versi tertentu.)*
 
 Konfigurasi bawaan yang ditulis ke `monoharness.toml`:
 

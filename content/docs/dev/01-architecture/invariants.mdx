@@ -2,8 +2,8 @@
 title: "Architecture Invariants"
 description: "All 12 enforceable Architecture Invariants from ARCHITECTURE.md mapped to their exact Rust modules, tests, and Cedar/Core guards."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/hooks.rs
   - crates/gateway/src/runtime.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "95b50877385f7e6cfd6d0b33fb11bdc5618ef171e9398485a9a7aacded3975b3"
+content_hash: "a9f7bd02e23311fb45c22bbb77ab0c4029cb5c5db2c9c4cc6054deed9642c98e"
 ---
 
 Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) are the hard lines the design holds on to. Only the repository owner changes `ARCHITECTURE.md`; everything else may be redesigned only if all 12 invariants continue to hold.
@@ -53,7 +53,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 > *Translation happens only at the edge. Everything specific to a platform, a device or a feature is translated by its plugin into the six facts. Nothing else crosses.*
 
 - **Code Path:** `DomainFactKind` in `crates/protocol/src/facts.rs` defines the six canonical domain facts: `Actor`, `Place`, `Audience`, `Event`, `Capability`, `Receipt`.
-- **Boundary:** Telegram (`body-telegram`), WhatsApp (`body-whatsapp`), `mcp-bridge`, `workspace`, `web-search`, and custom Waist-2 bodies run out-of-process across Waist-2 and translate external payloads into `Percept`s and `Receipt`s before Gateway or Core ever see them.
+- **Boundary:** External messaging and capability plugins run out-of-process across Waist-2 and translate external payloads into `Percept`s and `Receipt`s before Gateway or Core ever see them. MCP servers connect directly through `gateway::mcp_client`.
 
 ### 3. Content-Blind Core & Capability-Based Speech
 > *The core knows only opaque ids, numbers and descriptions. It never reads an event's raw content or its labels, and has no notion of person, owner, group, role, platform, plugin or model provider. Speaking is a capability like any other, never hard-coded.*
@@ -74,7 +74,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 ### 6. No Simulated Emotions or Hard-Coded Word Lists
 > *No emotions, moods or simulated feelings, and no hard-coded word lists for understanding language. Understanding belongs to reasoning.*
 
-- **Code Path:** Multimodal voice/prosody features use a 10-element structural acoustic vector `FModal([f32; 10])` in `crates/protocol/src/message.rs` with zero emotion tags. External dialogue-act gap scoring (`A-14`) uses `InfoGapClassifier` (`crates/reason/src/info_gap_clf.rs`) over `EmbeddingGemma 2` embeddings rather than keyword lists.
+- **Code Path:** Multimodal voice/prosody features use a 10-element structural acoustic vector `FModal([f32; 10])` in `monoharness-protocol` with zero emotion tags. External dialogue-act gap scoring (`A-14`) moved into the standalone `monoharness-lab` workspace (`InfoGapClassifier`).
 
 ### 7. Generic Gateway
 > *The gateway is as generic as the core. It knows no platform and translates nothing.*
@@ -94,7 +94,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 ### 10. Deterministic Fact-Based Valve
 > *The valve decides from facts, deterministically, never through the model.*
 
-- **Code Path:** `crates/valve/src/policy.rs` evaluates compiled Cedar policies (`default.cedar`) verified on startup via `cedar-policy-symcc` (`LocalSolver::cvc5()`). Role attestations (`room_present`, `physically_present`) derive strictly from `ValveSnapshot` TTLs (`crates/valve/src/roles.rs`), never from prompt text.
+- **Code Path:** `policy` in `monoharness-valve` evaluates a plain deterministic allow/ask/deny `PolicyBundle` table with Absolute Line 1 enforced directly in Rust before lookup. Role attestations (`room_present`, `physically_present`) derive strictly from `ValveSnapshot` TTLs (`roles` in `monoharness-valve`), never from prompt text.
 
 ### 11. Non-Thinking Adapters & Fault Containment
 > *An adapter never thinks. It never decides for the soul whether something is worth perceiving, saying or doing. It senses, translates and carries out.*

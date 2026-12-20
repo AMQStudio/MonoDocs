@@ -2,8 +2,8 @@
 title: "Ringkasan Crate Workspace"
 description: "DAG dependensi workspace, pengaturan Rust edisi 2024, kebijakan lint unsafe_code, serta pemisahan crate runtime dan evaluasi di MonoHarness."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - Cargo.toml
@@ -18,7 +18,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "a4f7ec0c0c993e9424d33d6dbc1272ecacf7fcd66224236ec104acde0cfaed01"
+content_hash: "bd280a9ddfff687a511f703fca2c135394fbf5b81a3e4764a39e6b1649e11da6"
 ---
 
 MonoHarness disusun sebagai satu Cargo workspace beranggotakan 10 crate menggunakan **Rust Edition 2024** (`resolver = "3"`, lisensi Apache-2.0, versi paket `0.1.0`) yang didefinisikan pada `Cargo.toml`. Dua subproyek terpisah—`fuzz` dan `examples/cleanroom-body`—dikeluarkan secara eksplisit lewat `[workspace].exclude` agar target fuzz dan contoh cleanroom SDK memiliki lockfile sendiri tanpa menimbulkan graf dependensi `monoharness-protocol` ganda.
@@ -32,7 +32,7 @@ flowchart TD
     proto["monoharness-protocol (Kontrak Waist 1 dan Waist 2)"]
     core["monoharness-core (Inti kognitif Sans-IO)"]
     store["monoharness-store (SegmentedStore, FTS5, VectorIndex)"]
-    valve["monoharness-valve (Cedar ABAC dan pembuktian symcc)"]
+    valve["monoharness-valve (tabel kebijakan allow/ask/deny)"]
     reason["monoharness-reason (ModelProvider, render, embedder)"]
     gateway["monoharness-gateway (Runtime Tokio pemilik tunggal)"]
     tui["monoharness-tui (Antarmuka Ratatui dan Crossterm)"]
@@ -89,7 +89,7 @@ Berkas root `Cargo.toml` menetapkan `[workspace.lints.rust] unsafe_code = "deny"
 | `crates/protocol` | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Kontrak data murni dan generator OpenRPC/JSON Schema |
 | `crates/core` | `monoharness-core` | `#![forbid(unsafe_code)]` | Mesin status deterministik Sans-IO |
 | `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Bergantung pada `rusqlite`, `usearch`, `hnsw_rs`, `blake3`, `postcard` |
-| `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Evaluasi kebijakan Cedar deterministik & verifikasi `symcc` |
+| `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Tabel kebijakan allow/ask/deny deterministik & Guardrails |
 | `crates/reason` | `monoharness-reason` | `#![forbid(unsafe_code)]` | Render murni, parsing JSON ketat, klien HTTP model/embed |
 | `crates/gateway` | `monoharness-gateway` | `#![deny(unsafe_code)]` | Satu lokasi teraudit `#[allow(unsafe_code)]` di `supervisor.rs` untuk `Command::pre_exec` sandbox Landlock |
 | `crates/tui` | `monoharness-tui` | `#![forbid(unsafe_code)]` | Render terminal aman via `ratatui`, `crossterm`, `tachyonfx`, `rustix` |
@@ -118,8 +118,8 @@ Berkas root `Cargo.toml` mengonfigurasi `[profile.dev]` dengan `debug = "line-ta
 - [monoharness-protocol](/id/docs/dev/04-crates/protocol): Enam fakta domain, ID opak, `ThoughtAct`, amplop Waist-2, dan generator skema OpenRPC 1.4.1.
 - [monoharness-core](/id/docs/dev/04-crates/core): `Core<S>` Sans-IO, antrean 3 kelas, loop giliran 8 langkah, replay deterministik, dan buku status.
 - [monoharness-store](/id/docs/dev/04-crates/store): `SegmentedStore`, `hot.db` WAL, shard temporal tersegel, FTS5, `VectorIndex`, snapshot `postcard` + `blake3`, dan `hard_forget`.
-- [monoharness-valve](/id/docs/dev/04-crates/valve): ABAC Cedar, pembuktian `cedar-policy-symcc` `cvc5`, 4 pintu, `RiskTier`, `H_act`, taint 3 pintu, jam tenang DST, dan `ValveReasonTag`.
-- [monoharness-reason](/id/docs/dev/04-crates/reason): Dialek `ModelProvider`, `catalog.toml`, `ReasoningEffort`, perender `ContextPlan` Spotlighting, skema ketat, embedder, `InfoGapClassifier`, Tool RAG, dan redaksi rahasia.
+- [monoharness-valve](/id/docs/dev/04-crates/valve): Tabel `PolicyBundle` allow/ask/deny polos, Garis Mutlak 1 di Rust, 4 pintu, `RiskTier`, `H_act`, taint dua tingkat, jam tenang DST, dan `ValveReasonTag`.
+- [monoharness-reason](/id/docs/dev/04-crates/reason): Dialek `ModelProvider`, registri model `models.toml`, penyesuaian `ReasoningEffort` per keluarga, batas output penemuan, perender `ContextPlan` Spotlighting, skema ketat, embedder, Tool RAG, dan redaksi rahasia.
 - [monoharness-gateway](/id/docs/dev/04-crates/gateway): Runtime Tokio pemilik tunggal, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, dan `OfficialCatalog`.
 - [monoharness-tui](/id/docs/dev/04-crates/tui): Antarmuka Ratatui + Crossterm + TachyonFX, paritas `GatewayClient` (`InProcessClient` vs `SocketClient`), panel tata kelola, overlay, perintah slash, dan pengaturan.
 - [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 17 varian `Commands` (`service`, `souls`, `delegations`, `user-memory`, dll.), mode `--json`, daemon `serve`, dan perkakas operasional.

@@ -1,105 +1,110 @@
 ---
 title: "Marketplace & Siklus Hidup"
-description: "Periksa katalog plugin resmi, kelola pemasangan plugin, supervisi proses, sandbox Landlock, dan perintah slash RBAC."
+description: "Atur plugin_catalog_url opsional, pasang plugin dari rilis GitHub atau biner lokal, dan kelola supervisi serta sandbox Landlock."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
+  - docs/plugin-catalog.md
+  - docs/catalog.example.json
   - crates/gateway/src/marketplace.rs
-  - crates/gateway/src/official-catalog.json
   - crates/gateway/src/supervisor.rs
   - crates/gateway/src/readiness.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "eee73337a3a206bd1d5c471d2aced26dbb28ba19fd97ef3f917d8ced42a6b8a5"
+content_hash: "12df6334a0493280ec892e4fbadefc0b29e9cc0cdf781b8ea7406288f08d5d8f"
 ---
 
-MonoHarness memisahkan **penelusuran katalog plugin resmi** dari **konfigurasi dan supervisi proses plugin lokal**.
+MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
 
-## Katalog Plugin Resmi (`mono plugin catalog`)
+## Katalog Plugin Opsional (`plugin_catalog_url`)
 
-Gateway menyertakan katalog lokal berversi (`official-catalog.json`, `schema_version = 1`, `catalog_version = "1.1.0"`, `default_locale = "id"`), yang saat ini memuat `telegram` dan `whatsapp` dengan metadata artifak `local_build` / `unverified`. Sebaliknya, `mono plugin install <id>` dan TUI `/marketplace` mencakup seluruh **5 plugin Waist-2 referensi resmi terpublikasi** (`AMQStudio/mono-*`: `telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) untuk instalasi rilis daring terverifikasi SHA-256 atau pembangunan dari source, di samping instalasi GitHub pihak ketiga `--repo <owner/repo>`.
+Operator dan komunitas dapat meng-host katalog JSON statis `schema_version: 2` dan mengarahkan MonoHarness ke URL tersebut di `monoharness.toml`:
+
+```toml
+plugin_catalog_url = "https://example.com/catalog.json"
+```
+
+- **Default:** kosong (`""`).
+- **Aturan transpor:** hanya URL `https://` yang diizinkan, kecuali `http://` di loopback (`localhost`, `127.0.0.1`, `[::1]`).
+- **Batas keamanan:** timeout 10 detik dan batas respons 1 MiB.
+- **Fallback offline:** katalog valid terakhir di-cache sebagai `plugin-catalog-cache.json` di direktori data gateway. Jika pembaruan gagal atau mengembalikan JSON tidak valid, cache dikembalikan dengan tanda usang (`stale: true`).
+
+### Format Katalog (`schema_version: 2`)
+
+| Bidang | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `schema_version` | integer | ya | Harus `2`. |
+| `entries` | array | ya | Daftar entri plugin unik. |
+| `entries[].id` | string | ya | Slug plugin unik (huruf ASCII, angka, `-`, `_`, maks 64 karakter). |
+| `entries[].repo` | string | ya | Slug repositori GitHub `owner/repo`. |
+| `entries[].display_name` | object | ya | Peta tag lokal ke nama tampilan (minimal satu entri tidak kosong). |
+| `entries[].summary` | object | ya | Peta tag lokal ke deskripsi singkat (minimal satu entri tidak kosong). |
+| `entries[].icon_svg` | string | tidak | Ikon `<svg>` inline opsional yang berdiri sendiri. |
+| `entries[].kind` | string | ya | `"adapter"` atau `"capability"`. |
+
+Bidang yang tidak dikenal ditolak. Integritas biner selalu berasal dari `SHA256SUMS.txt` rilis GitHub, dan izin runtime selalu berasal dari Guardrails.
 
 ```sh
-# Lihat seluruh entri katalog resmi tertanam (lokal bawaan: id)
+# Telusuri katalog terkonfigurasi (memerlukan plugin_catalog_url)
 mono plugin catalog
 
-# Lihat detail satu entri dalam bahasa Inggris
+# Lihat satu entri dalam bahasa Inggris
 mono plugin catalog telegram --locale en
 
 # Keluaran JSON terstruktur
 mono plugin catalog --json
 ```
 
-Setiap entri katalog menampilkan teks ramah pengguna (`summary`, `description`, `setup_guidance`, `permissions`, label kapabilitas) bersama metadata teknis (`waist2_compatibility`, `requested_access.secrets`, `pairing_required`, `network_access`).
-
 ## Memasang & Mengelola Plugin
 
-Gunakan `mono plugin` untuk memasang plugin Waist-2 referensi resmi (`AMQStudio/mono-*`), plugin GitHub pihak ketiga (`--repo <owner/repo>`), atau biner lokal kustom ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan `.bak`):
+Pasang plugin ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomatis membuat cadangan `.bak`). Asal instalasi (`InstallProvenance`) dicatat sebagai `github` atau `local`.
 
-### Plugin Waist-2 Referensi Resmi (`AMQStudio/mono-*`)
-
-Untuk **5 plugin referensi resmi terpublikasi** (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`), `mono plugin install <id>` mengunduh arsip rilis prabangun sesuai platform Anda dari `AMQStudio/mono-*` GitHub Releases, memverifikasi `SHA256SUMS.txt` secara **fail-closed**, memasang biner secara atomik ke `~/.local/share/monoharness/plugins/<id>/<binary>` (`0755`), lalu menulis `[plugins.<id>]`:
+### Dari Rilis GitHub (`--repo`)
 
 ```sh
-# Pasang satu atau beberapa plugin terpublikasi dari GitHub Releases (terverifikasi SHA-256)
-mono plugin install telegram whatsapp web-search workspace mcp-bridge
-
-# Pilih tag rilis tertentu atau bangun dari source memakai Cargo
-mono plugin install whatsapp --version v0.1.0
-mono plugin install telegram --from-source
-
-# Konfigurasikan preset di monoharness.toml tanpa mengunduh dari GitHub Releases
-mono plugin install telegram --no-download
-```
-
-### Plugin GitHub Pihak Ketiga (`--repo`)
-
-Anda juga dapat memasang plugin tidak resmi / pihak ketiga dari GitHub melalui `--repo <owner/repo>` (atau argumen posisional `github:owner/repo` / `https://github.com/owner/repo`):
-
-```sh
-# Fail-closed secara bawaan (wajib ada entri cocok di SHA256SUMS.txt)
+# Fail-closed secara default (wajib cocok dengan SHA256SUMS.txt)
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
-# Target GitHub posisional + bangun dari source
-mono plugin install github:acme/mono-custom-tool --from-source
+# Pilih tag rilis tertentu
+mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
 
-# Opsi eksplisit jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum TETAP ditolak)
+# Opt-in jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum tetap gagal)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified
 ```
 
-Keluaran CLI dan `--json` secara eksplisit mencatat asal-usul (`source`: `official` | `github-third-party` | `local`) serta status integritas (`integrity`: `sha256-verified` | `unverified-override` | `source-built` | `local`).
+Concierge `system.plugin_manage` tidak pernah mendaftarkan plugin yang belum terpasang secara otomatis. Memanggil `enable`, `start`, atau `setup` untuk plugin yang belum terpasang mengembalikan `NOT_INSTALLED` beserta petunjuk instalasi (dan `repo` katalog jika tersedia).
 
-### Biner Lokal Kustom, Soket & Siklus Hidup
+### Biner Lokal, Soket & Siklus Hidup
 
 ```sh
 # Daftar plugin terkonfigurasi dan biner plugin yang terdeteksi
 mono plugin list
 
-# Pasang plugin stdio kustom atau timpa jalur biner
+# Daftarkan plugin stdio lokal
 mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
 
-# Pasang plugin yang terhubung melalui soket domain Unix
+# Daftarkan plugin yang terhubung melalui soket domain Unix
 mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock
 
 # Aktifkan, nonaktifkan, atau hapus plugin
-mono plugin enable telegram
-mono plugin disable telegram
-mono plugin remove telegram
+mono plugin enable my-tool
+mono plugin disable my-tool
+mono plugin remove my-tool
 ```
 
-Anda juga dapat menelusuri dan memasang plugin secara interaktif di TUI melalui **`/marketplace`** (`Panel::Marketplace`, atau tekan `m` dari `/settings` -> **Plugins**): tekan `Enter` atau `i` untuk memasang rilis resmi, `b` untuk membangun dari source, atau `g` untuk memasukkan repositori GitHub `owner/repo` pihak ketiga dengan paritas penuh. Kelola plugin terpasang kapan saja di `/settings` -> **Plugins**.
+Di WebUI, tab **Plugins** menampilkan entri katalog saat `plugin_catalog_url` diatur dan selalu mengizinkan instalasi langsung dari `owner/repo`. **MCP Servers** berada di tab terpisah.
 
 ## Supervisi, Urutan Boot & Kesiapan
 
 Saat `mono serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
 
-1. **Urutan dependensi topologis**: Plugin dijalankan berurutan sesuai `dependencies` dan `optional_dependencies` yang terpenuhi (termasuk fitur bawaan seperti `"rbac"`). Plugin yang nonaktif atau kekurangan dependensi wajib dilewati dengan aman tanpa mengganggu plugin lain.
-2. **Pemeriksaan kesiapan & `needs_setup`**: Sebelum menyalakan proses, Gateway menjalankan `<binary> status --json` (atau memeriksa flag `--*-env`). Jika pairing atau rahasia belum lengkap, plugin berstatus `needs_setup` dan Gateway melakukan polling setiap `2 s` untuk menyalakannya otomatis setelah selesai.
-3. **Kunci berkas penasihat**: Setiap plugin memegang `<data_dir>/plugins/<id>.lock`. Jika proses Gateway lain sudah menjalankan plugin tersebut, statusnya dilaporkan sebagai `running_elsewhere` tanpa menyalakan proses ganda.
-4. **Backoff saat gagal & log stderr**: Proses yang berhenti mendadak atau putus RPC dimulai ulang dengan jeda `1 s`, `5 s`, lalu `30 s`, dan berhenti mencoba setelah **kegagalan ke-4 dalam 10 menit** (status `failed`). Sebanyak `20` baris terakhir `stderr` disimpan di memori dan dicatat sebagai `plugin:<id>`.
+1. **Urutan dependensi topologis**: Plugin dijalankan berurutan sesuai `dependencies` dan `optional_dependencies` yang terpenuhi (termasuk fitur bawaan seperti `"rbac"`).
+2. **Pemeriksaan kesiapan & `needs_setup`**: Sebelum menyalakan proses, Gateway menjalankan `<binary> status --json` (atau memeriksa flag `--*-env`). Jika pairing atau rahasia belum lengkap, plugin berstatus `needs_setup` dan Gateway melakukan polling setiap `2 s`.
+3. **Kunci berkas penasihat**: Setiap plugin memegang `<data_dir>/plugins/<id>.lock`. Jika proses Gateway lain sudah menjalankan plugin tersebut, statusnya dilaporkan sebagai `running_elsewhere`.
+4. **Backoff saat gagal & log stderr**: Proses yang berhenti mendadak atau putus RPC dimulai ulang dengan jeda `1 s`, `5 s`, lalu `30 s`, dan berhenti setelah **kegagalan ke-4 dalam 10 menit** (status `failed`). Sebanyak `20` baris terakhir `stderr` disimpan di memori dan dicatat sebagai `plugin:<id>`.
 5. **Penghentian aman**: Saat keluar atau dinonaktifkan, Gateway mengirim `body/shutdown` dengan masa tenggang `2 s`.
 
 ## Sandbox Landlock (`sandbox = true`)
@@ -107,10 +112,10 @@ Saat `mono serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervis
 Atur `sandbox = true` pada tabel `[plugins.<id>]` mana pun untuk membatasi proses anak dengan mediasi **Landlock** Linux (penulisan dibatasi ke direktori state plugin) sebelum `exec`:
 
 ```toml
-[plugins.web-search]
+[plugins.my-tool]
 enabled = true
 kind = "capability"
-command = "/path/to/plugin-web-search"
+command = "/path/to/plugin-my-tool"
 sandbox = true
 ```
 

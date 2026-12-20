@@ -1,18 +1,17 @@
 ---
 title: "Inferensi Aktif: Keyakinan, Agensi, dan Ekspektasi"
-description: "Reputasi dan peluruhan BetaCredence, verifikasi basis (Observed/Told/Inferred/SelfCaused), koroborasi k_corrob, pendiskonan konvensi R-32, 7 subtipe ExpectKind, prediksi Response vs Effect dengan supresi gema self_caused, LatencySketch, dan CommitCheck."
+description: "Reputasi dan peluruhan BetaCredence, verifikasi basis (Observed/Told/Inferred/SelfCaused), koroborasi k_corrob, pendiskonan konvensi R-32, satu buku Commitment tunggal (ExpectationBook), dan prediksi Response vs Effect."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/beliefs/mod.rs
   - crates/core/src/beliefs/credence.rs
   - crates/core/src/expectations/mod.rs
-  - crates/core/src/expectations/patience_sketch.rs
   - crates/core/src/turn/actions.rs
   - crates/protocol/src/thought.rs
-content_hash: "7c511679cdd2fc231b9bd962b2914d8f13fd55a791425c3d4136b2f1814fdc47"
+content_hash: "3cea87d89c1f1388d900b660c98bcbaad9ecd573ca29e9fb295b56d2d97e33a2"
 ---
 
 MonoHarness memodelkan kepastian epistemik, konvensi sosial, grounding percakapan, agensi fisik, dan kewajiban prospektif secara deterministik di dalam `crates/core/src/beliefs/` dan `crates/core/src/expectations/`.
@@ -78,7 +77,8 @@ flowchart TD
 2. **Perlindungan `Response`:** Percept mana pun yang cocok dengan `matches_any_response_prediction` (misalnya balasan lawan bicara di obrolan) **tidak pernah** ditandai `self_caused`—ia diarahkan melalui circuit breaker sebagai umpan balik grounding/perbaikan.
 3. **Komparator Sensor Fisik:** Saat `declared_sensor == true` dan `numeric_features.delta_obs` bernilai hingga di dalam `[created_at_ms + lat_min_ms, created_at_ms + lat_max_ms]` serta `|delta_obs - delta_pred| <= 2.5 * sigma_channel` (`DEFAULT_AGENCY_TOLERANCE_K = 2.5`), percept ditandai `self_caused` agar agen tidak terpicu berulang oleh gema aktuatornya sendiri.
 
-## `LatencySketch` & `CommitCheck` Pra-Ucapan
+## Jendela Respons & `CommitCheck` Pra-Ucapan
 
-- **`LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`):** DDSketch berjarak logaritmik 242 ember (`[1 ms, 365 d]`, `PATIENCE_ALPHA_LAT = 0.05`, `gamma = 1.05 / 0.95`) yang memelihara histogram terpisah untuk `events` (balasan teramati) dan `censored` (masa tunggu habis) dengan pelupaan eksponensial `rho`, menghasilkan CDF Kaplan-Meier diskrit (`kaplan_meier_cdf`) untuk kesabaran `wait` adaptif.
+- **Jendela Kesabaran Tetap / Dideklarasikan Body:** Kalibrator yang tidak terpakai (`WakeGateCalibrator`, `ConditionVerdictRecord`, `PlaceDistanceStats`, `ContentMissReport`, `ResponseLatencyTracker`, `LatencySketch`) telah dihapus dari `ExpectationBook`. Jendela respons/diam kini memakai `typical_latency_ms` yang dideklarasikan body atau `DEFAULT_PATIENCE_MS`, dan klasifikasi kondisi teks bebas memakai `DEFAULT_WAKE_GATE_LO` (`0.35`).
+- **Satu Buku Commitment Tunggal:** `ExpectationBook` di `monoharness-core` menampung jadwal (`ExpectKind::Monitor`), antrean delegasi (`ExpectKind::Wait`), pertanyaan pengguna (`ExpectKind::Response` berprefiks `question:`), dan janji—tidak ada berkas `schedules.json` terpisah atau peta persetujuan duplikat di `ApprovalManager`.
 - **`CommitCheck` (`ExpectationBook::check_conflict` + `crates/core/src/turn/actions.rs` Guard 4):** Sebelum memancarkan aksi yang terkait dengan `PromiseMeta` eksklusif/konflik, Core memindai record `Promise` dan `PendingApproval` yang aktif untuk tumpang-tindih `places` atau kesamaan `conflict_key`. Konflik menaikkan `contradiction_flags` serta `principle_beta`, mengeluarkan penolakan (`commit_check`), dan memblokir komitmen mustahil sebelum diucapkan.

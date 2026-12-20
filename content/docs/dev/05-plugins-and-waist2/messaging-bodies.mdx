@@ -2,20 +2,20 @@
 title: "Messaging Bodies & Cross-Platform Integration"
 description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
   - crates/gateway/src/identity.rs
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
-  - crates/gateway/src/plugin_presets.rs
+  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "42fa3cba344f4dea0d92aa64ac4e3955258d5581af09a3714325d551a61566bc"
+content_hash: "629c59c27a2399e9c9e8ec7c1e022453ac600d7d6c7492e29990f3a0c3049724"
 ---
 
-External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). First-party messaging and capability plugins live in sibling repositories (`../mono-telegram`, `../mono-whatsapp`, etc.) rather than inside the `MonoHarness` repository, while built-in preset metadata and environment injection live in `crates/gateway/src/plugin_presets.rs` and `crates/gateway/src/plugins.rs`.
+External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). Messaging and capability plugins live in standalone repositories and are installed from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths; the kernel does not embed plugin presets.
 
 ## 1. Canonical `PlaceId` Conventions
 
@@ -73,7 +73,7 @@ Length-prefixing in `canonical_kappa` eliminates delimiter collisions across Mat
 
 ## 5. Sibling Messaging Plugins (`mono-telegram` & `mono-whatsapp`)
 
-`crates/gateway/src/plugin_presets.rs` registers both first-party messaging adapters under `PluginTier::Production` (`kind = PluginKind::Adapter`):
+Adapters declare `kind = "adapter"` and `[contributes.channel]` (`place_prefixes`, `text_path`) in their plugin manifest:
 
 | Capability | `body-telegram` (`../mono-telegram`) | `body-whatsapp` (`../mono-whatsapp`) |
 |---|---|---|

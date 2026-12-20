@@ -1,9 +1,9 @@
 ---
 title: "Event-Sourced Log and Segmented Store"
-description: "Canonical 30-variant EventKind schema, monotonic LogSeq ordering, SegmentedStore hot.db WAL, read-only temporal shards, BLAKE3-checksummed postcard snapshots, MGEV/MGSN binary codecs, and in-memory upcasting."
+description: "Canonical 30-variant EventKind schema, monotonic LogSeq ordering, SegmentedStore hot.db WAL, read-only temporal shards, and serde/MessagePack MGEV v3 / MGSN v18 state codecs."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/event/types.rs
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "434809f08c5b428c5ecdbd31469faf7d2a4d79865eebb2c53df909301b526b46"
+content_hash: "8a632f85a0ac8fe8dab1d858f7fe8f6b7c96e4603f963d983420b441f5b3e868"
 ---
 
 Every state transition in MonoHarness is derived from an immutable, append-only event log. The log schema and binary framing live in `crates/core/src/event/`, while durable persistence is implemented by `SegmentedStore` in `crates/store/src/`.
@@ -98,12 +98,12 @@ flowchart LR
 ### 3. `blake3` + `postcard` Snapshots (`MGSN` & `MGSP`)
 
 State snapshots use a two-layer binary design avoiding `bincode` (`RUSTSEC-2025-0141`):
-1. **Inner State Payload (`MGSN`):** `encode_snapshot` / `decode_snapshot` (`crates/core/src/state/snapshot/mod.rs`) serialize `CoreState` (including per-soul `WorkingMemoryState`, SIM `SkillBook` problem/attempt records, `ReceiptArtifact` spillover store, and per-place tool-loop fingerprints) deterministically across `core`, `books`, and `tail` sub-codecs with magic `b"MGSN"` and `SNAPSHOT_VERSION = 17` (backward-compatible with `v15` and `v16`).
+1. **Inner State Payload (`MGSN` v18):** `encode_snapshot` / `decode_snapshot` in `monoharness-core` serialize `CoreState` using `#[derive(Serialize, Deserialize)]` and MessagePack (`rmp-serde::to_vec_named` / struct-as-map) with frame layout `[4-byte magic b"MGSN"][u16 LE format_version = 18][32-byte blake3 checksum][rmp_serde(CoreState)]`. Legacy snapshot versions (`<= 17`), bad magic, checksum mismatches, corrupt bodies, and trailing bytes fail closed with `EventFormatError::MalformedRecord`.
 2. **Atomic Snapshot Envelope (`MGSP`):** `write_snapshot_atomic` (`crates/store/src/snapshots.rs`) hashes the payload with `blake3`, wraps it in `SnapshotEnvelope` (`postcard::to_stdvec`, `format_version = 1`, `cursor`, `epoch`, `payload_bytes`, `payload_blake3`), prepends `b"MGSP"` + `outer_hash` (32-byte `blake3`), writes to a temp file with `sync_all()`, atomically renames to `snap_<epoch>_<cursor>_<generation>.snap`, and syncs the directory. `read_snapshot_file` verifies both `outer_hash` and `payload_blake3`, returning `StoreError::SnapshotCorrupted` on any mismatch.
 
-## Versioned `MGEV` Framing & Upcasting
+## Versioned `MGEV` v3 Framing (serde / MessagePack)
 
-Individual event records are serialized using a custom binary codec (`crates/core/src/event/mod.rs`) prefixed with 4-byte magic `MGEV`, `kind.code()` (`u16`), and `format_version` (`u16`). Currently `min_supported_version() == 1` and `current_version() == 2` across all 30 kinds:
+Individual event records are serialized using `#[derive(Serialize, Deserialize)]` and MessagePack (`rmp-serde::to_vec_named`) with frame layout `[4-byte magic b"MGEV"][u16 LE format_version = 3][rmp_serde(EventRecord)]`. Legacy `v1`/`v2` event records are no longer upcast and fail closed with `EventFormatError::UnsupportedLegacyVersion`. Old event logs and snapshots are reset on rollout.
 
 - **Legacy `v1 -> v2` Upcasting:** `EventRecord::decode_and_upcast` decodes legacy `EventRecordV1` payloads via `EventRecord::from_v1` in memory (mapping single `Option<EventId>` `caused_by` into `Vec<EventId>`, defaulting `numeric_features` and `detail`), without rewriting immutable log rows on disk.
 - **Fail-Closed Version Checks:** Records with `version < min_supported` fail with `EventFormatError::UnsupportedLegacyVersion`, and records from newer binaries (`version > current_version()`) fail loudly with `EventFormatError::UnsupportedFutureVersion`.

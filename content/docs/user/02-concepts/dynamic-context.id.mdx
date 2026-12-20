@@ -2,14 +2,14 @@
 title: "Konteks Dinamis"
 description: "Bagaimana MonoHarness menyusun konteks kerja yang ringkas dan segar di setiap giliran, bukan menumpuk transkrip obrolan yang terus membesar."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
   - crates/core/src/context.rs
   - crates/core/src/recall/engine.rs
-content_hash: "50895fb389f2f8e90f07964ea9e6259db22404f83b4ef7bc7752b7d8d0290123"
+content_hash: "b17819d5e03af8d31f23e8261dc6766e8e719190aefe47252c7f0571368ada7d"
 ---
 
 Agen tradisional memperlakukan prompt LLM seperti pita rekaman: setiap pesan pengguna, keluaran alat, dan balasan asisten ditempel terus-menerus ke satu transkrip bergulir hingga jendela konteks penuh. Akibatnya biaya dan latensi terus membengkak, model mengalami penurunan fokus (*lost in the middle*), dan fakta lama mendadak hilang saat pemadatan riwayat (*compaction*).
@@ -22,13 +22,13 @@ Setiap kali agen bangun, inti MonoHarness menyusun `ContextPlan` baru yang teruk
 
 1. **Jangkar Identitas Slot 0 (`Slot0Anchor`):** Identitas soul dan prinsip utama bertanda tangan pemilik, terkunci di awal agar input chat tidak tepercaya tidak pernah bisa menulis ulang jati diri agen.
 2. **Tata Kelola, Kapabilitas Aktif & Disiplin Bawaan (`StaticCoreCaps`, `ValveSelfGuide`, `DynamicCaps`, `[CAPABILITY_DISCIPLINE]`):** Pemilihan alat secara progresif (*Tool RAG*) hanya menyertakan kapabilitas yang relevan dengan giliran ini serta diizinkan di ruang/peran saat ini. Setiap kali kapabilitas ruang kerja/shell atau web/MCP dibuka, MonoHarness otomatis menyuntikkan `[CAPABILITY_DISCIPLINE]` secara bawaan (tanpa perlu preset peran manual) untuk menegakkan baca-sebelum-sunting, verifikasi pengujian, dan landasan sumber yang ketat.
-3. **Penarikan Memori Hibrida (*Memory v4 Hybrid Recall*):** Sebelum memanggil model penalaran, MonoHarness menarik kandidat memori yang terlihat melalui gabungan:
+3. **Penarikan Memori Otomatis (Diinjeksi Core):** Penarikan memori tidak diekspos sebagai tool yang dipanggil model. Core menjalankan penarikan hibrida secara otomatis pada awal giliran head, awal tugas thread, dan pesan baru ke thread (bukan pada langkah lanjutan receipt tool), memfilter berdasarkan audiens sebelum pemeringkatan, lalu menambahkan `[RECALLED]` di akhir konteks kerja (setelah `[TRIGGER]`) dengan filter relevansi minimum, deduplikasi `EventId` aktif, dan batas yang mengikuti ukuran jendela konteks. Ini menggabungkan:
    - **Kemiripan vektor (`DEFAULT_VECTOR_TOP_K = 40`)** bertenaga **EmbeddingGemma 2** multibahasa (jika [Embedder](/id/docs/user/05-models-and-providers/embedders) aktif),
    - **Pencarian teks penuh FTS5 agnostik-bahasa (`DEFAULT_TEXT_TOP_K = 20`)** memakai BM25 IDF korpus tanpa daftar *stopword* tertanam (*zero hardcoded stopwords*), dan
-   - **Skor penarikan hibrida** (`crates/core/src/recall/engine.rs`) yang menggabungkan kebaruan Petrov terbatas (`0.08 * sigmoid(B)`), kemiripan kosinus semantik (`0.50 * cosine`), Reciprocal Rank Fusion ternormalisasi atas peringkat vektor + BM25 (`0.35 * rrf_norm`, `RRF_K = 60`), dan tingkat kepentingan (`0.12 * importance`), ditambah bonus aditif konteks bangun (`+0.15` kecocokan tepat, atau parsial `+0.06` tempat, `+0.04` orang, `+0.02` waktu).
-4. **Ekspektasi Aktif, Memori Kerja, Pelajaran Skill SIM & Ekor Ruang Terkini:** Janji yang masih terbuka, pengingat jatuh tempo, `[WORKING_MEMORY]` terstruktur (`WorkingMemoryState`, diperbarui bertahap melalui `working_memory.update` untuk rencana, berkas yang disentuh, hasil verifikasi, dan pertanyaan terbuka), pelajaran **`[SKILLS_SIM]`** yang ditarik on-demand (catatan perbaikan berbasis akar masalah yang menyimpan keberhasilan maupun percobaan gagal *negative carry-over*, diperingkat lewat hybrid recall di dalam `VisibleScope`), serta pesan-pesan terbaru di ruang saat ini (`PlaceId`).
-5. **Artifact Spillover Output Tool & Rem Anti-Loop:** Receipt tool yang melebihi `4.096` byte disimpan ke penyimpanan `ReceiptArtifact` *content-addressed* (`blake3`) dengan ringkasan kepala+ekor *loss-aware* dan pointer `artifact.read` internal (menegakkan `VisibleScope` dan `hard_forget`). Pemanggilan tool identik berulang atau pola ping-pong `A -> B -> A -> B` memicu `tool_loop_brake` deterministik yang menyuntikkan arahan pemulihan dan reset otomatis saat pesan manusia berikutnya masuk.
-6. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks ditandai secara ketat berdasarkan asal-usulnya (`System`, `Anchor`, `Trusted`, atau `UntrustedQuoted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
+   - **Skor penarikan hibrida** (`recall::engine` di `monoharness-core`) yang menggabungkan kebaruan Petrov terbatas (`0.08 * sigmoid(B)`), kemiripan kosinus semantik (`0.50 * cosine`), Reciprocal Rank Fusion ternormalisasi atas peringkat vektor + BM25 (`0.35 * rrf_norm`, `RRF_K = 60`), dan tingkat kepentingan (`0.12 * importance`), ditambah bonus aditif konteks bangun (`+0.15` kecocokan tepat, atau parsial `+0.06` tempat, `+0.04` orang, `+0.02` waktu).
+4. **Komitmen Aktif, Memori Kerja, Pelajaran Skill SIM & Ekor Ruang Terkini:** Janji aktif, jadwal, persetujuan yang menunggu, antrean delegasi, dan pertanyaan pengguna semuanya disimpan di satu buku Commitment (`ExpectationBook` di `monoharness-core`). `[WORKING_MEMORY]` terstruktur (`WorkingMemoryState`), pelajaran **`[SKILLS_SIM]`** yang ditarik on-demand (diperingkat lewat hybrid recall di dalam `VisibleScope`), serta pesan-pesan terbaru di ruang saat ini (`PlaceId`) dirender sebelum `[RECALLED]`.
+5. **Spillover Output Tool & Rem Anti-Loop:** Receipt tool yang melebihi `4.096` byte disimpan ke penyimpanan *content-addressed* (`blake3`) dengan ringkasan kepala+ekor dan pointer internal `receipt.read` (menegakkan `VisibleScope` dan `hard_forget`). Pemanggilan tool identik berulang atau pola ping-pong `A -> B -> A -> B` memicu `tool_loop_brake` deterministik yang menyuntikkan arahan pemulihan dan reset otomatis saat pesan manusia berikutnya masuk.
+6. **Pembatas Kepercayaan (*Spotlighting*):** Setiap segmen konteks memakai dua tingkat kepercayaan ketat (`Untrusted < Trusted`), sehingga input dari pengguna luar atau hasil web selalu terpisah dari instruksi sistem.
 
 ## Manfaatnya dalam Pemakaian Harian
 

@@ -2,8 +2,8 @@
 title: "monoharness-protocol"
 description: "Kontrak protokol Waist 1 dan Waist 2: enam fakta domain, ID opak, ThoughtAct/ThoughtBatch, amplop JSON-RPC 2.0, serta generator skema OpenRPC 1.4.1."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/Cargo.toml
@@ -16,7 +16,7 @@ source_files:
   - crates/protocol/src/waist2.rs
   - crates/protocol/src/schema.rs
   - crates/protocol/src/bin/gen_openrpc.rs
-content_hash: "6ffaeded7bc9985fc0871e2e80d7a922ff4544acc56a0bea49e8ec6003c9df2c"
+content_hash: "737e6a8336c53ec792b575f2ce653556f86e214af857e1767972370476c06608"
 ---
 
 `monoharness-protocol` adalah lapisan kulit dari [Tumpukan Jam Pasir](/id/docs/dev/01-architecture) (`#![forbid(unsafe_code)]`). Crate ini mendefinisikan seluruh tipe yang melintasi **Waist 1** (`Core <-> Gateway`) dan **Waist 2** (`Gateway <-> Plugin`) tanpa ketergantungan IO, jaringan, maupun runtime transport. Satu-satunya dependensi runtime wajibnya adalah `serde`; fitur opsional `schema` mengaktifkan `schemars` dan `serde_json` untuk menghasilkan JSON Schema Draft 2020-12 dan dokumen OpenRPC 1.4.1.
@@ -30,7 +30,7 @@ Waist 1 mendeskripsikan setiap platform atau badan melalui enam fakta kanonik pa
 | **Actor** | `ActorId`, `OriginActor`, `ActorFacts` | `OriginActor` diwariskan secara monoton sepanjang rantai `caused_by`; `PrincipalLink` melacak status bilateral `Pending`/`Linked`/`Unlinked` |
 | **Place** | `PlaceId` | Tujuan perutean opak; setiap aksi wajib menyertakan minimal satu `PlaceId` |
 | **Audience** | `Audience` (`BTreeSet<ActorId>`), `VisibleScope` | Percept yang dipancarkan mensyaratkan `Audience` tidak kosong; `VisibleScope` membatasi recall dan perakitan konteks |
-| **Event** | `Percept`, `EventId`, `OpaquePayload` | Membawa `Taint` (`Untrusted < Provisional < Trusted` min-trust join), `FModal`, `OrientScore`, dan `TaggedEmbedding` |
+| **Event** | `Percept`, `EventId`, `OpaquePayload` | Membawa `Taint` (`Untrusted < Trusted` min-trust join; kode `0` dan `1`), `FModal`, `OrientScore`, dan `TaggedEmbedding` |
 | **Capability** | `CapabilityDescriptor`, `CapabilityFlags`, `CapabilitySchemaHash` | Diurutkan deterministik lewat `sort_capabilities`; `CapabilityFlags` menandai `communicative`, `identity_changing`, `irreversible`, `pin_static_core`, `gateway_internal` |
 | **Receipt** | `Receipt`, `ReceiptOutcome`, `TerminationReason` | Kontrak hasil Opsi A (`Done`, `Refused`, `Held`, `Failed`, `Unknown`) dengan `ActionId` non-kosong |
 

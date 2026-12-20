@@ -2,8 +2,8 @@
 title: "Privacy Scoping and Hard Forgetting"
 description: "Pre-Step-5 VisibleScope projection guaranteeing Δ_NI = 0, owner-signed DeclassToken, Two-Epoch Replay, and atomic hard_forget erasure across hot.db, FTS5, temporal shards, VectorIndex, attachments, snapshots, and raw_byte_scan_dir verification."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/src/facts.rs
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "dd23a7ae431f181c6f58dfb671f5e9faf5ae836670d851223920afd7ff03e87d"
+content_hash: "88fbc547137c8099e700cd714ddaee49244d98a4ea2deb32f8dbb814e31ef914"
 ---
 
 MonoHarness enforces strict audience isolation at recall time and physically verifiable deletion on `hard_forget`—ensuring zero cross-room leakage (`Δ_NI = 0`) and zero erased byte residue on disk.
@@ -37,7 +37,7 @@ pub struct VisibleScope {
 
 `crates/core/src/privacy/visible_scope.rs` (`project_visible_scope`, `project_candidate_ids`) and `crates/core/src/recall/engine.rs` (`run_recall`) enforce `VisibleScope` **before** Step-4 `feeling_of_knowing` / `relevance` scoring, top-`k` truncation, or `MemoryUsed` activation increments:
 
-- Vector searches pass a pre-filtered `IdBitmap` (`live ∩ visible`) directly into `UsearchVectorIndex::filtered_search` or `HnswRsSlotFilter`.
+- Vector searches pass a pre-filtered `IdBitmap` (`live ∩ visible`) directly into `BruteForceFlatIndex`.
 - Rejected candidates return nothing—no counts, no titles, no scores, and no `ActivationTrace` bumps—guaranteeing exact privacy non-interference (`Δ_NI = 0`).
 
 ### Owner-Signed `DeclassToken`

@@ -1,38 +1,38 @@
 ---
 title: "Waist-1 & Cedar Policy Valve"
-description: "Deep reference on Waist-1 domain facts, Cedar ABAC schemas, cedar-policy-symcc cvc5 SMT proofs, Four Doors mediation, RiskTiers R0..R3, and H_act approval binding."
+description: "Deep reference on Waist-1 domain facts, the plain deterministic allow/ask/deny PolicyBundle table, Four Doors mediation, RiskTiers R0..R3, two-trust-level taint, and H_act approval binding."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/valve.md
   - crates/protocol/src/facts.rs
-  - crates/valve/policies/default.cedar
-  - crates/valve/policies/default.cedarschema
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
   - crates/valve/src/policy.rs
   - crates/valve/src/valve.rs
   - crates/valve/src/approvals.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "a973fa600ab2ead7f6bf0966e4f4ddbcce6314398ec54e7e10baeede6374d533"
+content_hash: "278e8c5aafa20b5052b0e1cfcba2cc86e06402e9b74038b5e64f2d5db0f10efa"
 ---
 
 While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.
 
 ---
 
-## Cedar Schema & `cedar-policy-symcc` SMT Proofs
+## Plain Allow/Ask/Deny Policy Table (`PolicyBundle`)
 
 `crates/valve/policies/default.cedarschema` defines the entity model and action surface evaluated by `PolicyBundle`:
 
 - **Entities:** `Role`, `Actor in [Role]`, `Place`, `Capability { identity_changing: Bool, irreversible: Bool, communicative: Bool }`, `MemoryItem { is_procedure: Bool, owner_signed: Bool, trusted: Bool }`.
 - **Actions:** `InboundPercept`, `ContextAssemble`, `InvokeCapability`, `SelfModify`, `WriteMemory`.
-- **Static SMT Verification (`crates/valve/src/policy.rs`):** On every startup or policy reload, `PolicyBundle` compiles policies with `cedar-policy-symcc` and proves via `LocalSolver::cvc5()` (`/usr/bin/cvc5`) that:
+- **Deterministic Rust Evaluation (`policy` in `monoharness-valve`):** `PolicyBundle` replaces `cedar-policy` and `cedar-policy-symcc` (`cvc5`) with a plain allow/ask/deny table (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) encoding all 9 rules per tool and risk tier (`R0..R3`). Absolute Line 1 is enforced directly in Rust before any table lookup.
+- No external SMT solver is required at startup, and inspector JSON omits `symcc_proof`.
   1. No non-owner principal can satisfy `Action::"SelfModify"` (`SPEC_SELF_MODIFY_OWNER_ONLY`).
   2. No non-owner principal can satisfy `Action::"InvokeCapability"` when `resource.identity_changing == true` (`SPEC_INVOKE_CAPABILITY_OWNER_ONLY`).
-  If `cvc5` is unavailable or returns a counterexample (`ProofStatus` not `Unsat`), startup **aborts fail-closed**.
+  *(No external SMT solver dependency.)*
 
 ---
 
@@ -78,6 +78,6 @@ Defined in `crates/valve/src/approvals.rs`:
 
 ## Taint Quarantine, Quiet Hours, & Exhaustive `ValveReasonTag`
 
-- **Three-Door Taint Quarantine (`crates/valve/src/taint.rs`):** `Taint` obeys lattice ordering `Untrusted < Provisional < Trusted` via `combine_taint` (`min`). Under `tau_turn < Trusted`, `R0` replies remain allowed, while `>= R2`, `procedure` writes, or owner `identity_changing` actions require explicit `ApprovalGrant(H_act)`.
+- **Three-Door Taint Quarantine (`taint` in `monoharness-valve`):** `Taint` obeys two-level lattice ordering `Untrusted < Trusted` (binary codes `0` and `1`) via `combine_taint` (`min`). Under `tau_turn < Trusted`, `R0` replies remain allowed, while `>= R2`, `procedure` writes, or owner `identity_changing` actions require explicit `ApprovalGrant(H_act)`.
 - **DST-Safe Quiet Hours (`crates/valve/src/quiet_hours.rs`):** Evaluates IANA timezones via `jiff::tz::TimeZone` across `[22:00, 07:00)`. Non-urgent notifications batch into `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), while urgency `>= EMERGENCY_URGENCY_CUTOFF (0.90)` bypasses quiet hours and daily caps.
 - **15 Canonical `ValveReasonTag` Variants (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, and `PeerLoopBrake`. All 15 map exhaustively to non-leaky `ValveGuideEntry` cues inside `[SELF_GUIDE]`.

@@ -2,17 +2,19 @@
 title: "Purpose Routing & Usage"
 description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/config/mod.rs
   - crates/gateway/src/provider.rs
   - crates/gateway/src/owner.rs
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/discovery.rs
+  - docs/model-registry.md
   - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "bdd00a4c86d07cbdf44f3dd17fea0bd0f6885c0aa5566798d4ceb75fb0766758"
+content_hash: "2d439dd27c14547c5939520aa95240e7e2d65d41e85f788d5db5ba0fd967f72b"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -58,7 +60,7 @@ classify = 2048
 consolidate = 8192
 ```
 
-If `[model].max_output_tokens` is also set, it acts as a global cap.
+If `[model].max_output_tokens` is also set, it acts as a global cap. When no explicit `model.max_output_tokens` is configured for a route, outgoing requests use the provider's discovered `default_max_output_tokens` (clamped to `max_output_tokens` when both are reported) or `max_output_tokens` before falling back to `model.output_limits`.
 
 ## Daily Token Budget & Valve Guard
 

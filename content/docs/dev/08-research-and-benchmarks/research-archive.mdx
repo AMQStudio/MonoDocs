@@ -1,35 +1,27 @@
 ---
 title: "Research Archive & Master Formula Index"
-description: "Overview of RESEARCH.md master formula index (§§1–11), the 51 documents across research/ and research/findings/ (Runs 1–8 and run-notes), and [PR]/[PP]/[IND] provenance discipline."
+description: "Overview of RESEARCH.md master formula index (§§1–11), provenance discipline ([PR]/[PP]/[IND]), and historical research run summaries."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - RESEARCH.md
-  - research/backlog.md
-  - research/findings/2026-11-15-run-1.md
-  - research/findings/2026-11-16-run-2.md
-  - research/findings/2026-11-17-run-3.md
-  - research/findings/2026-11-18-run-4.md
-  - research/findings/2026-11-21-run-5.md
-  - research/findings/2026-11-21-run-6.md
-  - research/findings/2026-11-21-run-7.md
-  - research/findings/2026-12-05-run-8.md
-content_hash: "a798dbecdca01b27072f4d4c534644e78cdcaa9509b6bbb27d585c6d8158c270"
+  - ARCHITECTURE.md
+content_hash: "0f534910d59788e7064cfa260038eaeeaee024eb624d692f7895b2649cbaa822"
 ---
 
-While `ARCHITECTURE.md` defines *what* MonoHarness guarantees, `RESEARCH.md` and the `research/` directory document *how* and *why* each cognitive, cryptographic, policy, and evaluation mechanism works—grounded in peer-reviewed literature, preprints, and industry standards.
+While `ARCHITECTURE.md` defines *what* MonoHarness guarantees, `RESEARCH.md` documents *how* and *why* each cognitive, cryptographic, policy, and evaluation mechanism works—grounded in peer-reviewed literature, preprints, and industry standards.
 
 ## 1. Provenance Discipline (`[PR]` / `[PP]` / `[IND]`)
 
-Every claim in `RESEARCH.md` and `research/findings/` carries an explicit epistemic tag:
+Every claim in `RESEARCH.md` carries an explicit epistemic tag:
 
 - **`[PR]` (Peer-Reviewed):** Journal articles and peer-reviewed conference proceedings (e.g., *ICLR*, *ICML*, *NeurIPS*, *ACL*, *EMNLP*, *OOPSLA*, *SaTML*, *CHI*, *TMLR*).
 - **`[PP]` (Preprint / Technical Report):** arXiv manuscripts and technical reports verified by exact arXiv ID, publication month, and numerical metrics.
-- **`[IND]` (Industry Specification / Standard / Crate):** Published standards (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) and pinned Rust crates (`cedar-policy`, `cedar-policy-symcc`, `usearch`, `blake3`, `postcard`, `minicbor`).
+- **`[IND]` (Industry Specification / Standard / Crate):** Published standards (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) and pinned Rust crates (`blake3`, `rmp-serde`, `minicbor`).
 
-Unmeasured local deltas and hardware sweeps are tracked explicitly as **unmeasured** in `research/backlog.md`.
+Unmeasured local deltas and hardware sweeps are tracked explicitly as **unmeasured** in the research backlog.
 
 ## 2. `RESEARCH.md` Master Formula Index (`§§1–11`)
 
@@ -45,17 +37,17 @@ Unmeasured local deltas and hardware sweeps are tracked explicitly as **unmeasur
 | `§6` | Expectations, Routines, Grounding & Agency | Five subtypes (`goal`, `wait`, `predict`, `monitor`, `pending_approval`), `RecurrenceSpec`, `PromiseMeta` + `CommitCheck`, `effect` vs `response` predictions, Option A preemption receipts |
 | `§7` | Credence, Bounded Learning & Perception Ledger | Beta reputation `E = alpha / (alpha + beta)` (immune to `canceled_by_core`/`preempted_external`), IPS-weighted & teacher-clipped Rescorla-Wagner delta rule, ToM perception ledger, 4-pillar `self_card` |
 | `§8` | Sleep, Episodic Boundaries, Domains, Lessons & Skills | Snapshot-isolated sleep (`t_snapshot`, `{open, provisional, sealed}`), normalized `[0, 1]` EM-LLM boundaries, Hungarian-aligned spherical k-means, contrastive `lesson`s, `capability_schema_hash` procedures, Tool RAG |
-| `§9` | Privacy, Hard Forgetting, Security, Identity & Prompting | `VisibleScope` pre-recall projection (`Delta_NI == 0`), atomic `hard_forget` + `Two-Epoch Replay`, Cedar ABAC + `cedar-policy-symcc` (`cvc5`), `H_act` `PendingApproval`, Three-Door defense (Write/Context/Action), `IdentityAnchor` |
+| `§9` | Privacy, Hard Forgetting, Security, Identity & Prompting | `VisibleScope` pre-recall projection (`Delta_NI == 0`), atomic `hard_forget` + `Two-Epoch Replay`, plain allow/ask/deny `PolicyBundle` table (Absolute Line 1 in Rust), `H_act` `PendingApproval`, Three-Door defense (Write/Context/Action), `IdentityAnchor` |
 | `§10` | Gateway, Identity, Waist-2 Bodies, Routines & Standards | `kappa(b, a)` `per_<blake3>` identity (`T_mu = +inf`), `EmbeddingGemma 2` + `XChaCha20Poly1305` attachments, `monoharness.body.v1` 12 methods, DST quiet hours, `d_art = 0 ms` cues, `S >= 354–471` paired NI & Pareto benchmarks |
 | `§11` | Open Empirical Calibration Items | Edge quantization latency, Indonesian `VAP` & fatigue bounds, live Pareto comparisons, post-`hard_forget` drift, mechanism pruning |
 
-## 3. The 51 Research Files (`research/` & `research/findings/`)
+## 3. Historical Research Runs Summary
 
-The `research/` tree holds **51** markdown files spanning prompts, backlog tracking, 8 formal research runs (`R-01` through `R-75`), and 35 deep-dive run notes:
+Earlier research runs (`R-01` through `R-75`) established the design rationale now distilled into `RESEARCH.md` and `openspec/specs/`:
 
-| Group | Files | Count | Scope |
-|---|---|---|---|
-| **Backlog & Briefs** | `research/backlog.md`, `research/researcher-prompt*.md` | 6 | Calibration tracking (`§19`) and structured research briefs (`1`–`5`) |
+| Group | Scope |
+|---|---|
+| **Backlog & Briefs** | Calibration tracking (`§19`) and structured research briefs (`1`–`5`) |
 | **Run 1 (`2026-11-15`)** | `2026-11-15-run-1.md` | 1 | `R-01`–`R-40` initial baseline and `R-28` primary-source citation audit |
 | **Run 2 (`2026-11-16`)** | `2026-11-16-run-2.md` + `run-2-notes/` (`A01`–`A16`, `R29`–`R50`) | 16 | `A-01`–`A-16` spec audit, open-note resolutions, and `R-29`–`R-50` full stack proofs |
 | **Run 3 (`2026-11-17`)** | `2026-11-17-run-3.md` + `run-3-notes/01..05_*.md` | 6 | `R-51`–`R-54` dataset provenance, `pis`/`proact`/`mpbench` gap audit, `VisibleScope` conversion rules |

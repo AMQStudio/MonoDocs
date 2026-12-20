@@ -2,8 +2,8 @@
 title: "Tumpukan Hourglass & Ringkasan Sistem"
 description: "Bagaimana MonoHarness memisahkan translasi, perutean, mediasi kebijakan, dan kognisi sans-IO dalam tumpukan empat lapis Hourglass serta Lab."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "a822a69072cfd7d278daa7e9ed89731fbb10638995b57a2018c962b9c5dc6d01"
+content_hash: "14de2f832bde92b4076380f3692d9dffc75976d6ca08ae12112a2655ad508731"
 ---
 
 MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
@@ -47,7 +47,7 @@ Pembagian tanggung jawab antar lapisan mengikuti satu aturan utama dari [`ARCHIT
 Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ketergantungan hanya mengarah ke dalam/bawah:
 
 1. **Plugin (Tepi Luar):** Segala sesuatu di luar `Core` dan `Gateway`. Satu paket plugin dapat menyumbangkan adapter (sebuah *body* dan dunianya), *tools*, *hooks*, *commands*, *skills*, atau offset kenop. Plugin eksternal berjalan sebagai proses anak terisolasi melalui **Waist-2**, sehingga crash pada plugin tidak pernah menjatuhkan soul.
-2. **Gateway & Valve (Rumah Tengah):** `monoharness-gateway` menjalankan plugin, memetakan identitas lintas platform (`κ(b, a)`), mengelola lampiran (`BLAKE3` + `XChaCha20Poly1305`), menjalankan pengayaan pra-antrean (`EmbeddingGemma 2` + Tool RAG), berkomunikasi dengan penyedia model melalui `monoharness-reason`, dan menyimpan event melalui `monoharness-store`. Di dalam pintu Gateway duduk **`monoharness-valve`**, menegakkan kebijakan Cedar ABAC (`cedar-policy` + pembuktian `cedar-policy-symcc` `cvc5`), Garis Mutlak 1 & 2, karantina taint, tingkat risiko (`R0..R3`), dan jam tenang (*quiet hours*).
+2. **Gateway & Guardrails (Rumah Tengah):** `monoharness-gateway` menjalankan plugin, menghubungkan server MCP secara langsung (`gateway::mcp_client`), memetakan identitas lintas platform (`κ(b, a)`), mengelola lampiran (`BLAKE3` + `XChaCha20Poly1305`), menjalankan pengayaan pra-antrean (`EmbeddingGemma 2` + Tool RAG), berkomunikasi dengan penyedia model melalui `monoharness-reason`, dan menyimpan event melalui `monoharness-store`. Di dalam pintu Gateway duduk **`monoharness-valve`**, menegakkan tabel kebijakan deterministik allow/ask/deny (Garis Mutlak 1 di Rust sebelum pencarian tabel), Garis Mutlak 2 (`VisibleScope`), karantina taint dua tingkat (`Untrusted` / `Trusted`), tingkat risiko (`R0..R3`), dan jam tenang (*quiet hours*).
 3. **Core (Pikiran Dalam):** `monoharness-core` bersifat sans-IO ketat (`#![forbid(unsafe_code)]`, hanya bergantung pada `monoharness-protocol` dan `serde`). Ia bekerja murni atas ID buram (*opaque IDs*), stempel waktu dari jam yang disuntikkan, penarikan PRNG berbenih, dan fitur numerik. Core tidak pernah membaca byte pesan mentah, nama platform, atau detail penyedia model.
 4. **Lab & Conformance (Di Samping Tumpukan):** `monoharness-lab` menjalankan ablasi jam virtual deterministik dan tolok ukur multi-domain (8 aktif + 4 gap-fill) pada skenario tersembunyi, sementara `monoharness-conformance` menjalankan suite TCK *black-box* melalui NDJSON `stdio` nyata terhadap *body* eksternal dan harness Core.
 
@@ -58,7 +58,7 @@ Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ket
 | **Kontrak Waist-1 & Waist-2** | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Enam fakta domain, `Waist2Method`, `ThoughtAct`, OpenRPC & JSON Schema |
 | **Core Kognitif** | `monoharness-core` | `#![forbid(unsafe_code)]` | `Core<S>` berbasis event, antrean 3-kelas, gate, memori, replay, buku |
 | **Port Penyimpanan** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shard, FTS5, `usearch`/`hnsw_rs`, `hard_forget`) |
-| **Katup Kebijakan (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Cedar ABAC, bukti `symcc`/`cvc5`, 4 pintu, persetujuan `H_act`, taint, jam tenang |
+| **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Tabel kebijakan allow/ask/deny polos, 4 pintu, persetujuan `H_act`, taint 2 tingkat, jam tenang |
 | **Penalaran & Embedding** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ dialek penyedia, renderer Spotlighting `ContextPlan`, `EmbeddingGemma 2`, Tool RAG |
 | **Runtime Gateway** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Dispatcher pemilik tunggal, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |
 | **Antarmuka Operator** | `monoharness-tui`, `monoharness-cli` | `#![forbid(unsafe_code)]` | TUI Ratatui (`InProcessClient`/`SocketClient`) dan CLI `clap` daemon/inspektor |

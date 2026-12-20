@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "b178b1da52af0fbae23ea3ea5306aa4646946be4",
-  "generated_at": "2026-12-16T07:56:20.518Z",
+  "build_commit": "ecf3ff9ab727dc4d13bbf612350727630a17320d",
+  "generated_at": "2026-12-20T18:04:25.646Z",
   "stack_model": "Hourglass Stack",
   "c4_layers": [
     {
@@ -329,57 +329,6 @@
       ]
     },
     {
-      "name": "monoharness-lab",
-      "version": "0.1.0",
-      "edition": "2024",
-      "manifest_path": "crates/lab/Cargo.toml",
-      "internal_dependencies": [
-        "monoharness-core",
-        "monoharness-protocol",
-        "monoharness-reason",
-        "monoharness-store",
-        "monoharness-valve"
-      ],
-      "internal_dev_dependencies": [],
-      "targets": [
-        {
-          "name": "monoharness_lab",
-          "kind": [
-            "lib"
-          ],
-          "src_path": "crates/lab/src/lib.rs"
-        },
-        {
-          "name": "monoharness-lab",
-          "kind": [
-            "bin"
-          ],
-          "src_path": "crates/lab/src/main.rs"
-        },
-        {
-          "name": "it",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/lab/tests/it/main.rs"
-        },
-        {
-          "name": "r40_scale",
-          "kind": [
-            "bench"
-          ],
-          "src_path": "crates/lab/benches/r40_scale.rs"
-        },
-        {
-          "name": "runtime_microbench",
-          "kind": [
-            "bench"
-          ],
-          "src_path": "crates/lab/benches/runtime_microbench.rs"
-        }
-      ]
-    },
-    {
       "name": "monoharness-conformance",
       "version": "0.1.0",
       "edition": "2024",
@@ -460,39 +409,11 @@
           "src_path": "crates/cli/src/main.rs"
         },
         {
-          "name": "cli_tests",
+          "name": "it",
           "kind": [
             "test"
           ],
-          "src_path": "crates/cli/tests/cli_tests.rs"
-        },
-        {
-          "name": "marketplace_tests",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/cli/tests/marketplace_tests.rs"
-        },
-        {
-          "name": "plugin_ux_tests",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/cli/tests/plugin_ux_tests.rs"
-        },
-        {
-          "name": "serve_tests",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/cli/tests/serve_tests.rs"
-        },
-        {
-          "name": "souls_cli_tests",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/cli/tests/souls_cli_tests.rs"
+          "src_path": "crates/cli/tests/it/main.rs"
         }
       ]
     },
@@ -520,25 +441,11 @@
           "src_path": "crates/web/src/lib.rs"
         },
         {
-          "name": "audit_regression_tests",
+          "name": "it",
           "kind": [
             "test"
           ],
-          "src_path": "crates/web/tests/audit_regression_tests.rs"
-        },
-        {
-          "name": "turn_state_machine_proptest",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/web/tests/turn_state_machine_proptest.rs"
-        },
-        {
-          "name": "web_tests",
-          "kind": [
-            "test"
-          ],
-          "src_path": "crates/web/tests/web_tests.rs"
+          "src_path": "crates/web/tests/it/main.rs"
         },
         {
           "name": "build-script-build",
@@ -550,5 +457,5 @@
       ]
     }
   ],
-  "workspace_member_count": 10
+  "workspace_member_count": 9
 }

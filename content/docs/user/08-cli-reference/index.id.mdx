@@ -2,8 +2,8 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/cli/src/lib.rs
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "2701a3dab8644e788dc793ade4336a1b641cefc2e4780e6573ee8e49b29ddc05"
+content_hash: "4cc465cae6824435f363e43afed81f4a4e3cbc167bbf341897e63c834a296dc8"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -188,7 +188,7 @@ mono conformance <body | core> --target <BIN> [--target-arg <ARG>]... [--level <
 
 ## `inspector`
 
-Memeriksa jejak `traceparent`, aturan kebijakan Cedar Valve aktif, status bukti SMT `cvc5`, dan toggle aturan.
+Memeriksa jejak `traceparent`, aturan tabel kebijakan Guardrails allow/ask/deny aktif, dan toggle aturan.
 
 ```bash
 mono inspector [--traceparent <TRACE_ID>]
@@ -220,7 +220,7 @@ mono export-learning --out <PATH> [--data-dir <PATH>] [--log-json <PATH>] [--pla
 
 ## `plugin`
 
-Memeriksa katalog resmi dan mengelola entri `[plugins.<id>]` di `monoharness.toml` (dengan cadangan `.bak` sebelum setiap penulisan).
+Memeriksa katalog opsional yang dikonfigurasi (`plugin_catalog_url`) dan mengelola entri `[plugins.<id>]` di `monoharness.toml` (dengan cadangan `.bak` sebelum setiap penulisan).
 
 ```bash
 mono plugin <list | catalog | install | enable | disable | remove> ...
@@ -230,7 +230,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 |---|---|---|
 | `list` | — | Menampilkan daftar plugin di `monoharness.toml` dan biner bawaan yang terdeteksi |
 | `catalog` | `[--locale <LOCALE>] [<ID>]` | Menampilkan katalog plugin resmi baca-saja (tanpa unduhan atau pemasangan) |
-| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--from-source] [--no-download] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Memasang plugin terpublikasi resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) dari GitHub Releases (`SHA256SUMS.txt` fail-closed), repositori GitHub pihak ketiga (`--repo` atau `github:owner/repo` / `https://github.com/owner/repo`), atau biner/soket kustom. `--allow-unverified` hanya mengizinkan berkas checksum yang hilang pada rilis pihak ketiga (ketidakcocokan checksum selalu ditolak); mencatat asal (`source`: `official \| github-third-party \| local`) dan status integritas (`integrity`) |
+| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Memasang plugin dari GitHub Releases prabangun (`--repo` atau `github:owner/repo` / `https://github.com/owner/repo`, verifikasi `SHA256SUMS.txt` fail-closed) atau biner/soket lokal. Pembangunan plugin dari source tidak didukung. `--allow-unverified` hanya mengizinkan berkas checksum yang hilang pada rilis pihak ketiga (ketidakcocokan checksum selalu ditolak); asal instalasi dicatat sebagai `github` atau `local` |
 | `enable` | `<ID>` | Mengatur `enabled = true` pada `[plugins.<id>]` |
 | `disable` | `<ID>` | Mengatur `enabled = false` pada `[plugins.<id>]` |
 | `remove` | `<ID>` | Menghapus `[plugins.<id>]` dari `monoharness.toml` |
@@ -373,3 +373,15 @@ mono user-memory <list | record | forget> ...
 | `list` | `[--person-id <ID>] [--category <CAT>]...` | Menampilkan daftar fakta memori pengguna bersama (opsional difilter `person_id` dan kategori) |
 | `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Mencatat satu fakta pengguna bersama beserta provenans (`--category` default `"fact"`, `--origin-soul-id` default `"soul"`) |
 | `forget` | `<PERSON_ID> [--reason <TEXT>]` | Menghapus keras seluruh event dan fakta pengguna bersama untuk `person_id` di store inti default, seluruh store `souls/*/` aktif/dingin, dan `UserMemoryStore` (`--reason` default `"cli:user_memory_forget"`). Saat gateway aktif berjalan, `<PERSON_ID>` harus cocok dengan entri `[[person]]` terkonfigurasi; dalam mode offline, perintah ini menghapus `person_id` mana pun secara langsung di store inti default, `souls/*/`, dan `UserMemoryStore` |
+
+## `mono registry`
+
+Validasi registri model (`models.toml`) terhadap `models.lock` dan konfigurasi penyedia.
+
+```sh
+mono registry check
+```
+
+| Subperintah | Deskripsi |
+| --- | --- |
+| `check` | Memverifikasi sintaks `models.toml`, alias, rute, dan penjaga identitas `models.lock` |

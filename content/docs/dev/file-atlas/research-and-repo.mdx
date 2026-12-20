@@ -2,20 +2,20 @@
 title: "Research, Scripts & Repo Root"
 description: "File atlas for research findings, scripts, brand assets, CI workflows, and root configuration files."
 version: "0.1.0"
-verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
-last_verified: "2026-12-16"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "8807346bf982626ccc12ee916875714dcc4f472f104624ed29964d8666b1bb9d"
+content_hash: "8fd4f92487fc5f8182200b6c7fe824d68f62a29e548e80b195a3e163c57dfcf1"
 ---
 
 Covers `research/`, `scripts/`, `assets/`, `.github/`, `.agents/`, `.claude/`, and root repository manifests.
 
 <Callout type="info">
-Total eligible tracked files in this group: **134** (commit `b178b1d`).
+Total eligible tracked files in this group: **141** (commit `ecf3ff9`).
 </Callout>
 
 ## Directory Tree
@@ -45,6 +45,9 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
     </Folder>
   </Folder>
   <Folder name=".github">
+    <Folder name="codeql">
+      <File name="codeql-config.yml" />
+    </Folder>
     <Folder name="workflows">
       <File name="ci.yml" />
       <File name="codeql.yml" />
@@ -52,6 +55,7 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
       <File name="install-and-e2e.yml" />
       <File name="nightly-quality.yml" />
       <File name="release.yml" />
+      <File name="web-e2e.yml" />
     </Folder>
     <File name="desloppify-requirements.txt" />
     <File name="zizmor.yml" />
@@ -118,84 +122,91 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
     </Folder>
   </Folder>
   <Folder name="research">
-    <Folder name="findings">
-      <Folder name="run-2-notes">
-        <File name="A01_A02_review_of_fold_in.md" />
-        <File name="A03_A06_habituation_sleep_boundaries.md" />
-        <File name="A07_A12_cold_start_estimators_clustering.md" />
-        <File name="A10_A11_model_self_report_lessons_procedures.md" />
-        <File name="A13_open_notes_of_round_one.md" />
-        <File name="A14_A16_info_gap_indonesian_context.md" />
-        <File name="R29_R31_address_initiative_drives.md" />
-        <File name="R32_R34_R35_habits_forgetting_self_model.md" />
-        <File name="R33_R41_R43_privacy_roles_approvals_poisoning.md" />
-        <File name="R36_R37_bodies_percepts.md" />
-        <File name="R38_R40_skills_long_log.md" />
-        <File name="R39_R48_benchmarks_identity.md" />
-        <File name="R44_R45_identity_plugins.md" />
-        <File name="R46_R47_routines_delivery.md" />
-        <File name="R49_R50_commitments_standards.md" />
+    <Folder name="legacy">
+      <Folder name="findings">
+        <Folder name="run-2-notes">
+          <File name="A01_A02_review_of_fold_in.md" />
+          <File name="A03_A06_habituation_sleep_boundaries.md" />
+          <File name="A07_A12_cold_start_estimators_clustering.md" />
+          <File name="A10_A11_model_self_report_lessons_procedures.md" />
+          <File name="A13_open_notes_of_round_one.md" />
+          <File name="A14_A16_info_gap_indonesian_context.md" />
+          <File name="R29_R31_address_initiative_drives.md" />
+          <File name="R32_R34_R35_habits_forgetting_self_model.md" />
+          <File name="R33_R41_R43_privacy_roles_approvals_poisoning.md" />
+          <File name="R36_R37_bodies_percepts.md" />
+          <File name="R38_R40_skills_long_log.md" />
+          <File name="R39_R48_benchmarks_identity.md" />
+          <File name="R44_R45_identity_plugins.md" />
+          <File name="R46_R47_routines_delivery.md" />
+          <File name="R49_R50_commitments_standards.md" />
+        </Folder>
+        <Folder name="run-3-notes">
+          <File name="01_memory_datasets.md" />
+          <File name="02_prospective_and_proactive.md" />
+          <File name="03_timing_and_group_chat.md" />
+          <File name="04_theory_of_mind.md" />
+          <File name="05_indonesian_and_security.md" />
+        </Folder>
+        <Folder name="run-4-notes">
+          <File name="R55_verbatim_prompts_and_tables.md" />
+          <File name="R56_R57_adapter_configs_and_sdks.md" />
+        </Folder>
+        <Folder name="run-5-notes">
+          <File name="01_mechanism_and_loc_audit.md" />
+          <File name="02_datasets_and_training_matrix.md" />
+        </Folder>
+        <Folder name="run-6-notes">
+          <File name="01_continual_procedural_and_consolidation.md" />
+          <File name="02_indonesian_multilingual_chat_pragmatics.md" />
+          <File name="03_multiday_chat_eval_and_hitl_governance.md" />
+        </Folder>
+        <Folder name="run-7-notes">
+          <File name="01_repair_detection_and_preference_drift.md" />
+          <File name="02_actor_memory_and_topic_disentanglement.md" />
+          <File name="03_compute_routing_and_preference_distillation.md" />
+          <File name="04_multi_agent_group_coordination.md" />
+        </Folder>
+        <Folder name="run-8-notes">
+          <File name="01_claude_harness_awareness.md" />
+          <File name="02_openai_codex_chatgpt_awareness.md" />
+          <File name="03_monoagens_codebase_awareness_audit.md" />
+          <File name="04_omnichannel_ux_and_calibrated_awareness.md" />
+        </Folder>
+        <File name="2026-11-15-run-1.md" />
+        <File name="2026-11-16-run-2.md" />
+        <File name="2026-11-17-run-3.md" />
+        <File name="2026-11-18-run-4.md" />
+        <File name="2026-11-21-indonesian-embedder-baseline.md" />
+        <File name="2026-11-21-run-5.md" />
+        <File name="2026-11-21-run-6.md" />
+        <File name="2026-11-21-run-7.md" />
+        <File name="2026-11-21-v2-offline-test-drive.md" />
+        <File name="2026-12-05-run-8.md" />
       </Folder>
-      <Folder name="run-3-notes">
-        <File name="01_memory_datasets.md" />
-        <File name="02_prospective_and_proactive.md" />
-        <File name="03_timing_and_group_chat.md" />
-        <File name="04_theory_of_mind.md" />
-        <File name="05_indonesian_and_security.md" />
-      </Folder>
-      <Folder name="run-4-notes">
-        <File name="R55_verbatim_prompts_and_tables.md" />
-        <File name="R56_R57_adapter_configs_and_sdks.md" />
-      </Folder>
-      <Folder name="run-5-notes">
-        <File name="01_mechanism_and_loc_audit.md" />
-        <File name="02_datasets_and_training_matrix.md" />
-      </Folder>
-      <Folder name="run-6-notes">
-        <File name="01_continual_procedural_and_consolidation.md" />
-        <File name="02_indonesian_multilingual_chat_pragmatics.md" />
-        <File name="03_multiday_chat_eval_and_hitl_governance.md" />
-      </Folder>
-      <Folder name="run-7-notes">
-        <File name="01_repair_detection_and_preference_drift.md" />
-        <File name="02_actor_memory_and_topic_disentanglement.md" />
-        <File name="03_compute_routing_and_preference_distillation.md" />
-        <File name="04_multi_agent_group_coordination.md" />
-      </Folder>
-      <Folder name="run-8-notes">
-        <File name="01_claude_harness_awareness.md" />
-        <File name="02_openai_codex_chatgpt_awareness.md" />
-        <File name="03_monoagens_codebase_awareness_audit.md" />
-        <File name="04_omnichannel_ux_and_calibrated_awareness.md" />
-      </Folder>
-      <File name="2026-11-15-run-1.md" />
-      <File name="2026-11-16-run-2.md" />
-      <File name="2026-11-17-run-3.md" />
-      <File name="2026-11-18-run-4.md" />
-      <File name="2026-11-21-indonesian-embedder-baseline.md" />
-      <File name="2026-11-21-run-5.md" />
-      <File name="2026-11-21-run-6.md" />
-      <File name="2026-11-21-run-7.md" />
-      <File name="2026-11-21-v2-offline-test-drive.md" />
-      <File name="2026-12-05-run-8.md" />
+      <File name="backlog.md" />
+      <File name="researcher-prompt-2.md" />
+      <File name="researcher-prompt-3.md" />
+      <File name="researcher-prompt-4.md" />
+      <File name="researcher-prompt-5.md" />
+      <File name="researcher-prompt.md" />
     </Folder>
-    <File name="backlog.md" />
-    <File name="researcher-prompt-2.md" />
-    <File name="researcher-prompt-3.md" />
-    <File name="researcher-prompt-4.md" />
-    <File name="researcher-prompt-5.md" />
-    <File name="researcher-prompt.md" />
+    <File name="Riset membuat MonoHarness proaktif.md" />
+    <File name="riset-soul-koordinator-worker.md" />
   </Folder>
   <Folder name="scripts">
     <File name="check-architecture.py" />
+    <File name="check-line-budget.py" />
     <File name="ci-local.sh" />
     <File name="e2e-cli.sh" />
-    <File name="generate-official-catalog.py" />
     <File name="install-fixtures.sh" />
     <File name="install.ps1" />
     <File name="install.sh" />
     <File name="lowres-cargo.sh" />
+    <File name="refactor-gate.sh" />
     <File name="run-desloppify.py" />
+    <File name="test_check_architecture.py" />
+    <File name="test_line_budget.py" />
     <File name="vps-bench-run.sh" />
     <File name="vps-bench-setup.sh" />
     <File name="vps-bench-status.py" />
@@ -230,6 +241,7 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
 | `.agents/skills/openspec-propose/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.agents/skills/openspec-sync-specs/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.agents/skills/openspec-update-change/SKILL.md` | `.agents` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/codeql/codeql-config.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/desloppify-requirements.txt` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/ci.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/codeql.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
@@ -237,6 +249,7 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
 | `.github/workflows/install-and-e2e.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/nightly-quality.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/workflows/release.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `.github/workflows/web-e2e.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.github/zizmor.yml` | `.github` | repo-automation | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `.gitignore` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `.gitleaks.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
@@ -290,68 +303,73 @@ Total eligible tracked files in this group: **134** (commit `b178b1d`).
 | `LICENSE` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `README.md` | `repo-root` | root-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `RESEARCH.md` | `repo-root` | root-doc | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
-| `research/backlog.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-15-run-1.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-16-run-2.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-17-run-3.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-18-run-4.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-21-indonesian-embedder-baseline.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-21-run-5.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-21-run-6.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-21-run-7.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-11-21-v2-offline-test-drive.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/2026-12-05-run-8.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A01_A02_review_of_fold_in.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A03_A06_habituation_sleep_boundaries.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A07_A12_cold_start_estimators_clustering.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A10_A11_model_self_report_lessons_procedures.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A13_open_notes_of_round_one.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/A14_A16_info_gap_indonesian_context.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R29_R31_address_initiative_drives.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R32_R34_R35_habits_forgetting_self_model.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R33_R41_R43_privacy_roles_approvals_poisoning.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R36_R37_bodies_percepts.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R38_R40_skills_long_log.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R39_R48_benchmarks_identity.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R44_R45_identity_plugins.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R46_R47_routines_delivery.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-2-notes/R49_R50_commitments_standards.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-3-notes/01_memory_datasets.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-3-notes/02_prospective_and_proactive.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-3-notes/03_timing_and_group_chat.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-3-notes/04_theory_of_mind.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-3-notes/05_indonesian_and_security.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-4-notes/R55_verbatim_prompts_and_tables.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-4-notes/R56_R57_adapter_configs_and_sdks.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-5-notes/01_mechanism_and_loc_audit.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-5-notes/02_datasets_and_training_matrix.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-6-notes/01_continual_procedural_and_consolidation.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-6-notes/02_indonesian_multilingual_chat_pragmatics.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-6-notes/03_multiday_chat_eval_and_hitl_governance.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-7-notes/01_repair_detection_and_preference_drift.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-7-notes/02_actor_memory_and_topic_disentanglement.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-7-notes/03_compute_routing_and_preference_distillation.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-7-notes/04_multi_agent_group_coordination.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-8-notes/01_claude_harness_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-8-notes/02_openai_codex_chatgpt_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-8-notes/03_monoagens_codebase_awareness_audit.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/findings/run-8-notes/04_omnichannel_ux_and_calibrated_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/researcher-prompt-2.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/researcher-prompt-3.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/researcher-prompt-4.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/researcher-prompt-5.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
-| `research/researcher-prompt.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/backlog.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-15-run-1.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-16-run-2.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-17-run-3.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-18-run-4.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-21-indonesian-embedder-baseline.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-21-run-5.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-21-run-6.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-21-run-7.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-11-21-v2-offline-test-drive.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/2026-12-05-run-8.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A01_A02_review_of_fold_in.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A03_A06_habituation_sleep_boundaries.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A07_A12_cold_start_estimators_clustering.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A10_A11_model_self_report_lessons_procedures.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A13_open_notes_of_round_one.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/A14_A16_info_gap_indonesian_context.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R29_R31_address_initiative_drives.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R32_R34_R35_habits_forgetting_self_model.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R33_R41_R43_privacy_roles_approvals_poisoning.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R36_R37_bodies_percepts.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R38_R40_skills_long_log.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R39_R48_benchmarks_identity.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R44_R45_identity_plugins.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R46_R47_routines_delivery.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-2-notes/R49_R50_commitments_standards.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-3-notes/01_memory_datasets.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-3-notes/02_prospective_and_proactive.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-3-notes/03_timing_and_group_chat.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-3-notes/04_theory_of_mind.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-3-notes/05_indonesian_and_security.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-4-notes/R55_verbatim_prompts_and_tables.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-4-notes/R56_R57_adapter_configs_and_sdks.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-5-notes/01_mechanism_and_loc_audit.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-5-notes/02_datasets_and_training_matrix.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-6-notes/01_continual_procedural_and_consolidation.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-6-notes/02_indonesian_multilingual_chat_pragmatics.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-6-notes/03_multiday_chat_eval_and_hitl_governance.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-7-notes/01_repair_detection_and_preference_drift.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-7-notes/02_actor_memory_and_topic_disentanglement.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-7-notes/03_compute_routing_and_preference_distillation.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-7-notes/04_multi_agent_group_coordination.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-8-notes/01_claude_harness_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-8-notes/02_openai_codex_chatgpt_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-8-notes/03_monoagens_codebase_awareness_audit.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/findings/run-8-notes/04_omnichannel_ux_and_calibrated_awareness.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/researcher-prompt-2.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/researcher-prompt-3.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/researcher-prompt-4.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/researcher-prompt-5.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/legacy/researcher-prompt.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/Riset membuat MonoHarness proaktif.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
+| `research/riset-soul-koordinator-worker.md` | `research` | research-note | — | [/docs/dev/08-research-and-benchmarks/research-archive](/docs/dev/08-research-and-benchmarks/research-archive) |
 | `rust-toolchain.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `rustfmt.toml` | `repo-root` | root-config | — | [/docs/dev/01-architecture](/docs/dev/01-architecture) |
 | `scripts/check-architecture.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/check-line-budget.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/ci-local.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/e2e-cli.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
-| `scripts/generate-official-catalog.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install-fixtures.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install.ps1` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/install.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/lowres-cargo.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/refactor-gate.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/run-desloppify.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/test_check_architecture.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
+| `scripts/test_line_budget.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/vps-bench-run.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/vps-bench-setup.sh` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |
 | `scripts/vps-bench-status.py` | `scripts` | script | — | [/docs/dev/09-contributing](/docs/dev/09-contributing) |

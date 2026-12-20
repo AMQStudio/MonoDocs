@@ -2,8 +2,8 @@
 title: "monoharness-tui"
 description: "Antarmuka terminal Ratatui + Crossterm + TachyonFX: paritas GatewayClient (InProcessClient vs SocketClient), panel tata kelola, OverlayStack, perintah slash, dan Pengaturan 8 tab."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-14"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/web/Cargo.toml
@@ -20,7 +20,7 @@ source_files:
   - web/src/kit/settings/RuntimeHub.tsx
   - web/src/kit/Drawers.tsx
   - web/src/kit/settings/RbacMatrix.tsx
-content_hash: "579c2420a94da68bd5bd51f8e714468f9faaa1b75c5fe5c84349cf08f8d07241"
+content_hash: "7e7729b2e43c8280b1d5d90fc4f98410306f2bc59bf2393dab549c9a9dc41cbf"
 ---
 
 `monoharness-tui` (`#![forbid(unsafe_code)]`) adalah antarmuka terminal interaktif MonoHarness yang dibangun di atas **`ratatui` (`0.30`)**, **`crossterm` (`0.29`)**, **`tachyonfx` (`0.25`)**, **`a3s-tui`**, **`rustix`**, **`qrcode`**, dan **`tokio`**. TUI tidak memegang otoritas kebijakan atau memori sendiri; seluruh kueri maupun mutasi operasional melewati `GatewayClient`.
@@ -46,7 +46,7 @@ content_hash: "579c2420a94da68bd5bd51f8e714468f9faaa1b75c5fe5c84349cf08f8d07241"
 | `/activity` | `Panel::Activity` | `views/activity.rs` | Umpan baca-saja pesan adapter dan aksi soul |
 | `/events` | `Panel::Events` | `views/events.rs` | Log event tersaring dengan inspeksi `explain` dan `traceparent` |
 | `/status` | `Panel::Status` | `views/status.rs` | Pemilik Gateway, direktori data, model aktif, plugin, antrean, dan anggaran |
-| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Telusuri katalog resmi dan pasang plugin resmi atau GitHub secara daring |
+| `/marketplace` | `Panel::Marketplace` | `views/marketplace.rs` | Telusuri katalog opsional `plugin_catalog_url` dan pasang plugin rilis GitHub atau biner lokal |
 
 ## Tumpukan Overlay & Efek (`core/overlay.rs`, `effects.rs`, `palette.rs`)
 

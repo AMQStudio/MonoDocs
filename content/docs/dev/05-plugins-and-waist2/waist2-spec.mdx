@@ -2,8 +2,8 @@
 title: "Waist-2 Protocol (monoharness.body.v1)"
 description: "Stateless JSON-RPC 2.0 NDJSON contract between Gateway and external Bodies: SemVer negotiation, 12 methods, dynamic place ownership, SIGKILL recovery, 256 KiB blobs, error codes, and Option A receipts."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/waist2.md
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "0ec76e9c0b9172c1bc79c069ad33ff35b3d729d470f01300c5ed723daa245e10"
+content_hash: "4a428858a7de16ccf8252b684882e0783317db58b587c079feb6abe78185082d"
 ---
 
 **Waist-2** (`monoharness.body.v1`) is the sole RPC boundary separating **Gateway** (`monoharness-gateway`) from out-of-process **Bodies** and capability plugins (which live in sibling `../mono-*` repositories or standalone crates such as `examples/cleanroom-body/`). Its normative contract is published as an OpenRPC specification (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) with Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`, and all wire types live in `crates/protocol/src/waist2.rs` and `crates/protocol/src/facts.rs`.
@@ -141,3 +141,33 @@ Gateway's `CueRecorder` and `WaitCueGuard` (`crates/gateway/src/cues.rs`) enforc
 
 - [Messaging Bodies Integration](/docs/dev/05-plugins-and-waist2/messaging-bodies) — Canonical `PlaceId`, `ActorId` precedence, `VisibleScope`, and sibling Telegram/WhatsApp bridges
 - [Cleanroom Body & SDKs](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) — Reference `examples/cleanroom-body/src/main.rs` walkthrough and sibling `mono-sdk` contracts
+
+## 8. Extension API Contract (`[contributes]`)
+
+MonoHarness keeps privacy, security, event replay, Guardrails, and the plugin host in the kernel; every other feature runs out of process over Waist-2 with equal rights. Kernel, gateway, and web shell code never name a plugin ID, plugin capability names, or plugin error codes.
+
+### Manifest Contributions (`mono.plugin.toml`)
+
+- `activation_events`: `on_startup`, `on_place:<prefix>`, `on_capability:<id>`, `on_ui:<surface>`
+- `[contributes.ui]`: `sidebar_views`, `chat_panels`, `message_parts`, `composer_actions`, `commands`
+- `[contributes.capabilities.<id>]`: `kind = "read" | "write" | "exec" | "network"`, `spill = true | false`, `label`
+- `[contributes.channel]`: `place_prefixes`, `text_path`
+- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) and time-bounded narrowing `hooks` (`timeout_ms` clamped to `1..=5000`; hooks can only narrow Guardrails decisions)
+
+A manifest without `[contributes]` remains valid and runs with no UI contributions.
+
+### Sandboxed UI Bridge (`postMessage`)
+
+Plugin UI panels run inside a sandboxed iframe (`sandbox="allow-scripts"`, without `allow-same-origin`). The host verifies both `event.source` and `event.origin === "null"` on every incoming message:
+
+- **Host to plugin:** `mono:theme`, `mono:context` (includes `part` for `message_parts` renderers), `mono:event`, `mono:invoke_result`
+- **Plugin to host:** `mono:invoke`, `mono:open_panel`, `mono:insert_ref`, `mono:preview`, `mono:download` (`{ type, handle, name? }`, where the host downloads `/api/plugins/{id}/blob/{handle}` from its own authenticated origin because the sandboxed frame has no session)
+
+### Generic HTTP Routes
+
+- `GET /api/plugins/contributions` — aggregated UI contributions across enabled plugins
+- `GET /api/plugins/{id}/ui/{entry}` — serves static assets confined to the plugin's `ui/` root under strict CSP (`default-src 'self'`)
+- `POST /api/plugins/{id}/ui/invoke` — invokes a declared capability through Guardrails and RBAC (`503 plugin_unavailable` when offline, `404 plugin_not_found` when not installed)
+- `GET /api/plugins/{id}/blob/{handle}` — streams plugin blobs via Waist-2 `blob/get` with `Content-Type`, `Accept-Ranges: bytes`, and HTTP `Range` (`206 Partial Content`, `416 Range Not Satisfiable`)
+
+Plugin-specific kernel routes (`/api/artifacts*`, `/api/workspace/file`) and `chat.send_media presentation="artifact"` have been removed. Durable deliverables are stored by plugin tools and rendered via receipt `ui_parts` (`plugin:<plugin_id>/<kind>`).
