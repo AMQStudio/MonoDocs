@@ -2,8 +2,8 @@
 title: "Fondasi Riset dan Pemetaan Brain Map"
 description: "Menjembatani RESEARCH.md §§1–11, 22 mekanisme Brain Map (M01–M22), disposisi Slim Core V2 di CoreConfig, dan sitasi literatur [PR]/[PP]/[IND]."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - RESEARCH.md
@@ -11,11 +11,10 @@ source_files:
   - crates/core/src/config.rs
   - crates/core/src/lib.rs
   - openspec/specs/slim-core-harness/spec.md
-  - research/findings/run-5-notes/01_mechanism_and_loc_audit.md
-content_hash: "1b766e8452e6a7a0dbb2830653ef6be4643933e406ae3501f7b229ed86e8f93b"
+content_hash: "d277392950afed21374b80d925d75ed80f93453e904baee70794df4f6d8e9f7c"
 ---
 
-Desain memori dan atensi MonoHarness berjangkar pada ilmu kognitif, inferensi aktif, dan keamanan sistem berbasis kapabilitas, yang diindeks di `RESEARCH.md` (§§1–11) serta diaudit di `research/findings/`. Sitasi memakai tiga penanda provenans: **`[PR]`** (*peer-reviewed*), **`[PP]`** (*preprint*), dan **`[IND]`** (spesifikasi industri, crate, atau regulasi).
+Desain memori dan atensi MonoHarness berjangkar pada ilmu kognitif, inferensi aktif, dan keamanan sistem berbasis kapabilitas, yang diindeks di `RESEARCH.md` (§§1–11). Sitasi memakai tiga penanda provenans: **`[PR]`** (*peer-reviewed*), **`[PP]`** (*preprint*), dan **`[IND]`** (spesifikasi industri, crate, atau regulasi).
 
 ## Peta Ringkasan `RESEARCH.md` §§1–11
 
@@ -35,7 +34,7 @@ Desain memori dan atensi MonoHarness berjangkar pada ilmu kognitif, inferensi ak
 
 ## 22 Mekanisme Brain Map (`M01`–`M22`) & Disposisi Slim Core V2
 
-Pada V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHarness mengatalogkan 22 mekanisme kognitif terdaftar (`M01`–`M22`) dan 184 field `Prior`. Di bawah `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** meringkas `Prior` menjadi `CoreConfig` 19-field (`crates/core/src/config.rs`), mempertahankan **keamanan deterministik keras, privasi, komitmen, agensi gema-diri, dan replay** di Core sembari memangkas atau menyederhanakan mesin heuristik V1 yang redundan:
+Pada V1, MonoHarness mengatalogkan 22 mekanisme kognitif terdaftar (`M01`–`M22`) dan 184 field `Prior`. Di bawah `openspec/specs/slim-core-harness/spec.md`, **Slim Core V2** meringkas `Prior` menjadi `CoreConfig` 19-field (`crates/core/src/config.rs`), mempertahankan **keamanan deterministik keras, privasi, komitmen, agensi gema-diri, dan replay** di Core sembari memangkas atau menyederhanakan mesin heuristik V1 yang redundan:
 
 | ID | Mekanisme Brain Map | Kategori | Disposisi Slim Core V2 & Jangkar Kode Saat Ini |
 |---|---|---|---|
@@ -46,7 +45,7 @@ Pada V1 (`research/findings/run-5-notes/01_mechanism_and_loc_audit.md`), MonoHar
 | `M05` | `FamiliarityReserve` | Penskoran lunak | `place_familiarity` & `closeness_from_trace` dipertahankan di `crates/core/src/activation.rs` |
 | `M06` | `StochasticGoNoGo` | Aturan undian berbenih | `SeededRng` deterministik (`crates/core/src/rng.rs`) + `DecisionTrace` terkunci di `replay.rs` |
 | `M07` | `CommitmentBreaker` | **Komitmen / keamanan keras** | **Dipertahankan deterministik** di `crates/core/src/gate/decide.rs` (`CommitmentInputs`) |
-| `M08` | `Patience` | Pewaktuan lunak | `LatencySketch` (`crates/core/src/expectations/patience_sketch.rs`) + `max_wait_ms` di `CoreConfig` |
+| `M08` | `Patience` | Pewaktuan lunak | `DEFAULT_PATIENCE_MS` tetap / `typical_latency_ms` dari body + `max_wait_ms` di `CoreConfig` (`LatencySketch` dihapus) |
 | `M09` | `ReportBarOnThought` | Metakognisi lunak | `certainty_bar` di `CoreConfig` & `Guard 5` di `crates/core/src/turn/actions.rs` |
 | `M10` | `ActivationRecall` | Pemeringkatan lunak | Petrov `B` + kosinus + kepentingan di `crates/core/src/recall/engine.rs` (langkah peta SR V1 dipangkas) |
 | `M11` | `VectorFade` | **Siklus hidup / batas penyimpanan keras** | **Dipertahankan deterministik** (`vector_fade_threshold = -3.29`, `select_fade_candidates_guarded` di `consolidation/fade.rs`) |

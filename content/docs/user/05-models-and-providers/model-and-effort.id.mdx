@@ -2,15 +2,18 @@
 title: "Model & Upaya Penalaran"
 description: "Pilih model secara interaktif lewat /model, atur parameter generasi, dan kelola reasoning_effort tervalidasi penemuan."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/ScopedSettings.tsx
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/reasoning_params.rs
+  - crates/reason/src/model/reasoning_families.json
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
-content_hash: "bceba18bf55a5bfe6f31c487a41e386576999f56315d853f2b7f83fbf6e2cf9a"
+  - docs/model-registry.md
+content_hash: "abdd22ef64d8c6b7c1d3c239458ca0c3a9c15b304a2825099fd4c9ec2e632218"
 ---
 
 MonoHarness memungkinkan Anda mengganti model dan menyetel kedalaman penalaran secara langsung lewat perintah slash TUI atau di `monoharness.toml`.
@@ -77,14 +80,13 @@ Nilai `reasoning_effort` yang didukung di `[model].reasoning_effort`:
 | `xhigh` | `xhigh` | Kedalaman penalaran ekstra tinggi |
 | `max` | `max` | Anggaran penalaran maksimum |
 
-### Cara Penentuan Level yang Didukung
+### Cara Penentuan Level & Batas Output dari Penemuan
 
-MonoHarness menghindari tabel model statis yang di-hardcode. Sebagai gantinya, `supported_efforts_for_model` menentukan level berdasarkan urutan prioritas:
+Untuk penyedia kompatibel OpenAI, hasil penemuan `/models` di-cache di memori per penyedia dan dibersihkan saat registri dimuat ulang. Penemuan membaca `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, dan `max_output_tokens` (termasuk `top_provider.max_completion_tokens`).
 
-1. Daftar `supported_efforts` eksplisit dari payload `/models` penyedia.
-2. Metadata yang diperkaya dari cache registri `https://models.dev/api.json` (`models_dev_efforts.json`, diperbarui maksimal sekali per `24` jam kecuali `MONOHARNESS_DISABLE_MODELS_DEV=1`, dan tidak dipanggil otomatis untuk URL loopback lokal).
-3. Jika `supports_reasoning == false`, tidak ada level upaya eksplisit yang ditawarkan (hanya `auto`).
-4. Cadangan luring konservatif: `[low, medium, high]`.
+- **Normalisasi effort:** Daftar upaya hasil penemuan dinormalisasi per keluarga model melalui `reasoning_families.json` (misalnya DeepSeek diringkas menjadi `off`, `low`, `high`, dan `max`).
+- **Batas output hasil penemuan:** Jika rute tidak memiliki `[model] max_output_tokens` eksplisit, permintaan keluar memakai `default_max_output_tokens` hasil penemuan (dibatasi ke `max_output_tokens` bila keduanya dilaporkan) atau `max_output_tokens` sebelum jatuh balik ke `model.output_limits`.
+- **Cadangan:** Bila metadata penemuan tidak tersedia secara luring, level upaya jatuh balik secara konservatif ke `[low, medium, high]` (atau hanya `auto` jika penalaran tidak didukung).
 
 ### Mengubah Effort di TUI
 

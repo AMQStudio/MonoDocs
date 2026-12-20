@@ -2,15 +2,18 @@
 title: "Model & Reasoning Effort"
 description: "Pick models interactively with /model, tune generation parameters, and configure discovery-validated reasoning effort."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/ScopedSettings.tsx
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/reasoning_params.rs
+  - crates/reason/src/model/reasoning_families.json
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
-content_hash: "ef022bb62fb8697cd1299daf8b3194351ec9f3b9a645b24ef944b7572b584807"
+  - docs/model-registry.md
+content_hash: "96de0a8c1b443e18e95ac11e7ef4670931b95847280191ee9883c8a05313421f"
 ---
 
 MonoHarness lets you switch models and tune reasoning effort live via TUI slash commands or in `monoharness.toml`.
@@ -77,14 +80,13 @@ Supported reasoning effort levels in `[model].reasoning_effort`:
 | `xhigh` | `xhigh` | Extra-high reasoning depth |
 | `max` | `max` | Maximum reasoning budget |
 
-### How Supported Levels Are Determined
+### How Supported Levels & Output Limits Are Determined
 
-MonoHarness avoids hardcoded per-model lookup tables. Instead, `supported_efforts_for_model` resolves levels in priority order:
+For OpenAI-compatible providers, `/models` discovery results are cached in memory per provider and cleared on registry reload. Discovery extracts `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, and `max_output_tokens` (including `top_provider.max_completion_tokens`).
 
-1. Explicit `supported_efforts` advertised by the provider's `/models` payload.
-2. Enriched metadata from the cached `https://models.dev/api.json` registry (`models_dev_efforts.json`, refreshed at most once every `24` hours unless `MONOHARNESS_DISABLE_MODELS_DEV=1`, and never queried automatically for loopback local URLs).
-3. If `supports_reasoning == false`, no explicit effort levels are offered (only `auto`).
-4. Conservative offline fallback: `[low, medium, high]`.
+- **Effort normalization:** Discovered effort lists are normalized per model family using `reasoning_families.json` (for example DeepSeek collapses to `off`, `low`, `high`, and `max`).
+- **Discovered output limits:** When a route has no explicit `[model] max_output_tokens` configured, outgoing requests use the discovered `default_max_output_tokens` (clamped to `max_output_tokens` when both are reported) or `max_output_tokens` before falling back to `model.output_limits`.
+- **Fallback:** When discovery metadata is absent offline, effort levels fall back conservatively to `[low, medium, high]` (or `auto` only when reasoning support is disabled).
 
 ### Switching Effort in the TUI
 

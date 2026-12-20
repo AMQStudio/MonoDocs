@@ -2,8 +2,8 @@
 title: "Panduan Cepat"
 description: "Jalankan MonoHarness, selesaikan Setup Wizard pertama kali, atur penyedia serta model, dan jalankan pemeriksaan kesehatan sistem."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/SetupWizard.tsx
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/gateway/src/config/mod.rs
-content_hash: "c75ab3ebc654a7f44f4501441287e3dc09a97a0b1067e55c9a16b85a396a8a3b"
+content_hash: "a613604835c36386a7776088ff4f34950e431197891b56a341cb3508b595e839"
 ---
 
 Panduan 5 menit ini membawa Anda dari instalasi baru hingga agen MonoHarness siap digunakan di terminal.
@@ -44,7 +44,7 @@ Setup Wizard (`crates/tui/src/wizard.rs`) memandu Anda melewati empat langkah si
 3. **Pilih Model Default (`StepModel`):**
    Cari daftar model yang ditemukan secara langsung (atau ketik ID model kustom) lalu tekan `Enter`.
 4. **Pilih Plugin (`Step2Plugins`, Opsional):**
-   Aktifkan plugin Waist-2 referensi resmi (`AMQStudio/mono-*` — seperti `telegram`, `whatsapp`, `web-search`, `workspace`, atau `mcp-bridge`) atau lewati untuk memasang plugin resmi maupun pihak ketiga nanti lewat `/marketplace`, `/plugins`, `mono plugin install <id>`, atau `mono plugin install --repo <owner/repo>`.
+   Lewati untuk saat ini atau pasang plugin nanti dari rilis GitHub prabangun (`mono plugin install --repo <owner/repo>`) atau path biner lokal. Jika Anda mengatur `plugin_catalog_url` di `monoharness.toml`, Anda juga dapat menelusuri katalog tersebut lewat `/marketplace` atau `mono plugin catalog`. Konfigurasikan server MCP secara terpisah di bawah `[mcp_servers.<id>]` (bukan sebagai plugin).
 
 ## 3. Jalankan `/doctor` untuk Memeriksa Kesiapan
 

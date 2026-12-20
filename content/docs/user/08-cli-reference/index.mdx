@@ -2,8 +2,8 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/cli/src/lib.rs
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "954ad4c0aff2c78a1cf22ec4a5412fcd7cca3d6258aae13bf156891d43b3b940"
+content_hash: "0627bba5ea7140a610323e33cae6748f952230c0e27a3df69864a5c8f597d37a"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -188,7 +188,7 @@ mono conformance <body | core> --target <BIN> [--target-arg <ARG>]... [--level <
 
 ## `inspector`
 
-Inspect `traceparent` traces and active Cedar Valve policy rules, `cvc5` SMT proof status, and rule toggles.
+Inspect `traceparent` traces and active Guardrails allow/ask/deny policy rules and rule toggles.
 
 ```bash
 mono inspector [--traceparent <TRACE_ID>]
@@ -220,7 +220,7 @@ mono export-learning --out <PATH> [--data-dir <PATH>] [--log-json <PATH>] [--pla
 
 ## `plugin`
 
-Inspect the official catalog and manage `[plugins.<id>]` entries in `monoharness.toml` (with `.bak` backup before every write).
+Inspect the optional configured catalog (`plugin_catalog_url`) and manage `[plugins.<id>]` entries in `monoharness.toml` (with `.bak` backup before every write).
 
 ```bash
 mono plugin <list | catalog | install | enable | disable | remove> ...
@@ -230,7 +230,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 |---|---|---|
 | `list` | — | List configured plugins in `monoharness.toml` and discovered built-in plugins |
 | `catalog` | `[--locale <LOCALE>] [<ID>]` | Show the read-only official plugin catalog (no downloads or installs) |
-| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--from-source] [--no-download] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Install built-in/official published plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) from GitHub Releases (fail-closed `SHA256SUMS.txt`), third-party GitHub repos (`--repo` or `github:owner/repo` / `https://github.com/owner/repo`), or custom binaries/sockets. `--allow-unverified` applies only to missing checksums on third-party releases (mismatches always fail closed); reports `source` (`official \| github-third-party \| local`) and `integrity` provenance |
+| `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Install plugins from prebuilt GitHub Releases (`--repo` or `github:owner/repo` / `https://github.com/owner/repo`, fail-closed `SHA256SUMS.txt` verification) or local binaries/sockets. Building plugins from source is not supported. `--allow-unverified` applies only to missing checksums on third-party releases (mismatches always fail closed); provenance is `github` or `local` |
 | `enable` | `<ID>` | Set `enabled = true` on `[plugins.<id>]` |
 | `disable` | `<ID>` | Set `enabled = false` on `[plugins.<id>]` |
 | `remove` | `<ID>` | Remove `[plugins.<id>]` from `monoharness.toml` |
@@ -373,3 +373,15 @@ mono user-memory <list | record | forget> ...
 | `list` | `[--person-id <ID>] [--category <CAT>]...` | List shared user memory facts (optionally filtered by `person_id` and categories) |
 | `record` | `--person-id <ID> --text <TEXT> [--category <CAT>] [--key <KEY>] [--origin-soul-id <SOUL_ID>]` | Record one shared user fact with provenance (`--category` defaults to `"fact"`, `--origin-soul-id` defaults to `"soul"`) |
 | `forget` | `<PERSON_ID> [--reason <TEXT>]` | Hard-forget all events and shared user facts for `person_id` across the default core store, all live/cold `souls/*/` stores, and `UserMemoryStore` (`--reason` defaults to `"cli:user_memory_forget"`). Against a live gateway, `<PERSON_ID>` must match a configured `[[person]]` entry; offline mode scrubs any `person_id` directly across the default core store, `souls/*/`, and `UserMemoryStore` |
+
+## `mono registry`
+
+Validate the model registry (`models.toml`) against `models.lock` and provider configuration.
+
+```sh
+mono registry check
+```
+
+| Subcommand | Description |
+| --- | --- |
+| `check` | Verify `models.toml` syntax, aliases, routes, and `models.lock` identity guard |

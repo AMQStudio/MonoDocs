@@ -2,8 +2,8 @@
 title: "Spesifikasi OpenRPC & Soket Admin Gateway"
 description: "Referensi spesifikasi normatif OpenRPC 1.4.1 / JSON Schema Draft 2020-12 Waist-2 serta Soket Unix Admin Gateway terautentikasi peer (gateway.sock)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/openrpc/monoharness.body.v1.openrpc.json
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "162c92ddf07d207ca5195e0669ab2412f2a82614c38ba5d9088d2a67dd6859a2"
+content_hash: "6187672145239b84e0c0e501aae5f265d3a756fa4f0b7b5268b99bac940104a4"
 ---
 
 MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
@@ -30,8 +30,8 @@ MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
 
 ### Penambahan Protokol Event & Kapabilitas Core
 
-- **`EventDetail::WorkingMemoryUpdated` (`MGEV` tag `43`, `SNAPSHOT_VERSION = 16`):** Varian pembaruan memori kerja *event-sourced* yang diserialisasi di bawah `EventKind::LearningChange` (`crates/core/src/event/codec_percept.rs`) dan disimpan di dalam snapshot `CoreState` (`crates/core/src/state/snapshot/mod.rs`, kompatibel mundur dengan `v15`). Lihat [Log & Store Event-Sourced](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Perakitan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly).
-- **`core:memory.recall:v1` (`CapabilitySchemaHash`):** Kapabilitas bawaan `memory.recall` yang disematkan di `[STATIC_CORE_CAPABILITIES]` (`crates/core/src/turn/context_emit.rs`) dengan `places: []` agar `static_prefix_digest` tetap identik lintas tempat. Lihat [Recall Vektor & Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 18`):** Varian pembaruan memori kerja *event-sourced* yang diserialisasi memakai `#[derive(Serialize, Deserialize)]` dan MessagePack (`rmp-serde::to_vec_named`) di bawah `EventKind::LearningChange` dan disimpan di dalam snapshot `CoreState`. Lihat [Log & Store Event-Sourced](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Perakitan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **Auto-Recall yang Diinjeksi Core:** Tool `memory.recall` yang dipanggil model telah dihapus; Core menjalankan penarikan hibrida otomatis dan menambahkan `[RECALLED]` setelah `[TRIGGER]`. Lihat [Recall Vektor & Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
 
@@ -72,8 +72,8 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 | `secrets.set` | `{ provider, api_key }` atau `{ env\|key, value? }` | Pembaruan tulis-saja ke `secrets.toml` (`0600`); **tidak pernah menggemakan nilai** |
 | `plugins.list` | `{ soul_id? }` | Mendaftar plugin terkonfigurasi & `PluginState` runtime (plugin supervisor per-soul untuk soul tambahan) |
 | `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Kontrol siklus hidup melalui `PluginSupervisor` (atau `soul_supervisor` bila `soul_id` diisi) |
-| `marketplace.{catalog,info}` | `{ id?, locale? }` | Memeriksa `official-catalog.json` tertanam |
-| `marketplace.install` | `{ id \| repo, version?, from_source?, allow_unverified? }` | Mengunduh/memverifikasi (`SHA256SUMS.txt` atau `--from-source`) preset resmi atau plugin repo GitHub dan mendaftarkannya di `monoharness.toml` |
+| `marketplace.{catalog,info}` | `{ id?, locale? }` | Mengambil dan memvalidasi `plugin_catalog_url` (`schema_version: 2`, kosong secara default) dengan fallback `plugin-catalog-cache.json` |
+| `marketplace.install` | `{ repo, version?, allow_unverified? }` | Mengunduh/memverifikasi (`SHA256SUMS.txt`) rilis GitHub prabangun atau mendaftarkan path biner lokal (tanpa opsi `from_source`) |
 | `interactions.{list,submit,cancel}` | `{ id, soul_id?, value\|values\|confirmed }` | Alur penyiapan agnostik-permukaan (`SecretInput`, `Form`, `LiveStatus`, `QrOrCode`, `OAuthLink`) |
 
 #### Langganan Streaming & Penyambungan Body (`admin.rs`)

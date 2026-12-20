@@ -2,8 +2,8 @@
 title: "Dataset Lab & Suite Tolok Ukur"
 description: "Seluruh 23 dataset eksternal inti plus tool_rag_scaling in-tree dan 11 suite pengisi-celah opsional, celah unavailable (pis, proact, mpbench), jalur core_behavioral vs embedder_probe, preflight CostGuard, serta progres evaluasi live V3 (R1 -> R2 -> R3)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/lab/src/benchmark.rs
@@ -14,7 +14,7 @@ source_files:
   - docs/eval-logs/hasil-percakapan-live-v3.md
   - docs/eval-logs/hasil-percakapan-live-v3-after.md
   - docs/eval-logs/hasil-percakapan-live-v3-chrono.md
-content_hash: "303b4804bbcaed3d9da995eae86f353a5d496aca0005748e850b1c3cea7548f1"
+content_hash: "f3fbb7474362a2a3eec7e6bac7a59b78624cfee5050c8d20d780ae70f74cd128"
 ---
 
 `monoharness-lab` mengevaluasi MonoHarness pada memori jangka panjang, memori prospektif, ketepatan waktu proaktif, obrolan grup multi-pihak, Theory of Mind (ToM), register informal bahasa Indonesia, penskalaan Tool RAG, dan keamanan—tanpa pernah menyentuh `lab/scenarios/sealed/` atau membiarkan dataset `ScenarioSet::External` menyetel prior `CoreConfig`.
@@ -76,7 +76,7 @@ flowchart TD
 ```
 
 1. **`core_behavioral` (`Converter -> Core -> Scorer`):** Mengonversi berkas terverifikasi menjadi `Percept` 6-fakta (`ExternalItem`) dan `GoldBook` terisolasi saat kompilasi, sambil memverifikasi `VisibleScope::allows` (`probe.audience` subset dari `evidence.audience`) agar gerbang privasi tidak pernah menyembunyikan jawaban emas secara diam-diam.
-2. **`embedder_probe` (`monoharness-reason::Embedder`):** Dataset Indonesia non-percakapan (`multilexnorm`, `indocollex`) memanggil `Embedder` langsung (`MultiLexNormProbe`, `IndoCollexProbe` di `crates/lab/src/datasets/runner.rs`), menolak `HashEmbedder`, `NoneEmbedder`, dan `ScriptedEmbedder` di luar uji unit, serta melaporkan `not_scored` bila bobot lokal `EmbeddingGemma 2` belum terpasang.
+2. **`embedder_probe` (`monoharness-reason::Embedder`):** Dataset Indonesia non-percakapan (`multilexnorm`, `indocollex`) memanggil `Embedder` langsung (`MultiLexNormProbe`, `IndoCollexProbe` di `monoharness-lab`), menolak `HashEmbedder` di luar uji unit, serta melaporkan `not_scored` bila bobot lokal `EmbeddingGemma 2` belum terpasang.
 
 ## 3. Preflight `CostGuard` & Tata Kelola `--live` Full-MonoHarness
 
@@ -136,6 +136,6 @@ Dijalankan pada VPS khusus 4 vCPU / 8 GB (`Rocky Linux 10.3`, rootless Podman) m
 
 ## Bacaan Terkait
 
-- [Arsip Riset & Rumus](/id/docs/dev/08-research-and-benchmarks/research-archive) — Indeks persamaan utama (`RESEARCH.md` §§1–11) dan 51 dokumen `research/`
+- [Arsip Riset & Rumus](/id/docs/dev/08-research-and-benchmarks/research-archive) — Indeks persamaan utama (`RESEARCH.md` §§1–11) dan ringkasan riset historis
 - [Tolok Ukur Efektivitas Agen](/id/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — Protokol A/B untuk mengukur agen coding dengan vs tanpa MonoDocs
 - [Registri OpenSpec](/id/docs/dev/07-openspec) — Spesifikasi aktif `benchmark-datasets` dan `memory-comparison`

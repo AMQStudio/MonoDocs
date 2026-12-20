@@ -1,79 +1,73 @@
 ---
 title: "Ringkasan Kanal & Plugin"
-description: "Cara MonoHarness menghubungkan adaptor chat dan kapabilitas alat melalui batas Waist-2."
+description: "Cara MonoHarness menghubungkan plugin Waist-2 dan server MCP terpisah."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
+  - docs/extension-api.md
+  - docs/plugin-catalog.md
   - docs/messaging-bodies.md
-  - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "986053a2fa0bc52425c0ce320ffc319bbb276a1049293459be36801fce8bcd9d"
+content_hash: "392e135dcfe61cf4097f826494be30b858e9068493f8855e4c1b9fda1af889f5"
 ---
 
-MonoHarness memisahkan **penalaran dan memori** dari **I/O platform**. Setiap platform chat, alat pencarian web, ruang kerja ter-sandbox, dan integrasi eksternal berjalan sebagai proses plugin **Waist-2 (`monoharness.body.v1`)** terisolasi yang dikelola oleh Gateway (`mono serve` atau TUI dengan `--with-plugins`).
+MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu.
+
+**Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin dan tidak memakai manifes Waist-2.
 
 ## Adapter vs. Capability
 
 Setiap entri `[plugins.<id>]` di `monoharness.toml` mendeklarasikan `kind`:
 
-| Kind | Fungsi | Plugin Referensi Resmi |
+| Kind | Fungsi | Contoh |
 |---|---|---|
-| `adapter` | Kanal chat eksternal yang mengirim persept masuk dan merender balasan keluar | `telegram`, `whatsapp` |
-| `capability` | Plugin alat dan integrasi yang dipanggil sesuai kebutuhan oleh agen | `web-search`, `workspace`, `mcp-bridge` |
+| `adapter` | Kanal chat eksternal yang mengirim persept masuk dan merender balasan keluar | Telegram, WhatsApp |
+| `capability` | Plugin alat dan integrasi yang dipanggil sesuai kebutuhan oleh agen | Workspace, Web Search |
 
 <Callout type="info">
 Entri lama `[[bodies]]` di `monoharness.toml` tetap didukung dan otomatis diperlakukan sebagai plugin `kind = "adapter"`.
 </Callout>
 
-## Plugin Waist-2 Referensi Resmi (`AMQStudio/mono-*`)
+## Memasang Plugin
 
-MonoHarness menyediakan lima plugin Waist-2 referensi resmi yang diterbitkan di repositori mandiri `AMQStudio/mono-*` (`AMQStudio/mono-telegram`, `AMQStudio/mono-whatsapp`, `AMQStudio/mono-web-search`, `AMQStudio/mono-workspace`, `AMQStudio/mono-mcp-bridge`), bukan di dalam repositori utama `MonoHarness`. Plugin Waist-2 komunitas atau pihak ketiga mana pun bekerja dengan paritas penuh melalui `mono plugin install --repo <owner/repo>` atau `/marketplace` di TUI.
+MonoHarness hanya memasang plugin dari:
 
-### Plugin Resmi Terpublikasi
+1. **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt`), atau
+2. **path biner lokal** (atau soket Unix).
 
-| ID Preset | Kind | Biner | Argumen Bawaan | Petunjuk Rahasia / Pairing |
-|---|---|---|---|---|
-| `telegram` | `adapter` | `body-telegram` | `--token-env TELEGRAM_BOT_TOKEN` | `TELEGRAM_BOT_TOKEN` |
-| `whatsapp` | `adapter` | `body-whatsapp` | `--live` | Pairing QR/telepon (`needs_pairing`) |
-| `web-search` | `capability` | `plugin-web-search` | `[]` | `TAVILY_API_KEY`, `BRAVE_API_KEY` (opsional) |
-| `workspace` | `capability` | `plugin-workspace` | `[]` | Dependensi opsional: `rbac` |
-| `mcp-bridge` | `capability` | `body-mcp-bridge` | `[]` | Dikonfigurasi per server MCP |
-
-## Aturan Bersama Kanal
-
-Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
-
-1. **`PlaceId` Kanonis & Routing Dinamis**: Ruang obrolan diberi prefiks platform (`wa:dm:<jid>`, `wa:group:<jid>`, `tg:dm:<chat_id>`, `tg:group:<chat_id>`) agar DM dan grup tidak pernah mencampur memori atau visibilitas. Gateway mengikat `place -> body_id` secara dinamis saat persept pertama dan mendukung routing DM keluar lintas adaptor (agen yang bangun dari satu adaptor dapat mengirim DM keluar melalui adaptor dinamis lain seperti `wa:dm:<jid>` bahkan pada basis data baru).
-2. **`audience` & `VisibleScope` Ketat**: Setiap pesan masuk wajib menyertakan `audience` yang tidak kosong (`[sender_account_id, "soul"]` untuk DM; anggota aktif ditambah `"soul"` untuk grup). `audience` kosong atau hilang ditolak dengan `-32006 ERR_UNDECLARED_AUDIENCE`.
-3. **Identitas Lintas Platform**: Penggabungan heuristik dinonaktifkan secara permanen. Ikat akun Telegram, WhatsApp, dan terminal Anda ke `actor_id = "owner"` melalui `[[person]]` di `monoharness.toml` atau tautkan secara bilateral dengan `mono link`. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
-4. **Isyarat Latensi Jujur & Batas Media**: Penundaan buatan adalah `0 ms`. Waktu tunggu nyata memicu `working_cue` (bawaan `1_000 ms`) menjadi indikator mengetik bawaan platform. Lampiran inline dibatasi hingga `256 KiB` (`262_144` byte); berkas lebih besar ditransfer melalui `blob/put` dan `blob/get` dengan verifikasi SHA-256.
-5. **Konfigurasi Mandiri & Isolasi Rahasia**: Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, dan `MONOHARNESS_RBAC_ENABLED` (`1` atau `0`) ke setiap plugin. Rahasia disimpan di `[env]` pada `secrets.toml` atau variabel lingkungan—jangan pernah di `monoharness.toml`.
-
-## Instalasi Cepat & Verifikasi
-
-Anda dapat menelusuri dan memasang plugin secara interaktif di TUI lewat `/marketplace`, atau melalui CLI:
+Pembangunan plugin dari source tidak didukung, dan tidak ada katalog plugin resmi yang tertanam di biner. Operator dapat mengarahkan `plugin_catalog_url` di `monoharness.toml` ke katalog JSON `schema_version: 2` yang di-host sendiri.
 
 ```sh
-# Periksa plugin terkonfigurasi dan biner yang terdeteksi
+# Periksa plugin terkonfigurasi
 mono plugin list
 
-# Pasang plugin Waist-2 referensi resmi (AMQStudio/mono-*) ke monoharness.toml
-mono plugin install telegram whatsapp web-search workspace
+# Telusuri plugin_catalog_url yang dikonfigurasi (kosong secara default)
+mono plugin catalog
 
-# Pasang plugin Waist-2 pihak ketiga mana pun dari GitHub dengan paritas penuh
+# Pasang plugin dari rilis GitHub (terverifikasi SHA256SUMS.txt)
 mono plugin install --repo <owner/repo>
 
 # Jalankan daemon Gateway bersama semua plugin yang aktif
 mono serve
 ```
 
+## Aturan Bersama Kanal
+
+Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
+
+1. **Routing Dinamis & `PlaceId`**: Ruang obrolan memakai prefiks dari `[contributes.channel].place_prefixes` milik masing-masing adaptor agar DM dan grup tidak pernah mencampur memori atau visibilitas. Gateway mengikat `place -> body_id` secara dinamis saat persept pertama dan mendukung routing DM keluar lintas adaptor.
+2. **`audience` & `VisibleScope` Ketat**: Setiap pesan masuk wajib menyertakan `audience` yang tidak kosong (`[sender_account_id, "soul"]` untuk DM; anggota aktif ditambah `"soul"` untuk grup). `audience` kosong atau hilang ditolak dengan `-32006 ERR_UNDECLARED_AUDIENCE`.
+3. **Identitas Lintas Platform**: Penggabungan heuristik dinonaktifkan secara permanen. Ikat akun ke `actor_id = "owner"` melalui `[[person]]` di `monoharness.toml` atau tautkan secara bilateral dengan `mono link`. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
+4. **Isyarat Latensi Jujur & Batas Media**: Penundaan buatan adalah `0 ms`. Waktu tunggu nyata memicu `working_cue` (bawaan `1_000 ms`) menjadi indikator mengetik bawaan platform. Lampiran inline dibatasi hingga `256 KiB` (`262_144` byte); berkas lebih besar ditransfer melalui `blob/put` dan `blob/get` dengan verifikasi SHA-256.
+5. **Konfigurasi Mandiri & Isolasi Rahasia**: Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, dan `MONOHARNESS_RBAC_ENABLED` (`1` atau `0`) ke setiap plugin. Rahasia disimpan di `[env]` pada `secrets.toml` atau variabel lingkungan—jangan pernah di `monoharness.toml`.
+
 ## Panduan Terkait
 
+- [Marketplace & Siklus Hidup](/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — `plugin_catalog_url` opsional, instalasi rilis GitHub/lokal, supervisi, sandbox Landlock, dan perintah slash RBAC.
+- [Alat & Server MCP](/id/docs/user/04-channels-and-plugins/tools-and-mcp) — Konfigurasi `[mcp_servers.*]` yang dikelola host dan plugin kapabilitas.
 - [Telegram](/id/docs/user/04-channels-and-plugins/telegram) — Pengaturan BotFather, tombol inline, dan `telegram.toml`.
 - [Pairing WhatsApp](/id/docs/user/04-channels-and-plugins/whatsapp-pairing) — Pairing QR/nomor telepon dan `whatsapp.toml`.
-- [Alat & MCP Bridge](/id/docs/user/04-channels-and-plugins/tools-and-mcp) — `web-search`, `workspace` (dengan dukungan PDF), dan `mcp-bridge`.
-- [Marketplace & Siklus Hidup](/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — Inspeksi katalog, supervisi proses, sandbox Landlock, dan perintah slash RBAC.

@@ -2,8 +2,8 @@
 title: "Penyusunan Konteks Kronologis"
 description: "Pengurutan ContextPlan dan ContextSections, delimiter kepercayaan Spotlighting ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), digest BLAKE3 prefix statis, [RECALLED] dan [PLACE_TAIL] kronologis, enforce_context_budget, Tool RAG progresif, serta kontrol laporan P_rc dengan keyakinan 0..20."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/ports.rs
@@ -13,7 +13,7 @@ source_files:
   - crates/core/src/turn/actions.rs
   - crates/reason/src/render.rs
   - crates/reason/src/tools.rs
-content_hash: "4d8718e852e656e35fa5b2570b4414a296cbdb07dcb22f608da229c9c0a64491"
+content_hash: "6bd012786b01c55cca10537f29c85aaa23806244f9060de8c8e17ef12c65f6ee"
 ---
 
 Ketika gerbang Core mengeluarkan `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) menyusun `ContextPlan` (`crates/core/src/ports.rs`) baru beranggaran ketat hanya dari event yang diizinkan `VisibleScope`—diurutkan dari statis ke volatil demi pemakaian ulang cache prefix prompt (`~88%` hit replay di `RESEARCH.md`).
@@ -66,7 +66,7 @@ State Valve otoritatif yang dilampirkan melalui `Doors::context` dirender di dal
 
 `assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) mengisi:
 - **`[WORKING_MEMORY]` (Buku Besar Jangka-Panjang Event-Sourced, `crates/core/src/working_memory.rs`):** Memelihara `WorkingMemoryState` per-soul (`active_goal`, `constraints`, `plan_steps` berstatus `pending | in_progress | done | blocked`, `touched_artifacts`, `verification_state`, dan `decisions`), dipersistensi melalui `EventKind::LearningChange` (`EventDetail::WorkingMemoryUpdated`, `SNAPSHOT_VERSION = 16`) dari ekstraksi receipt alat otomatis maupun aksi `working_memory.update`. Saat tidak kosong dan berada dalam `VisibleScope` (`Δ_NI = 0`), `[WORKING_MEMORY]` disematkan di depan `[WORKING_SET]`, `[RECALLED]`, dan `[PLACE_TAIL]` serta **tidak pernah** tersingkir oleh `enforce_context_budget`.
-- **`[CAPABILITY_DISCIPLINE]` (Disiplin Adaptif Bawaan, `crates/reason/src/render.rs`):** Tanpa preset peran manual, `ModelPurpose::Reason` menjaga `[ANCHOR]` seimbang (mendorong `memory.recall` sebelum menolak) dan `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), sambil otomatis menyuntikkan `[CAPABILITY_DISCIPLINE]` secara ketat dari `SelectedTools`—disiplin rekayasa (baca sebelum menyunting, perubahan terfokus, verifikasi tes/lint, pembaruan `[WORKING_MEMORY]`) saat alat ruang kerja/berkas/shell aktif, serta disiplin sitasi saat alat pencarian web/MCP aktif (dihapus total bila tidak ada).
+- **`[CAPABILITY_DISCIPLINE]` (Disiplin Adaptif Bawaan, `crates/reason/src/render.rs`):** Tanpa preset peran manual, `ModelPurpose::Reason` menjaga `[ANCHOR]` seimbang dan `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), sambil otomatis menyuntikkan `[CAPABILITY_DISCIPLINE]` secara ketat dari `SelectedTools`—disiplin rekayasa (baca sebelum menyunting, perubahan terfokus, verifikasi tes/lint, pembaruan `[WORKING_MEMORY]`) saat alat ruang kerja/berkas/shell aktif, serta disiplin sitasi saat alat pencarian web/MCP aktif (dihapus total bila tidak ada).
 - **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Thought/action dalam rantai kausal (`EventKind::Thought | EventKind::Action`) beserta observasi rantai; observasi non-soul yang lebih lama di luar 12 terbaru diringkas menjadi entri referensi 64-byte.
 - **`[RECALLED]`:** Item terlihat dari `run_recall`, dibungkus via `segment_from_recalled` dan dirender di dalam `[RECALLED]` ... `[/RECALLED]` lengkap dengan provenans, stempel waktu, `basis`, dan metadata `is_gist`.
 - **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Hanya record `EventKind::Percept | EventKind::Action` di `place` pemicu dengan payload non-kosong dan belum ada di `recalled_set` (pencatatan internal Core seperti `Decision`, `Withheld`, `ModelCall`, `Receipt` tidak pernah mengotori riwayat percakapan). `select_thread_aware_place_tail` memprioritaskan pesan se-utas dengan `trigger_thread` (`"place_tail_thread"`) di depan pesan utas lain sembari menjaga urutan kronologis.
@@ -97,4 +97,4 @@ Laporan penalaran mengeluarkan bilangan bulat `confidence_0_20` (`0..=20`) dan m
 P_rc = clamp(cost / (value + cost), certainty_bar, 0.99)
 ```
   dengan `0 / 0 -> certainty_bar` (bawaan `0.5`) dan `0.0` saat dinonaktifkan.
-- **Loop Auto-Recall & Penahanan:** Jika `c_cal < P_rc`, Core memicu hingga `AUTO_RECALL_MAX_ATTEMPTS = 2` aksi sintetis `memory.recall` (`below_p_rc`). Jika masih di bawah ambang, kapabilitas komunikatif mendapat satu kesempatan `coarser_grain_allowed = true` sebelum memancarkan `EventKind::Withheld`.
+- **Auto-Recall yang Diinjeksi Core:** Penarikan memori dilakukan otomatis oleh Core pada awal giliran head, awal tugas thread, dan pesan baru ke thread (bukan melalui tool `memory.recall` yang dipanggil model), menambahkan `[RECALLED]` setelah `[TRIGGER]` dengan filter relevansi dan deduplikasi `EventId`.

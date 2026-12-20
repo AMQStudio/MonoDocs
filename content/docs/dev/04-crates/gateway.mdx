@@ -2,8 +2,8 @@
 title: "monoharness-gateway"
 description: "Single-owner async Tokio runtime: IngressQueue, SoulRegistry, UserMemoryStore, AdminServer socket, κ(b,a) IdentityResolver, XChaCha20Poly1305 AttachmentStore, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), and Marketplace."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/Cargo.toml
@@ -19,10 +19,10 @@ source_files:
   - crates/gateway/src/provider.rs
   - crates/gateway/src/concierge.rs
   - crates/gateway/src/marketplace.rs
-  - crates/gateway/src/official-catalog.json
+  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "ac586384374bf2c4163cb10eedc00de0fa0e85c905f47e3a1ed19c959cef8324"
+content_hash: "7605b8955d5dc7f2b739096d7a94981cfdaea0776cd8e881f0f8b2cd36bb48de"
 ---
 
 `monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a **single audited `#[allow(unsafe_code)]`** in `supervisor.rs` (`apply_sandbox_pre_exec`) for `Command::pre_exec` Landlock sandbox registration.
@@ -65,4 +65,4 @@ content_hash: "ac586384374bf2c4163cb10eedc00de0fa0e85c905f47e3a1ed19c959cef8324"
 ## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
 
 - **`PluginSupervisor` (`supervisor.rs`)**: Autostarts enabled plugins in topological dependency order (`resolve_plugin_boot_order`), guards each plugin with `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), keeps a 20-line stderr tail (`STDERR_TAIL_LINES = 20`), restarts with `RestartPolicy` backoff (`1 s / 5 s / 30 s`, giving up at `4` failures within `10 min`), and sandboxes every spawned child pre-exec via Landlock ABI V5 (`CompatLevel::HardRequirement`: read/exec system trees, write only instance state dir + `/dev/null`, network denied; fail-closed if Landlock cannot enforce).
-- **`OfficialCatalog` (`marketplace.rs`)**: Loads embedded `official-catalog.json` (`OFFICIAL_CATALOG_SCHEMA_VERSION = 1`) describing built-in presets, localized copy (`en`, `id`), `Waist2Compatibility` ranges, `RequestedAccess` (secret names only), and `ArtifactMetadata` (embedded entries default to `ArtifactKind::LocalBuild` / `VerificationStatus::Unverified` for local builds, while `marketplace.rs` supports SHA-256-verified GitHub release and source installs for official plugins in `OFFICIAL_PLUGIN_RELEASE_REPOS` as well as third-party `--repo` targets).
+- **Remote Catalog (`marketplace`)**: Fetches and validates an optional `schema_version: 2` JSON catalog from `plugin_catalog_url` (empty by default, `https://` only except loopback, 10 s timeout, 1 MiB cap, `plugin-catalog-cache.json` fallback). No embedded official catalog or plugin presets exist in the kernel. Plugins are installed only from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths (`InstallProvenance`: `github` | `local`).

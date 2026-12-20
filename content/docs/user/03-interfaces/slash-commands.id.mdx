@@ -2,14 +2,14 @@
 title: "Perintah Slash"
 description: "Referensi lengkap seluruh perintah slash interaktif di Terminal UI MonoHarness, termasuk simulasi Lab dan perintah plugin Gateway."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/store.ts
   - web/src/kit/ChatCanvas.tsx
   - crates/gateway/src/commands.rs
-content_hash: "89be00627590f6f640dad6003271e4433ee1b6a87aa1233479b1bb5c752e79d4"
+content_hash: "faf412687fff94e6269079fa0fb9ebceafb27585285d828ae93b918f1953c71f"
 ---
 
 Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsung (`Tab` melengkapi, `PgUp`/`PgDn` menggulir halaman, `Enter` menjalankan). Perintah yang tidak ditangani langsung oleh TUI akan diteruskan ke registri perintah Gateway (termasuk perintah bawaan Gateway dan perintah dari plugin).
@@ -45,7 +45,7 @@ Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsun
 | `/usage` | Melihat pemakaian token hari ini (UTC) per tujuan (`reason`, `classify`, `consolidate`), sisa anggaran harian, dan estimasi biaya |
 | `/settings` | Membuka overlay Pengaturan 8 tab (juga via `Ctrl+K`) |
 | `/plugins` | Langsung membuka tab Plugin & editor `plugins/<id>.toml` per plugin |
-| `/marketplace` | Membuka tampilan Online Plugin Marketplace untuk memeriksa dan memasang plugin resmi (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) |
+| `/marketplace` | Membuka tampilan Plugin Marketplace untuk menelusuri `plugin_catalog_url` (jika diatur) dan memasang plugin dari rilis GitHub (`owner/repo`) atau biner lokal |
 | `/valve` | Langsung membuka tab kebijakan & toggle aturan Valve |
 | `/reload` | Memuat ulang `monoharness.toml`, RBAC, plugin, dan penyedia secara langsung (*live reload*) |
 | `/doctor` | Menjalankan pemeriksaan kesehatan tanpa panggilan LLM atas konfigurasi, `secrets.toml` (`0600`), keterjangkauan penyedia, plugin, embedder, dan kunci proses |
@@ -56,7 +56,7 @@ Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsun
 |---|---|
 | `/approvals` | Memeriksa, menyetujui (`g`), atau menolak (`d`) aksi berstatus `Held` (termasuk dari Telegram/WhatsApp) |
 | `/people` | Mengelola daftar orang, akun platform, peran, tamu terbaru, serta menautkan/memverifikasi/memutus tautan akun |
-| `/policy` | Melihat mode Valve baca-saja, status bukti `cvc5`, 8 toggle aturan, Dua Garis Mutlak, aturan Cedar, dan ringkasan RBAC |
+| `/policy` | Melihat mode Valve baca-saja, toggle aturan, Dua Garis Mutlak, tabel kebijakan allow/ask/deny, dan ringkasan RBAC |
 | `/activity` | Umpan baca-saja lalu lintas adapter (`replied`, `held`, `denied`, `silent`, `failed`) |
 | `/events` | Menyaring log peristiwa persisten, menelusuri jejak (`t`), dan menjelaskan keputusan (`Enter`) |
 | `/promises` | Melihat janji aktif dan yang baru selesai dikelompokkan berdasarkan tenggat waktu |

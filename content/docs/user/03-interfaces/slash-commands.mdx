@@ -2,14 +2,14 @@
 title: "Slash Commands"
 description: "Complete reference of every interactive slash command available in the MonoHarness Terminal UI, including Lab simulation and Gateway plugin commands."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/store.ts
   - web/src/kit/ChatCanvas.tsx
   - crates/gateway/src/commands.rs
-content_hash: "e883c7b5af557a3753b67381d418c2f528b9530c791a3fe89767131b230b9078"
+content_hash: "77e24414f6bfd24ddd153b73aab98c4339df5a9aed28a3fec9e39edd98436296"
 ---
 
 Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` completes, `PgUp`/`PgDn` pages, `Enter` executes). Commands not handled locally by the TUI are forwarded to the Gateway command registry (including built-in Gateway commands and plugin-declared commands).
@@ -45,7 +45,7 @@ Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` com
 | `/usage` | View today's UTC token usage per purpose (`reason`, `classify`, `consolidate`), remaining daily budget, and estimated cost |
 | `/settings` | Open the 8-tab Settings overlay (also via `Ctrl+K`) |
 | `/plugins` | Jump directly to the Plugins tab & per-plugin `plugins/<id>.toml` editor |
-| `/marketplace` | Open the Online Plugin Marketplace view to inspect and install official plugins (`telegram`, `whatsapp`, `workspace`, `web-search`, `mcp-bridge`) |
+| `/marketplace` | Open the Plugin Marketplace view to browse `plugin_catalog_url` (if configured) and install plugins from GitHub releases (`owner/repo`) or local binaries |
 | `/valve` | Jump directly to the Valve policy & rule toggles tab |
 | `/reload` | Reload `monoharness.toml`, RBAC, plugins, and provider settings live |
 | `/doctor` | Run non-LLM health checks on config, `secrets.toml` (`0600`), provider reachability, plugins, embedder, and locks |
@@ -56,7 +56,7 @@ Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` com
 |---|---|
 | `/approvals` | Inspect, grant (`g`), or deny (`d`) pending `Held` actions (including Telegram/WhatsApp holds) |
 | `/people` | Inspect persons, platform accounts, roles, recent unlinked guests, and initiate/verify/unlink account links |
-| `/policy` | View read-only Valve mode, `cvc5` proof status, 8 rule toggles, Absolute Lines, Cedar rules, and RBAC summary |
+| `/policy` | View read-only Valve mode, rule toggles, Absolute Lines, allow/ask/deny policy table, and RBAC summary |
 | `/activity` | Read-only feed of adapter messages (`replied`, `held`, `denied`, `silent`, `failed`) |
 | `/events` | Query the persistent event log with filters, inspect traces (`t`), and explain decisions (`Enter`) |
 | `/promises` | View active and recently resolved promises and reminders grouped by due date |

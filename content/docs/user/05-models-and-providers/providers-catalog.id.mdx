@@ -1,35 +1,39 @@
 ---
-title: "Katalog Penyedia"
-description: "Konfigurasi 26 penyedia model bawaan, runtime lokal tanpa kunci, dan endpoint kustom OpenAI/Anthropic."
+title: "Katalog Penyedia & Registri Model"
+description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Penyedia AI."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - crates/reason/src/model/catalog.toml
-  - crates/reason/src/model/catalog.rs
+  - docs/model-registry.md
+  - crates/gateway/src/provider_presets.toml
+  - crates/gateway/src/provider_presets.rs
+  - crates/reason/src/model/registry.rs
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/secrets.rs
-  - web/src/kit/AuthGate.tsx
-content_hash: "ef65ba89454e66b58d783b2b57752c7854cf4cf2f0a24b1f3ffe844d883b6f70"
+  - crates/web/src/routes/config.rs
+  - web/src/kit/ScopedSettings.tsx
+content_hash: "d2ab9ed81b64435feefd1d038de365ab7ce9d56e6a423c5c18dc6e91779c117d"
 ---
 
-MonoHarness menyertakan katalog tertanam berisi **26 penyedia bawaan** (22 penyedia cloud dan 4 runtime lokal tanpa kunci) yang mendukung tiga dialek protokol: `openai_chat`, `messages_api`, dan `generate_content_api`. Seluruh panggilan jarak jauh berjalan tanpa menyimpan sesi di server (`store: false`).
+MonoHarness mendaftarkan setiap penyedia dan alias model kekal di satu berkas TOML (`models.toml`). Gateway menyematkan **27 preset penyedia** sebagai data (23 penyedia cloud termasuk `palepale`, ditambah 4 runtime lokal tanpa kunci) pada tiga dialek kabel: `openai_chat`, `messages_api`, dan `generate_content_api`. Seluruh panggilan jarak jauh berjalan nir-status (`store: false`).
 
-## Katalog Penyedia Bawaan (26 Penyedia)
+## Preset Penyedia Tertanam (27)
 
-### Penyedia Cloud & Hosted (22)
+### Penyedia Cloud & Hosted (23)
 
-| ID Penyedia | Label | Dialek | Base URL | Variabel Lingkungan |
+| ID Penyedia | Label | Dialek | Base URL | Variabel Env |
 |---|---|---|---|---|
 | `openai` | OpenAI | `openai_chat` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `anthropic` | Anthropic | `messages_api` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
 | `gemini` | Google Gemini | `generate_content_api` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` |
 | `openrouter` | OpenRouter | `openai_chat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `palepale` | Palepale | `openai_chat` | `https://api.palepale.tech/v1` | `PALEPALE_API_KEY` |
 | `groq` | Groq | `openai_chat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
 | `mistral` | Mistral | `openai_chat` | `https://api.mistral.ai/v1` | `MISTRAL_API_KEY` |
 | `xai` | xAI | `openai_chat` | `https://api.x.ai/v1` | `XAI_API_KEY` |
-| `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
+| `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
 | `together` | Together AI | `openai_chat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
 | `fireworks` | Fireworks AI | `openai_chat` | `https://api.fireworks.ai/inference/v1` | `FIREWORKS_API_KEY` |
 | `cerebras` | Cerebras | `openai_chat` | `https://api.cerebras.ai/v1` | `CEREBRAS_API_KEY` |
@@ -45,8 +49,6 @@ MonoHarness menyertakan katalog tertanam berisi **26 penyedia bawaan** (22 penye
 | `opencode-go` | OpenCode Go | `openai_chat` | `https://opencode.ai/inference/go/openai/v1` | `OPENCODE_API_KEY` |
 | `opencode-zen` | OpenCode Zen | `openai_chat` | `https://opencode.ai/inference/openai/v1` | `OPENCODE_API_KEY` |
 
-`opencode-go` juga memiliki `default_model = "deepseek-v4.1-flash"`.
-
 ### Penyedia Lokal Tanpa Kunci (4)
 
 | ID Penyedia | Label | Dialek | Base URL Bawaan | Keyless |
@@ -56,54 +58,50 @@ MonoHarness menyertakan katalog tertanam berisi **26 penyedia bawaan** (22 penye
 | `llama-cpp` | llama.cpp | `openai_chat` | `http://127.0.0.1:8080/v1` | `true` |
 | `vllm` | vLLM | `openai_chat` | `http://127.0.0.1:8000/v1` | `true` |
 
-Selain entri katalog, `[model].provider` juga menerima `"openai_compatible"` (endpoint generik via `MONOHARNESS_MODEL_ENDPOINT` / `OPENAI_BASE_URL`) dan `"scripted"` (untuk pengujian luring deterministik).
+## Web UI: Folder Penyedia yang Dapat Diciutkan & Toggle Model
 
-## Pengaturan Interaktif via `/provider`
+Di **Pengaturan → Penyedia AI** (*Settings → AI Providers*), setiap penyedia ditampilkan sebagai satu folder yang dapat diciutkan (*collapsible folder*) dengan:
 
-Di TUI, jalankan `/provider` untuk membuka daftar penyedia yang dapat dicari:
+- **Toggle aktif/nonaktif penyedia** (`enabled` di `[providers.<id>]`). Mematikan penyedia menghentikan routing ke sana, menghapus kebutuhan kunci API-nya, dan menyembunyikan alias yang hanya dilayani oleh penyedia nonaktif dari pemilih model.
+- **Toggle per model** yang menampilkan model hasil penemuan beserta level upaya penalaran ternormalisasi dan batas output yang diiklankan (`default_max_output_tokens` / `max_output_tokens`).
+  - **Mengaktifkan model** menulis alias kekal baru ke `models.toml` dan memperbarui `models.lock` di sebelahnya tanpa mengubah sidik jari terkunci yang sudah ada (atau mengaktifkan kembali alias yang pensiun).
+  - **Menonaktifkan model** mempensiunkan alias (`retired = true`) sehingga `models.lock` tetap valid dan riwayat lama tidak rusak.
 
-1. Pilih penyedia lalu tekan `Enter` untuk memasukkan kunci API (ditampilkan sebagai titik tersembunyi, diuji koneksinya ke penyedia, lalu disimpan langsung ke `secrets.toml` tanpa pernah menyentuh `monoharness.toml`).
-2. Untuk penyedia lokal tanpa kunci (`ollama`, `lm-studio`, `llama-cpp`, `vllm`), mengaktifkannya akan menambahkan ID penyedia ke `[providers].enabled` di `monoharness.toml`.
-3. Tekan `Ctrl+N` di dalam `/provider` untuk membuka formulir **Add custom provider** (nama, base URL, pilihan dialek `openai_chat` atau `messages_api`, serta kunci API opsional).
+## API HTTP Penyedia & Registri Model
 
-## Konfigurasi Penyedia & Rahasia di Berkas
+| Endpoint | Perilaku |
+|---|---|
+| `GET /api/providers/presets` | Menampilkan preset tertanam (`id`, `display_name`, `dialect`, `keyless`, `added`). |
+| `GET /api/providers` | Menampilkan penyedia terkonfigurasi dan melaporkan `enabled` per penyedia. |
+| `POST /api/providers` | Menerima `{ preset_id, api_key? }` atau `{ custom: { id, display_name?, dialect, base_url, api_key_env?, api_key?, ...flags } }`. Memvalidasi registri secara atomik sebelum menulis `models.toml` dan menyimpan kunci di `secrets.toml`. |
+| `PATCH /api/providers/{id}` | Memperbarui `{ enabled }` penyedia di `models.toml` dan membangun ulang rute aktif. |
+| `GET /api/providers/{id}/models` | Menampilkan model hasil penemuan (`/models` kompatibel OpenAI, di-cache di memori sampai registri dimuat ulang) beserta alias registri yang diarahkan ke penyedia tersebut. Membaca `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, dan `max_output_tokens` (termasuk `top_provider.max_completion_tokens`). |
+| `PATCH /api/providers/{id}/models` | Menerima `{ model_id, enabled }`. Mengaktifkan membuat alias kekal baru di `models.toml` dan memperbarui `models.lock` di sebelahnya (menjaga sidik jari lama), atau mengaktifkan kembali alias yang ada. Menonaktifkan mempensiunkan alias (`retired = true`). |
 
-Simpan kunci API hanya di `secrets.toml` atau variabel lingkungan (variabel lingkungan proses diutamakan atas `secrets.toml`, dengan `.env` di direktori kerja sebagai cadangan untuk nama kanonis):
+## Alias Kekal & `models.lock`
 
-```toml
-# secrets.toml
-[providers.openrouter]
-api_key = "sk-or-..."
+Alias di `models.toml` (`[models."<alias>"]`) mengikuti pola `[a-z0-9][a-z0-9._-]*` dan mempertahankan identitasnya selamanya:
 
-[providers.anthropic]
-api_key = "sk-ant-..."
-```
+- `family` menyatakan identitas; mengubah urutan atau tujuan `routes` tidak mengubah identitas alias.
+- Alias berakhiran `-latest` wajib mencantumkan `floating = true`.
+- Pensiunkan alias dengan `retired = true` dan `retired_message`, jangan dihapus.
+- `models.lock` menyimpan sidik jari tiap identitas alias. Jalankan `monoharness registry check models.toml` untuk memeriksa integritas (`--write-lock` hanya menambahkan alias baru).
 
-Lalu pilih penyedia di `monoharness.toml`:
+## Penyedia Kustom & Rahasia
 
-```toml
-[model]
-provider = "openrouter"
-model = "anthropic/claude-sonnet-4"
-
-# Penimpaan base URL opsional untuk penyedia aktif
-[model.provider_options]
-base_url = "https://openrouter.ai/api/v1"
-```
-
-## Penyedia Kustom (`[providers.custom.<name>]`)
-
-Definisikan endpoint kustom di `monoharness.toml` melalui `[providers.custom.<name>]` (nama sepanjang `1..=64` karakter alfanumerik ASCII, `-`, atau `_`, dan tidak boleh bentrok dengan ID bawaan):
+Kunci API tidak pernah ditulis ke `models.toml` (nilai literal `api_key` ditolak). Simpan kunci di `secrets.toml` atau variabel lingkungan proses yang dirujuk lewat `api_key_env`:
 
 ```toml
-[providers.custom.my-gateway]
+# models.toml
+[providers.my-gateway]
+dialect = "openai_chat"
 base_url = "https://llm.internal.example/v1"
-dialect = "openai_chat" # atau "messages_api" | "generate_content_api"
-keyless = false
-
-[model]
-provider = "my-gateway"
-model = "qwen3-32b"
+api_key_env = "MY_GATEWAY_API_KEY"
+nested_reasoning = false
+response_format = true
+named_tool_choice = true
+parallel_tool_calls = true
+retry = { max_retries = 2, backoff_base_ms = 500, honor_x_should_retry = true, honor_retry_after = true }
 ```
 
-Simpan kuncinya di `secrets.toml` di bawah `[providers.my-gateway] api_key = "..."`.
+ID penyedia kustom harus berupa slug unik `[a-z0-9-]+`, dan `base_url` wajib memakai `https://` (`http://` hanya diizinkan untuk loopback `127.0.0.1`, `localhost`, atau `::1`).

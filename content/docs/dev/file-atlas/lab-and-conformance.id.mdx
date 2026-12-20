@@ -2,20 +2,20 @@
 title: "Lab, Konformansi, Fuzz & Contoh"
 description: "Atlas berkas untuk lab, conformance, skenario lab non-sealed, target fuzz, dan contoh cleanroom."
 version: "0.1.0"
-verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
-last_verified: "2026-12-16"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "93eb3e558d60e5fc8709b5730aa3600f841311fd33a218d13610fa68428de5d3"
+content_hash: "f6c5993029325a4abe18489a60a679faf43d192f36afd962a575e19ef6933730"
 ---
 
 Mencakup harness evaluasi, TCK black-box Waist-1/Waist-2, adapter/profil/skenario lab non-sealed, target fuzzing, dan `examples/cleanroom-body`. (`lab/scenarios/sealed/` dikecualikan secara ketat oleh kebijakan.)
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
+Total berkas terindeks pada grup ini: **219** (commit `ecf3ff9`).
 </Callout>
 
 ## Pohon Berkas
@@ -23,7 +23,19 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
 <Files>
   <Folder name="crates">
     <Folder name="conformance">
+      <Folder name="fixtures">
+        <Folder name="eval">
+          <Folder name="recall">
+            <File name="dataset.json" />
+          </Folder>
+          <Folder name="speak_silent">
+            <File name="cases.json" />
+          </Folder>
+          <File name="baselines.json" />
+        </Folder>
+      </Folder>
       <Folder name="src">
+        <File name="eval_gates.rs" />
         <File name="lib.rs" />
         <File name="main.rs" />
       </Folder>
@@ -36,6 +48,7 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
           <File name="body_tck.rs" />
           <File name="conformance_runner.rs" />
           <File name="core_tck.rs" />
+          <File name="eval_gates.rs" />
           <File name="main.rs" />
         </Folder>
       </Folder>
@@ -100,6 +113,7 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
         <File name="engineering_bench.rs" />
         <File name="guard.rs" />
         <File name="indonesian_smoke.rs" />
+        <File name="info_gap_clf.rs" />
         <File name="lib.rs" />
         <File name="main.rs" />
         <File name="metrics.rs" />
@@ -238,30 +252,75 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
           <File name="prior_cli.rs" />
           <File name="property_suites.rs" />
           <File name="security_and_ablation.rs" />
+          <File name="test_embedders.rs" />
         </Folder>
       </Folder>
+      <File name="Cargo.lock" />
       <File name="Cargo.toml" />
     </Folder>
     <Folder name="web">
       <Folder name="src">
+        <Folder name="routes">
+          <File name="approvals.rs" />
+          <File name="attachments.rs" />
+          <File name="auth.rs" />
+          <File name="chat.rs" />
+          <File name="config.rs" />
+          <File name="events.rs" />
+          <File name="messages.rs" />
+          <File name="operator.rs" />
+          <File name="plugins.rs" />
+          <File name="promises.rs" />
+          <File name="questions.rs" />
+          <File name="sessions.rs" />
+          <File name="skills.rs" />
+          <File name="souls.rs" />
+          <File name="status.rs" />
+          <File name="turn_driver.rs" />
+          <File name="turn_effects.rs" />
+          <File name="turn_error.rs" />
+        </Folder>
         <File name="artifacts.rs" />
         <File name="assets.rs" />
         <File name="auth.rs" />
+        <File name="hosted.rs" />
         <File name="lib.rs" />
         <File name="plugin_ui.rs" />
         <File name="routes.rs" />
         <File name="server.rs" />
         <File name="sse.rs" />
+        <File name="turn_fold.rs" />
         <File name="turn_registry.rs" />
         <File name="web_body.rs" />
+        <File name="working_context.rs" />
       </Folder>
       <Folder name="tests">
-        <Folder name="common">
-          <File name="mod.rs" />
+        <Folder name="fixtures">
+          <Folder name="turn-fold">
+            <File name="approval.json" />
+            <File name="artifact-inline.json" />
+            <File name="bg-job.json" />
+            <File name="cancelled-mid-tool.json" />
+            <File name="failed-with-tasks.json" />
+            <File name="metrics.json" />
+            <File name="provider-retry.json" />
+            <File name="README.md" />
+            <File name="two-questions.json" />
+          </Folder>
         </Folder>
-        <File name="audit_regression_tests.rs" />
-        <File name="turn_state_machine_proptest.rs" />
-        <File name="web_tests.rs" />
+        <Folder name="it">
+          <Folder name="common">
+            <File name="mod.rs" />
+          </Folder>
+          <File name="audit_regression_tests.rs" />
+          <File name="extension_api_e2e.rs" />
+          <File name="golden_api.rs" />
+          <File name="hosted_tests.rs" />
+          <File name="main.rs" />
+          <File name="turn_state_machine_proptest.rs" />
+          <File name="web_tests.rs" />
+        </Folder>
+        <File name="golden_api.txt" />
       </Folder>
       <File name="build.rs" />
       <File name="Cargo.toml" />
@@ -366,16 +425,22 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
 | Path | Crate / Domain | Kategori | Simbol Publik | Dokumen |
 | --- | --- | --- | --- | --- |
 | `crates/conformance/Cargo.toml` | `monoharness-conformance` | manifest | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
-| `crates/conformance/src/lib.rs` | `monoharness-conformance` | rust-source | `enum ConformanceLevel`, `fn parse`, `fn as_str`, `enum CheckStatus`, `struct ConformanceCheckResult`, `struct CompatibilityReport` (+5) | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/fixtures/eval/baselines.json` | `monoharness-conformance` | config-data | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/fixtures/eval/recall/dataset.json` | `monoharness-conformance` | config-data | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/fixtures/eval/speak_silent/cases.json` | `monoharness-conformance` | config-data | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/src/eval_gates.rs` | `monoharness-conformance` | rust-source | `struct EvalBaselines`, `struct PrivacyBaseline`, `struct RecallBaseline`, `struct SpeakSilentBaseline`, `struct CostBaseline`, `struct EvalReport` (+11) | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/src/lib.rs` | `monoharness-conformance` | rust-source | `mod eval_gates`, `enum ConformanceLevel`, `fn parse`, `fn as_str`, `enum CheckStatus`, `struct ConformanceCheckResult` (+6) | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/src/main.rs` | `monoharness-conformance` | rust-source | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/fixtures/core_harness.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/fixtures/mock_body.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/it/body_tck.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/it/conformance_runner.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/it/core_tck.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
+| `crates/conformance/tests/it/eval_gates.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/it/main.rs` | `monoharness-conformance` | rust-test | — | [/id/docs/dev/04-crates/conformance](/id/docs/dev/04-crates/conformance) |
 | `crates/lab/benches/r40_scale.rs` | `monoharness-lab` | rust-source | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/benches/runtime_microbench.rs` | `monoharness-lab` | rust-source | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/Cargo.lock` | `monoharness-lab` | crate-asset | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/Cargo.toml` | `monoharness-lab` | manifest | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/adapter_check.rs` | `monoharness-lab` | rust-source | `struct AdapterCheckReport`, `fn canonical_digest`, `fn validate_adapter_metadata`, `fn check_adapter` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/baseline.rs` | `monoharness-lab` | rust-source | `enum BaselineKind`, `const ALL`, `fn slug`, `fn parse`, `fn adapter_script_path`, `enum Pillar` (+22) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
@@ -419,7 +484,8 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
 | `crates/lab/src/engineering_bench.rs` | `monoharness-lab` | rust-source | `const ENGINEERING_BENCH_SCHEMA_VERSION`, `const DEFAULT_ENGINEERING_SEED`, `const KEY_FACT_TOKEN`, `const COMPACTION_TURN_COUNTS`, `const SECRET_EVENT_ID`, `const SOUL_B_FACT_EVENT_ID` (+20) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/guard.rs` | `monoharness-lab` | rust-source | `struct GuardRefusal`, `struct CostGuard`, `fn from_config`, `fn with_max_cost_usd`, `fn rule_names`, `fn record_tokens` (+3) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/indonesian_smoke.rs` | `monoharness-lab` | rust-source | `struct IndonesianSmokeOptions`, `struct IndonesianSmokeTurnLog`, `struct IndonesianSmokeScenarioOutcome`, `struct IndonesianSmokeReport`, `fn run_indonesian_smoke` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
-| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod adapter_check`, `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets` (+13) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/info_gap_clf.rs` | `monoharness-lab` | rust-source | `enum InfoGapError`, `struct InfoGapEvaluation`, `struct InfoGapClassifier`, `fn from_weights`, `fn w_gap`, `fn b_gap` (+7) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/src/lib.rs` | `monoharness-lab` | rust-source | `mod adapter_check`, `mod baseline`, `mod benchmark`, `mod checks`, `mod clock`, `mod datasets` (+14) | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/main.rs` | `monoharness-lab` | rust-source | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/judge.rs` | `monoharness-lab` | rust-source | `trait JudgeRunner`, `struct HttpJudgeClient`, `fn new` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/src/memory/mod.rs` | `monoharness-lab` | rust-source | `mod judge`, `mod prompts`, `mod proxy`, `mod report`, `mod scoring`, `mod suite` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
@@ -475,22 +541,58 @@ Total berkas terindeks pada grup ini: **176** (commit `b178b1d`).
 | `crates/lab/tests/it/prior_cli.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/tests/it/property_suites.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/lab/tests/it/security_and_ablation.rs` | `monoharness-lab` | rust-test | — | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
+| `crates/lab/tests/it/test_embedders.rs` | `monoharness-lab` | rust-test | `struct NoneEmbedder`, `struct ScriptedEmbedder`, `fn new`, `fn insert_text`, `fn set_fallback` | [/id/docs/dev/04-crates/lab](/id/docs/dev/04-crates/lab) |
 | `crates/web/build.rs` | `monoharness-web` | rust-source | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/Cargo.toml` | `monoharness-web` | manifest | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct ArtifactVersion`, `struct Artifact`, `struct ArtifactStore`, `fn open`, `fn list`, `fn get` (+11) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `struct WebAssets`, `const FALLBACK_HTML`, `fn inject_csrf`, `fn serve_asset` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const CSRF_HEADER`, `const SESSION_TTL_SECS`, `const SESSION_TTL_MS`, `const MAX_PERSISTED_SESSIONS`, `struct AuthState` (+40) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod plugin_ui`, `mod routes`, `mod server` (+5) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+9) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+78) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct SessionsMeta`, `fn open`, `fn rename`, `fn set_auto_title`, `fn is_manual_title`, `fn mark_untrusted` (+12) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `const WEB_DIR_ENV`, `const PLACEHOLDER_MARKER`, `struct WebAssets`, `enum WebAssetSource`, `fn placeholder_warning`, `fn resolve_asset_source_with_checkout` (+7) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const SETUP_COOKIE`, `const CSRF_HEADER`, `const SESSION_TTL_SECS`, `const SESSION_TTL_MS`, `const MAX_PERSISTED_SESSIONS` (+45) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/hosted.rs` | `monoharness-web` | rust-source | `const MAX_TOKEN_TTL_SECS`, `const CLOCK_SKEW_SECS`, `const HOSTED_AUTH_FILE`, `const TENANT_POLICY_FILE`, `struct HostedIdentity`, `fn has_scope` (+19) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod hosted`, `mod plugin_ui`, `mod routes` (+8) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+12) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+1) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/approvals.rs` | `monoharness-web` | rust-source | `fn approvals_list_handler`, `fn approval_resolve_handler`, `fn delegations_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/attachments.rs` | `monoharness-web` | rust-source | `fn attachment_post_handler`, `fn attachment_get_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/auth.rs` | `monoharness-web` | rust-source | `fn require_api_auth`, `fn auth_state_handler`, `fn auth_register_handler`, `fn auth_login_handler`, `fn auth_logout_handler`, `fn require_loopback_host` (+1) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/chat.rs` | `monoharness-web` | rust-source | `fn turn_metrics_export_handler`, `fn active_turns_handler`, `fn turn_stream_handler`, `fn feedback_handler`, `fn chat_handler`, `fn cancel_handler` (+2) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/config.rs` | `monoharness-web` | rust-source | `fn config_schema_handler`, `fn config_get_handler`, `fn config_patch_handler`, `fn providers_presets_handler`, `fn providers_add_handler`, `fn provider_enabled_handler` (+3) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/events.rs` | `monoharness-web` | rust-source | `fn events_stream_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/messages.rs` | `monoharness-web` | rust-source | `fn messages_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/operator.rs` | `monoharness-web` | rust-source | `fn usage_handler`, `fn people_handler`, `fn people_link_create_handler`, `fn people_link_delete_handler`, `fn activity_handler`, `fn events_query_handler` (+7) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/plugins.rs` | `monoharness-web` | rust-source | `fn plugins_list_handler`, `fn marketplace_handler`, `fn plugins_install_handler`, `fn plugin_start_handler`, `fn plugin_stop_handler`, `fn plugin_restart_handler` (+7) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/promises.rs` | `monoharness-web` | rust-source | `fn promises_handler`, `fn jobs_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/questions.rs` | `monoharness-web` | rust-source | `fn questions_list_handler`, `fn interactions_list_handler`, `fn interactions_submit_handler`, `fn interactions_cancel_handler`, `fn question_reply_handler`, `fn question_dismiss_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/sessions.rs` | `monoharness-web` | rust-source | `fn sessions_list_handler`, `fn all_sessions_list_handler`, `fn session_get_handler`, `fn sessions_create_handler`, `fn session_fork_handler`, `fn session_import_handler` (+3) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/skills.rs` | `monoharness-web` | rust-source | `fn skills_list_handler`, `fn skills_get_handler`, `fn skills_create_handler`, `fn skills_update_handler`, `fn skills_delete_handler`, `fn skills_promote_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/souls.rs` | `monoharness-web` | rust-source | `fn souls_list_handler`, `fn souls_create_handler`, `fn souls_update_handler`, `fn souls_delete_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/status.rs` | `monoharness-web` | rust-source | `fn status_handler`, `fn setup_status_handler`, `fn setup_complete_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/turn_driver.rs` | `monoharness-web` | rust-source | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/turn_effects.rs` | `monoharness-web` | rust-source | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/turn_error.rs` | `monoharness-web` | rust-source | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/server.rs` | `monoharness-web` | rust-source | `struct WebConfig`, `struct BootQuery`, `fn boot_handler`, `fn build_app`, `struct WebServerHandle`, `fn shutdown` (+1) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn value_text`, `fn event_text`, `fn event_place`, `fn event_actor`, `fn event_kind` (+10) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const MAX_TRACES_PER_PLACE`, `struct TurnToolCall`, `struct TurnTrace`, `enum TurnStatus`, `struct TurnPhase` (+20) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/tests/audit_regression_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/tests/common/mod.rs` | `monoharness-web` | rust-test | `const MODELS_REPLY`, `fn serve_fake`, `struct Env`, `fn ollama_config`, `fn boot_on_dir_with`, `fn boot_on_dir` (+5) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/tests/turn_state_machine_proptest.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/tests/web_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn sse_envelope`, `fn decode_payload_value`, `fn value_text`, `fn sanitize_assistant_speech`, `fn event_text` (+13) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/turn_fold.rs` | `monoharness-web` | rust-source | `const ENVELOPE_VERSION`, `const TURN_LOG_CAPACITY`, `const METRICS_PART_ID`, `const SPEECH_DRAFT_ID`, `enum TurnStatus`, `fn is_terminal` (+24) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const ACTIVITY_HEARTBEAT_MS`, `fn join_reasoning_chunks`, `struct ModelCallSample`, `enum TurnEvent`, `struct TurnSnapshot` (+28) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body`, `fn register_web_body_with_attachments` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/working_context.rs` | `monoharness-web` | rust-source | `enum WorkingTaskStatus`, `struct WorkingTask`, `struct BgTaskSummary`, `struct QuestionOption`, `struct TurnQuestionItem`, `enum QuestionOutcome` (+17) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/approval.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/artifact-inline.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/bg-job.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/cancelled-mid-tool.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/failed-with-tasks.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/metrics.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/provider-retry.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/README.md` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/two-questions.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/golden_api.txt` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/audit_regression_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/common/mod.rs` | `monoharness-web` | rust-test | `const MODELS_REPLY`, `fn serve_fake`, `struct Env`, `fn keyed_config`, `fn ollama_config`, `fn boot_on_dir_with` (+14) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/extension_api_e2e.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/golden_api.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/hosted_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/main.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/turn_state_machine_proptest.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/tests/it/web_tests.rs` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `examples/cleanroom-body/Cargo.lock` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/Cargo.toml` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/src/main.rs` | `examples` | example | — | [/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |

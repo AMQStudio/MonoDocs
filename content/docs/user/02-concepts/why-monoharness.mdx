@@ -2,12 +2,12 @@
 title: "Why MonoHarness?"
 description: "How MonoHarness compares to traditional session-based and Markdown-memory AI agent harnesses."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
-content_hash: "5ce8b378ecd1250003ac7cd4a666bf4977dbb74208f479fc52c6774f04c09fde"
+content_hash: "77fe28ad9a8cdab69caf0307ea8837d979f57bc548965484b5b800bd0d676da0"
 ---
 
 Most agent harnesses are built around **disposable chat sessions**, **rolling raw transcripts**, and **flat Markdown memory files**. That pattern works well for short one-off coding tasks, but breaks down as soon as you want **one long-lived agent** that works across your terminal, private DMs, shared group chats, and real-world tools.
@@ -21,7 +21,7 @@ Most agent harnesses are built around **disposable chat sessions**, **rolling ra
 | **Configuring & operating the agent** | Manual config edits or separate CLI setup scripts | **Conversational self-administration.** Ask the built-in [System Concierge](/docs/user/02-concepts/system-concierge) directly in chat to change settings, manage plugins, or configure RBAC — gated by owner approvals. |
 | **Private DM vs. group chat privacy** | Global memory files are shared across chats unless you maintain separate profiles or external memory services | **Scoped per audience & room at the runtime layer.** One agent serves both private DMs and group chats with structural isolation (`VisibleScope`) so DM facts never leak into shared rooms. |
 | **Group chat behavior** | Relies strictly on `@mention` / command triggers or wakes the LLM on every message | **Adaptive wake & silence gating.** Decides deterministically when to stay quiet, when to wait, and when to step in naturally — saving tokens and avoiding noise. |
-| **Permissions & safety** | Relies mainly on command approval prompts, regex allowlists, or system-prompt rules | **Four-door policy valve outside the LLM.** Combines Cedar ABAC, SMT verification (`cvc5`) on load, RBAC narrowing, risk-tiered approvals (`R0..R3`), quiet hours, and 3-door taint quarantine. |
+| **Permissions & safety** | Relies mainly on command approval prompts, regex allowlists, or system-prompt rules | **Guardrails outside the LLM.** Four doors combining a plain deterministic allow/ask/deny policy table (with Absolute Line 1 enforced in Rust before lookup), RBAC narrowing, risk-tiered approvals (`R0..R3`), quiet hours, and two-trust-level (`Untrusted` / `Trusted`) taint quarantine. |
 | **Extensibility & footprint** | Often ties tools into one heavy Python/Node runtime | **Single native Rust binary + open JSON-RPC protocol.** Fast startup, low memory, `mono update`, and isolated plugins writable in Rust, TypeScript, or Python. |
 
 ## When MonoHarness Shines

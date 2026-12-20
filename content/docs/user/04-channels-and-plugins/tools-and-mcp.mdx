@@ -1,81 +1,51 @@
 ---
-title: "Tools & MCP Bridge"
-description: "Install and configure official reference capability plugins: web-search, sandboxed workspace, PDF RAG, and MCP servers."
+title: "Tools & MCP Servers"
+description: "Configure host-managed MCP servers under [mcp_servers.*] and capability plugins over Waist-2."
 version: "0.1.0"
-verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
-last_verified: "2026-12-16"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - crates/gateway/src/plugin_presets.rs
-  - docs/messaging-bodies.md
-  - openspec/specs/capability-plugins-port/spec.md
-  - openspec/specs/bodies/spec.md
-content_hash: "f8d2f7d822a5088b49442a82489b77efbb5afb0829fe5918f6e69f559ede4f47"
+  - docs/extension-api.md
+  - openspec/changes/archive/2026-12-20-plugin-mcp-separation/specs/official-plugin-marketplace/spec.md
+content_hash: "f42cc94b390bdec61e036dbd253ad8f2170f25fc3a927c10bbf6ff4e3d649bdd"
 ---
 
-Capability plugins (`kind = "capability"`) extend the agent with external tools while keeping network access, filesystem boundaries, and third-party protocols isolated behind Waist-2 (`monoharness.body.v1`). The plugins below are official reference plugins installed via `mono plugin install <id>` (or TUI `/marketplace`); any community or third-party Waist-2 plugin works identically via `mono plugin install --repo <owner/repo>`.
+MonoHarness strictly separates **MCP servers** from **Waist-2 plugins**:
 
-## 1. Web Search (`web-search`)
+- **MCP servers** are a built-in host feature connected directly by `gateway::mcp_client` and configured under `[mcp_servers.<id>]`. They are never wrapped as plugins (the old `mcp-bridge` preset is removed).
+- **Capability plugins** (`kind = "capability"`) are standalone Waist-2 processes with full manifest contributions (`[contributes.*]`), UI panels, hooks, events, and per-soul scoping.
 
-`plugin-web-search` provides two capabilities:
+## 1. Host-Managed MCP Servers (`[mcp_servers.<id>]`)
 
-- **`web.search`**: Structured web search across configurable providers (`searxng`, `tavily`, `brave`, `duckduckgo`).
-- **`web.fetch`**: Page fetching and text extraction with **fail-closed SSRF protection** that blocks private, loopback, link-local (such as `169.254.169.254`), and reserved IP ranges as well as disallowed ports.
+Configure each MCP server directly in `monoharness.toml`:
 
-### Installation & Secrets
-
-```sh
-mono plugin install web-search
+```toml
+[mcp_servers.docs]
+transport = "stdio"        # or HTTP endpoint with url
+command = "mcp-docs-server"
+args = ["--stdio"]
+env = {}
+headers = {}
+assistant_scope = "global" # or soul-scoped
+enabled = true
 ```
 
-If you use Tavily or Brave Search, store API keys in `secrets.toml` `[env]`:
+### How the Gateway MCP Client Works
 
-```sh
-mono secret set TAVILY_API_KEY --env --stdin
-mono secret set BRAVE_API_KEY --env --stdin
-```
-
-### Self-Managed `plugins/web-search.toml` & Managed SearXNG Sidecar
-
-`plugin-web-search` manages `<config_dir>/plugins/web-search.toml` via `MONOHARNESS_PLUGIN_CONFIG`. It supports an opt-in `[searxng]` configuration block:
-
-- `mode = "off"` (default): never invokes any container runtime; uses `searxng_url` / `SEARXNG_URL` if configured or falls through the search fallback chain (`tavily`, `brave`, `duckduckgo`).
-- `mode = "external"`: queries an existing SearXNG instance you run separately.
-- `mode = "sidecar"`: lazily writes `settings.yml` under `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, starts a `podman` or `docker` SearXNG container bound strictly to `127.0.0.1:<port>`, and stops/removes it on `body/shutdown`.
+- Supports `tools/list`, `tools/call`, `resources/list`, `resources/read`, and optional MCP Apps UI metadata (`_meta.ui.resourceUri`).
+- Every tool call passes through **Guardrails** (`allow` / `ask` / `deny` and taint checks) before execution.
+- Inspect configured servers via `GET /api/mcp-servers` or in the separate **MCP Servers** tab in the WebUI Plugins directory.
 
 <Callout type="info">
-Even when `[searxng].mode = "sidecar"` is enabled, `web.fetch` continues blocking loopback and private IP addresses (`ERR_SSRF_BLOCKED`) so SSRF protection is never relaxed.
+Old `[plugins.mcp-bridge]` entries are not migrated and must be replaced with `[mcp_servers.<id>]` tables.
 </Callout>
 
-## 2. Sandboxed Workspace & PDF RAG (`workspace`)
+## 2. Capability Plugins (Waist-2)
 
-`plugin-workspace` gives actors isolated file tools inside their own sandboxed root directory, preventing `../` path traversal and enforcing configurable file-size limits and optional RBAC role quotas (`optional_dependencies = ["rbac"]`).
+Capability plugins run out of process over Waist-2 and are installed from GitHub releases (`mono plugin install --repo <owner/repo>`) or local binary paths.
 
-```sh
-mono plugin install workspace
-```
+- **`web-search`** (`AMQStudio/mono-web-search`, external plugin): provides web search (`searxng`, `tavily`, `brave`, `duckduckgo`) and page fetching with fail-closed SSRF protection.
+- **`workspace`** (`AMQStudio/mono-workspace`, external plugin): provides sandboxed file tools, bounded command execution, and PDF indexing/retrieval. Durable deliverables are stored by the plugin and rendered via message `ui_parts` (`plugin:<plugin_id>/<kind>`) and `GET /api/plugins/{id}/blob/{handle}`—not via kernel artifact routes.
 
-### Capabilities
-
-- **`workspace.read`**, **`workspace.write`**, **`workspace.edit`**, **`workspace.read_binary`**, **`workspace.write_binary`** — sandboxed file inspection, editing, and binary asset transport (used by App Mono's Workspace manager and `GET /api/workspace/file` HTTP `Range` previews).
-- **`workspace.grep`**, **`workspace.glob`** — bounded pattern and path search inside the actor's directory.
-- **`workspace.run`** — bounded command execution inside the workspace sandbox.
-- **`workspace.env_info`** — inspects `environment_mode` (`"local"` or `"sandbox"`), host OS/arch, execution timeouts, disk quota usage, `proxy_configured` status, and `detected_runtimes` on the effective `PATH`.
-- **PDF support (`pdf.*`)**: `plugin-workspace` itself (place `cap:workspace`) serves both TUI `/attach` PDF handling and RAG-first page-cited PDF indexing and retrieval (`pdf.index`, `pdf.search`, `pdf.read_page`, `pdf.list`, `pdf.delete`) backed by `lopdf` and BM25 (plus hybrid cosine RRF when an embedding endpoint is configured), configured via `[pdf]` / `pdf_enabled` in `plugins/workspace.toml`—there is no separate `plugin-pdf-reader` binary.
-
-`plugin-workspace` self-manages `<config_dir>/plugins/workspace.toml` and stores per-actor state under `MONOHARNESS_PLUGIN_STATE_DIR`. In `plugins/workspace.toml`, you can set `environment_mode` (`"local"` by default, or `"sandbox"`), append runtime tool directories via `extra_path`, and allowlist safe subprocess environment variables via `passthrough_env` (such as `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`; secret and credential variable names are rejected fail-closed).
-
-## 3. Model Context Protocol (`mcp-bridge`)
-
-`body-mcp-bridge` adapts external **Model Context Protocol (MCP)** tool servers (`2026-07-28`, with `2025-11-25` fallback) into standard Waist-2 capabilities.
-
-```sh
-mono plugin install mcp-bridge
-```
-
-### How `body-mcp-bridge` Works
-
-- **Virtual place isolation**: Each configured MCP server is isolated behind a virtual `mcp:<server_id>` place so actions and state never bleed across servers.
-- **Elicitation & OAuth prompts**: MCP `input_required` prompts (such as OAuth consent or interactive elicitation) map directly to Waist-2 `held` receipts.
-- **Bounded async tasks**: Long-running MCP task polling resolves cleanly into a single terminal `action/receipt`.
-- **Schema change tracking**: Tool schema updates on an MCP server emit updated `capability_schema_hash` metadata so Core and Valve stay synchronized.
+See [Extension API](/docs/dev/05-plugins-and-waist2/waist2-spec) for the full `[contributes.*]` manifest contract.

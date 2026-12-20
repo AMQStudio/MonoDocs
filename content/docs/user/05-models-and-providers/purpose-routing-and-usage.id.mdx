@@ -2,17 +2,19 @@
 title: "Routing Tujuan & Penggunaan"
 description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/config/mod.rs
   - crates/gateway/src/provider.rs
   - crates/gateway/src/owner.rs
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/discovery.rs
+  - docs/model-registry.md
   - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "3daea7681f19e18d4de439df004b2698a8c31cd3a99e765e72c6b6e5333c34f7"
+content_hash: "7f13321ee21cc5bb0241a95e784ea294d4e46a7c28590f6bb46de52ec3973e14"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -58,7 +60,7 @@ classify = 2048
 consolidate = 8192
 ```
 
-Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai batas global.
+Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai batas global. Bila `model.max_output_tokens` tidak ditetapkan secara eksplisit pada rute, permintaan keluar memakai `default_max_output_tokens` hasil penemuan penyedia (dibatasi ke `max_output_tokens` bila keduanya dilaporkan) atau `max_output_tokens` sebelum jatuh balik ke `model.output_limits`.
 
 ## Anggaran Token Harian & Penjaga Valve
 

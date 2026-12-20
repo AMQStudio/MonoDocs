@@ -1,9 +1,9 @@
 ---
 title: "monoharness-valve"
-description: "Deterministic Cedar ABAC policy engine with cedar-policy-symcc (cvc5) verification, four doors, first-and-last hooks, RiskTier R0..R3, H_act approvals, 3-door taint, DST quiet hours, and 15 ValveReasonTag variants."
+description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, first-and-last hooks, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/valve/Cargo.toml
@@ -21,19 +21,18 @@ source_files:
   - crates/valve/src/snapshot.rs
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
-  - crates/valve/policies/default.cedar
-  - crates/valve/policies/default.cedarschema
-content_hash: "1704b08ded335efb962bf18ddf558e94ef41c6261bff802d7c4945a76b443496"
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
+content_hash: "131b58319898c485aafa4371af9a18f510f6738ccdcec78ba07e099a786da89f"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
 
-## Cedar ABAC & `cedar-policy-symcc` Verification (`policy.rs`)
+## Deterministic Allow/Ask/Deny Policy Table (`policy`)
 
-`PolicyBundle` compiles `policies/default.cedarschema` (`DEFAULT_CEDAR_SCHEMA`) and `policies/default.cedar` (`DEFAULT_CEDAR_POLICIES`) using `cedar-policy` (`4.14.1`) and runs **symbolic bounded verification** via `cedar-policy-symcc` (`0.8.1`) backed by `LocalSolver::cvc5()` on policy load (`PolicyBundle::from_cedar_str`).
+`PolicyBundle` encodes all 9 deterministic rules (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool and risk tier (`R0..R3`). Absolute Line 1 is enforced directly in Rust before any table lookup. `cedar-policy` and `cedar-policy-symcc` (`cvc5`) have been removed.
 
 - It proves (`ProofStatus::Unsat`, `counterexamples: 0`) that neither `Action::"SelfModify"` nor `Action::"InvokeCapability"` (`resource.identity_changing == true`) can ever be permitted for any principal other than `Actor::"owner"`.
-- If `cvc5` is unavailable or verification yields a counterexample, `PolicyBundle` fails closed (`PolicyError::SolverUnavailable` or `PolicyError::SymccVerificationFailed`).
+- No external SMT solver is required at startup; inspector JSON omits `symcc_proof`.
 
 ## Four Doors & First-and-Last Hooks (`valve.rs`, `hooks.rs`)
 
@@ -60,7 +59,7 @@ For held actions, `compute_h_act(action, state_epoch)` computes `blake3("monohar
 
 ## Three-Door Taint Quarantine (`taint.rs`)
 
-Using `Taint::join_min` (`Untrusted < Provisional < Trusted`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2`, `procedure`-writing, or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
+Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2`, `procedure`-writing, or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 

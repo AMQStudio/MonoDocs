@@ -2,8 +2,8 @@
 title: "Referensi monoharness.toml"
 description: "Referensi lengkap urutan pencarian path, bagian konfigurasi, nilai bawaan, rentang valid, dan perilaku muat ulang di monoharness.toml."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/mod.rs
@@ -12,10 +12,10 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/config/embed.rs
   - crates/gateway/src/config/people.rs
-  - crates/gateway/src/config/migrate.rs
+  - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "e5d4af9d2394b23b947a284584446d8d0f714e591a0cadd2c20bdc10e67a5bd3"
+content_hash: "247a6b8ed98c150ab0838722c0613700711b9f8b55d161cde3f294f1d2e76031"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -58,7 +58,7 @@ Seluruh kunci `[runtime]` memerlukan restart gateway (`[Restart required]`).
 |---|---|---|---|---|
 | `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Batas waktu jabat tangan body dan hook (ms) |
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Batas waktu eksekusi aksi (ms) |
-| `runtime.model_timeout_ms` | `30000` | `1..=600000` | — | Batas waktu permintaan HTTP model (ms) |
+| `runtime.model_timeout_ms` | `0` | `0` atau ms positif | — | Batas waktu permintaan HTTP model (`0` = tanpa batas; hanya Stop yang membatalkan panggilan panjang) |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Maksimum percobaan ulang HTTP sementara per panggilan model (`0` mematikan) |
 | `runtime.working_cue_ms` | `2000` | `1..=60000` | — | Jeda sebelum mengirim isyarat sedang bekerja (ms) |
 | `runtime.progress_note_ms` | `12000` | `1..=600000` | `>= working_cue_ms` | Jeda sebelum mengirim catatan progres (ms) |
@@ -92,7 +92,7 @@ Seluruh pengaturan `[model]` dan `[providers]` dimuat ulang secara `[Live]`.
 | `providers.custom.<name>.dialect` | enum | `"openai_chat"` | `"openai_chat"`, `"messages_api"`, atau `"generate_content_api"` |
 | `providers.custom.<name>.keyless` | bool | `false` | Apakah penyedia kustom tidak membutuhkan kunci API |
 
-> **Migrasi lama:** `"openai_compatible"` merupakan nilai default parser lama dan masih diterima oleh parser. Jika konfigurasi memasangkan penyedia `openai_compatible` lama dengan rahasia `model_endpoint` / `model_api_key` lama, MonoHarness otomatis memigrasikannya sekali saat startup ke entri katalog yang cocok atau `[providers.custom.<name>]` dan membuat cadangan `.bak` terlebih dahulu.
+> **Registri model:** Penyedia dan alias model kekal dikonfigurasi di `models.toml` (lihat [Katalog Penyedia & Registri Model](/id/docs/user/05-models-and-providers/providers-catalog)). Modul migrasi otomatis `migrate.rs` lama telah dihapus.
 
 ## `[valve]`, `[roles]`, `[places]`, `[permission_bases]`
 

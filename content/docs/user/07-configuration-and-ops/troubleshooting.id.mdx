@@ -1,9 +1,9 @@
 ---
 title: "Pemecahan Masalah & Diagnostik"
-description: "Gunakan /doctor, mono log --explain, dan mono inspector untuk mendiagnosis masalah startup, izin berkas, kunci direktori, solver SMT, penyedia model, dan plugin."
+description: "Gunakan /doctor, mono log --explain, dan mono inspector untuk mendiagnosis masalah startup, izin berkas, kunci direktori, penyedia model, dan plugin."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/settings/RuntimeHub.tsx
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/secrets.rs
   - crates/gateway/src/lock.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "c1c9021dab82de9fe645c5041169551d185dbdf7d59630753bed5dabab1a595d"
+content_hash: "41d977e6891a1c49be37feafe1fa71b090904cb30a9f897654357d8278a01ec4"
 ---
 
 Ketika ada kendala yang menghambat MonoHarness berjalan, terhubung ke penyedia model, atau menyalakan plugin, mulailah dengan **`/doctor`** di TUI serta perintah inspeksi CLI di bawah ini.
@@ -49,8 +49,8 @@ Proses `mono serve` atau TUI lain sedang memegang `<data_dir>/gateway.lock`.
 - Jika ingin membuka TUI bersama `mono serve` yang sedang berjalan, jalankan `mono` (tanpa `serve`) untuk menempel (*attach*) ke sana.
 - Jika tidak, hentikan proses pemegang `<PID>` sebelum menyalakan daemon baru pada `data_dir` yang sama.
 
-### `valve policy verification failed` / `cvc5` tidak ditemukan
-Policy Valve memverifikasi kebijakan Cedar saat startup memakai `cedar-policy-symcc` + `/usr/bin/cvc5` dan gagal tertutup jika `cvc5` tidak tersedia. Pasang `cvc5` di host agar tersedia di `/usr/bin/cvc5` (atau di `PATH`).
+### `plugin not installed` / `NOT_INSTALLED`
+Concierge `system.plugin_manage` tidak lagi mendaftarkan plugin yang belum terpasang secara otomatis. Pasang plugin secara eksplisit dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal sebelum mengaktifkan atau menjalankannya.
 
 ### Plugin berstatus `needs_setup` atau `running_elsewhere`
 - **`needs_setup`**: Jalankan `mono pair <plugin>` (untuk pemasangan QR/nomor telepon WhatsApp) atau setel rahasia `[env]` wajib via `mono secret set --env <KEY>`. Anda juga bisa meminta concierge menjalankan `setup`.
@@ -68,6 +68,6 @@ Policy Valve memverifikasi kebijakan Cedar saat startup memakai `cedar-policy-sy
   # Jelaskan satu peristiwa keputusan berdasarkan ID
   mono log --explain <event_id>
 
-  # Periksa aturan Cedar aktif, status bukti cvc5, dan catatan traceparent
+  # Periksa aturan tabel kebijakan allow/ask/deny aktif dan catatan traceparent
   mono inspector --traceparent <trace_id>
   ```

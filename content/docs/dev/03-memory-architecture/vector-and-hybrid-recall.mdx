@@ -2,8 +2,8 @@
 title: "Vector Indexing and Hybrid Recall"
 description: "Petrov 2006 bounded base-level activation sigmoid(B), Memory v4 RRF fusion over cosine + language-agnostic BM25 IDF, [YYYY-MM-DD] actor: text indexing, EmbeddingGemma 2 256d partitioning, usearch/hnsw_rs traversal filtering, 1h thread-blending guard, and memory.recall."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/activation.rs
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "311d2da75e6ea2d4aeb27869c08cbfec3a4e5abe8fadbb46678fea54cd30996e"
+content_hash: "5a77cf2e46bc63c87cc5744c5a7192392d366a5bcd557f6c900d4b2251fde8b0"
 ---
 
 MonoHarness combines ACT-R base-level memory activation, partitioned `256d` semantic embeddings, FTS5 lexical search, and dual-process familiarity/recollection verification—while enforcing strict privacy filtering before any score is computed.
@@ -44,7 +44,7 @@ Every vector stored or queried carries an `EmbeddingTag { embed_model_ver, dim_d
 - `EMBEDDING_GEMMA_2_VER = "egemma2-256"`
 - `EMBEDDING_GEMMA_2_DIM = 256` (`256d` Matryoshka Representation Learning)
 - `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192` (`8K` context)
-- Transports (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, or `RemoteOpenAi` (plus `HashEmbedder` / `NoneEmbedder` / `ScriptedEmbedder` for deterministic offline/testing paths).
+- Transports (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, or `RemoteOpenAi` (plus `HashEmbedder` and `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, and `EmbeddingGemma300mEmbedder` were removed).
 
 `TaskPrefix` (`crates/reason/src/embed/mod.rs`) enforces mandatory instruction prefixes so vectors from incompatible regimes never mix:
 
@@ -59,8 +59,7 @@ Every vector stored or queried carries an `EmbeddingTag { embed_model_ver, dim_d
 
 `crates/store/src/vectors.rs` defines the partitioned `VectorIndex` trait, keyed by `EmbeddingTag`, where `live_visible: &IdBitmap` is checked **during** HNSW graph traversal rather than post-filtering:
 
-- **`UsearchVectorIndex`** (default when `feature = "usearch"` is enabled): Quantized cosine HNSW (`UsearchQuantization::Bf16` default, or `I8`; `connectivity = 16`, `expansion_add = 128`, `expansion_search = 256`) executing `part.index.filtered_search(query, k, predicate)`.
-- **`HnswRsVectorIndex`**: Pure-Rust `hnsw_rs` fallback (`DistCosine`) using `HnswRsSlotFilter` implementing `hnsw_rs::prelude::FilterT`, automatically compacting partitions when `deleted_count > id_to_slot.len().max(16)`.
+- **`BruteForceFlatIndex`** is the sole `VectorIndex` backend (`HnswRsVectorIndex` and `UsearchVectorIndex` were removed along with the `usearch` / `hnsw_rs` dependencies).
 - **`BruteForceFlatIndex`**: Exact cosine fallback over `BTreeMap<EventId, Vec<f32>>`.
 - **`IdBitmap`**: Hybrid dense bitset up to `DENSE_BITMAP_BITS = 1 << 20` (`Vec<u64>`) plus `BTreeSet<u64>` overflow, plus `IdBitmap::allow_all()` for unfiltered sweeps.
 
@@ -87,7 +86,8 @@ In `crates/core/src/recall/engine.rs`:
 total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importance + wake_term
 ```
    where `RECALL_WEIGHT_RECENCY = 0.08`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_RRF = 0.35`, and `RECALL_WEIGHT_IMPORTANCE = 0.12`. Bounding `B` via `sigmoid(B)` prevents recent low-cosine greetings from beating months-old exact matches, while `rrf_norm` applies tie-preserving competition-rank Reciprocal Rank Fusion (`k = 60.0`) strictly over visible vector and BM25 ranks (`Δ_NI = 0`). `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
-4. **Short-Trigger Gap Guard, `memory.recall` & Query Hygiene (`crates/core/src/turn/context_emit.rs`):**
+4. **Automatic Core-Injected Memory Recall:**
+   - The model-callable `memory.recall` tool is removed. Core runs hybrid recall automatically on head turn start, thread task start, and new thread messages (not on tool-receipt continuation steps) and appends `[RECALLED]` at the end of rendered working context (after `[TRIGGER]`) with minimum relevance filtering and active-context `EventId` deduplication.
    - For short triggers (`<= 64` bytes), `blend_short_trigger_thread_embeddings` blends decayed recent visible thread embeddings **only** within a 1-hour (`3_600_000 ms`) session gap.
    - `core:memory.recall:v1` is pinned inside `[STATIC_CORE_CAPABILITIES]` (`places: []` to preserve `static_prefix_digest` cache parity across places) so the model can issue targeted follow-up searches before refusing.
    - In `crates/lab/`, benchmark answer-format boilerplate (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) is separated from raw query text prior to embedding and FTS5 querying while remaining attached to the `ModelPurpose::Reason` prompt.

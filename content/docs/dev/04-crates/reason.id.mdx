@@ -1,17 +1,18 @@
 ---
 title: "monoharness-reason"
-description: "Dialek LLM nir-status, catalog.toml 26 penyedia, ReasoningEffort, perender ContextPlan Spotlighting, parsing ketat R|null, embedder EmbeddingGemma 2/Hash/None, InfoGapClassifier, Tool RAG, dan isolasi rahasia."
+description: "Dialek LLM nir-status, registri model, penyesuaian penalaran per keluarga, perender ContextPlan Spotlighting, parsing ketat R|null, embedder EmbeddingGemma 2/Hash, Tool RAG, dan isolasi rahasia."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/reason/Cargo.toml
   - crates/reason/src/lib.rs
   - crates/reason/src/model/mod.rs
-  - crates/reason/src/model/catalog.rs
-  - crates/reason/src/model/catalog.toml
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/registry.rs
+  - crates/reason/src/model/reasoning_params.rs
+  - crates/reason/src/model/reasoning_families.json
   - crates/reason/src/model/messages.rs
   - crates/reason/src/model/generate_content.rs
   - crates/reason/src/model/discovery.rs
@@ -19,38 +20,40 @@ source_files:
   - crates/reason/src/parse.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-  - crates/reason/src/info_gap_clf.rs
   - crates/reason/src/tools.rs
   - crates/reason/src/secrets.rs
   - crates/reason/src/attachments.rs
-content_hash: "3863a0cbb590527f0d9454dcba72657d9e96f4c4c460d22ab897c11dc976f6f3"
+  - docs/model-registry.md
+content_hash: "00f71f3760198b7948d8f856fad949003bf7470573d7e3de48065a12ac73cb88"
 ---
 
 `monoharness-reason` (`#![forbid(unsafe_code)]`) menjembatani `ContextPlan` milik `Core` dengan endpoint model/embedding nir-status milik `Gateway`. Crate ini hanya bergantung pada `monoharness-protocol`, `monoharness-core`, `reqwest`, `serde`, `serde_json`, `toml`, `base64`, `blake3`, dan `jiff`.
 
-## Dialek `ModelProvider` & `catalog.toml` (`model/`)
+## Registri Model & Dialek Kabel (`model/`)
 
-Trait `ModelProvider` menerima panggilan `ModelRequest` nir-status (`store: false` pada endpoint jarak jauh) dan mengembalikan `ModelCallSuccess` (lengkap dengan `TokenUsage` termasuk `cached_tokens` dan `reasoning_tokens`) atau `ModelCallFailure` bebas-rahasia yang diklasifikasikan ke lima kelas `ProviderFailureClass`: `Authentication`, `RateLimit`, `Timeout`, `Server`, dan `InvalidOutput`.
+Trait `ModelProvider` menerima panggilan `ModelRequest` nir-status (`store: false` pada endpoint jarak jauh) dan mengembalikan `ModelCallSuccess` (lengkap dengan `TokenUsage` termasuk `cached_tokens` dan `reasoning_tokens`) atau `ModelCallFailure` bebas-rahasia yang diklasifikasikan ke nilai `ProviderFailureClass`.
 
-Dispatch hanya didasarkan pada `Dialect` (`crates/reason/src/model/catalog.rs`), tidak pernah pada ID penyedia:
+Seluruh penyedia dan alias model kekal tinggal dalam satu berkas TOML (`models.toml`) yang diparsing dan divalidasi oleh modul registri (`crates/reason/src/model/registry.rs`). Tidak ada kode inti yang menyebut penyedia konkret; perbedaan perilaku kabel ditulis eksplisit sebagai flag (`dialect`, `base_url`, `api_key_env`/`keyless`, `nested_reasoning`, `response_format`, `named_tool_choice`, `parallel_tool_calls`, `output_limit_param`, `omit_output_limit_for_reasoning`, dan `retry.*`).
 
 | `Dialect` | Endpoint Kabel | Autentikasi | Implementasi |
 | :--- | :--- | :--- | :--- |
-| `OpenAiChat` (`openai_chat`) | `POST {base}/chat/completions` | Token Bearer (atau lokal tanpa kunci) | `OpenAiModelProvider` |
+| `OpenAiChat` (`openai_chat`) | `POST {base}/chat/completions` | Token Bearer (atau lokal tanpa kunci) | `genai_adapter` / klien kompatibel OpenAI |
 | `MessagesApi` (`messages_api`) | `POST {base}/messages` | `x-api-key` + `anthropic-version` | `MessagesModelProvider` |
 | `GenerateContentApi` (`generate_content_api`) | `POST {base}/models/{model}:generateContent` | `x-goog-api-key` | `GenerateContentModelProvider` |
 
-`ScriptedModelProvider` mendukung pengujian luring deterministik dan simulasi preflight.
+`ScriptedModelProvider` mendukung pengujian luring deterministik dan simulasi preflight. Preset penyedia (`27` entri mencakup penyedia cloud, server lokal tanpa kunci, dan `palepale`) disimpan sebagai data tertanam di crate Gateway (`crates/gateway/src/provider_presets.toml`), bukan di `monoharness-reason`.
 
-`crates/reason/src/model/catalog.toml` menyematkan **26 entri penyedia bawaan**:
-- **Cloud kompatibel OpenAI & frontier**: `openai`, `anthropic` (`messages_api`), `gemini` (`generate_content_api`), `openrouter`, `groq`, `mistral`, `xai`, `deepseek`, `together`, `fireworks`, `cerebras`, `deepinfra`, `nvidia`, `moonshot`, `zai`, `minimax`, `dashscope`, `huggingface`, `sambanova`, `novita`, `opencode-go`, `opencode-zen`.
-- **Server lokal tanpa kunci**: `ollama`, `lm-studio`, `llama-cpp`, `vllm`.
+Penolakan HTTP `400`/`422` tidak pernah dijawab dengan menulis ulang payload secara diam-diam atau membuang `tools` / `reasoning_effort`; panggilan gagal sebagai `invalid_request` dengan menyebut penyedia, bidang yang ditolak, dan flag registri yang perlu diubah.
 
-Penyedia kustom didaftarkan secara dinamis lewat `catalog::register_custom`, sedangkan penemuan daftar model (`DiscoveryMode`: `ModelsList`, `ModelsListHeaderKey`, `NativeModelsListQueryKey`, `None`) menggunakan `EffortRegistry` (`discovery.rs`).
+## Penemuan Model & Batas Output (`model/discovery.rs`)
 
-## `ReasoningEffort` (`model/openai.rs`)
+Untuk penyedia kompatibel OpenAI, hasil penemuan `/models` di-cache di memori per penyedia dan dibersihkan saat registri dimuat ulang. Penemuan membaca `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, dan `max_output_tokens` (termasuk `top_provider.max_completion_tokens`). Jika rute tidak memiliki `model.max_output_tokens` eksplisit, permintaan keluar memakai `default_max_output_tokens` hasil penemuan (dibatasi ke `max_output_tokens` bila keduanya dilaporkan) atau `max_output_tokens` sebelum jatuh balik ke `model.output_limits`.
 
-`ReasoningEffort` memodelkan tujuh tingkat (`Off`, `Minimal`, `Low`, `Medium`, `High`, `XHigh`, `Max`) dengan translasi kabel (`Off` -> `"none"` via `wire_str()`). `supported_efforts_for_model` menurunkan tingkat yang didukung langsung dari metadata `/models` atau cache `models.dev` (jatuh balik secara konservatif ke `[Low, Medium, High]` saat luring bila kemampuan penalaran tidak diiklankan).
+## Upaya Penalaran & Penyesuaian per Keluarga (`model/common.rs`, `model/reasoning_params.rs`)
+
+`ReasoningEffort` memodelkan tujuh tingkat (`Off`, `Minimal`, `Low`, `Medium`, `High`, `XHigh`, `Max`) dengan translasi kabel (`Off` -> `"none"` via `wire_str()`).
+
+`shape_reasoning` membaca `reasoning_families.json` untuk memetakan tingkat upaya per keluarga model hulu. Misalnya, DeepSeek hanya menerima `none`, `low`, `high`, dan `max` serta menyetel `thinking: {"type": "enabled" | "disabled"}`. Model di luar tabel tetap memakai nilai kabel generik. Daftar upaya yang sudah dinormalisasi juga diekspos oleh penemuan agar toggle UI hanya menampilkan level unik yang diterima keluarga model tersebut. Nilai kabel yang benar-benar dikirim dicatat pada setiap event `model_call` sebagai `effort`.
 
 ## Perender `ContextPlan` & Spotlighting (`render.rs`)
 
@@ -70,15 +73,14 @@ Spotlighting (`spotlight_delimiters`, `escape_spotlight_payload`) membungkus seg
 Setiap vektor dari `Embedder` membawa `EmbeddingTag` (`embed_model_ver`, `dim_d`, `prompt_regime_id`). Perbandingan kosinus lintas partisi ditolak (`EmbedError::PartitionMismatch`). Empat rezim `TaskPrefix` menegakkan prefiks instruksi wajib: `Clf` (`t_clf`), `Sts` (`t_sts`), `Query` (`t_q`), dan `Document` (`t_d`).
 
 Implementasi:
-- **`EmbeddingGemma2Embedder`** (`EMBEDDING_GEMMA_2_DIM = 256`, `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192`, `EMBEDDING_GEMMA_2_VER`), mendukung backend `SidecarHttp`, `SidecarStdio` (`LocalEmbedSidecar`), dan `RemoteOpenAi` (serta `EmbeddingGemma300mEmbedder`).
+- **`EmbeddingGemma2Embedder`** (`EMBEDDING_GEMMA_2_DIM = 256`, `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192`, `EMBEDDING_GEMMA_2_VER`), mendukung backend `SidecarHttp`, `SidecarStdio` (`LocalEmbedSidecar`), dan `RemoteOpenAi` (bersama `hash` dan `openai_compatible`).
 - **`OpenAiEmbedder`**: Klien OpenAI `/embeddings` generik.
 - **`HashEmbedder`**: Embedder hash fitur deterministik luring.
-- **`NoneEmbedder`**: Mode tanpa embedding yang mengembalikan `Ok(None)`.
-- **`ScriptedEmbedder`**: Embedder skrip deterministik untuk pengujian.
+- *Catatan:* `NoneEmbedder`, `ScriptedEmbedder`, dan `EmbeddingGemma300mEmbedder` telah dihapus.
 
-## `InfoGapClassifier`, Tool RAG, Lampiran & Rahasia (`info_gap_clf.rs`, `tools.rs`, `attachments.rs`, `secrets.rs`)
+## Tool RAG, Lampiran & Rahasia (`tools`, `attachments`, `secrets`)
 
-- **`InfoGapClassifier`**: Mengevaluasi kepala logistik beku `A-14` `dialogue_act_gap` `sigma(w_gap . e + b_gap)` dalam `O(d)` dari vektor numerik, dan turun aman ke `neutral_prior_score()` (`sigma(b_gap)`) saat `NoneEmbedder` atau kegagalan embedder.
+- **`InfoGapClassifier`** dipindahkan dari `monoharness-reason` ke workspace mandiri `monoharness-lab` karena hanya Lab yang memanggilnya.
 - **`select_tools` (`tools.rs`)**: Pemeringkatan `Tool RAG` progresif atas `CapabilityCatalogItem` dan `ProcedureCatalogItem` (`MAX_STATIC_CORE_CAPS = 4`, `DEFAULT_K_CAP = 8`, `DEFAULT_K_PROC = 3`) yang disaring oleh `VisibleScope ∩ ActiveCaps` dan `capability_schema_hash`.
 - **`attachments.rs`**: `AttachmentBlobStore` dan `resolve_authorized_attachment` hanya membentuk `ResolvedAttachment` setelah pemeriksaan `VisibleScope` lolos.
 - **`secrets.rs`**: `SecretString` menyensor `Debug`/`Display` sebagai `[REDACTED]`, `redact_secrets` membersihkan kredensial dari string/galat, dan `validate_no_secrets_in_json` / `validate_no_secrets_in_str` menolak kunci rahasia di berkas skenario, soul, atau prior (`SecretError::SecretInConfigFile`).

@@ -2,8 +2,8 @@
 title: "Cakupan Privasi dan Penghapusan Keras"
 description: "Proyeksi VisibleScope pra-Langkah-5 yang menjamin Δ_NI = 0, DeclassToken bertanda tangan pemilik, Two-Epoch Replay, serta penghapusan atomik hard_forget di seluruh hot.db, FTS5, shard temporal, VectorIndex, lampiran, snapshot, dan verifikasi raw_byte_scan_dir."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/protocol/src/facts.rs
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/recall/engine.rs
   - crates/store/src/forget.rs
   - crates/store/src/snapshots.rs
-content_hash: "afac2252dc0e0ec2f28d008ad9c661c6350087d77fb5d25b89b7206117b7f205"
+content_hash: "298108327f41e44f0c05f27a72d13c093e995bbf000347aa6248bc1b6c336ba8"
 ---
 
 MonoHarness menegakkan isolasi audiens secara ketat saat recall dan penghapusan yang dapat diverifikasi secara fisik pada `hard_forget`—memastikan nol kebocoran lintas-ruang (`Δ_NI = 0`) dan nol residu byte terhapus di disk.
@@ -37,7 +37,7 @@ pub struct VisibleScope {
 
 `crates/core/src/privacy/visible_scope.rs` (`project_visible_scope`, `project_candidate_ids`) dan `crates/core/src/recall/engine.rs` (`run_recall`) menerapkan `VisibleScope` **sebelum** penskoran `feeling_of_knowing` / `relevance` Langkah 4, pemotongan top-`k`, atau pembaruan aktivasi `MemoryUsed`:
 
-- Pencarian vektor meneruskan `IdBitmap` (`live ∩ visible`) langsung ke dalam `UsearchVectorIndex::filtered_search` atau `HnswRsSlotFilter`.
+- Pencarian vektor meneruskan `IdBitmap` (`live ∩ visible`) langsung ke dalam `BruteForceFlatIndex`.
 - Kandidat yang ditolak tidak mengembalikan apa pun—tanpa jumlah, tanpa judul, tanpa skor, dan tanpa peningkatan `ActivationTrace`—menjamin non-interferensi privasi eksak (`Δ_NI = 0`).
 
 ### `DeclassToken` Bertanda Tangan Pemilik

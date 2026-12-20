@@ -1,35 +1,39 @@
 ---
-title: "Providers Catalog"
-description: "Configure the 26 built-in model providers, local keyless runtimes, and custom OpenAI/Anthropic endpoints."
+title: "Providers Catalog & Model Registry"
+description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> AI Providers."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
-  - crates/reason/src/model/catalog.toml
-  - crates/reason/src/model/catalog.rs
+  - docs/model-registry.md
+  - crates/gateway/src/provider_presets.toml
+  - crates/gateway/src/provider_presets.rs
+  - crates/reason/src/model/registry.rs
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/secrets.rs
-  - web/src/kit/AuthGate.tsx
-content_hash: "9e82a93f17ec59d1a430ac5a065c75fce58e8ab4c7a1f3b2f23a896851cfb204"
+  - crates/web/src/routes/config.rs
+  - web/src/kit/ScopedSettings.tsx
+content_hash: "1e05ac356cc579e94618f0e8f9c00ff8d4d301f26a618cd0d892e25d14e8e5c7"
 ---
 
-MonoHarness includes an embedded catalog of **26 built-in providers** (22 cloud providers and 4 local keyless runtimes) spanning three wire dialects: `openai_chat`, `messages_api`, and `generate_content_api`. Every remote call runs statelessly (`store: false`).
+MonoHarness registers every provider and immutable model alias in a single TOML file (`models.toml`). The gateway embeds **27 provider presets** as data (23 cloud providers including `palepale`, plus 4 keyless local runtimes) spanning three wire dialects: `openai_chat`, `messages_api`, and `generate_content_api`. Every remote call runs statelessly (`store: false`).
 
-## Built-In Provider Catalog (26 Providers)
+## Embedded Provider Presets (27)
 
-### Cloud & Hosted Providers (22)
+### Cloud & Hosted Providers (23)
 
-| Provider ID | Label | Dialect | Base URL | Env Var(s) |
+| Provider ID | Label | Dialect | Base URL | Env Var |
 |---|---|---|---|---|
 | `openai` | OpenAI | `openai_chat` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `anthropic` | Anthropic | `messages_api` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
 | `gemini` | Google Gemini | `generate_content_api` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` |
 | `openrouter` | OpenRouter | `openai_chat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `palepale` | Palepale | `openai_chat` | `https://api.palepale.tech/v1` | `PALEPALE_API_KEY` |
 | `groq` | Groq | `openai_chat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
 | `mistral` | Mistral | `openai_chat` | `https://api.mistral.ai/v1` | `MISTRAL_API_KEY` |
 | `xai` | xAI | `openai_chat` | `https://api.x.ai/v1` | `XAI_API_KEY` |
-| `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
+| `deepseek` | DeepSeek | `openai_chat` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
 | `together` | Together AI | `openai_chat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
 | `fireworks` | Fireworks AI | `openai_chat` | `https://api.fireworks.ai/inference/v1` | `FIREWORKS_API_KEY` |
 | `cerebras` | Cerebras | `openai_chat` | `https://api.cerebras.ai/v1` | `CEREBRAS_API_KEY` |
@@ -45,8 +49,6 @@ MonoHarness includes an embedded catalog of **26 built-in providers** (22 cloud 
 | `opencode-go` | OpenCode Go | `openai_chat` | `https://opencode.ai/inference/go/openai/v1` | `OPENCODE_API_KEY` |
 | `opencode-zen` | OpenCode Zen | `openai_chat` | `https://opencode.ai/inference/openai/v1` | `OPENCODE_API_KEY` |
 
-`opencode-go` also sets `default_model = "deepseek-v4.1-flash"`.
-
 ### Local Keyless Providers (4)
 
 | Provider ID | Label | Dialect | Default Base URL | Keyless |
@@ -56,54 +58,50 @@ MonoHarness includes an embedded catalog of **26 built-in providers** (22 cloud 
 | `llama-cpp` | llama.cpp | `openai_chat` | `http://127.0.0.1:8080/v1` | `true` |
 | `vllm` | vLLM | `openai_chat` | `http://127.0.0.1:8000/v1` | `true` |
 
-In addition to catalog entries, `[model].provider` also accepts `"openai_compatible"` (generic endpoint via `MONOHARNESS_MODEL_ENDPOINT` / `OPENAI_BASE_URL`) and `"scripted"` (deterministic offline testing).
+## Web UI: Collapsible Provider Folders & Model Toggles
 
-## Interactive Setup with `/provider`
+In **Settings → AI Providers**, each configured provider renders as a collapsible folder with:
 
-In the TUI, run `/provider` to open the searchable provider list:
+- A **provider on/off toggle** (`enabled` in `[providers.<id>]`). Turning a provider off stops routing to it, removes its key requirement, and hides aliases served only by disabled providers from the model picker.
+- **Per-model toggles** showing discovered models together with normalized effort levels and advertised output limits (`default_max_output_tokens` / `max_output_tokens`).
+  - **Enabling a model** writes a new immutable alias to `models.toml` and updates sibling `models.lock` while preserving existing locked fingerprints (or un-retires an existing alias).
+  - **Disabling a model** retires the alias (`retired = true`) so `models.lock` stays valid and existing history remains intact.
 
-1. Select any provider and press `Enter` to enter its API key (masked as dots, tested against the provider, and saved directly into `secrets.toml` without ever writing keys to `monoharness.toml`).
-2. For keyless local providers (`ollama`, `lm-studio`, `llama-cpp`, `vllm`), enabling the provider adds its ID to `[providers].enabled` in `monoharness.toml`.
-3. Press `Ctrl+N` inside `/provider` to open the **Add custom provider** form (name, base URL, dialect toggle between `openai_chat` and `messages_api`, and optional API key).
+## Provider & Model Registry HTTP API
 
-## Configuring Providers & Secrets in Files
+| Endpoint | Behavior |
+|---|---|
+| `GET /api/providers/presets` | Lists embedded presets (`id`, `display_name`, `dialect`, `keyless`, `added`). |
+| `GET /api/providers` | Lists configured providers and reports `enabled` per provider. |
+| `POST /api/providers` | Accepts `{ preset_id, api_key? }` or `{ custom: { id, display_name?, dialect, base_url, api_key_env?, api_key?, ...flags } }`. Validates the registry atomically before writing `models.toml` and storing any key in `secrets.toml`. |
+| `PATCH /api/providers/{id}` | Updates `{ enabled }` for the provider in `models.toml` and rebuilds live routes. |
+| `GET /api/providers/{id}/models` | Lists discovered models (OpenAI-compatible `/models`, cached in memory until registry reload) alongside existing registry aliases routed through that provider. Reads `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, and `max_output_tokens` (including `top_provider.max_completion_tokens`). |
+| `PATCH /api/providers/{id}/models` | Accepts `{ model_id, enabled }`. Enabling creates a new immutable alias in `models.toml` and updates sibling `models.lock` (preserving existing locked fingerprints), or un-retires an existing alias. Disabling retires the alias (`retired = true`). |
 
-Keep API keys strictly in `secrets.toml` or environment variables (process env takes precedence over `secrets.toml`, with `.env` in the working directory as fallback for canonical names):
+## Immutable Aliases & `models.lock`
 
-```toml
-# secrets.toml
-[providers.openrouter]
-api_key = "sk-or-..."
+An alias in `models.toml` (`[models."<alias>"]`) matches `[a-z0-9][a-z0-9._-]*` and keeps its identity forever:
 
-[providers.anthropic]
-api_key = "sk-ant-..."
-```
+- `family` declares identity; re-ordering or re-pointing `routes` never changes an alias.
+- Aliases ending in `-latest` require `floating = true`.
+- Retire aliases with `retired = true` and `retired_message` instead of deleting them.
+- `models.lock` stores a fingerprint of each alias identity. Run `monoharness registry check models.toml` to verify integrity (`--write-lock` appends new aliases only).
 
-Then select the provider in `monoharness.toml`:
+## Custom Providers & Secrets
 
-```toml
-[model]
-provider = "openrouter"
-model = "anthropic/claude-sonnet-4"
-
-# Optional base URL override for the active provider
-[model.provider_options]
-base_url = "https://openrouter.ai/api/v1"
-```
-
-## Custom Providers (`[providers.custom.<name>]`)
-
-Define custom endpoints in `monoharness.toml` using `[providers.custom.<name>]` (names must be `1..=64` ASCII alphanumeric, `-`, or `_` characters and cannot collide with built-in IDs):
+API keys are never written to `models.toml` (literal `api_key` values are rejected). Store keys in `secrets.toml` or process environment variables referenced via `api_key_env`:
 
 ```toml
-[providers.custom.my-gateway]
+# models.toml
+[providers.my-gateway]
+dialect = "openai_chat"
 base_url = "https://llm.internal.example/v1"
-dialect = "openai_chat" # or "messages_api" | "generate_content_api"
-keyless = false
-
-[model]
-provider = "my-gateway"
-model = "qwen3-32b"
+api_key_env = "MY_GATEWAY_API_KEY"
+nested_reasoning = false
+response_format = true
+named_tool_choice = true
+parallel_tool_calls = true
+retry = { max_retries = 2, backoff_base_ms = 500, honor_x_should_retry = true, honor_retry_after = true }
 ```
 
-Store its key in `secrets.toml` under `[providers.my-gateway] api_key = "..."`.
+Custom provider IDs must be unique `[a-z0-9-]+` slugs, and `base_url` must use `https://` (`http://` is allowed only for loopback `127.0.0.1`, `localhost`, or `::1`).

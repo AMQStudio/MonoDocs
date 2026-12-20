@@ -1,9 +1,9 @@
 ---
 title: "Indeks Vektor dan Recall Hibrida"
-description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d, penyaringan traversal usearch/hnsw_rs, penjaga jeda utas 1 jam, dan memory.recall."
+description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d, BruteForceFlatIndex, dan penarikan memori otomatis yang diinjeksi Core."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/core/src/activation.rs
@@ -15,7 +15,7 @@ source_files:
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "caa995942ac09aeee526d0f3b8c6ec77847b73ef6d1e740a28d3dd69f5909c59"
+content_hash: "dcd8e24cdde612e788844a2ff2bafdb1d5f172dd1e21f259e4c91ff9b58c43b0"
 ---
 
 MonoHarness menggabungkan aktivasi dasar memori ACT-R, embedding semantik `256d` terpartisi, pencarian leksikal FTS5, dan verifikasi familiarity/recollection proses ganda—sembari menegakkan penyaringan privasi ketat sebelum skor apa pun dihitung.
@@ -44,7 +44,7 @@ Setiap vektor yang disimpan atau dikueri membawa `EmbeddingTag { embed_model_ver
 - `EMBEDDING_GEMMA_2_VER = "egemma2-256"`
 - `EMBEDDING_GEMMA_2_DIM = 256` (`256d` Matryoshka Representation Learning)
 - `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192` (konteks `8K`)
-- Transport (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, atau `RemoteOpenAi` (ditambah `HashEmbedder` / `NoneEmbedder` / `ScriptedEmbedder` untuk pengujian deterministik offline).
+- Transport (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, atau `RemoteOpenAi` (serta `HashEmbedder` dan `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, dan `EmbeddingGemma300mEmbedder` telah dihapus).
 
 `TaskPrefix` (`crates/reason/src/embed/mod.rs`) mewajibkan awalan instruksi agar vektor dari rezim yang tidak kompatibel tidak pernah tercampur:
 
@@ -59,8 +59,7 @@ Setiap vektor yang disimpan atau dikueri membawa `EmbeddingTag { embed_model_ver
 
 `crates/store/src/vectors.rs` mendefinisikan trait `VectorIndex` terpartisi berdasarkan `EmbeddingTag`, di mana `live_visible: &IdBitmap` diperiksa **saat** penjelajahan graf HNSW, bukan pasca-penyaringan:
 
-- **`UsearchVectorIndex`** (bawaan ketika `feature = "usearch"` aktif): HNSW kosinus terkuantisasi (`UsearchQuantization::Bf16` bawaan, atau `I8`; `connectivity = 16`, `expansion_add = 128`, `expansion_search = 256`) yang menjalankan `part.index.filtered_search(query, k, predicate)`.
-- **`HnswRsVectorIndex`**: Fallback Pure-Rust `hnsw_rs` (`DistCosine`) memakai `HnswRsSlotFilter` yang mengimplementasikan `hnsw_rs::prelude::FilterT`, secara otomatis membangun ulang partisi saat `deleted_count > id_to_slot.len().max(16)`.
+- **`BruteForceFlatIndex`** adalah satu-satunya backend `VectorIndex` (`HnswRsVectorIndex` dan `UsearchVectorIndex` telah dihapus bersama dependensi `usearch` / `hnsw_rs`).
 - **`BruteForceFlatIndex`**: Fallback kosinus eksak di atas `BTreeMap<EventId, Vec<f32>>`.
 - **`IdBitmap`**: Bitset padat hibrida hingga `DENSE_BITMAP_BITS = 1 << 20` (`Vec<u64>`) ditambah overflow `BTreeSet<u64>`, serta `IdBitmap::allow_all()` untuk pemindaian tanpa filter.
 
@@ -87,7 +86,8 @@ Di dalam `crates/core/src/recall/engine.rs`:
 total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importance + wake_term
 ```
    dengan `RECALL_WEIGHT_RECENCY = 0.08`, `RECALL_WEIGHT_CONTEXT = 0.50`, `RECALL_WEIGHT_RRF = 0.35`, dan `RECALL_WEIGHT_IMPORTANCE = 0.12`. Membatasi `B` lewat `sigmoid(B)` mencegah sapaan baru berkosinus rendah mengalahkan memori akurat berumur berbulan-bulan, sementara `rrf_norm` menerapkan Reciprocal Rank Fusion peringkat-kompetisi yang mempertahankan seri (`k = 60.0`) secara ketat di atas peringkat vektor dan BM25 yang terlihat (`Δ_NI = 0`). `importance = max(i_reason, i_commit, i_surprise)` (`crates/core/src/recall/importance.rs`).
-4. **Penjaga Jeda Pemicu Pendek, `memory.recall` & Kebersihan Kueri (`crates/core/src/turn/context_emit.rs`):**
+4. **Penarikan Memori Otomatis yang Diinjeksi Core:**
+   - Tool `memory.recall` yang dipanggil model telah dihapus. Core menjalankan penarikan hibrida secara otomatis pada awal giliran head, awal tugas thread, dan pesan baru ke thread (bukan pada langkah lanjutan receipt tool), lalu menambahkan `[RECALLED]` di akhir konteks kerja (setelah `[TRIGGER]`) dengan filter relevansi minimum dan deduplikasi `EventId` aktif.
    - Untuk pemicu pendek (`<= 64` byte), `blend_short_trigger_thread_embeddings` hanya membaurkan embedding utas terlihat terbaru yang terpeluruh bila giliran sebelumnya berada dalam jeda sesi 1 jam (`3_600_000 ms`).
    - `core:memory.recall:v1` disematkan di dalam `[STATIC_CORE_CAPABILITIES]` (`places: []` agar `static_prefix_digest` tetap identik lintas tempat) sehingga model dapat menjalankan pencarian lanjutan terarah sebelum menolak.
    - Di `crates/lab/`, boilerplate format jawaban tolok ukur (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) dipisahkan dari teks kueri mentah sebelum embedding dan kueri FTS5 sementara tetap dipertahankan pada prompt `ModelPurpose::Reason`.

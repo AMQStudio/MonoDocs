@@ -1,9 +1,9 @@
 ---
 title: "Troubleshooting & Diagnostics"
-description: "Use /doctor, mono log --explain, and mono inspector to diagnose startup, permissions, lock, SMT solver, provider, and plugin issues."
+description: "Use /doctor, mono log --explain, and mono inspector to diagnose startup, permissions, lock, provider, and plugin issues."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - web/src/kit/settings/RuntimeHub.tsx
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/secrets.rs
   - crates/gateway/src/lock.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "8f416504293c386202ddd9a3fcb1ea92a6690ece269c4d36d95077bac5d59d3b"
+content_hash: "38b70d660016ffd0703e11dd4df064b7265d47f112962032ca2770b30f4bf24b"
 ---
 
 When something prevents MonoHarness from starting, connecting to a provider, or launching a plugin, start with **`/doctor`** in the TUI and the CLI inspection commands below.
@@ -49,8 +49,8 @@ Another `mono serve` or TUI process already holds `<data_dir>/gateway.lock`.
 - If you meant to open the TUI alongside a running `mono serve`, run `mono` (without `serve`) to attach to it.
 - Otherwise, stop the process holding `<PID>` before starting a new daemon on the same `data_dir`.
 
-### `valve policy verification failed` / missing `cvc5`
-MonoHarness's Policy Valve verifies Cedar policies at startup using `cedar-policy-symcc` + `/usr/bin/cvc5` and fails closed if `cvc5` is missing. Install `cvc5` on the host so `cvc5` is available in `/usr/bin/cvc5` (or on `PATH`).
+### `plugin not installed` / `NOT_INSTALLED`
+Concierge `system.plugin_manage` no longer auto-registers uninstalled plugins. Install the plugin explicitly from a GitHub release (`mono plugin install --repo <owner/repo>`) or a local binary path before enabling or starting it.
 
 ### Plugin shows `needs_setup` or `running_elsewhere`
 - **`needs_setup`**: Run `mono pair <plugin>` (for WhatsApp QR/phone pairing) or configure required `[env]` secrets with `mono secret set --env <KEY>`. You can also ask the concierge to run `setup`.
@@ -68,6 +68,6 @@ MonoHarness's Policy Valve verifies Cedar policies at startup using `cedar-polic
   # Explain a single decision event by ID
   mono log --explain <event_id>
 
-  # Inspect active Cedar rules, cvc5 proof status, and traceparent records
+  # Inspect active allow/ask/deny policy table rules and traceparent records
   mono inspector --traceparent <trace_id>
   ```

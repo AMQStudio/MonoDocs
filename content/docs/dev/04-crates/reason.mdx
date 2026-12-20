@@ -1,17 +1,18 @@
 ---
 title: "monoharness-reason"
-description: "Stateless LLM dialects, 26-provider catalog.toml, ReasoningEffort, Spotlighting ContextPlan renderer, strict R|null parsing, EmbeddingGemma 2/Hash/None embedders, InfoGapClassifier, Tool RAG, and secrets isolation."
+description: "Stateless LLM dialects, model registry, per-family reasoning shaping, Spotlighting ContextPlan renderer, strict R|null parsing, EmbeddingGemma 2/Hash embedders, Tool RAG, and secrets isolation."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/reason/Cargo.toml
   - crates/reason/src/lib.rs
   - crates/reason/src/model/mod.rs
-  - crates/reason/src/model/catalog.rs
-  - crates/reason/src/model/catalog.toml
-  - crates/reason/src/model/openai.rs
+  - crates/reason/src/model/common.rs
+  - crates/reason/src/model/registry.rs
+  - crates/reason/src/model/reasoning_params.rs
+  - crates/reason/src/model/reasoning_families.json
   - crates/reason/src/model/messages.rs
   - crates/reason/src/model/generate_content.rs
   - crates/reason/src/model/discovery.rs
@@ -19,38 +20,40 @@ source_files:
   - crates/reason/src/parse.rs
   - crates/reason/src/embed/mod.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-  - crates/reason/src/info_gap_clf.rs
   - crates/reason/src/tools.rs
   - crates/reason/src/secrets.rs
   - crates/reason/src/attachments.rs
-content_hash: "caf093db7561186ff80ec9b05ef8d1384a9b270dab3ec0095e9c7cf5ff25df7d"
+  - docs/model-registry.md
+content_hash: "3c3f5f24b03e751564a13490e89f009d822c9f330e9913ccbb5563424c52e9f4"
 ---
 
 `monoharness-reason` (`#![forbid(unsafe_code)]`) bridges `Core`'s `ContextPlan` and `Gateway`'s stateless model/embedding endpoints. It depends only on `monoharness-protocol`, `monoharness-core`, `reqwest`, `serde`, `serde_json`, `toml`, `base64`, `blake3`, and `jiff`.
 
-## `ModelProvider` Dialects & `catalog.toml` (`model/`)
+## Model Registry & Wire Dialects (`model/`)
 
-The `ModelProvider` trait accepts stateless `ModelRequest` calls (`store: false` on remote endpoints) and emits `ModelCallSuccess` (with `TokenUsage` including `cached_tokens` and `reasoning_tokens`) or secret-free `ModelCallFailure` classified into five `ProviderFailureClass` values: `Authentication`, `RateLimit`, `Timeout`, `Server`, and `InvalidOutput`.
+The `ModelProvider` trait accepts stateless `ModelRequest` calls (`store: false` on remote endpoints) and emits `ModelCallSuccess` (with `TokenUsage` including `cached_tokens` and `reasoning_tokens`) or secret-free `ModelCallFailure` classified into `ProviderFailureClass` values.
 
-Dispatch keys strictly on `Dialect` (`crates/reason/src/model/catalog.rs`), never on provider IDs:
+All providers and immutable model aliases live in one TOML file (`models.toml`) parsed and validated by the registry module (`crates/reason/src/model/registry.rs`). Nothing in the core names a concrete provider; differences between providers are explicit wire-behavior flags (`dialect`, `base_url`, `api_key_env`/`keyless`, `nested_reasoning`, `response_format`, `named_tool_choice`, `parallel_tool_calls`, `output_limit_param`, `omit_output_limit_for_reasoning`, and `retry.*`).
 
 | `Dialect` | Wire Endpoint | Authentication | Implementation |
 | :--- | :--- | :--- | :--- |
-| `OpenAiChat` (`openai_chat`) | `POST {base}/chat/completions` | Bearer token (or keyless local) | `OpenAiModelProvider` |
+| `OpenAiChat` (`openai_chat`) | `POST {base}/chat/completions` | Bearer token (or keyless local) | `genai_adapter` / OpenAI-compatible client |
 | `MessagesApi` (`messages_api`) | `POST {base}/messages` | `x-api-key` + `anthropic-version` | `MessagesModelProvider` |
 | `GenerateContentApi` (`generate_content_api`) | `POST {base}/models/{model}:generateContent` | `x-goog-api-key` | `GenerateContentModelProvider` |
 
-`ScriptedModelProvider` supports deterministic offline tests and preflight runs.
+`ScriptedModelProvider` supports deterministic offline tests and preflight runs. Provider presets (`27` entries including cloud providers, keyless local servers, and `palepale`) live as embedded data in the Gateway crate (`crates/gateway/src/provider_presets.toml`) rather than in `monoharness-reason`.
 
-`crates/reason/src/model/catalog.toml` embeds **26 built-in provider entries**:
-- **Cloud OpenAI-compatible & frontier**: `openai`, `anthropic` (`messages_api`), `gemini` (`generate_content_api`), `openrouter`, `groq`, `mistral`, `xai`, `deepseek`, `together`, `fireworks`, `cerebras`, `deepinfra`, `nvidia`, `moonshot`, `zai`, `minimax`, `dashscope`, `huggingface`, `sambanova`, `novita`, `opencode-go`, `opencode-zen`.
-- **Keyless local servers**: `ollama`, `lm-studio`, `llama-cpp`, `vllm`.
+HTTP `400`/`422` rejections are never answered by silently rewriting payloads or dropping `tools` / `reasoning_effort`; calls fail as `invalid_request` naming the provider, rejected field, and registry flag to adjust.
 
-Custom providers are registered dynamically via `catalog::register_custom`, and model metadata/discovery (`DiscoveryMode`: `ModelsList`, `ModelsListHeaderKey`, `NativeModelsListQueryKey`, `None`) uses `EffortRegistry` (`discovery.rs`).
+## Discovery & Output Limits (`model/discovery.rs`)
 
-## `ReasoningEffort` (`model/openai.rs`)
+For OpenAI-compatible providers, `/models` discovery results are cached in memory per provider and cleared on registry reload. Discovery extracts `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, and `max_output_tokens` (including `top_provider.max_completion_tokens`). When a route has no explicit `model.max_output_tokens`, outgoing requests use the discovered `default_max_output_tokens` (clamped to `max_output_tokens` when both are reported) or `max_output_tokens` before falling back to `model.output_limits`.
 
-`ReasoningEffort` models seven levels (`Off`, `Minimal`, `Low`, `Medium`, `High`, `XHigh`, `Max`) with wire translation (`Off` -> `"none"` via `wire_str()`). `supported_efforts_for_model` derives supported levels strictly from `/models` or cached `models.dev` discovery metadata (falling back conservatively to `[Low, Medium, High]` offline when reasoning support is unadvertised).
+## Reasoning Effort & Per-Family Shaping (`model/common.rs`, `model/reasoning_params.rs`)
+
+`ReasoningEffort` models seven levels (`Off`, `Minimal`, `Low`, `Medium`, `High`, `XHigh`, `Max`) with wire translation (`Off` -> `"none"` via `wire_str()`).
+
+`shape_reasoning` reads `reasoning_families.json` to map effort levels per upstream model family. For example, DeepSeek accepts only `none`, `low`, `high`, and `max` and toggles `thinking: {"type": "enabled" | "disabled"}`. Models outside the table keep generic wire values. Normalized effort lists are also exposed by discovery so UI toggles show only the distinct levels a model family accepts. The wire value actually sent is recorded on each `model_call` event as `effort`.
 
 ## `ContextPlan` Renderer & Spotlighting (`render.rs`)
 
@@ -70,15 +73,14 @@ Spotlighting (`spotlight_delimiters`, `escape_spotlight_payload`) encloses segme
 Every vector returned by `Embedder` carries an `EmbeddingTag` (`embed_model_ver`, `dim_d`, `prompt_regime_id`). Cross-partition cosine comparison is rejected (`EmbedError::PartitionMismatch`). Four `TaskPrefix` regimes enforce mandatory prompt prefixes: `Clf` (`t_clf`), `Sts` (`t_sts`), `Query` (`t_q`), and `Document` (`t_d`).
 
 Implementations:
-- **`EmbeddingGemma2Embedder`** (`EMBEDDING_GEMMA_2_DIM = 256`, `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192`, `EMBEDDING_GEMMA_2_VER`), supporting `SidecarHttp`, `SidecarStdio` (`LocalEmbedSidecar`), and `RemoteOpenAi` backends (plus `EmbeddingGemma300mEmbedder`).
+- **`EmbeddingGemma2Embedder`** (`EMBEDDING_GEMMA_2_DIM = 256`, `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192`, `EMBEDDING_GEMMA_2_VER`), supporting `SidecarHttp`, `SidecarStdio` (`LocalEmbedSidecar`), and `RemoteOpenAi` backends (alongside `hash` and `openai_compatible`).
 - **`OpenAiEmbedder`**: Generic OpenAI `/embeddings` client.
 - **`HashEmbedder`**: Deterministic offline FNV/feature-hash embedder.
-- **`NoneEmbedder`**: Zero-embedding mode returning `Ok(None)`.
-- **`ScriptedEmbedder`**: Deterministic fixture embedder for tests.
+- *Note:* `NoneEmbedder`, `ScriptedEmbedder`, and `EmbeddingGemma300mEmbedder` have been removed.
 
-## `InfoGapClassifier`, Tool RAG, Attachments & Secrets (`info_gap_clf.rs`, `tools.rs`, `attachments.rs`, `secrets.rs`)
+## Tool RAG, Attachments & Secrets (`tools`, `attachments`, `secrets`)
 
-- **`InfoGapClassifier`**: Evaluates the frozen `A-14` logistic `dialogue_act_gap` head `sigma(w_gap . e + b_gap)` in `O(d)` from numeric vectors, degrading safely to `neutral_prior_score()` (`sigma(b_gap)`) under `NoneEmbedder` or embedder failure.
+- **`InfoGapClassifier`** moved out of `monoharness-reason` into the standalone `monoharness-lab` workspace because only Lab calls it.
 - **`select_tools` (`tools.rs`)**: Progressive `Tool RAG` ranking over `CapabilityCatalogItem` and `ProcedureCatalogItem` (`MAX_STATIC_CORE_CAPS = 4`, `DEFAULT_K_CAP = 8`, `DEFAULT_K_PROC = 3`) filtered by `VisibleScope ∩ ActiveCaps` and `capability_schema_hash`.
 - **`attachments.rs`**: `AttachmentBlobStore` and `resolve_authorized_attachment` construct `ResolvedAttachment` solely after `VisibleScope` checks pass.
 - **`secrets.rs`**: `SecretString` redacts `Debug`/`Display` as `[REDACTED]`, `redact_secrets` scrubs credentials from strings/errors, and `validate_no_secrets_in_json` / `validate_no_secrets_in_str` reject keys embedded in scenario, soul, or prior files (`SecretError::SecretInConfigFile`).

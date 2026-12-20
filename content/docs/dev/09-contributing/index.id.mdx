@@ -2,8 +2,8 @@
 title: "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code"
 description: "Penyiapan Rust Edisi 2024, resep justfile, target cargo-fuzz, pemeriksaan cargo-deny dan gitleaks, alur OpenSpec-first, aturan khusus pemilik ARCHITECTURE.md, kebijakan PR, serta sinkronisasi Docs-as-Code MonoDocs."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - CONTRIBUTING.md
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "7c7ec75fb0bd144c8dfc5dd3d9861972e6db2719e7c3a07f9e595454b5a64504"
+content_hash: "de2d474460bdcf5df22c292d6d97429bb036e2c4ceeed09c38813a29e33610d2"
 ---
 
 MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -94,7 +94,7 @@ flowchart LR
     Verify --> Checks["check-secrets -> check-stale -> check-cli-sync -> check-semantic"]
 ```
 
-- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Mengevaluasi denylist keras terlebih dahulu (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), lalu mengindeks berkas terizinkan (`crates/`, `docs/`, `openspec/`, `research/`, `examples/`, `fuzz/`, manifes akar) untuk menghasilkan `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, dan halaman dwibahasa `content/docs/dev/file-atlas/`.
+- **`scripts/sync-from-repo.mjs` (`pnpm sync`):** Mengevaluasi denylist keras terlebih dahulu (`lab/scenarios/sealed/`, `key.txt`, `.env*`, `*.key`, `*.pem`, `secrets.toml`, `credentials.json`), lalu mengindeks berkas terizinkan (`crates/`, `docs/`, `openspec/`, `examples/`, `fuzz/`, manifes akar) untuk menghasilkan `public/manifest.json`, `public/architecture.json`, `public/file-map.json`, dan halaman dwibahasa `content/docs/dev/file-atlas/`.
 - **`scripts/verify-all.mjs` (`pnpm verify`):** Menjalankan empat gerbang deterministik sebelum rilis:
   1. `check-secrets.mjs`: Memindai dokumentasi dan artifak JSON dari jalur terlarang atau token bocor.
   2. `check-stale.mjs`: Memverifikasi kelengkapan frontmatter YAML, keselarasan `verified_commit` dengan `public/manifest.json`, keberadaan seluruh jalur `source_files` di `MonoHarness`, dan integritas `content_hash`.

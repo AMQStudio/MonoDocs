@@ -2,8 +2,8 @@
 title: "Lab Datasets & Benchmark Suites"
 description: "All 23 core external datasets plus in-tree tool_rag_scaling and 11 optional gap-fill suites, unavailable gaps (pis, proact, mpbench), core_behavioral vs embedder_probe lanes, CostGuard preflight, and V3 live eval progression (R1 -> R2 -> R3)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/lab/src/benchmark.rs
@@ -14,7 +14,7 @@ source_files:
   - docs/eval-logs/hasil-percakapan-live-v3.md
   - docs/eval-logs/hasil-percakapan-live-v3-after.md
   - docs/eval-logs/hasil-percakapan-live-v3-chrono.md
-content_hash: "ab2f59ca5bb7a51ddd5883a33ce0066f6274c1defac9986bdc1b67fc7778a92f"
+content_hash: "a48f78cbca55bfe29eee65b12d029df0d676685d3f0332bf617d591678093361"
 ---
 
 `monoharness-lab` evaluates MonoHarness across longitudinal memory, prospective intentions, proactivity timing, multi-party group chat, Theory of Mind (ToM), Indonesian informal register, Tool RAG scaling, and security—without ever touching `lab/scenarios/sealed/` or letting `ScenarioSet::External` datasets tune `CoreConfig` priors.
@@ -76,7 +76,7 @@ flowchart TD
 ```
 
 1. **`core_behavioral` (`Converter -> Core -> Scorer`):** Converts verified files into 6-fact `Percept`s (`ExternalItem`) and a compile-time-isolated `GoldBook`, verifying `VisibleScope::allows` (`probe.audience` subset of `evidence.audience`) so privacy gates never silently hide gold answers.
-2. **`embedder_probe` (`monoharness-reason::Embedder`):** Non-conversational Indonesian datasets (`multilexnorm`, `indocollex`) invoke `Embedder` directly (`MultiLexNormProbe`, `IndoCollexProbe` in `crates/lab/src/datasets/runner.rs`), rejecting `HashEmbedder`, `NoneEmbedder`, and `ScriptedEmbedder` outside unit tests and reporting `not_scored` if local `EmbeddingGemma 2` weights are absent.
+2. **`embedder_probe` (`monoharness-reason::Embedder`):** Non-conversational Indonesian datasets (`multilexnorm`, `indocollex`) invoke `Embedder` directly (`MultiLexNormProbe`, `IndoCollexProbe` in `monoharness-lab`), rejecting `HashEmbedder` outside unit tests and reporting `not_scored` if local `EmbeddingGemma 2` weights are absent.
 
 ## 3. Preflight `CostGuard` & Full-MonoHarness `--live` Governance
 
@@ -136,6 +136,6 @@ Executed on a dedicated 4 vCPU / 8 GB VPS (`Rocky Linux 10.3`, rootless Podman) 
 
 ## Related Reading
 
-- [Research Archive & Formulas](/docs/dev/08-research-and-benchmarks/research-archive) — Master equations (`RESEARCH.md` §§1–11) and 51 `research/` documents
+- [Research Archive & Formulas](/docs/dev/08-research-and-benchmarks/research-archive) — Master equations (`RESEARCH.md` §§1–11) and historical research summaries
 - [Agent Effectiveness Benchmark](/docs/dev/08-research-and-benchmarks/agent-effectiveness-benchmark) — A/B protocol evaluating coding agents with vs without MonoDocs
 - [OpenSpec Registry](/docs/dev/07-openspec) — Active `benchmark-datasets` and `memory-comparison` specifications

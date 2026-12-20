@@ -2,16 +2,16 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
-  - crates/gateway/src/plugin_presets.rs
-  - crates/gateway/src/official-catalog.json
+  - docs/plugin-catalog.md
+  - docs/messaging-bodies.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "c31181dcfd1cf4a26fc0c5c6293772b7853eee225bd75baa39dad96493cd2d6e"
+content_hash: "aeb34fbc82c59bfd79f662ae9fb70e754235abc356efe92853e898eba5476251"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -39,7 +39,7 @@ Install `whatsapp` directly via CLI (downloads the SHA-256 verified release bina
 mono plugin install whatsapp
 ```
 
-*(Optional: pass `--version <tag>` to pin a release, or `--from-source` to compile with Cargo.)*
+*(Optional: pass `--version <tag>` to pin a release.)*
 
 Default configuration written to `monoharness.toml`:
 

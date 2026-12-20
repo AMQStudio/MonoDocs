@@ -1,35 +1,27 @@
 ---
 title: "Arsip Riset & Indeks Rumus Utama"
-description: "Ringkasan indeks rumus utama RESEARCH.md (§§1–11), 51 dokumen di research/ dan research/findings/ (Run 1–8 beserta catatan pendukung), dan disiplin sumber [PR]/[PP]/[IND]."
+description: "Ringkasan indeks rumus utama RESEARCH.md (§§1–11), disiplin sumber [PR]/[PP]/[IND], dan ringkasan putaran riset historis."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - RESEARCH.md
-  - research/backlog.md
-  - research/findings/2026-11-15-run-1.md
-  - research/findings/2026-11-16-run-2.md
-  - research/findings/2026-11-17-run-3.md
-  - research/findings/2026-11-18-run-4.md
-  - research/findings/2026-11-21-run-5.md
-  - research/findings/2026-11-21-run-6.md
-  - research/findings/2026-11-21-run-7.md
-  - research/findings/2026-12-05-run-8.md
-content_hash: "b41381da1771383eb0118df4c1912cacc9209a249f873fe154822b597313a88c"
+  - ARCHITECTURE.md
+content_hash: "dd4c0bc87906c0afe746522b9c5b84515df3acd85a9dda43d4f7fede1945a500"
 ---
 
-Sementara `ARCHITECTURE.md` menetapkan *apa* yang dijamin MonoHarness, `RESEARCH.md` dan direktori `research/` mendokumentasikan *bagaimana* dan *mengapa* setiap mekanisme kognitif, kriptografi, kebijakan, serta evaluasi bekerja—berlandaskan literatur tinjauan sejawat, pracetak, dan standar industri.
+Sementara `ARCHITECTURE.md` menetapkan *apa* yang dijamin MonoHarness, `RESEARCH.md` mendokumentasikan *bagaimana* dan *mengapa* setiap mekanisme kognitif, kriptografi, kebijakan, serta evaluasi bekerja—berlandaskan literatur tinjauan sejawat, pracetak, dan standar industri.
 
 ## 1. Disiplin Sumber (`[PR]` / `[PP]` / `[IND]`)
 
-Setiap klaim di `RESEARCH.md` dan `research/findings/` menyertakan penanda epistemik eksplisit:
+Setiap klaim di `RESEARCH.md` menyertakan penanda epistemik eksplisit:
 
 - **`[PR]` (Peer-Reviewed):** Artikel jurnal dan prosiding konferensi terulas sejawat (mis. *ICLR*, *ICML*, *NeurIPS*, *ACL*, *EMNLP*, *OOPSLA*, *SaTML*, *CHI*, *TMLR*).
 - **`[PP]` (Preprint / Laporan Teknis):** Manuskrip arXiv dan laporan teknis yang diverifikasi ID arXiv, bulan terbit, dan metrik numeriknya.
-- **`[IND]` (Spesifikasi Industri / Standar / Crate):** Standar terpublikasi (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) serta crate Rust yang dikunci (`cedar-policy`, `cedar-policy-symcc`, `usearch`, `blake3`, `postcard`, `minicbor`).
+- **`[IND]` (Spesifikasi Industri / Standar / Crate):** Standar terpublikasi (`OpenRPC 1.4.1`, `JSON Schema 2020-12`, `MCP 2026-07-28`, `A2A v1.0.1`, `EU AI Act Art. 50`, `GDPR Art. 17`) serta crate Rust yang dikunci (`blake3`, `rmp-serde`, `minicbor`).
 
-Delta lokal yang belum diukur dicatat eksplisit sebagai **unmeasured** di `research/backlog.md`.
+Delta lokal yang belum diukur dicatat eksplisit sebagai **unmeasured** dalam backlog riset.
 
 ## 2. Indeks Rumus Utama `RESEARCH.md` (`§§1–11`)
 
@@ -45,17 +37,17 @@ Delta lokal yang belum diukur dicatat eksplisit sebagai **unmeasured** di `resea
 | `§6` | Ekspektasi, Rutinitas, Grounding & Agensi | Lima subtipe (`goal`, `wait`, `predict`, `monitor`, `pending_approval`), `RecurrenceSpec`, `PromiseMeta` + `CommitCheck`, prediksi `effect` vs `response`, receipt preemption Opsi A |
 | `§7` | Kredens, Pembelajaran Terbatas & Buku Besar Persepsi | Reputasi Beta `E = alpha / (alpha + beta)` (kebal terhadap `canceled_by_core`/`preempted_external`), aturan delta Rescorla-Wagner berbobot IPS & terklip guru, buku besar persepsi ToM, `self_card` 4-pilar |
 | `§8` | Tidur, Batas Episodik, Domain, Pelajaran & Keterampilan | Tidur terisolasi snapshot (`t_snapshot`, `{open, provisional, sealed}`), batas EM-LLM ternormalisasi `[0, 1]`, k-means sferis selaras Hungarian, `lesson` kontrastif, prosedur bertanda `capability_schema_hash`, Tool RAG |
-| `§9` | Privasi, Pelupaan Keras, Keamanan, Identitas & Prompting | Proyeksi `VisibleScope` pra-recall (`Delta_NI == 0`), `hard_forget` atomik + `Two-Epoch Replay`, Valve ABAC Cedar + `cedar-policy-symcc` (`cvc5`), `PendingApproval` terikat `H_act`, pertahanan Tiga Pintu (Tulis/Konteks/Aksi), `IdentityAnchor` |
+| `§9` | Privasi, Pelupaan Keras, Keamanan, Identitas & Prompting | Proyeksi `VisibleScope` pra-recall (`Delta_NI == 0`), `hard_forget` atomik + `Two-Epoch Replay`, tabel kebijakan allow/ask/deny polos (Garis Mutlak 1 di Rust), `PendingApproval` terikat `H_act`, pertahanan Tiga Pintu (Tulis/Konteks/Aksi), `IdentityAnchor` |
 | `§10` | Gateway, Identitas, Body Waist-2, Rutinitas & Standar | Identitas `kappa(b, a)` `per_<blake3>` (`T_mu = +inf`), lampiran `EmbeddingGemma 2` + `XChaCha20Poly1305`, 12 metode `monoharness.body.v1`, jam tenang DST, isyarat `d_art = 0 ms`, tolok ukur berpasangan `S >= 354–471` & Pareto |
 | `§11` | Item Kalibrasi Empiris Terbuka | Latensi kuantisasi edge, batas `VAP` Indonesia & kelelahan notifikasi, perbandingan Pareto langsung, drift pasca-`hard_forget`, pemangkasan mekanisme |
 
-## 3. 51 Berkas Riset (`research/` & `research/findings/`)
+## 3. Ringkasan Putaran Riset Historis
 
-Pohon `research/` menyimpan **51** berkas markdown yang mencakup prompt riset, pelacak backlog, 8 putaran riset formal (`R-01` hingga `R-75`), serta 35 catatan teknis pendukung:
+Putaran riset terdahulu (`R-01` hingga `R-75`) membentuk landasan desain yang kini dirangkum ke dalam `RESEARCH.md` dan `openspec/specs/`:
 
-| Kelompok | Berkas | Jumlah | Cakupan |
-|---|---|---|---|
-| **Backlog & Brief** | `research/backlog.md`, `research/researcher-prompt*.md` | 6 | Pelacakan kalibrasi (`§19`) dan brief riset terstruktur (`1`–`5`) |
+| Kelompok | Cakupan |
+|---|---|
+| **Backlog & Brief** | Pelacakan kalibrasi (`§19`) dan brief riset terstruktur (`1`–`5`) |
 | **Run 1 (`2026-11-15`)** | `2026-11-15-run-1.md` | 1 | Baseline awal `R-01`–`R-40` dan audit sitasi sumber primer `R-28` |
 | **Run 2 (`2026-11-16`)** | `2026-11-16-run-2.md` + `run-2-notes/` (`A01`–`A16`, `R29`–`R50`) | 16 | Audit spesifikasi `A-01`–`A-16`, resolusi catatan terbuka, dan pembuktian tumpukan penuh `R-29`–`R-50` |
 | **Run 3 (`2026-11-17`)** | `2026-11-17-run-3.md` + `run-3-notes/01..05_*.md` | 6 | Provenans dataset `R-51`–`R-54`, audit celah `pis`/`proact`/`mpbench`, aturan konversi `VisibleScope` |

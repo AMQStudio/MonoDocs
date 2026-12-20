@@ -1,79 +1,73 @@
 ---
 title: "Channels & Plugins Overview"
-description: "How MonoHarness connects chat adapters and tool capabilities across the Waist-2 boundary."
+description: "How MonoHarness connects Waist-2 plugins and separate MCP servers."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
+  - docs/extension-api.md
+  - docs/plugin-catalog.md
   - docs/messaging-bodies.md
-  - crates/gateway/src/plugin_presets.rs
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "9146436e4fb3696ad540b43488645e86da2fe55cc58b968b2f20eb813e67fba0"
+content_hash: "f12b4fbaf4e50970ed071c2dacdf1ebf6c98fc3dae92f39ddcdeaf6d23e13b76"
 ---
 
-MonoHarness separates **reasoning and memory** from **platform I/O**. Every chat platform, web search tool, sandboxed workspace, and external integration runs as an isolated **Waist-2 (`monoharness.body.v1`)** plugin process managed by the Gateway (`mono serve` or the TUI with `--with-plugins`).
+MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs.
+
+**MCP servers** are a separate host feature configured under `[mcp_servers.<id>]`—they are not plugins and do not use Waist-2 manifests.
 
 ## Adapters vs. Capabilities
 
 Each `[plugins.<id>]` entry in `monoharness.toml` declares a `kind`:
 
-| Kind | Purpose | Official Reference Plugins |
+| Kind | Purpose | Examples |
 |---|---|---|
-| `adapter` | External chat channels that emit inbound percepts and render outbound replies | `telegram`, `whatsapp` |
-| `capability` | Tool and integration plugins invoked on demand by the agent | `web-search`, `workspace`, `mcp-bridge` |
+| `adapter` | External chat channels that emit inbound percepts and render outbound replies | Telegram, WhatsApp |
+| `capability` | Tool and integration plugins invoked on demand by the agent | Workspace, Web Search |
 
 <Callout type="info">
 Legacy `[[bodies]]` entries in `monoharness.toml` remain supported and are treated as `kind = "adapter"` plugins.
 </Callout>
 
-## Official Reference Waist-2 Plugins (`AMQStudio/mono-*`)
+## Installing Plugins
 
-MonoHarness provides five published official reference Waist-2 plugins hosted in standalone `AMQStudio/mono-*` repositories (`AMQStudio/mono-telegram`, `AMQStudio/mono-whatsapp`, `AMQStudio/mono-web-search`, `AMQStudio/mono-workspace`, `AMQStudio/mono-mcp-bridge`) rather than inside the main `MonoHarness` repository. Any community or third-party Waist-2 plugin works with full parity via `mono plugin install --repo <owner/repo>` or TUI `/marketplace`.
+MonoHarness installs plugins only from:
 
-### Published Official Plugins
+1. a prebuilt **GitHub release** (`owner/repo`, verified against `SHA256SUMS.txt`), or
+2. a **local binary path** (or Unix socket).
 
-| Preset ID | Kind | Binary | Default Args | Secret Hints / Pairing |
-|---|---|---|---|---|
-| `telegram` | `adapter` | `body-telegram` | `--token-env TELEGRAM_BOT_TOKEN` | `TELEGRAM_BOT_TOKEN` |
-| `whatsapp` | `adapter` | `body-whatsapp` | `--live` | QR/phone pairing (`needs_pairing`) |
-| `web-search` | `capability` | `plugin-web-search` | `[]` | `TAVILY_API_KEY`, `BRAVE_API_KEY` (optional) |
-| `workspace` | `capability` | `plugin-workspace` | `[]` | Optional dep: `rbac` |
-| `mcp-bridge` | `capability` | `body-mcp-bridge` | `[]` | Configured per MCP server |
-
-## Shared Channel Rules
-
-All messaging adapters follow the same Gateway invariants:
-
-1. **Canonical `PlaceId`s & Dynamic Routing**: Rooms are prefixed by platform (`wa:dm:<jid>`, `wa:group:<jid>`, `tg:dm:<chat_id>`, `tg:group:<chat_id>`) so DMs and groups never share memory or visibility. Gateway binds `place -> body_id` dynamically on first percept and supports cross-adapter outbound DM routing (an agent waking on one adapter can initiate an outbound DM on another dynamic-place adapter such as `wa:dm:<jid>` even on a fresh database).
-2. **Strict `audience` & `VisibleScope`**: Every inbound message declares a non-empty `audience` (`[sender_account_id, "soul"]` for DMs; active members plus `"soul"` for groups). Empty or missing audiences are rejected with `-32006 ERR_UNDECLARED_AUDIENCE`.
-3. **Cross-platform identity**: Heuristic merging is permanently disabled. Bind your Telegram, WhatsApp, and terminal accounts to `actor_id = "owner"` via `[[person]]` in `monoharness.toml` or link accounts bilaterally with `mono link`. See [People & Links](/docs/user/06-security-and-governance/people-and-links).
-4. **Honest latency cues & media limits**: Artificial delay is `0 ms`. Long waits surface `working_cue` (`1_000 ms` default) as native typing indicators. Inline attachments are capped at `256 KiB` (`262_144` bytes); larger files stage out-of-band via `blob/put` and `blob/get` with SHA-256 verification.
-5. **Self-managed config & secret isolation**: Gateway injects `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `MONOHARNESS_RBAC_ENABLED` (`1` or `0`) into each spawned plugin. Secrets stay in `secrets.toml` `[env]` or environment variables—never in `monoharness.toml`.
-
-## Quick Install & Verification
-
-You can browse and install plugins interactively in the TUI via `/marketplace`, or from the CLI:
+Building plugins from source is not supported, and no official plugin catalog is embedded in the binary. Operators can optionally point `plugin_catalog_url` in `monoharness.toml` at a hosted `schema_version: 2` JSON catalog.
 
 ```sh
-# Inspect configured plugins and discovered binaries
+# Inspect configured plugins
 mono plugin list
 
-# Install official reference Waist-2 plugins (AMQStudio/mono-*) into monoharness.toml
-mono plugin install telegram whatsapp web-search workspace
+# Browse your configured plugin_catalog_url (empty by default)
+mono plugin catalog
 
-# Install any third-party Waist-2 plugin from GitHub with full parity
+# Install a plugin from a GitHub release (SHA256SUMS.txt verified)
 mono plugin install --repo <owner/repo>
 
 # Launch Gateway daemon with all enabled plugins
 mono serve
 ```
 
+## Shared Channel Rules
+
+All messaging adapters follow the same Gateway invariants:
+
+1. **Dynamic routing & `PlaceId`s**: Rooms are prefixed by each adapter's declared `[contributes.channel].place_prefixes` so DMs and groups never share memory or visibility. Gateway binds `place -> body_id` dynamically on first percept and supports cross-adapter outbound DM routing.
+2. **Strict `audience` & `VisibleScope`**: Every inbound message declares a non-empty `audience` (`[sender_account_id, "soul"]` for DMs; active members plus `"soul"` for groups). Empty or missing audiences are rejected with `-32006 ERR_UNDECLARED_AUDIENCE`.
+3. **Cross-platform identity**: Heuristic merging is permanently disabled. Bind accounts to `actor_id = "owner"` via `[[person]]` in `monoharness.toml` or link accounts bilaterally with `mono link`. See [People & Links](/docs/user/06-security-and-governance/people-and-links).
+4. **Honest latency cues & media limits**: Artificial delay is `0 ms`. Long waits surface `working_cue` (`1_000 ms` default) as native typing indicators. Inline attachments are capped at `256 KiB` (`262_144` bytes); larger files stage out-of-band via `blob/put` and `blob/get` with SHA-256 verification.
+5. **Self-managed config & secret isolation**: Gateway injects `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `MONOHARNESS_RBAC_ENABLED` (`1` or `0`) into each spawned plugin. Secrets stay in `secrets.toml` `[env]` or environment variables—never in `monoharness.toml`.
+
 ## Related Guides
 
+- [Marketplace & Lifecycle](/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — Optional `plugin_catalog_url`, GitHub release/local installs, supervision, Landlock sandboxing, and RBAC slash commands.
+- [Tools & MCP Servers](/docs/user/04-channels-and-plugins/tools-and-mcp) — Host-managed `[mcp_servers.*]` configuration and capability plugins.
 - [Telegram](/docs/user/04-channels-and-plugins/telegram) — BotFather setup, inline buttons, and `telegram.toml`.
 - [WhatsApp Pairing](/docs/user/04-channels-and-plugins/whatsapp-pairing) — QR/phone pairing and `whatsapp.toml`.
-- [Tools & MCP Bridge](/docs/user/04-channels-and-plugins/tools-and-mcp) — `web-search`, `workspace` (with PDF support), and `mcp-bridge`.
-- [Marketplace & Lifecycle](/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — Catalog inspection, supervision, Landlock sandboxing, and RBAC slash commands.

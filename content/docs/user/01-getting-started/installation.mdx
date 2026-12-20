@@ -1,16 +1,17 @@
 ---
 title: "Installation"
-description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, verify checksums, or build from source."
+description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, build from source with the WebUI, and complete first-run setup."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
+  - docs/install.md
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "c0b6c0d85b60891e0f9c789436051f521dd25a0b4f3b0906da2d5d0b270d6a4d"
+content_hash: "7e556ccdcc4b4522c27349baf9410cd3b215b2fa464da3478245786de0480b12"
 ---
 
 MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
@@ -39,7 +40,7 @@ What `install.sh` does:
 
 Installer flags can be passed via `bash -s --`:
 - `--version <tag>`: install a specific release tag (for example `v0.1.0`).
-- `--from-source`: build directly from GitHub `main` using Cargo.
+- `--from-source`: build directly from GitHub `main` using Cargo. The installer builds the WebUI SPA before running `cargo build --release` when Node.js is available.
 - `--dir <path>`: override the target binary directory (default: `~/.local/bin`, or `MONO_INSTALL_DIR`).
 
 If `~/.local/bin` is not yet in your `PATH`, add it to your shell profile:
@@ -64,18 +65,41 @@ On Windows, `install.ps1` installs `monoharness.exe` and `mono.exe` into `%LOCAL
 
 ## Build from Source
 
-To build directly from a local checkout (requires Rust stable, Edition 2024):
+To build directly from a local checkout (requires Rust stable, Edition 2024, and Node.js to embed the WebUI):
 
 ```bash
 git clone https://github.com/AMQStudio/MonoHarness.git
 cd MonoHarness
 source "$HOME/.cargo/env"
 
+cd web && npm ci --ignore-scripts && npm run build
+cd ..
 cargo build --release -p monoharness-cli
 ./target/release/monoharness --help
 ```
 
-> **Note on `cvc5`:** MonoHarness's [Policy Valve](/docs/user/06-security-and-governance/two-absolute-lines) uses `cedar-policy-symcc` with the `cvc5` SMT solver when verifying policy bundles. On Linux hosts, ensure `cvc5` is installed (for example `/usr/bin/cvc5`) if you run Valve verification from source.
+Build the WebUI first so `monoharness` embeds the real SPA instead of a placeholder page. The release workflow verifies that the built `index.html` is not the placeholder before compiling `monoharness-cli`.
+
+### Runtime WebUI Discovery
+
+If the binary was compiled before building the WebUI (only the placeholder bundle is embedded), `monoharness web` emits a warning and checks these locations in order:
+
+1. `MONOHARNESS_WEB_DIR` (if set and containing `index.html`),
+2. the `web/dist` directory of the checkout the binary was built from,
+3. a `web` folder next to the executable.
+
+If none contains a built SPA, the server serves a fix-it page explaining how to build the frontend or set `MONOHARNESS_WEB_DIR`.
+
+## First Run & Boot Link
+
+When `monoharness.toml` does not exist yet, MonoHarness creates:
+
+- an initial empty `models.toml` (only if absent), and
+- `monoharness.toml` with `[registry] path = "models.toml"`.
+
+Existing `models.toml` and `monoharness.toml` files are never overwritten. When no model registry is loaded, the built-in concierge reports `model.configured: false` and `"No model configured yet"` in `system.status_diagnose`.
+
+Open the WebUI URL printed in the terminal to register the owner account. Restarting the server generates a new boot link. The WebUI maps server auth error codes (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) to distinct English and Indonesian messages.
 
 ## Updating MonoHarness
 

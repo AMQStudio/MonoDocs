@@ -2,8 +2,8 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - Cargo.toml
@@ -18,7 +18,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "4eed771dbb9f7db04079f3c470c790e0814e013ff947fc4f674191b144c4a1b2"
+content_hash: "72ba9dfd579c63c779081628db28f3b585c0f737218b9949809e1cc6c50627b4"
 ---
 
 MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
@@ -32,7 +32,7 @@ flowchart TD
     proto["monoharness-protocol (Waist 1 and Waist 2 contracts)"]
     core["monoharness-core (Sans-IO cognitive core)"]
     store["monoharness-store (SegmentedStore, FTS5, VectorIndex)"]
-    valve["monoharness-valve (Cedar ABAC and symcc proofs)"]
+    valve["monoharness-valve (allow/ask/deny policy table)"]
     reason["monoharness-reason (ModelProvider, render, embedders)"]
     gateway["monoharness-gateway (Single-owner Tokio runtime)"]
     tui["monoharness-tui (Ratatui and Crossterm UI)"]
@@ -89,7 +89,7 @@ The root `Cargo.toml` sets `[workspace.lints.rust] unsafe_code = "deny"` along w
 | `crates/protocol` | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Pure data contracts and OpenRPC/JSON Schema generation |
 | `crates/core` | `monoharness-core` | `#![forbid(unsafe_code)]` | Sans-IO deterministic state machine |
 | `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Delegates to audited `rusqlite`, `usearch`, `hnsw_rs`, `blake3`, `postcard` |
-| `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Deterministic Cedar policy & `symcc` verification |
+| `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Deterministic allow/ask/deny policy table & Guardrails |
 | `crates/reason` | `monoharness-reason` | `#![forbid(unsafe_code)]` | Pure rendering, strict JSON parsing, HTTP model/embed clients |
 | `crates/gateway` | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single local `#[allow(unsafe_code)]` in `supervisor.rs` for `Command::pre_exec` Landlock sandbox setup |
 | `crates/tui` | `monoharness-tui` | `#![forbid(unsafe_code)]` | Safe terminal rendering via `ratatui`, `crossterm`, `tachyonfx`, `rustix` |
@@ -118,8 +118,8 @@ Root `Cargo.toml` configures `[profile.dev]` with `debug = "line-tables-only"`, 
 - [monoharness-protocol](/docs/dev/04-crates/protocol): Six domain facts, opaque IDs, `ThoughtAct`, Waist-2 envelopes, and OpenRPC 1.4.1 schema generator.
 - [monoharness-core](/docs/dev/04-crates/core): Sans-IO `Core<S>`, 3-class queue, 8-step turn loop, deterministic replay, and state books.
 - [monoharness-store](/docs/dev/04-crates/store): `SegmentedStore`, WAL `hot.db`, sealed temporal shards, FTS5, `VectorIndex`, `postcard` + `blake3` snapshots, and `hard_forget`.
-- [monoharness-valve](/docs/dev/04-crates/valve): Cedar ABAC, `cedar-policy-symcc` `cvc5` verification, 4 doors, `RiskTier`, `H_act`, 3-door taint, DST quiet hours, and `ValveReasonTag`.
-- [monoharness-reason](/docs/dev/04-crates/reason): `ModelProvider` dialects, `catalog.toml`, `ReasoningEffort`, Spotlighting `ContextPlan` rendering, strict schemas, embedders, `InfoGapClassifier`, Tool RAG, and secrets redaction.
+- [monoharness-valve](/docs/dev/04-crates/valve): Plain allow/ask/deny `PolicyBundle` table, Absolute Line 1 in Rust, 4 doors, `RiskTier`, `H_act`, two-level taint, DST quiet hours, and `ValveReasonTag`.
+- [monoharness-reason](/docs/dev/04-crates/reason): `ModelProvider` dialects, `models.toml` model registry, `ReasoningEffort` per-family shaping, discovery output limits, Spotlighting `ContextPlan` rendering, strict schemas, embedders, Tool RAG, and secrets redaction.
 - [monoharness-gateway](/docs/dev/04-crates/gateway): Single-owner Tokio runtime, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, and `OfficialCatalog`.
 - [monoharness-tui](/docs/dev/04-crates/tui): Ratatui + Crossterm + TachyonFX UI, `GatewayClient` parity (`InProcessClient` vs `SocketClient`), governance views, overlays, slash commands, and settings.
 - [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 17 `Commands` subcommands (`service`, `souls`, `delegations`, `user-memory`, etc.), `--json` mode, daemon `serve`, and operational tooling.

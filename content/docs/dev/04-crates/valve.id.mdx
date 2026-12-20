@@ -1,9 +1,9 @@
 ---
 title: "monoharness-valve"
-description: "Mesin kebijakan ABAC Cedar deterministik dengan pembuktian cedar-policy-symcc (cvc5), empat pintu, hook first-and-last, RiskTier R0..R3, persetujuan H_act, taint 3 pintu, jam tenang DST, dan 15 varian ValveReasonTag."
+description: "Tabel kebijakan deterministik allow/ask/deny PolicyBundle dengan Garis Mutlak 1 di Rust, empat pintu, hook first-and-last, RiskTier R0..R3, persetujuan H_act, taint dua tingkat, jam tenang DST, dan ValveReasonTag."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/valve/Cargo.toml
@@ -21,19 +21,18 @@ source_files:
   - crates/valve/src/snapshot.rs
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
-  - crates/valve/policies/default.cedar
-  - crates/valve/policies/default.cedarschema
-content_hash: "fe4f2895fcdb185802aec86efe437a19dac5b6459269b75d08fda66bdbd63cf5"
+  - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
+content_hash: "09abc4759ae88a7ecc18631b704f8563395ca040ed793d3efff2f71d3104b2b0"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
 
-## ABAC Cedar & Verifikasi `cedar-policy-symcc` (`policy.rs`)
+## Tabel Kebijakan Deterministik Allow/Ask/Deny (`policy`)
 
-`PolicyBundle` mengompilasi `policies/default.cedarschema` (`DEFAULT_CEDAR_SCHEMA`) dan `policies/default.cedar` (`DEFAULT_CEDAR_POLICIES`) memakai `cedar-policy` (`4.14.1`) serta menjalankan **verifikasi simbolik terbatas** melalui `cedar-policy-symcc` (`0.8.1`) dengan `LocalSolver::cvc5()` saat kebijakan dimuat (`PolicyBundle::from_cedar_str`).
+`PolicyBundle` menyimpan 9 aturan deterministik (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool dan tingkat risiko (`R0..R3`). Garis Mutlak 1 ditegakkan langsung di kode Rust sebelum pencarian tabel. `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) telah dihapus.
 
 - Pembuktian ini menjamin (`ProofStatus::Unsat`, `counterexamples: 0`) bahwa `Action::"SelfModify"` maupun `Action::"InvokeCapability"` (`resource.identity_changing == true`) tidak pernah diizinkan untuk prinsipal mana pun selain `Actor::"owner"`.
-- Jika `cvc5` tidak tersedia atau ditemukan contoh penyangkal, `PolicyBundle` gagal tertutup (`PolicyError::SolverUnavailable` atau `PolicyError::SymccVerificationFailed`).
+- Tidak ada solver SMT eksternal yang diperlukan saat startup; JSON inspector menghilangkan `symcc_proof`.
 
 ## Empat Pintu & Hook First-and-Last (`valve.rs`, `hooks.rs`)
 
@@ -60,7 +59,7 @@ Untuk aksi yang ditahan, `compute_h_act(action, state_epoch)` menghitung `blake3
 
 ## Karantina Taint Tiga Pintu (`taint.rs`)
 
-Menggunakan `Taint::join_min` (`Untrusted < Provisional < Trusted`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2`, penulisan `procedure`, atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
+Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2`, penulisan `procedure`, atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 

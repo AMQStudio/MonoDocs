@@ -2,8 +2,8 @@
 title: "monoharness-web"
 description: "Localhost Axum HTTP/SSE server, PBKDF2 owner auth, VS Code-style plugin UI contribution host, and embedded Vite/React SPA."
 version: "0.1.0"
-verified_commit: "b178b1da52af0fbae23ea3ea5306aa4646946be4"
-last_verified: "2026-12-16"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/web/Cargo.toml
@@ -11,13 +11,14 @@ source_files:
   - crates/web/src/server.rs
   - crates/web/src/auth.rs
   - crates/web/src/routes.rs
+  - crates/web/src/routes/config.rs
   - crates/web/src/sse.rs
   - crates/web/src/assets.rs
   - crates/web/src/artifacts.rs
   - crates/web/src/plugin_ui.rs
   - crates/web/src/turn_registry.rs
   - web/DESIGN.md
-content_hash: "ac14f5bcf46d068be0a0b870a81b24caa9dcfe4eeb22c0ebcb135f11acef6c79"
+content_hash: "0186bd27d1fdbefc189bb68518924c9855d9c7a50aba072e1c473db713d39b6d"
 ---
 
 `monoharness-web` (`crates/web`) hosts the single-binary **MonoHarness WebUI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users require zero Node.js runtime.
@@ -26,7 +27,8 @@ content_hash: "ac14f5bcf46d068be0a0b870a81b24caa9dcfe4eeb22c0ebcb135f11acef6c79"
 
 - **`auth.rs`**: First-visit owner registration (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterations, 10/min rate limit), `HttpOnly; SameSite=Strict` session cookies, loopback `Host`/`Origin` enforcement, and per-session `X-Mono-CSRF` protection.
 - **`routes.rs` & `sse.rs`**: Complete REST + SSE API for multi-bot souls (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), chat sessions & live streaming, multimodal attachments, interactive versioned artifacts, `GET /api/workspace/file` HTTP `Range` binary streaming (`206 Partial Content` / `416 Range Not Satisfiable`, `download=1` attachment headers, and `Content-Security-Policy: sandbox` for inline HTML/SVG over RBAC-enforced `workspace.read_binary`), write-only provider secrets, plugin lifecycle & pairing, human-first LLM approvals (`human_prompt`, `soul_name`), and full operator endpoints (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
-- **`turn_registry.rs`**: Active turn tracking, atomic persistence (`web_turn_traces.json`) for reload recovery, and linear-time reasoning sentence boundary spacing (`join_reasoning_chunks`).
+- **`routes/config.rs`**: Model registry and provider endpoints — `GET /api/providers/presets`, `GET /api/providers`, `POST /api/providers` (preset or custom), `PATCH /api/providers/{id}` (`{ enabled }`), `GET /api/providers/{id}/models` (cached `/models` discovery + registry aliases), and `PATCH /api/providers/{id}/models` (`{ model_id, enabled }`: enabling writes an immutable alias and updates `models.lock`; disabling retires it with `retired = true`).
+- **`turn_registry`**: Tracks active turns and serves durable `TurnEnvelope[]` streams without server-side turn folding (`web_turn_traces.json` and `TurnView` are removed; `foldTurn` runs on the client in TypeScript).
 - **`plugin_ui.rs`**: VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
 - **`assets.rs`**: Serves embedded `web/dist/` assets (including bundled Figtree variable fonts and official Mono Brand Kit SVGs) with optional `--dev-proxy` for frontend hot reload.
 

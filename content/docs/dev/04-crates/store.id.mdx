@@ -2,8 +2,8 @@
 title: "monoharness-store"
 description: "Penyimpanan tahan lama tersegmentasi: hot.db mode WAL, shard temporal tersegel baca-saja, FTS5 secure-delete, VectorIndex (usearch/hnsw_rs/Flat), snapshot postcard+blake3, dan hard_forget atomik."
 version: "0.1.0"
-verified_commit: "d9ab29a43c0be3138e92c747bb6a1c4b0b2a9d2c"
-last_verified: "2026-12-13"
+verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/store/Cargo.toml
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/snapshots.rs
   - crates/store/src/forget.rs
   - crates/store/src/prior_file.rs
-content_hash: "7e2637037fd5222c871039912bd84f1b0acdb43b631f0aa7de134dc334163aa3"
+content_hash: "6cbbcf0c23634b6e6caed174d9a1a88bfff1bbf9f12c73450b249ca878f8bed9"
 ---
 
 `monoharness-store` mengimplementasikan trait `monoharness_core::Store` (`#![forbid(unsafe_code)]`) di atas SQLite, FTS5, indeks vektor terpartisi, serta snapshot `postcard` ber-checksum `blake3` melalui `SegmentedStore`.
@@ -50,8 +50,7 @@ Skema (`STORE_SCHEMA_VERSION = 1`) mencatat `store_meta` (`schema_version`, `nex
 
 `VectorIndex` mempartisi vektor secara ketat berdasarkan `EmbeddingTag` (`(embed_model_ver, dim_d, prompt_regime_id)`) dan mengevaluasi `IdBitmap` (`live ∩ visible`) **saat penelusuran HNSW berlangsung** (bukan penyaringan pasca-kueri):
 
-- **`UsearchVectorIndex`** (bawaan melalui `feature = "usearch"`): Indeks HNSW `usearch` dengan kuantisasi `UsearchQuantization::Bf16` (bawaan) atau `I8`.
-- **`HnswRsVectorIndex`**: Indeks `DistCosine` `hnsw_rs` dengan penyaringan penelusuran `FilterT`.
+- **`BruteForceFlatIndex`**: Satu-satunya backend `VectorIndex` (`UsearchVectorIndex` dan `HnswRsVectorIndex` telah dihapus).
 - **`BruteForceFlatIndex`**: Pemindaian kosinus eksak sebagai cadangan untuk korpus kecil atau pengujian.
 
 `SegmentedStore::fade_vectors` / `fade_stale_vectors_by_log_age` mengevaluasi aktivasi tingkat dasar Petrov (`B < fade_threshold`) dan melepas vektor yang memudar dari `VectorIndex` serta `event_vectors` (`faded = 1`) sementara seluruh event tetap utuh di log.
