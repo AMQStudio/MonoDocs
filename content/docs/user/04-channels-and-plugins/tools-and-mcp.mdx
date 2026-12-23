@@ -1,22 +1,30 @@
 ---
 title: "Tools & MCP Servers"
-description: "Configure host-managed MCP servers under [mcp_servers.*] and capability plugins over Waist-2."
+description: "Configure host-managed MCP servers under [mcp_servers.*], capability plugins over Waist-2, and how Mono sees its tools."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/extension-api.md
-  - openspec/changes/archive/2026-12-20-plugin-mcp-separation/specs/official-plugin-marketplace/spec.md
-content_hash: "f42cc94b390bdec61e036dbd253ad8f2170f25fc3a927c10bbf6ff4e3d649bdd"
+  - crates/reason/src/disclosure.rs
+content_hash: "c22a7faac1f4450bec283a1da31820b6cd7e53ecfc47c6db91caeebc6f93244f"
 ---
 
 MonoHarness strictly separates **MCP servers** from **Waist-2 plugins**:
 
-- **MCP servers** are a built-in host feature connected directly by `gateway::mcp_client` and configured under `[mcp_servers.<id>]`. They are never wrapped as plugins (the old `mcp-bridge` preset is removed).
-- **Capability plugins** (`kind = "capability"`) are standalone Waist-2 processes with full manifest contributions (`[contributes.*]`), UI panels, hooks, events, and per-soul scoping.
+- **MCP servers** are a built-in host feature connected directly by the gateway MCP client and configured under `[mcp_servers.<id>]`.
+- **Capability plugins** (`kind = "capability"`) are standalone Waist-2 processes with manifest contributions (`[contributes.*]`), UI panels, hooks, events, and per-assistant switches.
 
-## 1. Host-Managed MCP Servers (`[mcp_servers.<id>]`)
+## 1. How Mono Sees Its Tools
+
+Mono receives the same tool list for every message in a conversation. That list depends on the plugins enabled for that assistant, what the person is allowed to do, and the conversation's place—not on what the message says—so providers can reuse their prompt cache from the second message on.
+
+- Up to **24** capabilities (`MAX_DIRECT_TOOLS = 24`) are listed with full tool schemas.
+- Additional or `on_demand = true` capabilities appear as one-line entries (tool id and first sentence of the description). When Mono needs one, it reads the full format with `tool.describe` and runs it with `tool.call`.
+- Guardrails, plugin hooks, approval cards, and receipts always record the real capability id and its input, never `tool.call`. A person only sees and runs the tools their role allows.
+
+## 2. Host-Managed MCP Servers (`[mcp_servers.<id>]`)
 
 Configure each MCP server directly in `monoharness.toml`:
 
@@ -27,7 +35,6 @@ command = "mcp-docs-server"
 args = ["--stdio"]
 env = {}
 headers = {}
-assistant_scope = "global" # or soul-scoped
 enabled = true
 ```
 
@@ -35,17 +42,21 @@ enabled = true
 
 - Supports `tools/list`, `tools/call`, `resources/list`, `resources/read`, and optional MCP Apps UI metadata (`_meta.ui.resourceUri`).
 - Every tool call passes through **Guardrails** (`allow` / `ask` / `deny` and taint checks) before execution.
-- Inspect configured servers via `GET /api/mcp-servers` or in the separate **MCP Servers** tab in the WebUI Plugins directory.
+- Inspect configured servers via `GET /api/mcp-servers` or in **Settings → Plugins**.
 
-<Callout type="info">
-Old `[plugins.mcp-bridge]` entries are not migrated and must be replaced with `[mcp_servers.<id>]` tables.
-</Callout>
-
-## 2. Capability Plugins (Waist-2)
+## 3. Capability Plugins (Waist-2)
 
 Capability plugins run out of process over Waist-2 and are installed from GitHub releases (`mono plugin install --repo <owner/repo>`) or local binary paths.
 
 - **`web-search`** (`AMQStudio/mono-web-search`, external plugin): provides web search (`searxng`, `tavily`, `brave`, `duckduckgo`) and page fetching with fail-closed SSRF protection.
-- **`workspace`** (`AMQStudio/mono-workspace`, external plugin): provides sandboxed file tools, bounded command execution, and PDF indexing/retrieval. Durable deliverables are stored by the plugin and rendered via message `ui_parts` (`plugin:<plugin_id>/<kind>`) and `GET /api/plugins/{id}/blob/{handle}`—not via kernel artifact routes.
+- **`workspace`** (`AMQStudio/mono-workspace`, external plugin): provides sandboxed file tools, bounded command execution, and PDF indexing/retrieval. Deliverables are stored by the plugin and rendered via message `ui_parts` (`plugin:<plugin_id>/<kind>`) and `GET /api/plugins/{id}/blob/{handle}`.
+  In the Web UI, **Work in a folder** in the add menu (`+`) attaches one of your folders to a conversation. Only the person who chose it works there.
 
-See [Extension API](/docs/dev/05-plugins-and-waist2/waist2-spec) for the full `[contributes.*]` manifest contract.
+### Parallel Actions, Kinds, and Secrets
+
+- In `body/discover`, declare `kind` (`read`, `network`, `write`, `exec`) and optional `resource` (a JSON pointer into the payload). `read` and `network` calls run together; `write`, `exec`, and capabilities without a `kind` run alone on their resource (or the whole plugin when `resource` is omitted).
+- Answer `body/discover` with `_meta: { "concurrent": true }` to receive several actions at once; replies may arrive in any order.
+- A plugin switched on for all assistants can be switched off per assistant in **Settings → Plugins**. A `per_assistant` plugin runs only for assistants that switch it on.
+- Secrets entered for one assistant are stored in `souls/<id>/secrets.toml` and passed only to that assistant's plugins.
+
+See [Cleanroom Body & SDKs](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) and [Waist-2 Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) for the full contract.

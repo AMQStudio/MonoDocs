@@ -2,7 +2,7 @@
 title: "Dua Garis Mutlak & Guardrails"
 description: "Bagaimana MonoHarness menegakkan modifikasi diri khusus pemilik, isolasi audiens, mediasi Empat Pintu, dua tingkat kepercayaan, dan tabel kebijakan allow/ask/deny."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "de444820e53fa40958bac6632e6368f1d2e8a323479b93036f57b7857bdbea94"
+content_hash: "06ccae20afddfdbea96f6ef204b2b92d6d03e5e2bec3d160b58a1ab89ab0ed2f"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.
@@ -68,7 +68,7 @@ Periksa atau atur aturan di `monoharness.toml` di bawah `[valve]`, lewat `/setti
 | `valve.line2_scope` | `true` | Menegakkan batas `VisibleScope` Garis Mutlak 2 |
 | `valve.taint_blocking` | `true` | Menegakkan karantina taint asal-usul tiga pintu (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Menahan aksi berisiko tinggi `R2` untuk persetujuan pemilik |
-| `valve.budget_guard` | `true` | Menegakkan batas token harian `model.daily_token_budget` (default `100_000`) |
+| `valve.budget_guard` | `true` | Menegakkan `model.daily_token_budget` bila diatur (kosong/`null` berarti tanpa batas) |
 | `valve.chain_brake` | `false` | Menegakkan rem rantai pemicu otomatis `valve.max_chain_wakes` (default `8`) |
 | `valve.quiet_hours` | `false` | Menunda notifikasi proaktif non-darurat selama [Jam Tenang](/id/docs/user/06-security-and-governance/quiet-hours) |
 | `valve.proactive_cap` | `true` | Membatasi notifikasi proaktif tak diminta maksimal 8/hari per penerima |

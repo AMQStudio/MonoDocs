@@ -2,7 +2,7 @@
 title: "Waist-1 & Cedar Policy Valve"
 description: "Deep reference on Waist-1 domain facts, the plain deterministic allow/ask/deny PolicyBundle table, Four Doors mediation, RiskTiers R0..R3, two-trust-level taint, and H_act approval binding."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "04b3d6704cacbc1ca343f7b00fdad77d0839bd5a761d3957167a657e17570810"
+content_hash: "79b1700a6220b4e62ddbbb87842eef11f353cb53122da870674fc0ecbd8881f4"
 ---
 
 While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.
@@ -50,7 +50,7 @@ flowchart LR
 
 1. **`inbound` (`InboundPercept`):** Requires non-empty declared audience and an attested/known actor (`owner`, `known_actor`, `room_present`, or `physically_present`).
 2. **`context` (`ContextAssemble`):** Enforces Absolute Line 2 `VisibleScope` (`Line2ScopeStripped` if any item lacks audience membership or a valid `DeclassToken`) and computes turn taint `tau_turn`.
-3. **`action` (`InvokeCapability` / `SelfModify`):** Evaluates Cedar ABAC, RBAC narrowing, daily token budget (`daily_token_budget = 100_000`), causal chain brake (`max_chain_wakes = 8`), DST-safe quiet hours, proactive daily cap (`PROACTIVE_DAILY_CAP = 8`), taint quarantine, and risk tiers `R0..R3`.
+3. **`action` (`InvokeCapability` / `SelfModify`):** Evaluates Cedar ABAC, RBAC narrowing, optional daily token budget (`model.daily_token_budget: Option<u64>`, absent/`null` = unlimited), causal chain brake (`max_chain_wakes = 8`), DST-safe quiet hours, proactive daily cap (`PROACTIVE_DAILY_CAP = 8`), taint quarantine, and risk tiers `R0..R3`.
 4. **`memory_write` (`WriteMemory`):** Blocks tainted writes and unsigned procedure writes (`TaintedProcedureWrite`).
 
 ---
@@ -77,5 +77,5 @@ Defined in `crates/valve/src/approvals.rs`:
 ## Taint Quarantine, Quiet Hours, & Exhaustive `ValveReasonTag`
 
 - **Three-Door Taint Quarantine (`taint` in `monoharness-valve`):** `Taint` obeys two-level lattice ordering `Untrusted < Trusted` (binary codes `0` and `1`) via `combine_taint` (`min`). Under `tau_turn < Trusted`, `R0` replies remain allowed, while `>= R2`, `procedure` writes, or owner `identity_changing` actions require explicit `ApprovalGrant(H_act)`.
-- **DST-Safe Quiet Hours (`crates/valve/src/quiet_hours.rs`):** Evaluates IANA timezones via `jiff::tz::TimeZone` across `[22:00, 07:00)`. Non-urgent notifications batch into `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), while urgency `>= EMERGENCY_URGENCY_CUTOFF (0.90)` bypasses quiet hours and daily caps.
+- **DST-Safe Quiet Hours (`crates/valve/src/quiet_hours.rs`):** Evaluates the assistant's IANA timezone via `jiff::tz::TimeZone` across `[22:00, 07:00)`. Proactive messages (determined strictly from `TurnCause`) batch into `DIGEST_HOURS_LOCAL = [8, 13, 19]` as durable `digest:` commitments in Core.
 - **15 Canonical `ValveReasonTag` Variants (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, and `PeerLoopBrake`. All 15 map exhaustively to non-leaky `ValveGuideEntry` cues inside `[SELF_GUIDE]`.

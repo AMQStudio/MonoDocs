@@ -1,7 +1,7 @@
 {
   "title": "Antarmuka",
   "pages": [
-    "terminal-ui",
+    "web-ui",
     "slash-commands",
     "keybindings-and-overlays",
     "observability-and-explain"

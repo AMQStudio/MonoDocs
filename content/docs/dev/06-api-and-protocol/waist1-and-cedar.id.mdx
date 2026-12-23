@@ -2,7 +2,7 @@
 title: "Waist-1 & Katup Kebijakan Cedar"
 description: "Referensi mendalam tentang fakta domain Waist-1, tabel kebijakan deterministik allow/ask/deny PolicyBundle, mediasi Empat Pintu, RiskTier R0..R3, taint dua tingkat, dan pengikatan persetujuan H_act."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "a88e8b7470bd989ce6d9611686bb8161063eba1f6d154fbc12abd3238d344e6f"
+content_hash: "6c4346023aa56b4a8dd1bc6c0d1166d83874416249812d7279ae6bd0eef41908"
 ---
 
 Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.
@@ -50,7 +50,7 @@ flowchart LR
 
 1. **`inbound` (`InboundPercept`):** Mewajibkan audiens yang dideklarasikan tidak kosong dan aktor teratestasi/dikenal (`owner`, `known_actor`, `room_present`, atau `physically_present`).
 2. **`context` (`ContextAssemble`):** Menegakkan Garis Mutlak 2 `VisibleScope` (`Line2ScopeStripped` jika item tidak memiliki keanggotaan audiens atau `DeclassToken` valid) dan menghitung taint giliran `tau_turn`.
-3. **`action` (`InvokeCapability` / `SelfModify`):** Mengevaluasi Cedar ABAC, penyempitan RBAC, anggaran token harian (`daily_token_budget = 100_000`), rem rantai kausal (`max_chain_wakes = 8`), jam tenang aman-DST, batas proaktif harian (`PROACTIVE_DAILY_CAP = 8`), karantina taint, dan tingkat risiko `R0..R3`.
+3. **`action` (`InvokeCapability` / `SelfModify`):** Mengevaluasi Cedar ABAC, penyempitan RBAC, anggaran token harian opsional (`model.daily_token_budget: Option<u64>`, kosong/`null` = tanpa batas), rem rantai kausal (`max_chain_wakes = 8`), jam tenang aman-DST, batas proaktif harian (`PROACTIVE_DAILY_CAP = 8`), karantina taint, dan tingkat risiko `R0..R3`.
 4. **`memory_write` (`WriteMemory`):** Memblokir penulisan tercemar dan penulisan prosedur tidak tertandatangani (`TaintedProcedureWrite`).
 
 ---
@@ -77,5 +77,5 @@ Didefinisikan di `crates/valve/src/approvals.rs`:
 ## Karantina Taint, Jam Tenang, & `ValveReasonTag` Lengkap
 
 - **Karantina Taint Tiga Pintu (`taint` di `monoharness-valve`):** `Taint` mematuhi urutan kisi dua tingkat `Untrusted < Trusted` (kode biner `0` dan `1`) melalui `combine_taint` (`min`). Di bawah `tau_turn < Trusted`, balasan `R0` tetap diizinkan, sedangkan `>= R2`, penulisan `procedure`, atau aksi `identity_changing` pemilik memerlukan `ApprovalGrant(H_act)` eksplisit.
-- **Jam Tenang Aman-DST (`crates/valve/src/quiet_hours.rs`):** Mengevaluasi zona waktu IANA melalui `jiff::tz::TimeZone` melintasi `[22:00, 07:00)`. Notifikasi non-mendesak dikumpulkan menjadi `DIGEST_HOURS_LOCAL = [8, 13, 19]` (`QuietHoursDigest`), sedangkan urgensi `>= EMERGENCY_URGENCY_CUTOFF (0.90)` melewati jam tenang dan batas harian.
+- **Jam Tenang Aman-DST (`crates/valve/src/quiet_hours.rs`):** Mengevaluasi zona waktu IANA asisten melalui `jiff::tz::TimeZone` melintasi `[22:00, 07:00)`. Pesan proaktif (ditentukan murni dari `TurnCause`) dikumpulkan ke `DIGEST_HOURS_LOCAL = [8, 13, 19]` sebagai komitmen `digest:` di Core.
 - **15 Varian Kanonik `ValveReasonTag` (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, dan `PeerLoopBrake`. Ke-15 varian dipetakan secara lengkap ke isyarat `ValveGuideEntry` yang tidak membocorkan aturan di dalam `[SELF_GUIDE]`.

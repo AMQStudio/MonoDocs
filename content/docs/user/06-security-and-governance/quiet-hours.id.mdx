@@ -1,49 +1,51 @@
 ---
 title: "Jam Tenang, Ringkasan Proaktif & Rem Rantai"
-description: "Bagaimana MonoHarness mengelompokkan notifikasi proaktif non-darurat ke ringkasan lokal aman-DST, membatasi kuota harian, dan menghentikan loop pemicu otomatis."
+description: "Cara Mono menentukan pesan proaktif dari penyebab giliran, menahan item di buku komitmen Core untuk ringkasan lokal aman-DST, membatasi kuota harian, dan menghentikan loop otomatis."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/valve.md
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/config.rs
+  - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "99f70834ef9779159001d418fc074ec5d938d87c6199030cffc0031f69809d00"
+content_hash: "d82f4880af2d0e5f90befd1512ccc635c881028926417b3b5eefa5f73df9737c"
 ---
 
-MonoHarness dirancang agar hanya menghubungi Anda secara proaktif dengan menghormati jadwal dan anggaran perhatian Anda. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik di dalam Policy Valve.
+Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal dan anggaran perhatianmu. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik oleh Guardrails dan buku komitmen Core.
 
-## Jam Tenang Lokal Penerima yang Aman DST
+## Apa yang Dihitung Proaktif
 
-Alih-alih menggunakan selisih UTC tetap yang rentan rusak saat peralihan *Daylight Saving Time*, MonoHarness mengevaluasi waktu dinding lokal menggunakan `jiff::tz::TimeZone` berdasarkan zona waktu IANA (diatur lewat `soul.timezone`, misalnya `"UTC"` atau `"Asia/Jakarta"`).
+MonoHarness menentukan apakah sebuah pesan bersifat proaktif murni dari **penyebab giliran** (`TurnCause`, tercatat pada `turn.started`)—tidak pernah dari kata kunci atau daftar kata:
 
-- **Toggle:** `valve.quiet_hours` di `monoharness.toml` (default `false`; dapat dimuat ulang secara `[Live]` melalui `/settings -> Valve`).
+- **Tidak pernah ditahan atau dihitung:** balasan atas pesan manusia (`person`), pengingat dan janji sekali-jalan yang kamu minta (`requested`), permintaan persetujuan, kegagalan tugas yang diminta, serta pengiriman ringkasan terjadwal itu sendiri (`digest`).
+- **Tunduk pada jam tenang dan batas harian:** monitor, giliran rekan otomatis (`automated_peer`), dan hal lain yang tidak diminta langsung (`proactive`).
+
+## Jam Tenang Lokal Asisten yang Aman DST
+
+Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, MonoHarness menghitung waktu lokal menggunakan `jiff::tz::TimeZone` berdasarkan zona waktu IANA asisten (`soul.timezone`, misalnya `"UTC"` atau `"Asia/Jakarta"`).
+
+- **Toggle:** `valve.quiet_hours` di `monoharness.toml` (default `false`; bisa dimuat ulang langsung di **Pengaturan → Lanjutan**).
 - **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`, melintasi tengah malam).
 
-## Ambang Urgensi & Batas Harian Proaktif
-
-Notifikasi proaktif (pesan keluar tak diminta yang bukan balasan langsung giliran pengguna) melewati dua ambang urgensi dan batas harian per penerima:
+## Batas Harian & Ringkasan 3x/Hari
 
 | Parameter | Default | Perilaku |
 |---|---|---|
-| `proactive_cap` (`valve.proactive_cap`) | `true` | Mengaktifkan batas harian notifikasi proaktif |
-| `proactive_daily_cap` | `8` / hari | Maksimum notifikasi proaktif non-darurat per penerima per hari kalender lokal; kelebihan ditahan sebagai `daily_cap_reached` |
-| `EMERGENCY_URGENCY_CUTOFF` | `0.90` | Urgensi `>= 0.90` dikirim seketika, melewati jam tenang maupun batas harian |
-| `IMMEDIATE_URGENCY_CUTOFF` | `0.60` | Saat `quiet_hours` aktif, pesan proaktif siang hari dengan urgensi `< 0.60` ikut ditunda ke slot ringkasan berikutnya (`quiet_hours_digest`) |
+| `valve.proactive_cap` | `true` | Mengaktifkan batas harian notifikasi proaktif |
+| `proactive_daily_cap` | `8` / hari | Maksimum notifikasi proaktif per penerima per hari kalender lokal; kelebihan ditahan sebagai `daily_cap_reached` |
+| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Slot pengiriman ringkasan lokal dalam zona waktu asisten |
 
-## Ringkasan 3x/Hari & Pembatalan Sebelum Kirim
+Saat pesan proaktif ditahan oleh jam tenang atau batas harian, Core menyimpannya sebagai komitmen persisten `digest:<reason>` di buku komitmennya:
 
-Ketika pesan proaktif ditunda oleh jam tenang atau batas harian, pesan masuk ke `DigestQueue` berbasis log peristiwa untuk jadwal ringkasan lokal penerima berikutnya:
-
-- **Slot ringkasan bawaan (`DIGEST_HOURS_LOCAL`)**: Pukul **`08:00`**, **`13:00`**, dan **`19:00`** waktu lokal.
-- **Deduplikasi:** Setiap `action_id` hanya dapat masuk antrean satu kali (`enqueue_once`).
-- **Pembatalan *reconsider-before-send*:** Sebelum mengirim kumpulan ringkasan yang jatuh tempo, `DigestQueue` membuang item apa pun yang topik, `action_id`, atau ekspektasinya sudah digantikan, dipenuhi (`Kept`, `KeptLate`, `Answered`, `Reached`), dibatalkan, atau kedaluwarsa di log peristiwa selama menunggu—sehingga Anda tidak menerima pengingat basi untuk janji yang sudah beres.
+- **Satu pesan per `(place, audience)`:** Item dari orang atau ruang berbeda tidak pernah dicampur.
+- **Tahan restart dan slot terlewat:** Jika aplikasi berhenti saat item masih ditahan atau saat satu atau lebih slot ringkasan terlewat, setiap grup `(place, audience)` dikirim sekali saat start—bukan sekali per slot yang terlewat.
+- **Ditandai selesai setelah tanda terima:** Item tetap ditahan sampai pesan ringkasan memiliki tanda terima. Jika panggilan model ringkasan gagal atau ditolak, item tetap menunggu slot berikutnya.
+- **Hard forget:** Menghapus permanen event sumber ikut menghapus item ringkasan yang ditahan darinya.
 
 ## Rem Rantai Kausal & Rem Loop Rekan
 
-Untuk mencegah agen otonom atau ruang multi-agen terjebak dalam loop pemicu otomatis atau obrolan antar-bot tanpa henti:
-
-- **Rem rantai pemicu otomatis (`valve.chain_brake`)**: Nonaktif secara bawaan (`false`); jika diaktifkan, menghentikan rantai bangun otomatis berurutan saat mencapai `valve.max_chain_wakes` (default `8`, rentang valid `1..=1000`) dengan tag `chain_brake`. Janji sekali-jalan (*single-shot*) yang diminta pengguna dikecualikan dari pemblokiran monitor `budget_guard`.
-- **Rem loop rekan (`peer_loop_brake`)**: Aktif secara bawaan (`true`) di `ValveConfig`; membatasi giliran otomatis berurutan per tempat (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) dan jumlah lompatan delegasi antar-agen (`DEFAULT_MAX_A2A_HOPS = 3`), serta mencatat `peer_loop_brake` ketika terpicu.
+- **Rem rantai pemicu otomatis (`valve.chain_brake`)**: Nonaktif secara bawaan (`false`); bila diaktifkan, menghentikan rantai bangun otomatis berurutan saat mencapai `valve.max_chain_wakes` (default `8`, rentang `1..=1000`) dengan tag `chain_brake`.
+- **Rem loop rekan (`peer_loop_brake`)**: Aktif secara bawaan (`true`) di `ValveConfig`; membaca `automated_actors` dan `consecutive_automated_turns_by_place` langsung dari `CoreState`, membatasi giliran otomatis berurutan per tempat (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) dan lompatan delegasi antar-agen (`DEFAULT_MAX_A2A_HOPS = 3`).

@@ -1,84 +1,78 @@
 ---
-title: "Mode Multi-Soul & Multi-Bot"
-description: "Jalankan hingga 8 soul AI terisolasi dalam satu proses MonoHarness, kelola lewat /souls, delegasikan tugas, dan bagikan fakta pengguna terverifikasi secara aman."
+title: "Asisten & Mode Multi-Soul"
+description: "Jalankan hingga 8 asisten terisolasi dalam satu proses MonoHarness, delegasikan ke pekerja singkat atau asisten lain, dan bagikan fakta pengguna terverifikasi secara aman."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
   - crates/gateway/src/runtime.rs
-  - web/src/kit/MultiBotSidebar.tsx
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "dd3b0145f916b1c14f9f05a88e36323235b351dbccedcc38486e9e3325159a62"
+  - crates/core/src/turn/workers.rs
+  - web/src/kit/settings/Settings.tsx
+content_hash: "b23a0f62f16bc8aafd47e7d342f6c09572848daa0a3472fb9f005af013ad0e8d"
 ---
 
-MonoHarness mendukung menjalankan **beberapa soul terisolasi di dalam satu proses Gateway** (`crates/gateway/src/souls.rs`). Setiap soul bertindak sebagai persona/agen independen dengan penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, janji, keyakinan, instans plugin, dan kuota token harian masing-masing — sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
+MonoHarness mendukung menjalankan **beberapa asisten (soul) terisolasi dalam satu proses Gateway**. Setiap asisten punya penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, memori kerja per tempat, komitmen, keyakinan, sakelar plugin, dan batas token harian opsional—sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
 
 ## Kemampuan & Batas Utama
 
-- **Hingga 8 soul aktif per tenant (`MAX_SOULS_PER_TENANT = 8`):** Buat bot spesialis atau persona tambahan di samping agen utama Anda (dibatasi hingga `CREATE_RATE_PER_HOUR = 6` soul baru per jam).
-- **Soul bawaan terlindungi (`Mono` / `soul`):** Soul default (`DEFAULT_SOUL_ID = "soul"`) selalu ada dan tidak dapat dihapus (`ERR_DEFAULT_UNDELETABLE`).
-- **Perutean penyedia & model per-soul:** Setiap soul dapat menyematkan `provider` dan `model` tersendiri secara independen dari bawaan Gateway melalui `LiveModel::set_soul_routes` (`crates/gateway/src/runtime.rs`), dengan pemeriksaan kredensial *fail-closed* (`require_soul_catalog_credentials`) apabila suatu soul menunjuk penyedia yang belum dikonfigurasi.
-- **State & instans plugin terisolasi:** Setiap soul sekunder memiliki `SegmentedStore` tersendiri di bawah `<data_dir>/souls/<soul_id>/`, seed deterministik sendiri, bahasa/zona waktu/nama tampilan sendiri, serta proses anak plugin terpisah yang disaring berdasarkan daftar izin `plugins` dan `plugin_secrets`.
+- **Hingga 8 asisten aktif per tenant (`MAX_SOULS_PER_TENANT = 8`):** Buat asisten spesialis di samping asisten utamamu (hingga `CREATE_RATE_PER_HOUR = 6` asisten baru per jam).
+- **Asisten bawaan terlindungi (`Mono` / `soul`):** Selalu ada dan tidak dapat dihapus (`ERR_DEFAULT_UNDELETABLE`).
+- **Perutean model per asisten:** Setiap asisten bisa menyematkan `provider` dan `model` sendiri secara terpisah dari bawaan, dengan pemeriksaan kredensial *fail-closed* (`require_soul_catalog_credentials`) bila penyedia yang disematkan belum dikonfigurasi.
+- **State, sakelar plugin, dan rahasia terisolasi:** Setiap asisten tambahan punya `SegmentedStore` sendiri di `<data_dir>/souls/<soul_id>/`, bahasa/zona waktu/nama tampilan sendiri, serta rahasia plugin di `souls/<soul_id>/secrets.toml`. Plugin `all_assistants` yang dimatikan secara umum mati untuk semua asisten; plugin `per_assistant` hanya berjalan untuk asisten yang mengaktifkannya.
 
-## Mengelola Soul dengan `/souls` di TUI
+## Mengelola Asisten
 
-Jalankan `/souls` di Terminal UI untuk membuka panel manajemen Multi-Soul (`crates/tui/src/views/souls.rs`):
-
-- **Ganti soul aktif (`Enter` atau klik bilah sisi):** Memilih soul mana yang menerima giliran chat TUI saat ini. Bilah sisi kiri mengelompokkan obrolan lokal di bawah tiap soul (`▾ Mono`, `▾ Sushi`) dengan `+ Obrolan Baru` per soul, `+ Bot Baru`, dan `PLUGIN (<soul>)` khusus soul aktif; mengklik chat di bawah soul lain otomatis mengalihkan soul aktif.
-- **Buat soul baru (`n` atau `+ Bot Baru`):** Masukkan nama tampilan untuk mendaftarkan soul baru.
-- **Konfigurasi soul (`c` atau `/settings` bercakupan):** Membuka `/settings` dengan Bilah Cakupan pada **`Bot: <nama>`** (terpisah dari **`Global (Gateway)`**), lengkap dengan indikator `Mewarisi Global` vs `Override`.
-- **Hapus soul non-default (`d`):** Menghapus soul sekunder (dengan konfirmasi; ditolak untuk soul default).
-- **Terbitkan hibah pemilik (`g`):** Memberikan izin bercakupan (seperti `create`, `configure`, `delete`) kepada soul aktif, atau mencabut hibah yang ada (`x` pada bagian **Grants**).
-- **Kirim & batalkan delegasi (`t` / `x`):** Mendelegasikan tugas dari soul yang sedang dipilih ke soul lain (`Tab` berpindah antar bagian **Souls**, **Tasks**, dan **Grants**; `x` membatalkan tugas yang masih berjalan/antre).
-
-Anda juga dapat memeriksa status, epoch, kedalaman antrean, dan pemakaian anggaran tiap soul di `/status`.
-
-### Mengelola Soul dari CLI
-
-Seluruh operasi multi-soul juga dapat dijalankan lewat CLI `mono` (`crates/cli/src/commands/souls.rs`):
+- **Di Web UI:** Asisten dan plugin selalu terlihat di bilah samping. Atur nama, instruksi, model, dan sakelar plugin per asisten di **Pengaturan → Asisten** dan **Pengaturan → Plugin**.
+- **Dari CLI:**
 
 ```sh
-# Lihat daftar soul terdaftar dan detail konfigurasi/epoch satu soul
+# Lihat daftar asisten terdaftar dan detail konfigurasi/epoch
 mono souls list
 mono souls get <soul_id>
 
-# Buat atau perbarui soul dengan pin penyedia/model eksplisit
+# Buat atau perbarui asisten dengan pin penyedia/model eksplisit
 mono souls create --display-name "Researcher" --provider openai --model gpt-5.2
 mono souls update <soul_id> --provider anthropic --model claude-sonnet-4-6
 
-# Kelola hibah pemilik dan delegasi lintas soul
+# Kelola hibah pemilik dan delegasi lintas asisten
 mono souls grant --bot-soul-id <soul_id> --ops souls.create,delegations.submit
 mono delegations submit --sender soul --target <soul_id> --text "Ringkas catatan hari ini"
 mono delegations list
 
-# Periksa, catat, atau hapus keras memori pengguna bersama di seluruh store soul
+# Periksa, catat, atau hapus keras memori pengguna bersama di seluruh store asisten
 mono user-memory list --person-id owner
 mono user-memory record --person-id owner --category preference --text "Lebih suka ringkasan singkat"
 mono user-memory forget <person_id>
 ```
 
-## Delegasi & Hibah Pemilik (`MAX_DELEGATION_DEPTH = 3`)
+## Pekerja Singkat (`task.start` / `task.report`)
 
-Antar-soul dapat saling mendelegasikan tugas melalui buku besar delegasi Gateway:
-- Rantai delegasi dibatasi maksimal **`MAX_DELEGATION_DEPTH = 3`** lompatan transitif untuk mencegah loop bot-ke-bot tanpa henti.
-- Delegasi membawa asal-usul pengirim terotentikasi (`delegations_submit_as`); prinsipal non-pemilik hanya dapat mengirim delegasi atas namanya sendiri.
-- Operasi siklus hidup soul yang sensitif (membuat, mengonfigurasi, atau menghapus soul) memerlukan **hibah pemilik** (*owner grants*) eksplisit (`souls.grant_list`).
+Untuk banyak bacaan atau beberapa pencarian terpisah, asisten dapat menyerahkan tugas sampingan yang berdiri sendiri ke giliran biasa dari dirinya sendiri melalui `task.start`:
 
-## Memori Pengguna Bersama vs. Memori Privat Soul
+- Setiap pekerja berjalan di ruang pribadinya sendiri (`task:<action id>`) tanpa menyalin riwayat obrolan induk.
+- Paling banyak **3** pekerja (`MAX_RUNNING = 3`) berjalan bersamaan per asisten; tugas tambahan menunggu sesuai urutan antrean. Kedalamannya satu tingkat (pekerja tidak bisa memulai pekerja baru).
+- Pekerja hanya menerima alat dari giliran induknya yang dipersempit ke `tools` bila diberikan—tidak pernah pesan ke orang, pertanyaan pemilik, atau `task.*`.
+- Bila giliran induk pernah melihat isi tidak tepercaya, pekerja dan laporannya tetap tidak tepercaya. Persetujuan yang diajukan pekerja muncul di obrolan induk sementara hanya pekerja itu yang menunggu.
+- Bila batas token harian diatur, setiap pekerja mendapat seperempat dari sisa anggaran pada panggilan model pertamanya dan satu langkah terakhir yang hanya menawarkan `task.report` saat habis.
+- Teks biasa dari pekerja menjadi laporan selesai; bila berakhir tanpa laporan, MonoHarness menyusun laporan `incomplete` dari kejadian yang tercatat.
+- Menghentikan giliran induk menghentikan semua pekerjanya. Kamu juga dapat menghentikan satu tugas dari baris pekerjaan latar belakang di Web UI (`POST /api/sessions/{place}/cancel`).
 
-MonoHarness memisahkan secara tegas **siapa penggunanya** dari **pengalaman pribadi masing-masing soul** (`crates/gateway/src/user_memory.rs`):
+## Delegasi Antar Asisten (`MAX_DELEGATION_DEPTH = 3`)
 
-- **Memori Pengguna Bersama (`[SHARED USER MEMORY]`):** Disimpan di `<data_dir>/user_memory/` dan diindeks berdasarkan `person_id` kanonis terverifikasi dalam empat kategori (`profile`, `preference`, `fact`, `context`). Setiap fakta mencatat `origin_soul_id` dan hanya disuntikkan ke konteks bangun suatu soul jika daftar `user_memory.read` milik soul tersebut mengizinkan kategorinya (serta hanya ditulis jika `user_memory.write = true`).
-- **Memori Privat Soul:** Episode, janji, tujuan, keyakinan, kebiasaan, riwayat mentah, dan tugas aktif tiap soul tetap berada di dalam `souls/<soul_id>/` dan **tidak pernah** masuk ke `[SHARED USER MEMORY]`.
+Asisten bernamai yang terpisah dapat saling mendelegasikan tugas lewat buku besar delegasi Gateway:
 
-## Batasan Saat Ini
+- Rantai delegasi dibatasi paling banyak **`MAX_DELEGATION_DEPTH = 3`** lompatan transitif.
+- Delegasi selesai langsung dari laporan giliran penerima (`Core::turn_report` / `GatewayHandle::turn_ended`), bukan membaca ulang log kejadian pada jadwal tertentu.
+- Membatalkan delegasi menghentikan giliran penerima.
 
-- **Kredensial penyedia per-soul bersifat *fail-closed*:** Jika soul sekunder menyematkan penyedia katalog yang kunci API atau kredensialnya belum dikonfigurasi, proses boot bundel soul tersebut gagal tertutup (`require_soul_catalog_credentials` di `crates/gateway/src/runtime.rs`) tanpa jatuh kembali secara diam-diam ke model soul default.
-- **Sandbox Landlock bersifat opt-in:** Isolasi proses anak plugin melalui Landlock Linux (`sandbox = true` pada `[plugins.<id>]`) bersifat opsional per plugin dan gagal tertutup jika kernel host tidak mendukung Landlock; ID soul saja adalah batas perangkat lunak terhadap kode plugin ber-UID sama.
+## Memori Pengguna Bersama vs. Memori Privat Asisten
+
+- **Memori Pengguna Bersama (`[SHARED USER MEMORY]`):** Disimpan di `<data_dir>/user_memory/` berdasarkan `person_id` kanonis terverifikasi dalam kategori `profile`, `preference`, `fact`, dan `context`. Setiap fakta membawa asal `origin_soul_id` dan hanya dibaca jika `user_memory.read` mengizinkan kategorinya (ditulis hanya jika `user_memory.write = true`).
+- **Memori Privat Asisten:** Episode, janji, tujuan, keyakinan, kebiasaan, riwayat mentah, dan memori kerja per tempat tetap berada di `souls/<soul_id>/`.
 
 ## Pelajari Lebih Lanjut
 
-Untuk arsitektur internal `SoulRegistry`, bundel `Core` per-soul, `UserMemoryStore`, dan perutean `LiveModel::set_soul_routes` per-soul, lihat referensi [Arsitektur Multi-Soul Developer](/id/docs/dev/02-multi-soul).
+Lihat [Arsitektur Multi-Soul Developer](/id/docs/dev/02-multi-soul) untuk `SoulRegistry`, jalur `struct Soul` tunggal, dan `UserMemoryStore`.

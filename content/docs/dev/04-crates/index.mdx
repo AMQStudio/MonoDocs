@@ -2,7 +2,7 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -18,7 +18,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "72ba9dfd579c63c779081628db28f3b585c0f737218b9949809e1cc6c50627b4"
+content_hash: "a3d472246d24d96fae71dddc1f556c92b2f7c8b0ac22ecafcf402353a004d88b"
 ---
 
 MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
@@ -121,7 +121,7 @@ Root `Cargo.toml` configures `[profile.dev]` with `debug = "line-tables-only"`, 
 - [monoharness-valve](/docs/dev/04-crates/valve): Plain allow/ask/deny `PolicyBundle` table, Absolute Line 1 in Rust, 4 doors, `RiskTier`, `H_act`, two-level taint, DST quiet hours, and `ValveReasonTag`.
 - [monoharness-reason](/docs/dev/04-crates/reason): `ModelProvider` dialects, `models.toml` model registry, `ReasoningEffort` per-family shaping, discovery output limits, Spotlighting `ContextPlan` rendering, strict schemas, embedders, Tool RAG, and secrets redaction.
 - [monoharness-gateway](/docs/dev/04-crates/gateway): Single-owner Tokio runtime, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, and `OfficialCatalog`.
-- [monoharness-tui](/docs/dev/04-crates/tui): Ratatui + Crossterm + TachyonFX UI, `GatewayClient` parity (`InProcessClient` vs `SocketClient`), governance views, overlays, slash commands, and settings.
+- [monoharness-web](/docs/dev/04-crates/web): Loopback Axum HTTP/SSE server, six-section Settings, open-turn driver, plugin UI host, and embedded React SPA.
 - [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 17 `Commands` subcommands (`service`, `souls`, `delegations`, `user-memory`, etc.), `--json` mode, daemon `serve`, and operational tooling.
 - [monoharness-lab](/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 benchmark specs (24 runnable + 11 gap-fill), `CostGuard`, and Pareto / Holm-Bonferroni statistics.
 - [monoharness-conformance](/docs/dev/04-crates/conformance): Black-box NDJSON `stdio` TCK runner, `B-MUST`/`SHOULD`/`MAY` and `C-MUST`/`SHOULD`/`MAY` checks, `CompatibilityReport`, and cleanroom proof.

@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "57b5c5c5a7d6ae132365924468abc3f428312a6ddd5b2ee5a3d2ebc292e90bc5"
+content_hash: "956d7228feb8fa6dcc99b6cd564d58ed1fed2894e81576a4798fd02d2fdb46f1"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -63,7 +63,7 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 `evaluate_recipient_local_time` uses `jiff` (`TimeZone::get`)—never fixed UTC offsets—to evaluate recipient-local wall time across DST transitions:
 - Default quiet window: `22:00..07:00` (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`).
 - Daily proactive cap: `PROACTIVE_DAILY_CAP = 8`.
-- Urgency cutoffs: `IMMEDIATE_URGENCY_CUTOFF = 0.60`, `EMERGENCY_URGENCY_CUTOFF = 0.90` (bypasses quiet hours & cap).
+- Proactive classification comes strictly from `TurnCause` (`person`, `automated_peer`, `requested`, `proactive`, `digest`), never from urgency cutoffs or wordlists. Held items are stored as `digest:` commitments in Core.
 - Deferred non-urgent proactive acts batch into three local digest slots (`DIGEST_HOURS_LOCAL = [8, 13, 19]`).
 
 ## All 15 `ValveReasonTag` Variants (`reason_tags.rs`)

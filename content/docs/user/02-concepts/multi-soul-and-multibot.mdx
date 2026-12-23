@@ -1,84 +1,78 @@
 ---
-title: "Multi-Soul & Multi-Bot Mode"
-description: "Run up to 8 isolated AI souls inside one MonoHarness process, manage them with /souls, delegate tasks, and share verified user facts safely."
+title: "Assistants & Multi-Soul Mode"
+description: "Run up to 8 isolated assistants inside one MonoHarness process, delegate to short-lived workers or named assistants, and share verified user facts safely."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
   - crates/gateway/src/runtime.rs
-  - web/src/kit/MultiBotSidebar.tsx
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "b67d332dcaa4ec8b1d5985e581a6584ff98e965fa9ec6fe2aa99eafa79d82a91"
+  - crates/core/src/turn/workers.rs
+  - web/src/kit/settings/Settings.tsx
+content_hash: "b39add15f2d4df65dfa48cd588feddf23b49768ed8722f077fdbee60ad5d7031"
 ---
 
-MonoHarness supports running **multiple isolated souls inside a single Gateway process** (`crates/gateway/src/souls.rs`). Each soul acts as its own independent persona/agent with its own private store (`souls/<soul_id>/`), event log, commitments, beliefs, plugin instances, and per-soul daily token budget — while sharing one host process and one verified user-identity layer.
+MonoHarness supports running **multiple isolated assistants (souls) inside a single Gateway process**. Each assistant has its own private store (`souls/<soul_id>/`), event log, working memory per place, commitments, beliefs, plugin switches, and optional daily token budget—while sharing one host process and one verified user-identity layer.
 
 ## Key Capabilities & Limits
 
-- **Up to 8 active souls per tenant (`MAX_SOULS_PER_TENANT = 8`):** Create additional specialist bots or personas alongside your primary agent (up to `CREATE_RATE_PER_HOUR = 6` new souls per hour).
-- **Protected default soul (`Mono` / `soul`):** The default soul (`DEFAULT_SOUL_ID = "soul"`) is always present and cannot be deleted (`ERR_DEFAULT_UNDELETABLE`).
-- **Per-soul provider & model routing:** Each soul can pin its own `provider` and `model` independently of the Gateway default via `LiveModel::set_soul_routes` (`crates/gateway/src/runtime.rs`), enforced with fail-closed credential checks (`require_soul_catalog_credentials`) if a soul pins an unconfigured provider.
-- **Isolated state & plugin instances:** Each secondary soul gets its own `SegmentedStore` under `<data_dir>/souls/<soul_id>/`, its own deterministic seed, its own language/timezone/display name, and separate plugin child processes filtered by its `plugins` and `plugin_secrets` allowlists.
+- **Up to 8 active assistants per tenant (`MAX_SOULS_PER_TENANT = 8`):** Create specialist assistants alongside your main assistant (up to `CREATE_RATE_PER_HOUR = 6` new assistants per hour).
+- **Protected default assistant (`Mono` / `soul`):** Always present and cannot be deleted (`ERR_DEFAULT_UNDELETABLE`).
+- **Per-assistant model routing:** Each assistant can pin its own `provider` and `model` independently of the default, with fail-closed credential checks (`require_soul_catalog_credentials`) if a pinned provider is not configured.
+- **Isolated state, plugin switches, and secrets:** Each secondary assistant has its own `SegmentedStore` under `<data_dir>/souls/<soul_id>/`, its own language/timezone/display name, and its own plugin secrets in `souls/<soul_id>/secrets.toml`. An `all_assistants` plugin that is off globally is off for every assistant; a `per_assistant` plugin runs only for assistants that enable it.
 
-## Managing Souls with `/souls` in the TUI
+## Managing Assistants
 
-Run `/souls` in the Terminal UI to open the Multi-Soul management panel (`crates/tui/src/views/souls.rs`):
-
-- **Switch active soul (`Enter` or sidebar click):** Select which soul receives your current TUI chat turns (`Selected` badge). The left sidebar groups local chats under each soul (`▾ Mono`, `▾ Sushi`) with per-soul `+ New Chat`, `+ New Bot`, and active-soul `PLUGINS (<soul>)`; clicking a chat under another soul automatically switches the active soul.
-- **Create a new soul (`n` or `+ New Bot`):** Enter a display name to register a new soul.
-- **Configure a soul (`c` or scoped `/settings`):** Open `/settings` with the Scope Bar set to **`Bot: <name>`** (separate from **`Global (Gateway)`**), showing `Inherited from Global` vs `Override` indicators for each bot setting.
-- **Delete a non-default soul (`d`):** Remove a secondary soul (with confirmation; blocked on the default soul).
-- **Issue owner grants (`g`):** Grant scoped permissions (such as `create`, `configure`, `delete`) to an active soul, or revoke an existing grant (`x` on the **Grants** tab).
-- **Send & cancel delegations (`t` / `x`):** Delegate a task from the currently selected soul to another soul (`Tab` cycles between **Souls**, **Tasks**, and **Grants**; `x` cancels an in-flight queued/dispatched/running task).
-
-You can also inspect per-soul state, epoch, queue depth, and budget usage inside `/status`.
-
-### Managing Souls from the CLI
-
-Every multi-soul operation is also scriptable via `mono` (`crates/cli/src/commands/souls.rs`):
+- **In the Web UI:** Assistants and plugins stay visible in the sidebar. Manage names, instructions, models, and per-assistant plugin switches in **Settings → Assistants** and **Settings → Plugins**.
+- **From the CLI:**
 
 ```sh
-# List registered souls and inspect one soul's redacted config & epoch
+# List registered assistants and inspect redacted config & epoch
 mono souls list
 mono souls get <soul_id>
 
-# Create or update a soul with an explicit provider/model pin
+# Create or update an assistant with an explicit provider/model pin
 mono souls create --display-name "Researcher" --provider openai --model gpt-5.2
 mono souls update <soul_id> --provider anthropic --model claude-sonnet-4-6
 
-# Manage owner grants and cross-soul delegations
+# Manage owner grants and cross-assistant delegations
 mono souls grant --bot-soul-id <soul_id> --ops souls.create,delegations.submit
 mono delegations submit --sender soul --target <soul_id> --text "Summarize today's notes"
 mono delegations list
 
-# Inspect, record, or hard-forget shared user memory across all soul stores
+# Inspect, record, or hard-forget shared user memory across all assistant stores
 mono user-memory list --person-id owner
 mono user-memory record --person-id owner --category preference --text "Prefers concise summaries"
 mono user-memory forget <person_id>
 ```
 
-## Delegation & Owner Grants (`MAX_DELEGATION_DEPTH = 3`)
+## Short-Lived Workers (`task.start` / `task.report`)
 
-Souls can delegate tasks to each other through the Gateway delegation ledger:
-- Delegation chains are bounded to **`MAX_DELEGATION_DEPTH = 3`** transitive hops so runaway bot-to-bot loops cannot occur.
-- Delegations carry authenticated sender provenance (`delegations_submit_as`); non-owner principals can only submit delegations as themselves.
-- Sensitive soul lifecycle operations (creating, configuring, or deleting souls) require explicit **owner grants** (`souls.grant_list`).
+For heavy reading or several independent lookups, an assistant can hand a self-contained side task to an ordinary turn of itself using `task.start`:
 
-## Shared User Memory vs. Private Soul Memory
+- Each worker runs in its own private `task:<action id>` place without copying the parent's conversation history.
+- Up to **3** workers (`MAX_RUNNING = 3`) run at once per assistant; further tasks wait in queue order. Depth is one level (workers cannot start workers).
+- A worker only receives its parent turn's tools narrowed to `tools` when specified—never speech, owner questions, or `task.*`.
+- If the parent turn has seen untrusted content, the worker and its report remain untrusted. Approvals requested by a worker appear in the parent chat while only that worker waits.
+- When a daily token limit is configured, each worker gets one quarter of the remaining budget at its first model call and gets one final step offering only `task.report` when spent.
+- Plain words from a worker become its completed report; ending without a report produces an `incomplete` report from recorded events.
+- Stopping the parent turn stops all of its workers. You can also stop an individual task from its background job line in the Web UI (`POST /api/sessions/{place}/cancel`).
 
-MonoHarness keeps **who a user is** cleanly separated from **each soul's private experiences** (`crates/gateway/src/user_memory.rs`):
+## Named-Assistant Delegation (`MAX_DELEGATION_DEPTH = 3`)
 
-- **Shared User Memory (`[SHARED USER MEMORY]`):** Stored under `<data_dir>/user_memory/` and keyed by verified canonical `person_id` across four categories (`profile`, `preference`, `fact`, `context`). Every fact carries `origin_soul_id` provenance and is injected into a soul's wake context **only** when that soul's `user_memory.read` list allows that category (and written only when `user_memory.write = true`).
-- **Private Soul Memory:** Each soul's own episodes, promises, goals, beliefs, habits, raw history, and in-flight tasks remain strictly inside `souls/<soul_id>/` and **never** enter `[SHARED USER MEMORY]`.
+Separate named assistants can delegate tasks to each other through the Gateway delegation ledger:
 
-## Current Limitations
+- Delegation chains are bounded to **`MAX_DELEGATION_DEPTH = 3`** transitive hops.
+- Delegations settle directly from the receiving turn's report (`Core::turn_report` / `GatewayHandle::turn_ended`) instead of polling the receiver's event log on a timer.
+- Cancelling a delegation stops the receiving turn.
 
-- **Fail-closed provider credentials per soul:** If a secondary soul pins a catalog provider without a configured API key or credential, booting that soul bundle fails closed (`require_soul_catalog_credentials` in `crates/gateway/src/runtime.rs`) with no silent fallback to the default soul's model.
-- **Opt-in Landlock sandboxing:** Child plugin isolation via Linux Landlock (`sandbox = true` on `[plugins.<id>]`) is opt-in per plugin and fails closed if the host kernel does not support Landlock; soul IDs alone are a software boundary against same-UID plugin code.
+## Shared User Memory vs. Private Assistant Memory
+
+- **Shared User Memory (`[SHARED USER MEMORY]`):** Stored under `<data_dir>/user_memory/` and keyed by verified canonical `person_id` across `profile`, `preference`, `fact`, and `context`. Every fact carries `origin_soul_id` provenance and is read only when `user_memory.read` permits that category (written only when `user_memory.write = true`).
+- **Private Assistant Memory:** Episodes, promises, goals, beliefs, habits, raw history, and per-place working memory stay inside `souls/<soul_id>/`.
 
 ## Going Deeper
 
-For the internal architecture of the `SoulRegistry`, per-soul `Core` bundles, `UserMemoryStore`, and per-soul `LiveModel::set_soul_routes` routing, see the [Developer Multi-Soul Architecture](/docs/dev/02-multi-soul) reference.
+See [Developer Multi-Soul Architecture](/docs/dev/02-multi-soul) for `SoulRegistry`, unified `struct Soul` dispatch, and `UserMemoryStore`.

@@ -1,9 +1,9 @@
 ---
 title: "monoharness-gateway"
-description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver κ(b,a), AttachmentStore XChaCha20Poly1305, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), dan Marketplace."
+description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, struct Soul terpadu, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver, AttachmentStore, LiveModel, PluginSupervisor, dan Marketplace."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/Cargo.toml
@@ -15,54 +15,49 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/gateway/src/identity.rs
   - crates/gateway/src/attachments.rs
-  - crates/gateway/src/prequeue.rs
   - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/compaction.rs
   - crates/gateway/src/concierge.rs
   - crates/gateway/src/marketplace.rs
-  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
+  - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "7932411a2fc73e2baefffc044a4da93e082b317cd0de6c1501341eea05793044"
+content_hash: "f3cddd477323045934ba601c2def3f85aa08aa5033e345b7cfba89aba5ea274f"
 ---
 
-`monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (badan eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan **satu titik teraudit `#[allow(unsafe_code)]`** pada `supervisor.rs` (`apply_sandbox_pre_exec`) untuk pendaftaran sandbox Landlock `Command::pre_exec`.
+`monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (body eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan satu `#[allow(unsafe_code)]` teraudit di `supervisor.rs` untuk setup Landlock `pre_exec`.
 
-## Runtime Pemilik Tunggal & `IngressQueue` (`runtime.rs`, `waist2.rs`)
+## Runtime Pemilik Tunggal & `Soul` Terpadu (`runtime.rs`, `waist2.rs`)
 
-`GatewayRuntime` / `GatewayHandle` menjalankan satu task pemilik/dispatcher serial tunggal (`run_core_owner_task`) di seluruh Soul (`SoulBundle::Default` + `SoulBundle::Extra`, mempertahankan Invarian 12), yang memegang `Core<SegmentedStore>` dan `Valve` milik tiap Soul untuk meniadakan mutasi status inti secara konkuren:
+`GatewayRuntime` / `GatewayHandle` menjalankan satu task pemilik/dispatcher serial (`run_core_owner_task`) untuk semua asisten memakai **satu `struct Soul` terpadu** (`core`, `doors`, `language`, `budget`, dan `epoch`). Asisten bawaan hanyalah entri dengan kunci `DEFAULT_SOUL_ID` (`"soul"`), menggunakan jalur dispatch, kontrol, dan persetujuan yang sama persis dengan asisten tambahan.
 
-- **`IngressQueue`**: Membungkus `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`) di balik mutex anti-poison dan `Notify`. Tekanan balik gagal secara eksplisit dengan `GatewayError::QueueOverflow` (atau coba ulang terbatas via `submit_with_retry`), tidak pernah membuang event diam-diam.
-- **Penggerak Timer**: Bangun tepat pada `Core::next_due()` memakai `Clock` yang disuntikkan (`SystemClock` atau `VirtualClock`) untuk memancarkan `Input::Tick` tanpa loop polling.
-- **Perutean Waist-2 (`waist2.rs`)**: `BodyRouter` dan `BodyConnection` mengelola kepemilikan tempat dinamis, menyalurkan `action/execute`, melacak `ActionSettlementTracker`, dan meneruskan `percept/emit` serta `action/receipt` kembali ke `IngressQueue`. `cues.rs` menegakkan isyarat siklus hidup jujur (`DEFAULT_WORKING_CUE_MS`, `DEFAULT_PROGRESS_NOTE_MS`).
+- **`IngressQueue`**: Membungkus `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`). Tekanan balik mengembalikan `GatewayError::QueueOverflow` secara eksplisit tanpa membuang event.
+- **Penggerak Timer & Ringkasan Proaktif**: Bangun pada `Core::next_due()` lewat `Clock` (`SystemClock` atau `VirtualClock`). `derive_wake_hint` membaca `TurnCause` langsung dari `CoreState.turns` (termasuk untuk `ModelResult`), menahan item proaktif di buku komitmen Core (`record_held_digest`), dan menandainya terkirim hanya setelah pesan ringkasan memperoleh tanda terima.
+- **Pencarian Tugas Berindeks**: `last_event_at_place_for_soul` membaca event terakhir suatu ruang lewat `store.read_place_tail` tanpa memindai seluruh log.
+- **Perutean Waist-2 & Hasil Bertipe (`waist2.rs`, `waist2/display.rs`)**: `BodyRouter` mengelola kepemilikan tempat dinamis, pengiriman paralel berdasarkan `kind`/`resource`, rekonsiliasi tunggal `ActionSettlementTracker`, serta item `display` bertipe (`MAX_DISPLAY_ITEMS = 64`, `MAX_DISPLAY_TEXT_BYTES = 2 MiB`).
 
 ## Registri Multi-Soul & Memori Pengguna Bersama (`souls.rs`, `user_memory.rs`)
 
-- **`SoulRegistry` (`souls.rs`)**: Mengelola siklus hidup multi-soul, pembuatan soul per tenant (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), validasi konfigurasi `allowlist_patch`, pelacakan `DelegationTask` (`MAX_DELEGATION_DEPTH = 3`), serta pemeriksaan grant/ACL pemilik (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). Lihat [Arsitektur Multi-Soul](/id/docs/dev/02-multi-soul).
-- **`UserMemoryStore` (`user_memory.rs`)**: `SegmentedStore` append-only di `{data_dir}/user_memory/` yang menyimpan fakta `UserFact` pada empat kategori (`profile`, `preference`, `fact`, `context`) berkunci ID orang terverifikasi dengan asal `origin_soul_id`—terisolasi ketat dari penyimpanan pribadi `souls/{soul_id}/` tiap Soul.
+- **`SoulRegistry` (`souls.rs`)**: Menyimpan asisten, hibah pemilik, persetujuan terikat, dan tugas delegasi (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `MAX_DELEGATION_DEPTH = 3`, `DEFAULT_SOUL_ID = "soul"`). Delegasi selesai langsung dari `Core::turn_report` / `GatewayHandle::turn_ended`.
+- **`UserMemoryStore` (`user_memory.rs`)**: `SegmentedStore` append-only di `{data_dir}/user_memory/` menyimpan `UserFact` pada kategori `profile`, `preference`, `fact`, dan `context` berdasarkan ID orang terverifikasi dengan asal `origin_soul_id`.
 
 ## Soket Admin Pemilik (`admin.rs`, `owner.rs`)
 
-`AdminServer` mengikat `<data_dir>/gateway.sock` (atau `$XDG_RUNTIME_DIR/monoharness-<hash>.sock` jika `sun_path > 107` byte), menyetel izin `0o600` secara atomik via bind sementara + rename, memegang `DataDirLock`, dan menegakkan `SO_PEERCRED` (`peer_cred().uid() == uid`) pada setiap koneksi Unix stream. Soket ini melayani NDJSON JSON-RPC 2.0 (`MAX_LINE_BYTES = 4 MiB`) untuk metode `GatewayOwner` (`status`, `config.*`, `plugins.*`, `marketplace.*`, `turn.*`, `approvals.resolve`, `body.attach`, `souls.*`, kueri `governance`, dan `preview.subscribe`).
+`AdminServer` mengikat `<data_dir>/gateway.sock` (`0o600`, `DataDirLock`, `SO_PEERCRED`) dan melayani NDJSON JSON-RPC 2.0 (`MAX_LINE_BYTES = 4 MiB`). `GatewayOwner` mengekspos `last_call` dan `address` pada daftar penyedia, `last_event_at_place_for_soul`, serta pairing streaming (`pair --json`).
 
-## Resolusi Identitas Kanonik `κ(b, a)` (`identity.rs`)
+## Identitas, Lampiran & Pre-Queue (`identity.rs`, `attachments.rs`, `prequeue.rs`)
 
-`IdentityResolver` memetakan `(body_id, account_id)` secara deterministik dengan `HEURISTIC_MERGE_ENABLED = false` (`HEURISTIC_MERGE_THRESHOLD_MU = +∞`) dan `OWNER_ESCALATION_GUARD = true`:
+- **`IdentityResolver`**: Memetakan `(body_id, account_id)` secara deterministik lewat `[[person]]`, tautan bilateral (`actor_linked` / `actor_unlinked`), atau ID kanonis `BLAKE3` (`HEURISTIC_MERGE_ENABLED = false`).
+- **`AttachmentStore`**: Membatasi `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), menampung transfer `blob/put` / `blob/get` di luar jalur (`STAGING_TTL_MS = 60_000`), dan mengenkripsi blob dengan `XChaCha20Poly1305` serta penghapusan berantai `hard_forget`.
 
-1. Pemetaan terkonfigurasi `[[person]]` (`C_person`).
-2. Tautan tantangan bilateral aktif yang belum dicabut (`E_link`: `actor_linked` / `actor_unlinked`, `DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`).
-3. Derivasi `canonical_kappa` berawalan panjang `per_<hex32(BLAKE3("monoharness.actor.v1" || κ(b, a)))>` (atau `guest_<hex16(BLAKE3("monoharness.guest.v1" || κ(b, a)))>`).
+## `LiveModel`, Kompresi & Panggilan Sampingan (`provider.rs`, `provider/compaction.rs`)
 
-## `AttachmentStore` AEAD & `PreQueueService` (`attachments.rs`, `prequeue.rs`)
+- **`LiveModel`**: `Arc<LiveRoutes>` terlindung kunci per tujuan (`reason`, `classify`, `consolidate`) dan per asisten. `model.daily_token_budget` bertipe `Option<u64>` (kosong/`null` = tanpa batas).
+- **Kompresi**: Menjalankan kompresi proaktif 80% dan reaktif saat penolakan panjang lewat `compaction::compact_request` memakai `split_indices_for_compaction` milik Core, menyimpan `context.compacted` sebelum melangkahkan `ModelResult`. Ringkasan gagal dicoba ulang sesuai kebijakan rute; jika prompt masih muat di `context_window`, prompt dikirim utuh dan dicoba lagi pada langkah berikutnya.
+- **Panggilan Sampingan**: Judul obrolan dan panggilan non-`Reason` memakai `lowest_side_call_effort_for_soul` (upaya terendah yang dideklarasikan rute, dihilangkan bila tidak diketahui) tanpa batas tetap `256` token. Judul yang gagal dicatat sekali dan tidak dicoba ulang.
 
-- **`AttachmentStore`**: Menegakkan batas `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), men-stage transfer luar-jalur `blob/put` / `blob/get` (`STAGING_TTL_MS = 60_000`) dengan verifikasi SHA-256, serta mengenkripsi blob persisten saat diam menggunakan **`XChaCha20Poly1305`** (magic `MAGA1`, nonce 24 byte, tag 16 byte) berkunci `AttachmentMasterKey` (`blake3::derive_key` atau kunci 64-hex) plus pelacakan cakupan SQLite `attachments.db` dan penghapusan berantai `hard_forget`.
-- **`PreQueueService`**: Memperkaya percept masuk dengan vektor `EmbeddingGemma 2` (`256d`) atau embedder terkonfigurasi (`None`, `Hash`, `EmbeddingGemma2Http|Stdio|Remote`, `OpenAiCompatible`) dan memelihara `ToolRagIndex` untuk seleksi kapabilitas progresif `R-38` sebelum masuk `IngressQueue`.
+## `ConciergeBody`, `PluginSupervisor` & Katalog (`concierge.rs`, `supervisor.rs`, `marketplace.rs`)
 
-## `LiveModel` & `ConciergeBody` (`provider.rs`, `concierge.rs`)
-
-- **`LiveModel` (`provider.rs`)**: Menyimpan `Arc<LiveRoutes>` terlindung-lock per tujuan (`reason`, `classify`, `consolidate`) dan per Soul (`set_soul_routes`, `register_soul_from_default`). `config.apply` menukar rute di tempat sehingga panggilan yang sedang berjalan tetap memakai penyedia awal sementara permintaan berikutnya memakai rute baru. `DailyBudgetTracker` melacak pemakaian token harian UTC dan biaya USD.
-- **`ConciergeBody` (`concierge.rs`)**: Badan Waist-2 bawaan dalam-proses (`CONCIERGE_BODY_ID = "builtin-concierge"`, `CONCIERGE_PLACE_ID = "system:gateway"`) yang mengekspos kapabilitas inspeksi berbasis skema dan konfigurasi berizin pemilik: `system.config_inspect`, `system.status_diagnose`, `system.config_set`, `system.plugin_manage`, `system.plugin_config`, `system.interaction_request`, `system.rbac_manage`, dan `system.people_manage`.
-
-## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
-
-- **`PluginSupervisor` (`supervisor.rs`)**: Menjalankan otomatis plugin `enabled = true` dalam urutan dependensi topologis (`resolve_plugin_boot_order`), menjaga tiap plugin dengan `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), menyimpan 20 baris terakhir stderr (`STDERR_TAIL_LINES = 20`), memulai ulang dengan backoff `RestartPolicy` (`1 dtk / 5 dtk / 30 dtk`, menyerah pada kegagalan ke-`4` dalam `10 menit`), serta mengisolasi setiap child pre-exec lewat Landlock ABI V5 (`CompatLevel::HardRequirement`: baca/eksekusi sistem, tulis hanya direktori status instans + `/dev/null`, jaringan ditolak total; gagal tertutup bila Landlock tidak aktif).
-- **Katalog Jarak Jauh (`marketplace`)**: Mengambil dan memvalidasi katalog JSON `schema_version: 2` opsional dari `plugin_catalog_url` (kosong secara default, hanya `https://` kecuali loopback, timeout 10 detik, batas 1 MiB, fallback `plugin-catalog-cache.json`). Tidak ada katalog resmi tertanam atau preset plugin di kernel. Plugin hanya dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal (`InstallProvenance`: `github` | `local`).
+- **`ConciergeBody`**: Body Waist-2 bawaan dalam proses (`builtin-concierge`, `system:gateway`) untuk kapabilitas konfigurasi dan diagnostik `system.*`.
+- **`PluginSupervisor`**: Menjalankan plugin aktif sesuai urutan topologi, mengunci tiap plugin dengan `<data_dir>/plugins/<id>.lock`, menerapkan sandbox Landlock bila diaktifkan, menjalankan plugin `per_assistant` hanya untuk asisten yang mengaktifkannya, dan membaca rahasia per asisten dari `souls/<id>/secrets.toml`.
+- **Katalog Jarak Jauh**: Katalog JSON `schema_version: 2` opsional dari `plugin_catalog_url` (kosong secara default, `https://` kecuali loopback, batas waktu 10 dtk, batas 1 MiB). Tidak ada katalog plugin tertanam di kernel.

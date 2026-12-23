@@ -2,7 +2,7 @@
 title: "Routing Tujuan & Penggunaan"
 description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,8 +13,8 @@ source_files:
   - crates/reason/src/model/common.rs
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "7f13321ee21cc5bb0241a95e784ea294d4e46a7c28590f6bb46de52ec3973e14"
+  - web/src/kit/settings/Settings.tsx
+content_hash: "08e59ceecc68954d6547adfee166d565bd89aac359f6bdabf668e65ecec59996"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -64,7 +64,7 @@ Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai bat
 
 ## Anggaran Token Harian & Penjaga Valve
 
-Atur `[model].daily_token_budget` (`1..=100_000_000`, bawaan `100_000`) untuk membatasi total token per **hari UTC** (soul tambahan dapat menimpanya dengan `daily_token_budget` per-soul melalui `souls.create` / `souls.update`). Saat `[valve].budget_guard = true` (bawaan), Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
+Atur `[model].daily_token_budget` (`Option<u64>`, kosong/`null` berarti tanpa batas) untuk membatasi total token per **hari UTC** (asisten tambahan dapat menimpanya dengan `daily_token_budget` per asisten melalui `souls.create` / `souls.update`). Saat `[valve].budget_guard = true` (bawaan) dan batas diatur, Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
 
 ## Jalur Bidang Penggunaan Kustom (`[model.usage_paths]`)
 

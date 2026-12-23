@@ -1,9 +1,9 @@
 ---
 title: "monoharness-web"
-description: "Localhost Axum HTTP/SSE server, PBKDF2 owner auth, VS Code-style plugin UI contribution host, and embedded Vite/React SPA."
+description: "Localhost Axum HTTP/SSE server, PBKDF2 owner auth, sandboxed plugin UI host, six-section Settings, open-turn driver, changed-files diffs, and embedded Vite/React SPA."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/web/Cargo.toml
@@ -12,30 +12,36 @@ source_files:
   - crates/web/src/auth.rs
   - crates/web/src/routes.rs
   - crates/web/src/routes/config.rs
+  - crates/web/src/routes/turn_driver.rs
   - crates/web/src/sse.rs
   - crates/web/src/assets.rs
-  - crates/web/src/artifacts.rs
   - crates/web/src/plugin_ui.rs
-  - crates/web/src/turn_registry.rs
+  - web/src/store-types.ts
+  - web/src/kit/settings/Settings.tsx
+  - web/src/kit/Turn.tsx
+  - web/src/kit/PluginWebviewHost.tsx
+  - web/src/kit/index.ts
   - web/DESIGN.md
-content_hash: "0186bd27d1fdbefc189bb68518924c9855d9c7a50aba072e1c473db713d39b6d"
+content_hash: "fddc54397fab9a4a426ac8c66b3651245bf789f55ad7525fac6e0b3bcd492f51"
 ---
 
-`monoharness-web` (`crates/web`) hosts the single-binary **MonoHarness WebUI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users require zero Node.js runtime.
+`monoharness-web` (`crates/web`) hosts the single-binary **Mono Web UI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users need no Node.js runtime.
 
-## Key Modules
+## Key Server Modules
 
 - **`auth.rs`**: First-visit owner registration (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterations, 10/min rate limit), `HttpOnly; SameSite=Strict` session cookies, loopback `Host`/`Origin` enforcement, and per-session `X-Mono-CSRF` protection.
-- **`routes.rs` & `sse.rs`**: Complete REST + SSE API for multi-bot souls (`instructions`, `bio`, `avatar_url`, `plugins`, `rbac`, `limits`), chat sessions & live streaming, multimodal attachments, interactive versioned artifacts, `GET /api/workspace/file` HTTP `Range` binary streaming (`206 Partial Content` / `416 Range Not Satisfiable`, `download=1` attachment headers, and `Content-Security-Policy: sandbox` for inline HTML/SVG over RBAC-enforced `workspace.read_binary`), write-only provider secrets, plugin lifecycle & pairing, human-first LLM approvals (`human_prompt`, `soul_name`), and full operator endpoints (`/api/usage`, `/api/people`, `/api/promises`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/souls/:id/reset`, `/api/update/check`).
-- **`routes/config.rs`**: Model registry and provider endpoints — `GET /api/providers/presets`, `GET /api/providers`, `POST /api/providers` (preset or custom), `PATCH /api/providers/{id}` (`{ enabled }`), `GET /api/providers/{id}/models` (cached `/models` discovery + registry aliases), and `PATCH /api/providers/{id}/models` (`{ model_id, enabled }`: enabling writes an immutable alias and updates `models.lock`; disabling retires it with `retired = true`).
-- **`turn_registry`**: Tracks active turns and serves durable `TurnEnvelope[]` streams without server-side turn folding (`web_turn_traces.json` and `TurnView` are removed; `foldTurn` runs on the client in TypeScript).
-- **`plugin_ui.rs`**: VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
-- **`assets.rs`**: Serves embedded `web/dist/` assets (including bundled Figtree variable fonts and official Mono Brand Kit SVGs) with optional `--dev-proxy` for frontend hot reload.
+- **`routes.rs` & `sse.rs`**: REST + SSE API covering assistants (`/api/souls`), sessions (`/api/sessions`, including `GET /api/sessions/{place}/messages`, `POST /api/sessions/{place}/cancel`, `GET /api/sessions/{place}/contexts`), side-task places (`task:*` hidden from the session list, readable and stoppable via the session routes), schedules (`GET /api/schedules` returning only `schedules`, `PATCH` and `DELETE /api/schedules/{id}`), people abilities (`GET`/`PATCH /api/people/{actor}/abilities`), plugin pairing stream (`POST /api/plugins/{id}/pair`), context updates (`GET`/`PUT /api/plugins/{id}/context`), and operator routes (`/api/usage`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/config` with `values`).
+- **`routes/turn_driver.rs`**: Drives live turn streaming from Core state with **no wall-clock timeout** while Core reports a turn as open (`Wake::Ended` or `Wake::SeqChanged(false)` ends the stream; model retry notices stay visible).
+- **`routes/config.rs`**: Model registry and provider endpoints (`/api/providers/presets`, `/api/providers` with `enabled`, `last_call`, and `address`, `/api/providers/{id}`, `/api/providers/{id}/models`).
+- **`plugin_ui.rs`**: Sandboxed VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
+- **`assets.rs`**: Serves embedded `web/dist/` assets with optional `--dev-proxy` for frontend hot reload.
 
-## Embedded App Mono React Kit (`web/src/kit/`)
+## Embedded React Kit (`web/src/kit/`)
 
-The embedded SPA and exported `MonoKitComposition` (`web/src/kit/index.ts`) share reusable components across local and reverse-proxied deployments (configurable via `setMonoApiBasePrefix` / `getMonoApiBasePrefix`):
+The embedded SPA and exported `MonoKitComposition` (`web/src/kit/index.ts`) share reusable components across local and managed deployments:
 
-- **`deploymentMode?: "local" | "managed"`**: Defaults to `"local"`. In `"managed"` mode, `ScopedSettings` omits `providers` and `runtime` from default `visibleTabs`, presents plugins as **Connectors** (`Active` / `Inactive`), hides local lifecycle controls (`Start`/`Stop`/`Restart`), Git installs, raw TOML editors, and internal package IDs, while `ChatCanvas` adds a composer **Connectors** toggle popover and displays human-friendly error cards with `[Retry]` and `[Switch Model]`.
-- **Universal File Preview (`UniversalFilePreview`)**: Powers `WorkspaceFilesPanel`, `ArtifactSplitPane`, and inline `ChatCanvas` asset cards (`InlineAssetCards`) with one-click download and lazy-loaded viewers (`DataTableView`, `SpreadsheetViewer`, `DocxViewer`, `PptxViewer`, `ThreeDViewer`) supporting images, audio/video via HTTP `Range`, PDF, HTML/SVG, Markdown, CSV/TSV/JSONL, Excel workbooks, `.docx`, `.pptx`, and 3D models (`.stl`, `.obj`, `.gltf`, `.glb`) with Blob URL revocation and WebGL cleanup.
-- **Responsive UX Polish**: Active-chat no-refresh guard in `selectSession`, boundary-spaced reasoning (`appendReasoningChunk` / `normalizeReasoningSpacing`), mobile drawer breakpoint handling (`(max-width: 639px)` in `MultiBotSidebar`), compact auto-resized `InlineDiagram` previews (`160px`–`560px`), and a hierarchical `@` composer menu with a searchable `Artifacts` drill-down submenu.
+- **Six-section `Settings` (`SETTINGS_SECTIONS`):** `general`, `models`, `assistants`, `permissions`, `plugins`, and `advanced` (with optional `item`). `MonoKitComposition.visibleSettingsSections` filters visible sections; `deploymentMode = "managed"` hides `advanced`.
+- **`Turn.tsx` & typed `display` items:** Renders speech, joined user messages, plans, changed-files summary cards with diff side pane (`Alt+↑` / `Alt+↓`), command output cards with exit code, background job lines (`job:<action id>`) for short-lived workers, and plugin message parts.
+- **`PluginWebviewHost.tsx`:** Runs plugin UI panels inside `sandbox="allow-scripts"` iframes validating both `event.origin === "null"` and `event.source`, supporting `mono:invoke`, `mono:open_panel`, `mono:set_context`, `mono:insert_ref`, `mono:preview`, and `mono:download`.
+- **Direct server submission & resizable panels:** Messages sent during an active turn submit to the server immediately (no client-side queue). Sidebar and side-pane widths resize by pointer drag or keyboard and persist in the browser.
+- **Universal File Preview:** Lazy-loaded viewers for images, audio/video via HTTP `Range`, PDF, HTML/SVG, Markdown, CSV/TSV/JSONL, Excel workbooks, `.docx`, `.pptx`, and 3D models.

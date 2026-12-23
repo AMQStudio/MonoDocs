@@ -2,19 +2,19 @@
 title: "Quickstart"
 description: "Start MonoHarness, create your account, connect a model, and run a health check."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - README.md
   - crates/cli/src/lib.rs
   - web/src/kit/ConnectModel.tsx
-  - web/src/kit/settings/RuntimeHub.tsx
+  - web/src/kit/settings/Settings.tsx
   - crates/gateway/src/config/mod.rs
-content_hash: "99c74a48b307f5fd3a08a70822afac185c7ebc06ccae415b7c19f640a3aba186"
+content_hash: "9d1f2e3d91cb2fb4a0424dfdc592e5cec48f780446520aed486acadc88169384"
 ---
 
-This 5-minute guide walks you from a fresh install to a first reply from Mono in your browser.
+This 5-minute guide walks you from a fresh install of MonoHarness to a first reply from Mono in your browser.
 
 ## 1. Start Mono and open the link
 
@@ -52,10 +52,11 @@ If connecting fails, nothing is saved and the page says what to do:
 
 ## 3. Check Your Setup
 
-Open **Settings → All assistants → System & Status**. It shows whether the server, the data directory, the selected model and your plugins are healthy, without using any model tokens. "No selected model can answer" means you still need to connect a model.
+Open **Settings → Advanced → Health check**. It shows whether the server, the data directory, the selected model and your plugins are healthy, without using any model tokens. "No selected model can answer" means you still need to connect a model.
 
 ## 4. Essential Next Steps
 
 - Ready to talk? Continue to [First Conversation](/docs/user/01-getting-started/first-conversation).
+- Learn what you can do in the browser: [Web UI](/docs/user/03-interfaces/web-ui).
 - Want to run Telegram or WhatsApp in the background? See [Daemon Mode (`mono serve`)](/docs/user/07-configuration-and-ops/daemon-serve).
-- Want to change your theme, timezone, or notice language (`en` / `id`)? Press `Ctrl+K` or run `/settings`.
+- Want to change your theme, timezone, or language (`en` / `id`)? Open **Settings → General**.

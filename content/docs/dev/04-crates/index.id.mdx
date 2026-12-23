@@ -2,7 +2,7 @@
 title: "Ringkasan Crate Workspace"
 description: "DAG dependensi workspace, pengaturan Rust edisi 2024, kebijakan lint unsafe_code, serta pemisahan crate runtime dan evaluasi di MonoHarness."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -18,7 +18,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "bd280a9ddfff687a511f703fca2c135394fbf5b81a3e4764a39e6b1649e11da6"
+content_hash: "a22f48a1323808e7e273ae7ae4da5df09b83d95659cb44b0cc83bc89041d6c43"
 ---
 
 MonoHarness disusun sebagai satu Cargo workspace beranggotakan 10 crate menggunakan **Rust Edition 2024** (`resolver = "3"`, lisensi Apache-2.0, versi paket `0.1.0`) yang didefinisikan pada `Cargo.toml`. Dua subproyek terpisah—`fuzz` dan `examples/cleanroom-body`—dikeluarkan secara eksplisit lewat `[workspace].exclude` agar target fuzz dan contoh cleanroom SDK memiliki lockfile sendiri tanpa menimbulkan graf dependensi `monoharness-protocol` ganda.
@@ -121,7 +121,7 @@ Berkas root `Cargo.toml` mengonfigurasi `[profile.dev]` dengan `debug = "line-ta
 - [monoharness-valve](/id/docs/dev/04-crates/valve): Tabel `PolicyBundle` allow/ask/deny polos, Garis Mutlak 1 di Rust, 4 pintu, `RiskTier`, `H_act`, taint dua tingkat, jam tenang DST, dan `ValveReasonTag`.
 - [monoharness-reason](/id/docs/dev/04-crates/reason): Dialek `ModelProvider`, registri model `models.toml`, penyesuaian `ReasoningEffort` per keluarga, batas output penemuan, perender `ContextPlan` Spotlighting, skema ketat, embedder, Tool RAG, dan redaksi rahasia.
 - [monoharness-gateway](/id/docs/dev/04-crates/gateway): Runtime Tokio pemilik tunggal, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, dan `OfficialCatalog`.
-- [monoharness-tui](/id/docs/dev/04-crates/tui): Antarmuka Ratatui + Crossterm + TachyonFX, paritas `GatewayClient` (`InProcessClient` vs `SocketClient`), panel tata kelola, overlay, perintah slash, dan pengaturan.
+- [monoharness-web](/id/docs/dev/04-crates/web): Server HTTP/SSE Axum loopback, Pengaturan enam bagian, penggerak giliran terbuka, host UI plugin, dan SPA React tertanam.
 - [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 17 varian `Commands` (`service`, `souls`, `delegations`, `user-memory`, dll.), mode `--json`, daemon `serve`, dan perkakas operasional.
 - [monoharness-lab](/id/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 spesifikasi benchmark (24 dapat dijalankan + 11 gap-fill), `CostGuard`, serta statistik Pareto dan Holm-Bonferroni.
 - [monoharness-conformance](/id/docs/dev/04-crates/conformance): Runner TCK kotak hitam NDJSON `stdio`, pemeriksaan `B-MUST`/`SHOULD`/`MAY` dan `C-MUST`/`SHOULD`/`MAY`, `CompatibilityReport`, dan bukti cleanroom.

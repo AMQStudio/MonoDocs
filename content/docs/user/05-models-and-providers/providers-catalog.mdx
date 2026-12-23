@@ -1,9 +1,9 @@
 ---
 title: "Providers Catalog & Model Registry"
-description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> AI Providers."
+description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> Models."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/model-registry.md
@@ -13,8 +13,9 @@ source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/secrets.rs
   - crates/web/src/routes/config.rs
-  - web/src/kit/ScopedSettings.tsx
-content_hash: "1e05ac356cc579e94618f0e8f9c00ff8d4d301f26a618cd0d892e25d14e8e5c7"
+  - crates/gateway/src/owner.rs
+  - web/src/kit/settings/Settings.tsx
+content_hash: "2910833be47771bad9691fd11eda8a94f672ab0c5bfcb22300f614fa263b65b8"
 ---
 
 MonoHarness registers every provider and immutable model alias in a single TOML file (`models.toml`). The gateway embeds **27 provider presets** as data (23 cloud providers including `palepale`, plus 4 keyless local runtimes) spanning three wire dialects: `openai_chat`, `messages_api`, and `generate_content_api`. Every remote call runs statelessly (`store: false`).
@@ -58,11 +59,13 @@ MonoHarness registers every provider and immutable model alias in a single TOML 
 | `llama-cpp` | llama.cpp | `openai_chat` | `http://127.0.0.1:8080/v1` | `true` |
 | `vllm` | vLLM | `openai_chat` | `http://127.0.0.1:8000/v1` | `true` |
 
-## Web UI: Collapsible Provider Folders & Model Toggles
+## Web UI: Accounts and Their Models
 
-In **Settings → AI Providers**, each configured provider renders as a collapsible folder with:
+In **Settings → Models**, each configured provider account shows:
 
+- How its **last real call** ended (`last_call` in `GET /api/providers`: `{ ok, reason? }`), with an inline option to replace a rejected key.
 - A **provider on/off toggle** (`enabled` in `[providers.<id>]`). Turning a provider off stops routing to it, removes its key requirement, and hides aliases served only by disabled providers from the model picker.
+- A custom server without a display name shows its configured `address`.
 - **Per-model toggles** showing discovered models together with normalized effort levels and advertised output limits (`default_max_output_tokens` / `max_output_tokens`).
   - **Enabling a model** writes a new immutable alias to `models.toml` and updates sibling `models.lock` while preserving existing locked fingerprints (or un-retires an existing alias).
   - **Disabling a model** retires the alias (`retired = true`) so `models.lock` stays valid and existing history remains intact.
@@ -72,7 +75,7 @@ In **Settings → AI Providers**, each configured provider renders as a collapsi
 | Endpoint | Behavior |
 |---|---|
 | `GET /api/providers/presets` | Lists embedded presets (`id`, `display_name`, `dialect`, `keyless`, `added`). |
-| `GET /api/providers` | Lists configured providers and reports `enabled` per provider. |
+| `GET /api/providers` | Lists configured providers and reports `enabled`, `last_call`, and `address` per provider. |
 | `POST /api/providers` | Accepts `{ preset_id, api_key? }` or `{ custom: { id, display_name?, dialect, base_url, api_key_env?, api_key?, ...flags } }`. Validates the registry atomically before writing `models.toml` and storing any key in `secrets.toml`. |
 | `PATCH /api/providers/{id}` | Updates `{ enabled }` for the provider in `models.toml` and rebuilds live routes. |
 | `GET /api/providers/{id}/models` | Lists discovered models (OpenAI-compatible `/models`, cached in memory until registry reload) alongside existing registry aliases routed through that provider. Reads `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, and `max_output_tokens` (including `top_provider.max_completion_tokens`). |

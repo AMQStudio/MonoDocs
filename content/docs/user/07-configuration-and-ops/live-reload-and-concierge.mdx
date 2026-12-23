@@ -2,7 +2,7 @@
 title: "Live Reload & System Concierge"
 description: "How MonoHarness applies format-preserving config updates with .bak backups, classifies [Live] vs [Restart required] settings, and exposes safe self-configuration via builtin-concierge."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "55baab7a0a6554dccd437612d159d560f55dd5f40bb9f6dab3cbf6b2afbfd9a6"
+content_hash: "892d1e9d8cb436b004d6723b0bfd95544ad7319437765ede1c10bcef1d04e05c"
 ---
 
 MonoHarness lets you change most everyday settings without restarting the gateway—whether you edit settings in the TUI `/settings` panel, ask the agent in chat through the built-in System Concierge, or reload `monoharness.toml` and `secrets.toml` from disk.
@@ -39,7 +39,7 @@ Every key in `config.schema` declares an `ApplyMode` (`[Live]` or `[Restart requ
   - All `[embed]` keys (`embed.*` and `embed_api_key`)
   - `[identity]` challenge tuning (`identity.link_challenge_ttl_s`, `identity.link_max_attempts`)
 
-In multi-soul deployments, `ControlCommand::ReloadValve` also reloads every live `SoulBundle::Extra` Valve door, `RenderRuntimeConfig`, and `soul_languages`, while `config.apply` refreshes both default and per-soul model routes via `rebuild_model`.
+In multi-soul deployments, `ControlCommand::ReloadValve` reloads every live `Soul` Valve door, `RenderRuntimeConfig`, and language setting, while `config.apply` refreshes both default and per-assistant model routes via `rebuild_model`.
 
 ## Reloading Hand-Edited Files (`config.reload`)
 

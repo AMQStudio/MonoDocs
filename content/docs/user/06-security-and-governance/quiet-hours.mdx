@@ -1,49 +1,51 @@
 ---
 title: "Quiet Hours, Proactive Digests & Chain Brakes"
-description: "How MonoHarness batches non-urgent proactive messages into DST-safe local digests, enforces daily notification caps, and breaks runaway wake loops."
+description: "How Mono decides what is proactive from the turn's cause, holds items in Core's commitment book for DST-safe local digests, enforces daily caps, and breaks runaway wake loops."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/valve.md
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/config.rs
+  - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "378b2f882846a900c914f3ac0ee1937676cf4c01fa33463ba36648e349fa18a2"
+content_hash: "aa30f3fb44570642a75e1f3f839c804d8be0ad0945475fa43e61aefe36c58c7d"
 ---
 
-MonoHarness is designed to reach out proactively only when it respects your schedule and attention budget. Quiet hours, proactive daily caps, and digest batching are enforced deterministically inside the Policy Valve.
+Mono reaches out on its own only when it respects your schedule and attention budget. Quiet hours, daily proactive caps, and digest batching are enforced deterministically by Guardrails and Core's commitment book.
 
-## Recipient-Local DST-Safe Quiet Hours
+## What Counts as Proactive
 
-Instead of fixed UTC offsets that break across Daylight Saving Time transitions, MonoHarness evaluates local wall-clock time using `jiff::tz::TimeZone` against an IANA timezone (configured via `soul.timezone`, e.g. `"UTC"` or `"Asia/Jakarta"`).
+MonoHarness decides whether a message is proactive strictly from the turn's **cause** (`TurnCause`, recorded on `turn.started`)—never from keywords or word lists:
 
-- **Toggle:** `valve.quiet_hours` in `monoharness.toml` (default `false`; `[Live]` reloadable via `/settings -> Valve`).
+- **Never held or counted:** replies to a person's message (`person`), user-requested reminders and single-shot promises (`requested`), approval requests, failures of requested jobs, and scheduled digest deliveries themselves (`digest`).
+- **Subject to quiet hours and daily cap:** monitors, automated peer turns (`automated_peer`), and anything nobody directly asked for (`proactive`).
+
+## Assistant-Local DST-Safe Quiet Hours
+
+Instead of fixed UTC offsets that break across Daylight Saving Time changes, MonoHarness evaluates local wall-clock time using `jiff::tz::TimeZone` against the assistant's configured IANA timezone (`soul.timezone`, for example `"UTC"` or `"Asia/Jakarta"`).
+
+- **Toggle:** `valve.quiet_hours` in `monoharness.toml` (default `false`; live reloadable in **Settings → Advanced**).
 - **Default window:** `[22:00, 07:00)` local time (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`, wrapping midnight).
 
-## Urgency Cutoffs & Proactive Daily Cap
-
-Proactive notifications (unsolicited outbound messages not directly replying to a user turn) pass through two urgency thresholds and a per-recipient local-day cap:
+## Daily Cap & 3x/Day Digest Batching
 
 | Parameter | Default | Behavior |
 |---|---|---|
-| `proactive_cap` (`valve.proactive_cap`) | `true` | Enables the daily proactive notification cap |
-| `proactive_daily_cap` | `8` / day | Maximum non-emergency proactive notifications per recipient per local calendar day; excess items hold as `daily_cap_reached` |
-| `EMERGENCY_URGENCY_CUTOFF` | `0.90` | Urgency `>= 0.90` delivers immediately, bypassing both quiet hours and the daily cap |
-| `IMMEDIATE_URGENCY_CUTOFF` | `0.60` | When `quiet_hours` is enabled, daytime proactive messages with urgency `< 0.60` also defer into the next digest slot (`quiet_hours_digest`) |
+| `valve.proactive_cap` | `true` | Enables the daily proactive notification cap |
+| `proactive_daily_cap` | `8` / day | Maximum proactive notifications per recipient per local calendar day; excess items hold as `daily_cap_reached` |
+| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Local wall-clock digest delivery slots in the assistant's timezone |
 
-## 3x/Day Digest Batching & Reconsider-Before-Send
+When a proactive message is held by quiet hours or the daily cap, Core stores it as a durable `digest:<reason>` commitment inside its commitment book:
 
-When a proactive message is deferred by quiet hours or the daily cap, it is queued into an event-sourced `DigestQueue` scheduled for the next recipient-local digest slot:
-
-- **Default digest slots (`DIGEST_HOURS_LOCAL`)**: **`08:00`**, **`13:00`**, and **`19:00`** local time.
-- **Deduplication:** Each `action_id` can be queued at most once (`enqueue_once`).
-- **Reconsider-before-send cancellation:** Before draining a due digest batch, `DigestQueue` drops any item whose topic, `action_id`, or linked expectation was superseded, fulfilled (`Kept`, `KeptLate`, `Answered`, `Reached`), cancelled, or expired in the event log while waiting—so you never receive stale reminders for promises already kept.
+- **One message per `(place, audience)`:** Items for different people or places never mix.
+- **Survives restart and missed slots:** If the app stops while items are held or while one or more digest slots pass, each `(place, audience)` group delivers once at startup—not once per missed slot.
+- **Delivered only after receipt:** Items stay held until the digest message has its receipt. If the digest model call fails or is refused, the items stay held for the next slot.
+- **Hard forget:** Hard-forgetting a source event removes the held digest item derived from it.
 
 ## Causal Chain Brake & Peer Loop Brake
 
-To prevent an autonomous agent or multi-agent room from looping infinitely on self-triggered wakes or bot-to-bot chatter:
-
-- **Auto-wake chain brake (`valve.chain_brake`)**: Disabled by default (`false`); when enabled, halts consecutive self-triggered wakes once `valve.max_chain_wakes` (default `8`, valid range `1..=1000`) is reached (`chain_brake`). Single-shot user-requested promises are exempt from `budget_guard` monitor blocks.
-- **Peer loop brake (`peer_loop_brake`)**: Enabled by default (`true`) in `ValveConfig`; caps consecutive automated turns per place (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) and transitive agent-to-agent delegation hops (`DEFAULT_MAX_A2A_HOPS = 3`), emitting `peer_loop_brake` when triggered.
+- **Auto-wake chain brake (`valve.chain_brake`)**: Disabled by default (`false`); when enabled, halts consecutive self-triggered wakes once `valve.max_chain_wakes` (default `8`, range `1..=1000`) is reached (`chain_brake`).
+- **Peer loop brake (`peer_loop_brake`)**: Enabled by default (`true`) in `ValveConfig`; reads `automated_actors` and `consecutive_automated_turns_by_place` directly from `CoreState`, capping consecutive automated turns per place (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) and transitive delegation hops (`DEFAULT_MAX_A2A_HOPS = 3`).

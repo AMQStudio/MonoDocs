@@ -9,7 +9,6 @@
     "reason",
     "gateway",
     "web",
-    "tui",
     "cli",
     "lab",
     "conformance"

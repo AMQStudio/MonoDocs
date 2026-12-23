@@ -2,20 +2,20 @@
 title: "Lab, Conformance, Fuzz & Examples"
 description: "File atlas for lab, conformance, non-sealed lab scenarios, fuzz targets, and cleanroom examples."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "cece5846a12a68aa62c31346245c73284e7454c6d09bb29a075af119d4e77105"
+content_hash: "cdda0b29374f7550bbe908c7195398ab603b7595d364afb17b827ca400a9293b"
 ---
 
 Covers evaluation harnesses, black-box Waist-1/Waist-2 TCK, non-sealed lab adapters/profiles/scenarios, fuzzing targets, and `examples/cleanroom-body`. (`lab/scenarios/sealed/` is strictly excluded by policy.)
 
 <Callout type="info">
-Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
+Total eligible tracked files in this group: **224** (commit `6f4e53b`).
 </Callout>
 
 ## Directory Tree
@@ -32,6 +32,7 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
             <File name="cases.json" />
           </Folder>
           <File name="baselines.json" />
+          <File name="hello_budget.json" />
         </Folder>
       </Folder>
       <Folder name="src">
@@ -269,6 +270,7 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
           <File name="events.rs" />
           <File name="messages.rs" />
           <File name="operator.rs" />
+          <File name="plugin_contexts.rs" />
           <File name="plugins.rs" />
           <File name="promises.rs" />
           <File name="questions.rs" />
@@ -301,11 +303,13 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
             <File name="artifact-inline.json" />
             <File name="bg-job.json" />
             <File name="cancelled-mid-tool.json" />
+            <File name="denied.json" />
             <File name="failed-with-tasks.json" />
             <File name="metrics.json" />
             <File name="provider-retry.json" />
             <File name="README.md" />
             <File name="two-questions.json" />
+            <File name="typed-results.json" />
           </Folder>
         </Folder>
         <Folder name="it">
@@ -318,6 +322,7 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
           <File name="hosted_tests.rs" />
           <File name="main.rs" />
           <File name="turn_state_machine_proptest.rs" />
+          <File name="waiting_turn_tests.rs" />
           <File name="web_tests.rs" />
         </Folder>
         <File name="golden_api.txt" />
@@ -426,10 +431,11 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
 | --- | --- | --- | --- | --- |
 | `crates/conformance/Cargo.toml` | `monoharness-conformance` | manifest | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/fixtures/eval/baselines.json` | `monoharness-conformance` | config-data | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
+| `crates/conformance/fixtures/eval/hello_budget.json` | `monoharness-conformance` | config-data | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/fixtures/eval/recall/dataset.json` | `monoharness-conformance` | config-data | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/fixtures/eval/speak_silent/cases.json` | `monoharness-conformance` | config-data | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/src/eval_gates.rs` | `monoharness-conformance` | rust-source | `struct EvalBaselines`, `struct PrivacyBaseline`, `struct RecallBaseline`, `struct SpeakSilentBaseline`, `struct CostBaseline`, `struct EvalReport` (+11) | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
-| `crates/conformance/src/lib.rs` | `monoharness-conformance` | rust-source | `mod eval_gates`, `enum ConformanceLevel`, `fn parse`, `fn as_str`, `enum CheckStatus`, `struct ConformanceCheckResult` (+6) | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
+| `crates/conformance/src/lib.rs` | `monoharness-conformance` | rust-source | `mod eval_gates`, `enum ConformanceLevel`, `fn parse`, `fn as_str`, `enum CheckStatus`, `struct ConformanceCheckResult` (+5) | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/src/main.rs` | `monoharness-conformance` | rust-source | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/fixtures/core_harness.rs` | `monoharness-conformance` | rust-test | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
 | `crates/conformance/tests/fixtures/mock_body.rs` | `monoharness-conformance` | rust-test | — | [/docs/dev/04-crates/conformance](/docs/dev/04-crates/conformance) |
@@ -545,53 +551,57 @@ Total eligible tracked files in this group: **219** (commit `ecf3ff9`).
 | `crates/web/build.rs` | `monoharness-web` | rust-source | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/Cargo.toml` | `monoharness-web` | manifest | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/artifacts.rs` | `monoharness-web` | rust-source | `struct SessionsMeta`, `fn open`, `fn rename`, `fn set_auto_title`, `fn is_manual_title`, `fn mark_untrusted` (+12) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `const WEB_DIR_ENV`, `const PLACEHOLDER_MARKER`, `struct WebAssets`, `enum WebAssetSource`, `fn placeholder_warning`, `fn resolve_asset_source_with_checkout` (+7) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const SETUP_COOKIE`, `const CSRF_HEADER`, `const SESSION_TTL_SECS`, `const SESSION_TTL_MS`, `const MAX_PERSISTED_SESSIONS` (+45) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/assets.rs` | `monoharness-web` | rust-source | `const WEB_DIR_ENV`, `const PLACEHOLDER_MARKER`, `struct WebAssets`, `enum WebAssetSource`, `fn placeholder_warning`, `fn resolve_asset_source_with_checkout` (+6) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/auth.rs` | `monoharness-web` | rust-source | `const SESSION_COOKIE`, `const SETUP_COOKIE`, `const CSRF_HEADER`, `const SESSION_TTL_SECS`, `const SESSION_TTL_MS`, `const MAX_PERSISTED_SESSIONS` (+43) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/hosted.rs` | `monoharness-web` | rust-source | `const MAX_TOKEN_TTL_SECS`, `const CLOCK_SKEW_SECS`, `const HOSTED_AUTH_FILE`, `const TENANT_POLICY_FILE`, `struct HostedIdentity`, `fn has_scope` (+19) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod hosted`, `mod plugin_ui`, `mod routes` (+8) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+12) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+1) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+11) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+2) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/approvals.rs` | `monoharness-web` | rust-source | `fn approvals_list_handler`, `fn approval_resolve_handler`, `fn delegations_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/attachments.rs` | `monoharness-web` | rust-source | `fn attachment_post_handler`, `fn attachment_get_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/auth.rs` | `monoharness-web` | rust-source | `fn require_api_auth`, `fn auth_state_handler`, `fn auth_register_handler`, `fn auth_login_handler`, `fn auth_logout_handler`, `fn require_loopback_host` (+1) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/chat.rs` | `monoharness-web` | rust-source | `fn turn_metrics_export_handler`, `fn active_turns_handler`, `fn turn_stream_handler`, `fn feedback_handler`, `fn chat_handler`, `fn cancel_handler` (+2) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes/config.rs` | `monoharness-web` | rust-source | `fn config_schema_handler`, `fn config_get_handler`, `fn config_patch_handler`, `fn providers_presets_handler`, `fn providers_add_handler`, `fn provider_enabled_handler` (+3) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes/config.rs` | `monoharness-web` | rust-source | `fn config_schema_handler`, `fn config_get_handler`, `fn config_patch_handler`, `fn providers_presets_handler`, `fn providers_add_handler`, `fn provider_enabled_handler` (+5) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/events.rs` | `monoharness-web` | rust-source | `fn events_stream_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/messages.rs` | `monoharness-web` | rust-source | `fn messages_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes/operator.rs` | `monoharness-web` | rust-source | `fn usage_handler`, `fn people_handler`, `fn people_link_create_handler`, `fn people_link_delete_handler`, `fn activity_handler`, `fn events_query_handler` (+7) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes/operator.rs` | `monoharness-web` | rust-source | `fn usage_handler`, `fn people_handler`, `fn person_abilities_handler`, `fn person_ability_set_handler`, `fn people_link_create_handler`, `fn people_link_delete_handler` (+9) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes/plugin_contexts.rs` | `monoharness-web` | rust-source | `fn session_contexts_handler`, `struct ContextQuery`, `fn plugin_context_get_handler`, `struct ContextChange`, `fn plugin_context_put_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/plugins.rs` | `monoharness-web` | rust-source | `fn plugins_list_handler`, `fn marketplace_handler`, `fn plugins_install_handler`, `fn plugin_start_handler`, `fn plugin_stop_handler`, `fn plugin_restart_handler` (+7) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes/promises.rs` | `monoharness-web` | rust-source | `fn promises_handler`, `fn jobs_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes/promises.rs` | `monoharness-web` | rust-source | `fn promises_handler`, `fn jobs_handler`, `fn schedules_handler`, `fn schedule_change_handler`, `fn schedule_delete_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/questions.rs` | `monoharness-web` | rust-source | `fn questions_list_handler`, `fn interactions_list_handler`, `fn interactions_submit_handler`, `fn interactions_cancel_handler`, `fn question_reply_handler`, `fn question_dismiss_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/sessions.rs` | `monoharness-web` | rust-source | `fn sessions_list_handler`, `fn all_sessions_list_handler`, `fn session_get_handler`, `fn sessions_create_handler`, `fn session_fork_handler`, `fn session_import_handler` (+3) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/skills.rs` | `monoharness-web` | rust-source | `fn skills_list_handler`, `fn skills_get_handler`, `fn skills_create_handler`, `fn skills_update_handler`, `fn skills_delete_handler`, `fn skills_promote_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/souls.rs` | `monoharness-web` | rust-source | `fn souls_list_handler`, `fn souls_create_handler`, `fn souls_update_handler`, `fn souls_delete_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/routes/status.rs` | `monoharness-web` | rust-source | `fn status_handler`, `fn setup_status_handler`, `fn setup_complete_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/routes/status.rs` | `monoharness-web` | rust-source | `fn status_handler`, `fn setup_status_handler`, `fn setup_detect_handler`, `fn setup_connect_handler` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/turn_driver.rs` | `monoharness-web` | rust-source | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/turn_effects.rs` | `monoharness-web` | rust-source | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/routes/turn_error.rs` | `monoharness-web` | rust-source | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/server.rs` | `monoharness-web` | rust-source | `struct WebConfig`, `struct BootQuery`, `fn boot_handler`, `fn build_app`, `struct WebServerHandle`, `fn shutdown` (+1) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn sse_envelope`, `fn decode_payload_value`, `fn value_text`, `fn sanitize_assistant_speech`, `fn event_text` (+13) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/turn_fold.rs` | `monoharness-web` | rust-source | `const ENVELOPE_VERSION`, `const TURN_LOG_CAPACITY`, `const METRICS_PART_ID`, `const SPEECH_DRAFT_ID`, `enum TurnStatus`, `fn is_terminal` (+24) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const ACTIVITY_HEARTBEAT_MS`, `fn join_reasoning_chunks`, `struct ModelCallSample`, `enum TurnEvent`, `struct TurnSnapshot` (+28) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body`, `fn register_web_body_with_attachments` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/src/working_context.rs` | `monoharness-web` | rust-source | `enum WorkingTaskStatus`, `struct WorkingTask`, `struct BgTaskSummary`, `struct QuestionOption`, `struct TurnQuestionItem`, `enum QuestionOutcome` (+17) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/turn_fold.rs` | `monoharness-web` | rust-source | `const ENVELOPE_VERSION`, `const TURN_LOG_CAPACITY`, `const METRICS_PART_ID`, `const SPEECH_DRAFT_ID`, `enum TurnStatus`, `fn is_terminal` (+28) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const ACTIVITY_HEARTBEAT_MS`, `fn join_reasoning_chunks`, `struct ModelCallSample`, `enum TurnEvent`, `struct TurnSnapshot` (+34) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body_with_attachments` | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/src/working_context.rs` | `monoharness-web` | rust-source | `enum WorkingTaskStatus`, `struct WorkingTask`, `struct BgTaskSummary`, `struct QuestionOption`, `struct TurnQuestionItem`, `enum QuestionOutcome` (+14) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/approval.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/artifact-inline.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/bg-job.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/cancelled-mid-tool.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/denied.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/failed-with-tasks.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/metrics.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/provider-retry.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/README.md` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/two-questions.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/fixtures/turn-fold/typed-results.json` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/golden_api.txt` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/audit_regression_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
-| `crates/web/tests/it/common/mod.rs` | `monoharness-web` | rust-test | `const MODELS_REPLY`, `fn serve_fake`, `struct Env`, `fn keyed_config`, `fn ollama_config`, `fn boot_on_dir_with` (+14) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/it/common/mod.rs` | `monoharness-web` | rust-test | `const MODELS_REPLY`, `fn serve_fake`, `struct Env`, `fn keyed_config`, `fn ollama_config`, `fn boot_on_dir_with` (+18) | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/extension_api_e2e.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/golden_api.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/hosted_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/main.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/turn_state_machine_proptest.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
+| `crates/web/tests/it/waiting_turn_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `crates/web/tests/it/web_tests.rs` | `monoharness-web` | rust-test | — | [/docs/dev/04-crates/web](/docs/dev/04-crates/web) |
 | `examples/cleanroom-body/Cargo.lock` | `examples` | example | — | [/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |
 | `examples/cleanroom-body/Cargo.toml` | `examples` | example | — | [/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) |

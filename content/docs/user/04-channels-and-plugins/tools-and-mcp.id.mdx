@@ -1,22 +1,30 @@
 ---
 title: "Alat & Server MCP"
-description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*] dan plugin kapabilitas di atas Waist-2."
+description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*], plugin kapabilitas di atas Waist-2, dan cara Mono melihat alatnya."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/extension-api.md
-  - openspec/changes/archive/2026-12-20-plugin-mcp-separation/specs/official-plugin-marketplace/spec.md
-content_hash: "3f36d3d5de7ff86e7b5922238618691ae96ca05ddde398648e392facf05e7ca2"
+  - crates/reason/src/disclosure.rs
+content_hash: "a9953435ae2adeb377de03cc21d3bd5af97a2983cf9b4e53edc7708340217a84"
 ---
 
 MonoHarness memisahkan secara tegas antara **server MCP** dan **plugin Waist-2**:
 
-- **Server MCP** adalah fitur host bawaan yang dihubungkan langsung oleh `gateway::mcp_client` dan dikonfigurasi di bawah `[mcp_servers.<id>]`. Server MCP tidak pernah dibungkus sebagai plugin (preset lama `mcp-bridge` telah dihapus).
-- **Plugin kapabilitas** (`kind = "capability"`) adalah proses Waist-2 mandiri dengan kontribusi manifes penuh (`[contributes.*]`), panel UI, hook, event, dan cakupan per-soul.
+- **Server MCP** adalah fitur host bawaan yang dihubungkan langsung oleh klien MCP gateway dan dikonfigurasi di bawah `[mcp_servers.<id>]`.
+- **Plugin kapabilitas** (`kind = "capability"`) adalah proses Waist-2 mandiri dengan kontribusi manifes (`[contributes.*]`), panel UI, hook, event, dan sakelar per asisten.
 
-## 1. Server MCP yang Dikelola Host (`[mcp_servers.<id>]`)
+## 1. Cara Mono Melihat Alatnya
+
+Mono menerima daftar alat yang sama untuk setiap pesan dalam satu obrolan. Daftar itu mengikuti plugin yang aktif untuk asisten tersebut, izin orang yang berbicara, dan tempat obrolan—bukan isi pesan—sehingga penyedia model dapat memakai ulang cache sejak pesan kedua.
+
+- Paling banyak **24** kapabilitas (`MAX_DIRECT_TOOLS = 24`) didaftarkan dengan skema alat penuh.
+- Kapabilitas tambahan atau `on_demand = true` tampil sebagai satu baris (id alat dan kalimat pertama deskripsi). Saat membutuhkannya, Mono membaca format lengkap dengan `tool.describe` lalu menjalankannya dengan `tool.call`.
+- Guardrails, hook plugin, kartu persetujuan, dan tanda terima selalu mencatat id kapabilitas yang sebenarnya beserta masukannya, bukan `tool.call`. Setiap orang hanya melihat dan menjalankan alat yang diizinkan oleh perannya.
+
+## 2. Server MCP yang Dikelola Host (`[mcp_servers.<id>]`)
 
 Konfigurasikan setiap server MCP langsung di `monoharness.toml`:
 
@@ -27,7 +35,6 @@ command = "mcp-docs-server"
 args = ["--stdio"]
 env = {}
 headers = {}
-assistant_scope = "global" # atau dibatasi per soul
 enabled = true
 ```
 
@@ -35,17 +42,21 @@ enabled = true
 
 - Mendukung `tools/list`, `tools/call`, `resources/list`, `resources/read`, serta metadata UI MCP Apps opsional (`_meta.ui.resourceUri`).
 - Setiap pemanggilan tool melewati **Guardrails** (`allow` / `ask` / `deny` dan pemeriksaan taint) sebelum dieksekusi.
-- Periksa server terkonfigurasi lewat `GET /api/mcp-servers` atau di tab **MCP Servers** yang terpisah di direktori Plugin WebUI.
+- Periksa server terkonfigurasi lewat `GET /api/mcp-servers` atau di **Pengaturan → Plugin**.
 
-<Callout type="info">
-Entri lama `[plugins.mcp-bridge]` tidak dimigrasikan dan harus diganti dengan tabel `[mcp_servers.<id>]`.
-</Callout>
-
-## 2. Plugin Kapabilitas (Waist-2)
+## 3. Plugin Kapabilitas (Waist-2)
 
 Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal.
 
 - **`web-search`** (`AMQStudio/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
-- **`workspace`** (`AMQStudio/mono-workspace`, plugin eksternal): menyediakan alat berkas ter-sandbox, eksekusi perintah terbatas, serta pengindeksan/pencarian PDF. Berkas hasil disimpan oleh plugin dan dirender lewat `ui_parts` (`plugin:<plugin_id>/<kind>`) dan `GET /api/plugins/{id}/blob/{handle}`—bukan lewat rute artefak kernel.
+- **`workspace`** (`AMQStudio/mono-workspace`, plugin eksternal): menyediakan alat berkas ter-sandbox, eksekusi perintah terbatas, serta pengindeksan/pencarian PDF. Berkas hasil disimpan oleh plugin dan dirender lewat `ui_parts` (`plugin:<plugin_id>/<kind>`) dan `GET /api/plugins/{id}/blob/{handle}`.
+  Di Web UI, **Kerja di folder** pada menu tambah (`+`) melekatkan salah satu folder kamu ke obrolan. Hanya orang yang memilihnya yang bekerja di sana.
 
-Lihat [Spesifikasi Waist-2 & Extension API](/id/docs/dev/05-plugins-and-waist2/waist2-spec) untuk kontrak manifes `[contributes.*]` lengkap.
+### Tindakan Paralel, Jenis, dan Rahasia
+
+- Di `body/discover`, nyatakan `kind` (`read`, `network`, `write`, `exec`) dan `resource` opsional (JSON pointer ke dalam payload). Panggilan `read` dan `network` berjalan bersama; `write`, `exec`, dan kapabilitas tanpa `kind` berjalan sendiri pada sumber dayanya (atau seluruh plugin jika `resource` tidak diisi).
+- Jawab `body/discover` dengan `_meta: { "concurrent": true }` untuk menerima beberapa tindakan sekaligus; urutan balasan boleh bebas.
+- Plugin yang aktif untuk semua asisten bisa dimatikan per asisten di **Pengaturan → Plugin**. Plugin `per_assistant` hanya berjalan untuk asisten yang mengaktifkannya.
+- Rahasia yang diisi untuk satu asisten disimpan di `souls/<id>/secrets.toml` dan hanya diberikan ke plugin milik asisten itu.
+
+Lihat [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) dan [Spesifikasi Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) untuk kontrak lengkap.

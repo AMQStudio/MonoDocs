@@ -2,19 +2,19 @@
 title: "Panduan Cepat"
 description: "Jalankan MonoHarness, buat akun, hubungkan model, lalu periksa kesehatan sistem."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - README.md
   - crates/cli/src/lib.rs
   - web/src/kit/ConnectModel.tsx
-  - web/src/kit/settings/RuntimeHub.tsx
+  - web/src/kit/settings/Settings.tsx
   - crates/gateway/src/config/mod.rs
-content_hash: "86e69b18dcd947eccbc3dd59f3eea8f0b75b12e7dda448a4d9e8732daa5b9c87"
+content_hash: "df3583f6e0e66a9a5cb9d1a80d2728fc29da784fe4bc8b8858ceb3f1bc547561"
 ---
 
-Panduan 5 menit ini membawa Anda dari instalasi baru hingga balasan pertama dari Mono di browser.
+Panduan 5 menit ini membawamu dari instalasi baru MonoHarness hingga balasan pertama dari Mono di browser.
 
 ## 1. Jalankan Mono dan buka link
 
@@ -24,19 +24,19 @@ mono web
 
 Buka link yang tercetak di terminal. Hanya browser yang dibuka lewat link ini yang bisa membuat akun pemilik; browser lain menunjukkan di mana link itu berada. Menjalankan ulang server akan mencetak link baru.
 
-Pada pemakaian pertama MonoHarness menulis `monoharness.toml` default (tanpa rahasia) dan `models.toml` kosong di direktori konfigurasi Anda. Berkas yang sudah ada tidak pernah ditimpa.
+Pada pemakaian pertama MonoHarness menulis `monoharness.toml` default (tanpa rahasia) dan `models.toml` kosong di direktori konfigurasi kamu. Berkas yang sudah ada tidak pernah ditimpa.
 
 ## 2. Buat akun dan hubungkan model
 
 1. **Buat akun pemilik.** Pilih nama pengguna dan kata sandi minimal 8 karakter. Keduanya tetap di komputer ini.
 2. **Hubungkan model.** Halaman ini lebih dulu menampilkan yang sudah siap di komputer ini:
    - kunci di environment server (misalnya `OPENAI_API_KEY`),
-   - akun yang pernah Anda simpan,
+   - akun yang pernah kamu simpan,
    - server model lokal seperti Ollama, LM Studio, llama.cpp, atau vLLM. Mono hanya mencarinya di komputer ini.
 
    Klik salah satu untuk menghubungkannya. Jika tidak ada, pilih penyedia dan tempel kuncinya, atau pilih **Lainnya… → Server lain** untuk alamat apa pun yang kompatibel dengan OpenAI.
 
-Saat menghubungkan, Mono mengirim satu pesan sangat pendek ke penyedia, dibatasi 16 token keluaran. Akun hanya disimpan jika itu berhasil, dan Mono memilih model yang menjawab. Kunci Anda disimpan di `secrets.toml` dengan izin `0600` dan tidak pernah ditampilkan lagi.
+Saat menghubungkan, Mono mengirim satu pesan sangat pendek ke penyedia, dibatasi 16 token keluaran. Akun hanya disimpan jika itu berhasil, dan Mono memilih model yang menjawab. Kunci kamu disimpan di `secrets.toml` dengan izin `0600` dan tidak pernah ditampilkan lagi.
 
 Jika gagal, tidak ada yang disimpan dan halaman menjelaskan apa yang perlu dilakukan:
 
@@ -48,14 +48,15 @@ Jika gagal, tidak ada yang disimpan dan halaman menjelaskan apa yang perlu dilak
 | Penyedia tidak bisa dihubungi | Periksa koneksi internet, atau jalankan server lokalnya |
 | Model tidak menjawab | Pilih model dari daftar, lalu coba lagi |
 
-**Lewati dulu** membuka aplikasi tanpa model. Chat menampilkan kartu untuk menghubungkan model, dan Anda bisa mengirim pesan setelah itu.
+**Lewati dulu** membuka aplikasi tanpa model. Obrolan menampilkan kartu untuk menghubungkan model, dan kamu bisa mengirim pesan setelah itu.
 
 ## 3. Periksa Kesiapan
 
-Buka **Pengaturan → Semua asisten → Sistem & Status**. Halaman ini menunjukkan apakah server, direktori data, model terpilih, dan plugin Anda sehat, tanpa memakai token model. "No selected model can answer" berarti Anda masih perlu menghubungkan model.
+Buka **Pengaturan → Lanjutan → Cek kesehatan**. Halaman ini menunjukkan apakah server, direktori data, model terpilih, dan plugin kamu sehat, tanpa memakai token model. "No selected model can answer" berarti kamu masih perlu menghubungkan model.
 
 ## 4. Langkah Selanjutnya
 
 - Siap mengobrol? Lanjutkan ke [Percakapan Pertama](/id/docs/user/01-getting-started/first-conversation).
+- Pelajari apa yang bisa dilakukan di browser: [Web UI](/id/docs/user/03-interfaces/web-ui).
 - Ingin menjalankan Telegram atau WhatsApp di latar belakang? Lihat [Mode Daemon (`mono serve`)](/id/docs/user/07-configuration-and-ops/daemon-serve).
-- Ingin mengubah tema, zona waktu, atau bahasa notifikasi (`en` / `id`)? Tekan `Ctrl+K` atau jalankan `/settings`.
+- Ingin mengubah tema, zona waktu, atau bahasa (`en` / `id`)? Buka **Pengaturan → Umum**.

@@ -2,7 +2,7 @@
 title: "Purpose Routing & Usage"
 description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,8 +13,8 @@ source_files:
   - crates/reason/src/model/common.rs
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
-  - web/src/kit/settings/RuntimeHub.tsx
-content_hash: "2d439dd27c14547c5939520aa95240e7e2d65d41e85f788d5db5ba0fd967f72b"
+  - web/src/kit/settings/Settings.tsx
+content_hash: "e17a788ad1c45db02e3993718d56c56307de5da8b38ea8a991fd0de01531824d"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -64,7 +64,7 @@ If `[model].max_output_tokens` is also set, it acts as a global cap. When no exp
 
 ## Daily Token Budget & Valve Guard
 
-Set `[model].daily_token_budget` (`1..=100_000_000`, default `100_000`) to cap total tokens per **UTC day** (extra souls can override this with a per-soul `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default), Valve blocks additional model calls once the daily limit is reached, and the counter resets cleanly at UTC midnight.
+Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per **UTC day** (extra assistants can override this with a per-assistant `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once the daily limit is reached, and the counter resets cleanly at UTC midnight.
 
 ## Custom Usage Field Paths (`[model.usage_paths]`)
 

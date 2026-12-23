@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Tabel kebijakan deterministik allow/ask/deny PolicyBundle dengan Garis Mutlak 1 di Rust, empat pintu, RiskTier R0..R3, persetujuan H_act, taint dua tingkat, jam tenang DST, dan ValveReasonTag."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "275d6aa5013a93e7e79865faf557f57f14ba0dcc4f114fa3864ae62928f12110"
+content_hash: "e6c009635e3982a9a9c02500bd88ff4e20bfddd2bc56f387088618c5fc2e4c76"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
@@ -63,7 +63,7 @@ Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `
 `evaluate_recipient_local_time` memakai `jiff` (`TimeZone::get`)—tidak pernah memakai offset UTC tetap—untuk mengevaluasi waktu lokal penerima melintasi transisi DST:
 - Jendela tenang bawaan: `22:00..07:00` (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`).
 - Batas proaktif harian: `PROACTIVE_DAILY_CAP = 8`.
-- Ambang urgensi: `IMMEDIATE_URGENCY_CUTOFF = 0.60`, `EMERGENCY_URGENCY_CUTOFF = 0.90` (melewati jam tenang & batas harian).
+- Klasifikasi proaktif berasal murni dari `TurnCause` (`person`, `automated_peer`, `requested`, `proactive`, `digest`), bukan dari ambang urgensi atau daftar kata. Item yang ditahan disimpan sebagai komitmen `digest:` di Core.
 - Aksi proaktif non-darurat yang ditunda dikelompokkan ke tiga slot digest lokal (`DIGEST_HOURS_LOCAL = [8, 13, 19]`).
 
 ## Seluruh 15 Varian `ValveReasonTag` (`reason_tags.rs`)

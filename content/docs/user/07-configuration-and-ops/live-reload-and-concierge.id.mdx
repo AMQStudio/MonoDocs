@@ -2,7 +2,7 @@
 title: "Muat Ulang Langsung & System Concierge"
 description: "Bagaimana MonoHarness menerapkan pembaruan konfigurasi yang menjaga format dengan cadangan .bak, membedakan setelan [Live] vs [Restart required], dan menyediakan konfigurasi aman via builtin-concierge."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "856c8da82cb8287763e1e6285d0a15406901ebc75cb2b674b5cb2042b2eeb961"
+content_hash: "c6147aa8a5a885f312ee38d8ffac7ae56166e828761addcc030ed4b6d7c81407"
 ---
 
 MonoHarness memungkinkan Anda mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik melalui panel `/settings` di TUI, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
@@ -39,7 +39,7 @@ Setiap kunci di `config.schema` memiliki `ApplyMode` (`[Live]` atau `[Restart re
   - Seluruh kunci `[embed]` (`embed.*` dan `embed_api_key`)
   - Parameter tantangan `[identity]` (`identity.link_challenge_ttl_s`, `identity.link_max_attempts`)
 
-Pada deployment multi-soul, `ControlCommand::ReloadValve` juga memuat ulang seluruh pintu Valve `SoulBundle::Extra` yang aktif, `RenderRuntimeConfig`, dan `soul_languages`, sementara `config.apply` menyegarkan rute model default maupun per-soul melalui `rebuild_model`.
+Pada deployment multi-soul, `ControlCommand::ReloadValve` memuat ulang seluruh pintu Valve `Soul` yang aktif, `RenderRuntimeConfig`, dan pengaturan bahasa, sementara `config.apply` menyegarkan rute model default maupun per asisten melalui `rebuild_model`.
 
 ## Memuat Ulang Berkas yang Diedit Manual (`config.reload`)
 

@@ -1,9 +1,9 @@
 ---
-title: "The 8-Step Event & Turn Loop"
-description: "Step-by-step trace of MonoHarness's single-consumer turn loop, 3-class priority queue, gate bypass, async model wake, and receipt reconciliation."
+title: "The Event & Turn Loop"
+description: "MonoHarness's single-consumer turn loop for chat, code, and proactive work: 3-class priority queue, TurnCause, joining mid-turn, self-checks, parallel tools, short-lived workers, and restart recovery."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
@@ -12,15 +12,16 @@ source_files:
   - crates/core/src/loop/queue.rs
   - crates/core/src/turn/step.rs
   - crates/core/src/turn/inbound.rs
+  - crates/core/src/turn/logical.rs
+  - crates/core/src/turn/workers.rs
   - crates/core/src/turn/context_emit.rs
   - crates/core/src/turn/actions.rs
   - crates/core/src/turn/receipts.rs
-  - crates/core/src/turn/wake.rs
   - crates/gateway/src/runtime.rs
-content_hash: "d6e6e3b63a4b075b655d1e25d1c7acc09e9691868585e26a01f2134e3ea92318"
+content_hash: "2d861b5f6c138fd0435bc4acaa78f066f6019564c03c9043782160550cfa7d46"
 ---
 
-MonoHarness processes all runtime activity through one bounded three-class priority queue (`IngressQueue`) and one serial dispatcher consumer (`run_core_owner_task` in `crates/gateway/src/runtime.rs`). Every `Core::step` executes synchronously without IO, returning `Effect` values (`Effect::Model` or `Effect::Dispatch`) that the Gateway executes asynchronously.
+MonoHarness runs chat, coding, and proactive work through **one turn loop**, one bounded three-class priority queue (`IngressQueue`), and one serial dispatcher consumer (`run_core_owner_task` in `crates/gateway/src/runtime.rs`). Every `Core::step` executes synchronously without IO, returning `Effect` values (`Effect::Model` or `Effect::Dispatch`) that the Gateway executes asynchronously.
 
 ## Queue Priority Classes (`A > B > C`)
 
@@ -30,79 +31,48 @@ Defined in `crates/core/src/loop/queue.rs` (`ThreeClassQueue`):
 |---|---|---|
 | **Class A** | `256` (`CLASS_A_CAPACITY`) | `CancelAction`, `Receipt`, `Identity`, `BodyState`, `ModelResult`, `ClassifyResult`, `ModelFailure`, `ActorFacts` |
 | **Class B** | `512` (`CLASS_B_CAPACITY`) | `Percept` (inbound messages and sensor events) |
-| **Class C** | `256` (`CLASS_C_CAPACITY`) | `Tick` (timer wakes, open waits, expectations, sleep triggers) |
+| **Class C** | `256` (`CLASS_C_CAPACITY`) | `Tick` (timer wakes, open waits, expectations, digest deliveries, sleep triggers) |
 
-When the queue is full for a given class, `IngressQueue::try_submit` returns `GatewayError::QueueOverflow` immediately—events are never silently dropped.
+When a class is full, `IngressQueue::try_submit` returns `GatewayError::QueueOverflow` rather than dropping events silently.
 
-## The 8-Step Cognitive Loop
+## One Turn for Chat, Code, and Proactive Work
 
-[`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) defines the 8 canonical steps of a turn:
+A logical turn (`crates/core/src/turn/logical.rs`) starts at a root event and records its cause (`TurnCause`) on `turn.started` (folded into `CoreState.turns` so replay matches live execution):
 
-1. **Take one event from the queue:** `run_core_owner_task` pops the highest-priority `IngressEnvelope` (`A > B > C`) from `IngressQueue` and routes it to the target `Core<S>` (`turn::execute_turn` in `crates/core/src/turn/step.rs`).
-2. **Record it, then update state (Record-First):** `append_and_apply(core, root)?` (`crates/core/src/turn/inbound.rs`) validates `CURRENT_PROTOCOL_VERSION`, appends the `EventKind::Percept` record to `Store` (assigning a monotonic `LogSeq` and `EventId`), and updates `CoreState` projections *before* any door or gate runs.
-3. **Pass the inbound door:** `doors.inbound(&mut percept)` runs `Valve::inbound`. `DoorDecision::Hold` or `Refuse` emits an `EventKind::DoorVerdict` and `DecisionOutcome::DoorBlocked` without halting persistence.
-4. **Check open expectations & agency:**
-   - **Self-caused agency (`R-09`):** `expectation_book.match_self_caused_effect` checks whether the incoming percept matches an open `Effect` prediction. If so, it closes the prediction as `Kept`, records `DecisionReason::SelfCaused`, and suppresses re-appraisal so the soul never loops on echoes of its own actions.
-   - **Third-party yield (`A-08`):** Matching open patience `wait` expectations cancel as `Cancelled` with `DecisionReason::Yielded` and an `EventKind::Withheld` audit record.
-   - **Response & free-text predictions:** Checks `matches_any_response_prediction`, judged silences (`SilenceReask`), and free-text expectation conditions (spawning `ModelPurpose::Classify` effects if needed).
-5. **Appraise without any model call:** `decide_gate` (`crates/core/src/gate/decide.rs`) evaluates `CommitmentInputs` (`turn_allocated || fires_or_answers_expectation || continues_active_chain`). A hard commitment triggers `DecisionOutcome::Go` (`DecisionReason::Commitment`); otherwise it yields deterministic `DecisionOutcome::Silent` (`DecisionReason::NeutralFallback`). The decision (and any `Withheld` reason) is recorded in the log before returning.
-6. **If reasoning wakes, build context & run the model asynchronously:**
-   - Core projects `VisibleScope` **before** recall (`run_recall` in `crates/core/src/recall/engine.rs`), assembles `ContextPlan` (`assemble_full_context_plan` in `crates/core/src/turn/context_emit.rs`), enforces `max_context_bytes`, and passes the plan through `doors.context(&mut plan)`.
-   - Core emits `Effect::Model { purpose: ModelPurpose::Reason, plan }`.
-   - Gateway (`GatewayModelExecutor` + `WakeCoordinator`) runs optional burst debouncing and executes the stateless LLM request in a background Tokio task. The returned `ThoughtBatch` comes back later as `Input::ModelResult` (or `Input::ModelFailure`) into `IngressQueue`.
-7. **For each action, pass the action door, record it, dispatch, and open predictions:**
-   - `handle_model_result_input` (`crates/core/src/turn/actions.rs`) validates `ThoughtAct` rubrics (`motivation` in `1..=5`, `confidence_0_20 <= 20`), enforces `check_citation_lock`, checks `compute_report_threshold` (`P_rc`), and propagates monotonic `min(taint)` across all cited `used_ids`.
-   - Each `ThoughtAct::Act` passes `doors.action(&mut action)` (`Valve::action`). `Allow` records `EventKind::Action`, emits `Effect::Dispatch(Action)`, and opens `Effect` (agency) or `Response` (grounding) predictions; `Hold` records `PendingApproval` pinned to `H_act` (`MAX_RETRY_ON_HELD = 0`) and triggers out-of-band `approval.prompt`.
-   - When the body finishes (or fails/cancels), `ActionSettlementTracker` delivers at most one `Receipt` (`done`, `refused`, `held`, `failed`, or `unknown`) back as `Input::Receipt`.
-8. **On idle ticks, maybe sleep and consolidate memory:**
-   - When `Input::Tick` fires at `next_due_with_sleep_floor`, `evaluate_sleep_trigger` checks `unconsolidated_count >= sleep_min_episodes` AND `idle_elapsed_ms >= sleep_idle_ms`.
-   - If due, Core opens a snapshot-isolated `PendingSleepRun` (`t_snapshot`, `snapshot_seq`) and emits `ModelPurpose::Consolidate` effects to distill gists, contrastive lessons, and parameterized procedures while running guarded Petrov vector fading (`B < -3.29`).
+- `person`: a message from a person.
+- `automated_peer`: a message from an automated actor.
+- `requested`: something a person asked for (reminder, single-shot promise, approval, goal/effect).
+- `proactive`: a monitor or anything nobody directly asked for.
+- `digest`: a scheduled delivery of already-held proactive items.
 
-## End-to-End Turn Sequence
+The same turn rules run in the Web UI, Telegram, and WhatsApp:
 
-```mermaid
-sequenceDiagram
-    participant Body as "Waist-2 Body"
-    participant GW as "Gateway (Router + PreQueue + Ingress)"
-    participant Valve as "Valve (4 Doors)"
-    participant Core as "Core (Sans-IO Turn Loop)"
-    participant Store as "SegmentedStore"
-    participant LLM as "Reason (ModelProvider)"
+- **Joining mid-turn:** A message sent while a turn runs joins that turn (`turn.input`) and is shown in its next step without cancelling the step in flight. In a group, only the person who started the turn joins it; another person starts a turn of their own. A turn does not end while a message waits (`pending_input`).
+- **Parallel actions by `kind` and `resource`:** Multiple tool calls in one step run in parallel when safe (`read` and `network` run together; `write`, `exec`, and untyped capabilities serialize per `resource` JSON pointer or per plugin when omitted), then lead to one next step.
+- **Repeated failure & identical-call notes:** After three failures of one capability (`FAILURES_WORTH_A_NOTE = 3`), the next prompt names the capability, count, and last error, asking for another approach. From the third identical call with an identical result, the result notes the repetition while still executing so polling keeps working.
+- **Self-check before finish:** Before ending silently or closing with unresolved work (failed action with no later success, open plan steps, or unmet announcement), the turn gets one more step (`turn.check`).
+- **No step or wall-clock limit:** A running turn has no fixed step count or clock cap. Open turns end only when Core finishes them, fails them, or cancels them.
+- **Restart recovery:** On startup, open actions are settled via `state/query` (never repeated blindly), and turns that were waiting for approval or user answers stay waiting. A turn interrupted twice without progress fails with `restart_loop`.
 
-    Body->>GW: percept/emit (Actor, Place, Audience, Payload)
-    GW->>GW: Resolve Actor kappa(b,a), Strip >256KiB blobs, Embed + dialogue_act_gap
-    GW->>Core: Enqueue Input::Percept -> Core::step
-    Core->>Store: 1. Record-first append Percept (LogSeq)
-    Core->>Valve: 2. doors.inbound(percept)
-    Valve-->>Core: Allow / Strip / Hold / Refuse
-    Core->>Core: 3. Check self_caused Effect & open Expectations
-    Core->>Core: 4. decide_gate(CommitmentInputs)
-    Core->>Store: 5. Append Decision (Go / Silent / DoorBlocked)
-    alt Gate == Go
-        Core->>Core: Project VisibleScope -> run_recall -> ContextPlan
-        Core->>Valve: doors.context(plan)
-        Valve-->>Core: ContextPlan filtered & taint-evaluated
-        Core-->>GW: Effect::Model(Reason, plan)
-        GW->>LLM: Stateless request (Spotlighting + store=false)
-        LLM-->>GW: ThoughtBatch (Think / Act / Expect / Resolve / Revise)
-        GW->>Core: Enqueue Input::ModelResult
-        Core->>Valve: doors.action(action)
-        Valve-->>Core: Allow / Hold(PendingApproval, H_act) / Refuse
-        Core->>Store: Append Action + open Effect/Response prediction
-        Core-->>GW: Effect::Dispatch(Action)
-        GW->>Body: action/execute (idempotency_key, h_act)
-        Body-->>GW: action/receipt (done/refused/held/failed/unknown)
-        GW->>Core: Enqueue Input::Receipt
-        Core->>Store: Append Receipt + reconcile Expectation
-    end
-```
+## Short-Lived Workers (`task.start` / `task.report`)
 
-## Action Receipts & Outcome Reconciliation
+`crates/core/src/turn/workers.rs` lets a turn hand a self-contained subtask to an ordinary turn of the **same assistant** running in its own private `task:<action id>` place:
 
-Every dispatched `ActionId` settles **exactly once** (`receipt_cardinality == 1` in `crates/gateway/src/waist2.rs` `ActionSettlementTracker`) into one of five canonical `ReceiptOutcome` variants (`crates/protocol/src/facts.rs`):
+- At most **3** workers (`MAX_RUNNING = 3`) run concurrently per assistant; further tasks wait in queue order (`turn.queued`). Depth is one level (workers cannot call `task.start`).
+- A worker receives only the parent turn's tools narrowed to `tools` when provided—never speech, owner questions, or `task.*`.
+- Taint is monotonic: if `turn.progress.untrusted` is true on the parent turn, the worker brief and its report receipt remain `Taint::Untrusted` even after a trusted owner message joined the parent turn.
+- If a daily token limit (`model.daily_token_budget`) is configured, the worker receives one quarter of the remaining budget at its first model call and one final step offering only `task.report` when spent.
+- Plain text output becomes a completed `task.report`; ending without a report produces an `incomplete` report from recorded events.
+- Held actions inside a worker surface as approvals in the parent conversation while only that worker waits.
+- Stopping the parent turn stops all of its workers. Named-assistant delegations settle directly from `Core::turn_report` / `GatewayHandle::turn_ended` instead of timer polling.
 
-- `Done` — action completed.
-- `Refused` — body or policy refused the action (e.g., unknown capability or unowned place).
-- `Held` — held in `PendingApproval` awaiting out-of-band `approval/resolve` pinned to `(action_id, h_act, state_epoch)`.
-- `Failed` — execution failed or was preempted (`TerminationReason::CanceledByCore` or `PreemptedExternal` — never penalizes Beta credence `β_c`).
-- `Unknown` — body crashed (`SIGKILL` / disconnect) or timed out; Gateway settles `Unknown` once and rejects late conflicting receipts.
+## Core Step Sequence
+
+1. **Take one event** (`A > B > C`) from `IngressQueue` and dispatch to the target `Soul`'s `Core<S>`.
+2. **Record-first:** Append the event to `Store` and fold it into `CoreState` before running any door or gate.
+3. **Inbound door:** `Valve::inbound` emits `EventKind::DoorVerdict` / `DecisionOutcome::DoorBlocked` on hold or refuse.
+4. **Open expectations & agency:** Closes matching `Effect` predictions (`SelfCaused`), yields matching patience waits (`Yielded`), and routes answers to open questions (`QUESTION_RESOLVED`).
+5. **Deterministic gate:** `decide_gate` evaluates commitments without a model call.
+6. **Context assembly & async model call:** Projects `VisibleScope`, builds the three-part prompt (system, append-only transcript, volatile now block), runs `doors.context`, and dispatches `Effect::Model` asynchronously. Proactive 80% compaction and reactive length-rejection compaction run in Gateway before persisting `context.compacted`.
+7. **Action door, dispatch & receipts:** Validates `ThoughtAct` rubrics, enforces `check_citation_lock` and monotonic `min(taint)`, runs `doors.action`, dispatches `Effect::Dispatch` (holding proactive items under quiet hours/daily cap as `digest:` commitments based on `TurnCause`), and reconciles exactly one `Receipt` (`done`, `refused`, `held`, `failed`, or `unknown`) per `ActionId`.
+8. **Idle ticks & sleep consolidation:** Drains due `digest:` commitments (marking items delivered only after their digest message gets a receipt) and runs snapshot-isolated consolidation when idle thresholds are met.

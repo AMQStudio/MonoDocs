@@ -1,9 +1,9 @@
 ---
-title: "Chronological Context Assembly"
-description: "ContextPlan and ContextSections ordering, Spotlighting trust delimiters ([SYSTEM], [ANCHOR], [TRUSTED], [UNTRUSTED_QUOTED]), static prefix BLAKE3 digest, chronological [RECALLED] and [PLACE_TAIL], enforce_context_budget, progressive Tool RAG, and report control P_rc with 0..20 confidence."
+title: "Transcript, Compaction & Context Assembly"
+description: "Three-part append-only conversation transcript, privacy filtering, 3-tier compaction keeping turn roots and joined messages verbatim, per-place WorkingMemoryState, and static tool disclosure."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/core/src/ports.rs
@@ -11,90 +11,55 @@ source_files:
   - crates/core/src/working_memory.rs
   - crates/core/src/turn/context_emit.rs
   - crates/core/src/turn/actions.rs
+  - crates/gateway/src/provider/compaction.rs
+  - crates/reason/src/disclosure.rs
   - crates/reason/src/render.rs
-  - crates/reason/src/tools.rs
-content_hash: "a70431e275538eb480d90cab7ace3591b8b0f216004caa83cbef5c5a2aa3c934"
+content_hash: "d07b07dc0a6a70f6bec04526fdfec16e8cabd202f054c9b5c0050e224a7d17f1"
 ---
 
-When the Core gate fires `Go`, `wake_reasoning_for_event_with_extra` (`crates/core/src/turn/context_emit.rs`) constructs a fresh, bounded `ContextPlan` (`crates/core/src/ports.rs`) strictly from `VisibleScope`-permitted events—ordered static-to-volatile for prompt-prefix cache reuse (`~88%` replay hit rate in `RESEARCH.md`).
+Every reasoning request sent to a model has **three fixed parts in order**, keeping the system prefix and past conversation byte-stable for prompt-prefix cache reuse:
 
-## `ContextPlan` & `ContextSections` Slot Layout
+1. **Stable prefix (`system`):** identity anchor, owner-signed principles, static tool list or on-demand index, and optional self guide. Tool definitions stay byte-stable across turns in a conversation.
+2. **Place transcript (`user` / `assistant` messages, oldest first):** an optional `[TRANSCRIPT_SUMMARY]` block followed by the active place's visible messages, speech (plain text), tool calls (runtime record with capability id and arguments), and tool results (with matching reference and `taint=untrusted` when untrusted) in ascending `LogSeq` order. Prior entries are never rewritten or converted to reference-only stubs.
+3. **Volatile "now" block (final `user` message):** dynamic per-step content—procedures, cards, commitments, per-place `[WORKING_MEMORY]`, runtime snapshot, local time, a single `[NOTES]` slot (restart notice, `transcript_truncated`, receipt cues, loop/failure notes), `[TRIGGER]`, and `[RECALLED]` memories not already in the transcript.
 
-`ContextSections` (`crates/core/src/context.rs`) separates cacheable static prefix state from per-wake dynamic context:
+`[WORKING_SET]` and `[PLACE_TAIL]` are removed and replaced by this append-only transcript and `[NOTES]`. Empty `[PROCEDURES]`, `[COMMITMENTS]`, and `[RECALLED]` blocks are omitted, and duplicate timezone/local-time lines between `[RUNTIME]` and `[TEMPORAL]` are trimmed.
 
-```mermaid
-flowchart TD
-    S0["Slot 0: IdentityAnchor + PrincipleDescriptors ([ANCHOR])"] --> SC["Static Core Capabilities (<= 4, pin_static_core)"]
-    SC --> SG["[SELF_GUIDE] CoreSelfSnapshot + ValveSelfSnapshot"]
-    SG --> Digest["compute_static_prefix_digest (BLAKE3 Cache Anchor)"]
-    Digest --> Dyn["Dynamic Tool RAG + [CAPABILITY_DISCIPLINE] + Self/SourceCards"]
-    Dyn --> Comm["Active Commitments + Pinned [WORKING_MEMORY]"]
-    Comm --> WS["Working Set (WORKING_SET_FULL_OBS_LIMIT = 12)"]
-    WS --> Rec["[RECALLED] Chronological Visible Memories"]
-    Rec --> Tail["[PLACE_TAIL] Thread-Aware Recent Place Tail (limit = 16)"]
-    Tail --> Trig["Now / Knowledge Cutoff / AnchorCheck / Trigger"]
-```
+## Privacy & Visibility (`VisibleScope`)
 
-### Static Prefix Digest (`compute_static_prefix_digest`)
+Every transcript item—including `context.compacted` summaries—passes the kernel's `VisibleScope` and hard-forget checks:
 
-`ContextPlan::refresh_static_prefix_digest` computes a deterministic BLAKE3-256 hash (`monoharness.ctx.prefix.v1`) over:
-1. `slot_0_anchor` (`anchor_id`, `identity_blob_hash`, `owner_sig_hash`, `signer`, `signed_at_ms`)
-2. `slot_0_principles` (`id`, `severity`, `owner_sig_hash`, `signer`)
-3. `static_core_caps` (`id`, `capability_schema_hash`, `description`)
-4. `self_guide_snapshot` (when `config.self_guide_enabled == true`, including `protocol_version` and non-off `valve_snapshot.valve_mode`)
+- New members joining a place do not see earlier narrower-audience events.
+- Linked accounts without prior cross-place history do not see pre-link events from other places or any summary citing them.
+- A `context.compacted` summary carries the intersection of its source events' audiences (`compaction_summary_audience`) and the lowest taint (`Taint::join_min`). Missing source events are rejected with `CoreError::MissingSourceEvent`.
+- Hard-forgetting any source event removes the derived summary.
 
-When `self_guide_enabled` is `false`, zero guide bytes are hashed so baseline prefixes remain bit-identical.
+## Three-Tier Compaction & Shared Split Rule
 
-## Spotlighting Trust Delimiters (`R-43`)
+Both Core and Gateway call one shared split function: `split_indices_for_compaction` (`crates/core/src/context.rs`).
 
-Every `ContextSegment` carries a `TrustSegmentKind` determined solely by provenance via `classify_trust_segment(actor, origin_actor, soul_id, taint)`:
-- Only events where `actor == soul_id && origin_actor.actor_id() == soul_id && taint == Taint::Trusted` receive `TrustSegmentKind::Trusted`.
-- All external or tainted records receive `TrustSegmentKind::UntrustedQuoted`.
+1. **Tier 1 — Gateway proactive compaction (80% of `context_window`):** When the last measured prompt exceeds 80% of the route's `context_window`, Gateway summarizes older turns via `ModelPurpose::Consolidate` with `ResponseSchemaMode::None` (plain text, no fixed output-token cap or temperature, routed through normal metering and failover). Multi-chunk older histories are summarized recursively. If summarizing fails and the prompt still fits `context_window`, the prompt is sent uncut and retried on the next step (warning logged once).
+2. **Tier 2 — Gateway reactive compaction (typed length rejection):** If the provider rejects a request with a typed length error (`400`/`413`, invalid request, or known context-length codes), Gateway compacts (allowing a cut without summary only if summarizing fails) and retries the same step.
+3. **Tier 3 — Core byte budget (last resort):** `transcript_budget_bytes` uses `context_window * 6` when known (above Gateway's 80% threshold even for dense code tokens) and `DEFAULT_TRANSCRIPT_MAX_BYTES = 512_000` (~128k tokens) when unknown. Only when there is no summary and the transcript exceeds this budget does Core record a cut-only `context.compacted` marker (`truncated = true`) and emit `transcript_truncated` in `[NOTES]`.
 
-`crates/reason/src/render.rs` maps these into strict XML-style bracket delimiters and escapes any embedded delimiter lookalikes (`ANCHOR`, `SYSTEM`, `TRUSTED`, `TRUSTED_VALVE_SNAPSHOT`, `UNTRUSTED_PERCEPT`, `UNTRUSTED_QUOTED`, `ANCHOR_CHECK`, `RECALLED`, `PLACE_TAIL`) inside untrusted payloads so external text cannot forge authority boundaries:
+### Keeping Requests and Tool Pairs Intact
 
-| `TrustSegmentKind` | Opening / Closing Delimiters |
-|---|---|
-| `System` | `[SYSTEM]` ... `[/SYSTEM]` |
-| `Anchor` | `[ANCHOR]` ... `[/ANCHOR]` |
-| `Trusted` | `[TRUSTED]` ... `[/TRUSTED]` |
-| `UntrustedQuoted` | `[UNTRUSTED_QUOTED]` ... `[/UNTRUSTED_QUOTED]` |
+- **Turn roots only:** `ContextSections.turn_root_ids` holds only root event ids that are present in the transcript. A joined user message never counts as a new turn start.
+- **Running turn messages stay verbatim:** `running_turn_message_ids` holds the open newest turn's root event plus all `Percept` messages that joined it; across any number of compactions they stay verbatim in `kept_event_ids` directly after `[TRANSCRIPT_SUMMARY]`.
+- **Safe cuts:** A cut is permitted only where no tool call is open (even if a user message arrived between a call and its result).
+- **In-turn compaction:** When a single running turn fills the prompt (for example, 200 tool calls), compaction summarizes older finished steps inside that turn while keeping the request messages verbatim and keeping the newest steps (up to 25% of `context_window`, clamped between `256` and `COMPACTION_KEEP_RECENT_TOKENS = 20_000`).
+- **Compacting twice safely:** For a source that is itself a `context.compacted` marker, `record_context_compaction` uses that marker's `through_seq` rather than its own append sequence so newer kept turns are never hidden.
+- **Summary replaces cut-only:** A real summary at the same `through_seq` replaces an earlier cut-only marker and clears `transcript_truncated`.
 
-Authoritative Valve state attached via `Doors::context` is rendered inside `[TRUSTED_VALVE_SNAPSHOT]` ... `[/TRUSTED_VALVE_SNAPSHOT]`.
+## Per-Place Working Memory (`SNAPSHOT_VERSION = 19`)
 
-## Chronological `[RECALLED]` & Thread-Aware `[PLACE_TAIL]`
+`CoreState.working_memory` is `BTreeMap<PlaceId, WorkingMemoryState>`—one plan per place (chat or ephemeral worker), not one per assistant. Concurrent chats never overwrite each other's goal, plan, or decisions. Empty or finished plans (all steps `Done`) are dropped from state automatically. `HardForget` clears only places whose audience or `last_event_id` matches. Long-term memory stays shared by the assistant.
 
-`assemble_full_context_plan` (`crates/core/src/turn/context_emit.rs`) populates:
-- **`[WORKING_MEMORY]` (Event-Sourced Long-Horizon Ledger, [`crates/core/src/working_memory.rs`](https://github.com/AMQStudio/MonoHarness/blob/main/crates/core/src/working_memory.rs)):** Maintains per-soul `WorkingMemoryState` (`active_goal`, `constraints`, `plan_steps` with `pending | in_progress | done | blocked`, `touched_artifacts`, `verification_state`, and `decisions`), persisted via `EventKind::LearningChange` (`EventDetail::WorkingMemoryUpdated`, `SNAPSHOT_VERSION = 16`) from both automatic tool-receipt extraction and `working_memory.update` acts. When non-empty and within `VisibleScope` (`Δ_NI = 0`), `[WORKING_MEMORY]` is pinned ahead of `[WORKING_SET]`, `[RECALLED]`, and `[PLACE_TAIL]` and is **never** evicted by `enforce_context_budget`.
-- **`[CAPABILITY_DISCIPLINE]` (Out-of-the-Box Adaptive Guidance, `crates/reason/src/render.rs`):** With zero manual role presets, `ModelPurpose::Reason` keeps `[ANCHOR]` balanced and `[SELF_GUIDE]` `<= SELF_GUIDE_MAX_TOKENS` (`250`), while automatically injecting `[CAPABILITY_DISCIPLINE]` strictly from `SelectedTools`—engineering discipline (`read before edit`, scoped changes, test/lint verification, keeping `[WORKING_MEMORY]` updated) when workspace/file/shell tools are active, and citation-grounding discipline when web-search/MCP tools are active (omitted completely when absent).
-- **Working Set (`WORKING_SET_FULL_OBS_LIMIT = 12`):** Causal chain thoughts/actions (`EventKind::Thought | EventKind::Action`) plus chain observations; older non-soul observations beyond the most recent 12 turn into 64-byte reference-only entries.
-- **`[RECALLED]`:** Visible items from `run_recall`, wrapped via `segment_from_recalled` and rendered inside `[RECALLED]` ... `[/RECALLED]` with provenance, timestamp, `basis`, and `is_gist` metadata.
-- **`[PLACE_TAIL]` (`PLACE_TAIL_LIMIT = 16`):** Only `EventKind::Percept | EventKind::Action` records at the trigger's `place` with non-empty payloads and not already in `recalled_set` (Core bookkeeping like `Decision`, `Withheld`, `ModelCall`, `Receipt` never pollutes conversation history). `select_thread_aware_place_tail` prioritizes siblings matching `trigger_thread` (`"place_tail_thread"`) ahead of interleaved off-thread messages while preserving chronological order.
+## Static Tool Disclosure (`MAX_DIRECT_TOOLS = 24`)
 
-## Budget Enforcement (`enforce_context_budget`)
+Instead of per-message dynamic Tool RAG ranking, the tool list stays fixed for a conversation based on enabled plugins, permissions, and place:
 
-When `sections.budget_bytes` (`CoreConfig::max_context_bytes`, default `usize::MAX`) is finite and exceeded, `enforce_context_budget` (`crates/core/src/context.rs`) evicts strictly from volatile sections in order, recording each eviction in `DroppedContextItem`:
-1. Lowest-ranked `recalled` items (popped from tail)
-2. Oldest `place_tail` items—evicting off-thread items before `"place_tail_thread"` siblings
-3. Untrusted `working_set` items—first compacting full segments to 64-byte references (`is_reference_only = true`), then dropping them
-4. Non-fired, non-overdue `commitments` (`!c.is_fired_or_overdue`)
-
-Slot 0 (`IdentityAnchor`, `PrincipleDescriptor`s), `[WORKING_MEMORY]`, `trigger`, `coalesced_triggers`, and fired/overdue `commitments` are **never** evicted.
-
-## Progressive `Tool RAG` Disclosure (`R-38`)
-
-Instead of injecting every registered tool schema into every prompt, both `crates/core/src/context.rs` (`select_tools_for_context_with_ucb`) and `crates/reason/src/tools.rs` (`select_tools`) apply progressive disclosure filtered by `VisibleScope ∩ ActiveCaps`:
-- **Static Core (`max_static_core <= 4`):** `OwnerSigned` static tools and any `pin_static_core` capability (`MAX_STATIC_CORE_CAPS = 4` in `tools.rs`), sorted deterministically; `gateway_internal` capabilities are always excluded.
-- **Dynamic Capabilities (`k_cap`):** Ranked by `0.5 * bm25 + 0.5 * vec_cosine` (`ToolSelectionBudget::from_config` clamps `k_cap` to `4..=8` in Core; `DEFAULT_K_CAP = 8` in `tools.rs`).
-- **Schema-Verified Procedures (`k_proc`):** Active, non-retired `ProcedureEntry` items whose `capability_schema_hash` matches active capabilities (`ToolSelectionBudget::from_config` sets `k_proc = 4`; `DEFAULT_K_PROC = 3` in `tools.rs`), tie-broken by Bayesian UCB score from `SkillBook::procedure_ucb_scores`.
-
-## Report Control `P_rc` & `0..20` Calibrated Confidence
-
-Reasoning reports emit an integer `confidence_0_20` (`0..=20`) and `1..=5` motivation (`crates/core/src/turn/actions.rs`, Guard 5):
-- **Calibration:** `calibrate_confidence_0_20(k, domain_offset)` computes `(k.min(20) / 20.0 + domain_offset).clamp(0.0, 1.0)`.
-- **Report Threshold:** `compute_report_threshold(value, cost, certainty_bar, report_control_enabled)` computes:
-```text
-P_rc = clamp(cost / (value + cost), certainty_bar, 0.99)
-```
-  with `0 / 0 -> certainty_bar` (default `0.5`) and `0.0` when disabled.
-- **Core-Injected Auto-Recall:** Memory recall is performed automatically by Core on head turn start, thread task start, and new thread messages (not via a model-callable `memory.recall` tool), appending `[RECALLED]` after `[TRIGGER]` with relevance filtering and `EventId` deduplication.
+- Up to `MAX_DIRECT_TOOLS = 24` capabilities (`crates/reason/src/disclosure.rs`) are disclosed as full tool schemas.
+- Additional or `on_demand = true` capabilities appear as one-line entries inside `[ON_DEMAND_CAPABILITIES]`. The model reads full schemas with `tool.describe` and runs them with `tool.call`.
+- When the on-demand index exceeds `SEARCHABLE_INDEX_LEN = 100`, `tool.describe` advertises search.
+- Guardrails, plugin hooks, approvals, and receipts always record the real capability id and payload.

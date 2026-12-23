@@ -1,0 +1,61 @@
+---
+title: "Web UI"
+description: "Mengobrol dan bekerja bersama Mono dalam satu jendela browser: pantau rencana dan langkah, lihat perubahan berkas dan perintah, kerja di folder, kelola jadwal, dan atur enam bagian Pengaturan."
+version: "0.1.0"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
+status: "stable"
+source_files:
+  - crates/web/src/routes.rs
+  - crates/web/src/routes/turn_driver.rs
+  - web/src/store-types.ts
+  - web/src/kit/settings/Settings.tsx
+  - web/src/kit/Turn.tsx
+  - web/src/kit/PluginWebviewHost.tsx
+content_hash: "48c86014eb34df8e5f542807e65d66379d0a87061cdd0a101b734e7c1c2859ad"
+---
+
+Web UI (`mono` atau `mono web`) adalah antarmuka utama untuk berbicara dengan Mono dan mengikuti pekerjaannya. Setiap obrolan, pemanggilan alat, diff, tugas latar belakang, jadwal, dan pengaturan ada dalam satu jendela.
+
+## Obrolan dan Kerja di Satu Tempat
+
+- **Kirim pesan kapan saja:** Pesan yang kamu kirim saat Mono bekerja langsung dikirim ke server dan bergabung ke giliran yang sedang berjalan. Mono membacanya di langkah berikutnya tanpa membatalkan langkah yang sedang berjalan.
+- **Tanpa batas waktu untuk giliran yang masih terbuka:** Selama core menyatakan sebuah giliran masih terbuka, Web UI tidak menganggapnya berhenti hanya karena waktu berlalu. Saat panggilan model dicoba ulang (misalnya karena batas laju), tampilan tetap terbuka dan menampilkan pemberitahuan coba ulang.
+- **Hentikan mengakhiri semuanya:** **Stop** membatalkan giliran yang sedang berjalan, termasuk tugas sampingan dan pekerjaan latar belakang yang aktif.
+- **Tugas sampingan:** Saat Mono menyerahkan pekerjaan yang berdiri sendiri ke pekerja singkat, tugas itu muncul sebagai satu baris pekerjaan latar belakang (`job:<action id>`) dengan judul, status, aktivitas saat ini, waktu berjalan, dan tombol **Stop**. Membukanya menampilkan laporan pekerja. Jika pekerja butuh persetujuan, kartunya muncul di obrolan utama kamu.
+- **Pekerjaan latar belakang tetap terlihat:** Obrolan yang masih punya pekerjaan di latar belakang tetap ditandai di daftar obrolan sehingga kamu bisa keluar dan kembali lagi.
+
+## Folder dan Perubahan
+
+- **Kerja di folder:** Buka menu tambah (`+`) dan pilih **Kerja di folder** untuk melekatkan folder ke obrolan. Folder tampil sebagai chip di atas kotak pesan dan di setiap kartu persetujuan ("Di …"). Hapus lewat tanda silang; menggantinya mengakhiri persetujuan plugin yang masih menunggu.
+- **Kartu perubahan berkas:** Giliran yang mengubah berkas diakhiri dengan kartu daftar berkas beserta jumlah baris yang ditambah dan dihapus. Buka satu berkas untuk melihat diff di panel samping; tekan `Alt+↑` dan `Alt+↓` untuk berpindah antar berkas.
+- **Keluaran perintah:** Buka langkah yang sudah selesai untuk melihat perintah, kode keluar, dan keluarannya.
+- **Panel yang bisa diubah ukurannya:** Seret tepi daftar obrolan atau panel samping untuk mengubah lebarnya. Dengan keyboard, fokuskan tepinya lalu pakai tombol panah, `Home`, dan `End`. Klik dua kali mengembalikan lebar awal. Lebar tersimpan di browser.
+
+## Rencana dan Persetujuan
+
+- Saat Mono mencatat rencana bertahap di sebuah obrolan, rencana itu hanya milik obrolan tersebut (tempatnya). Dua obrolan yang berjalan bersamaan tidak pernah saling menimpa tujuan, rencana, atau keputusan.
+- Tindakan yang butuh izin muncul sebagai kartu persetujuan dengan ringkasan singkat, chip folder/konteks aktif bila ada, serta tombol **Setujui** / **Tolak**.
+
+## Jadwal
+
+Minta langsung di obrolan (misalnya, "Kirim ringkasan setiap hari kerja jam 9"). Setelah ada minimal satu jadwal, **Terjadwal** muncul di bilah samping agar kamu bisa menjeda, mengubah, atau menghapus jadwal. Pesan dari jadwal masuk ke obrolan yang membuatnya, menyebut nama jadwal, dan menyertakan tombol **Ubah**.
+
+## Pengaturan dalam Enam Bagian
+
+Pengaturan adalah satu halaman dengan enam bagian:
+
+| Bagian | ID | Yang kamu atur |
+|---|---|---|
+| **Umum** | `general` | Tampilan, bahasa, zona waktu, dan tombol notifikasi ("Mono butuh jawabanmu", "pekerjaan panjang selesai", "pesan terjadwal") |
+| **Model** | `models` | Akun penyedia yang terhubung, model yang ditemukan, model/upaya bawaan, dan hasil panggilan nyata terakhir setiap akun |
+| **Asisten** | `assistants` | Asisten utama dan asisten tambahan, nama, instruksi, model, dan sakelar per asisten |
+| **Izin** | `permissions` | Orang, peran, kemampuan per orang, dan aturan persetujuan |
+| **Plugin** | `plugins` | Plugin terpasang, server MCP, sakelar per asisten, rahasia, dan tautan/pairing (QR/kode) |
+| **Lanjutan** | `advanced` | Semua kunci konfigurasi yang bisa dicari, pemakaian, cek kesehatan, aktivitas, dan aturan |
+
+Sakelar langsung tersimpan. Jika penyimpanan gagal, sakelar kembali ke posisi semula dan menjelaskan alasannya. Pada mode terkelola (`deploymentMode = "managed"`), **Lanjutan** disembunyikan dari bilah samping dan pencarian.
+
+## Notifikasi
+
+Mono meminta izin notifikasi browser satu kali, saat pekerjaan pertama kali berpindah ke latar belakang. Setiap jenis memiliki sakelarnya sendiri di **Pengaturan → Umum**, dan notifikasi pesan terjadwal dimulai dalam keadaan mati sampai kamu menyalakannya. Halaman ini juga memberi tahu jika browser memblokir notifikasi.

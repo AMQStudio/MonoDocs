@@ -1,0 +1,61 @@
+---
+title: "Web UI"
+description: "Chat and work with Mono in one browser window: follow plans and steps, inspect changed files and commands, work in a folder, manage schedules, and configure six Settings sections."
+version: "0.1.0"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
+status: "stable"
+source_files:
+  - crates/web/src/routes.rs
+  - crates/web/src/routes/turn_driver.rs
+  - web/src/store-types.ts
+  - web/src/kit/settings/Settings.tsx
+  - web/src/kit/Turn.tsx
+  - web/src/kit/PluginWebviewHost.tsx
+content_hash: "3559f0662542f6c86e89374601f58edb458357fa4e20e335e8b210d643d80a75"
+---
+
+The Web UI (`mono` or `mono web`) is the primary interface for talking to Mono and following its work. Every chat, tool call, diff, background task, schedule, and setting lives in one window.
+
+## Chat and Work in One Place
+
+- **Write at any time:** A message you send while Mono is working goes to the server immediately and joins the running turn. Mono reads it in its next step without cancelling the step already running.
+- **No wall-clock timeout for open turns:** While the core reports a turn as open, the Web UI does not declare it dead by a timer. If a model call retries (for example after rate limiting), the view stays open and shows the retry notice.
+- **Stop ends everything:** **Stop** cancels the running turn, including any active side tasks and background jobs.
+- **Side tasks:** When Mono hands a self-contained job to a short-lived worker, it appears as one background job line (`job:<action id>`) showing the title, status, current activity, elapsed time, and a **Stop** control. Opening it shows the worker's report. If a worker needs approval, the card appears in your main chat.
+- **Background work stays visible:** Conversations with work running in the background stay marked in the chat list so you can leave and come back.
+
+## Folders and Changes
+
+- **Work in a folder:** Open the add menu (`+`) and choose **Work in a folder** to attach a folder to the conversation. The folder appears as a chip above the message box and in every approval card ("In …"). Remove it with the cross; changing it ends any waiting approvals for that plugin.
+- **Changed files card:** A turn that modified files ends with a card listing each file and its added/removed line counts. Open a file to inspect the diff in the side panel; press `Alt+↑` and `Alt+↓` to jump between changed files.
+- **Command output:** Open a finished step to inspect the command text, exit code, and output.
+- **Resizable panels:** Drag the edge of the chat list or side panel to resize it. With the keyboard, focus the edge and use the arrow keys, `Home`, and `End`. Double-click restores the default width. Widths are remembered in the browser.
+
+## Plans and Approvals
+
+- When Mono tracks a multi-step plan in a conversation, that plan belongs only to that conversation (its place). Two concurrent chats never overwrite each other's goal, plan, or decisions.
+- Actions that require permission appear as inline approval cards with a plain-language summary, the active folder/context chip when set, and **Approve** / **Deny** controls.
+
+## Schedules
+
+Ask in a chat (for example, "Send me a summary every weekday at 9"). Once at least one schedule exists, **Scheduled** appears in the sidebar so you can pause, edit, or delete schedules. Messages started by a schedule arrive in the conversation that created it, name the schedule, and include a **Change** button.
+
+## Settings in Six Sections
+
+Settings is one page organized into six sections:
+
+| Section | ID | What you manage |
+|---|---|---|
+| **General** | `general` | Appearance, language, timezone, and notification switches ("Mono needs your answer", "long work finished", "scheduled message") |
+| **Models** | `models` | Connected provider accounts, discovered models, default model/effort, and how each account's last real call ended |
+| **Assistants** | `assistants` | Main and secondary assistants, their names, instructions, models, and per-assistant switches |
+| **Permissions** | `permissions` | People, roles, per-person abilities, and approval rules |
+| **Plugins** | `plugins` | Installed plugins, MCP servers, per-assistant switches, secrets, and pairing (QR/code) |
+| **Advanced** | `advanced` | Searchable full configuration keys, usage, health check, activity, and rules |
+
+Switches save immediately. If saving fails, the switch reverts and shows the reason. In managed deployments (`deploymentMode = "managed"`), **Advanced** is hidden from the sidebar and search.
+
+## Notifications
+
+Mono asks for browser notification permission once, when work first moves to the background. Each kind has its own switch in **Settings → General**, and the scheduled-message notification starts off until you turn it on. The page shows when your browser blocks notifications.

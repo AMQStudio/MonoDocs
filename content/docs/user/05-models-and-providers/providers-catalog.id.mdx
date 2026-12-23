@@ -1,9 +1,9 @@
 ---
 title: "Katalog Penyedia & Registri Model"
-description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Penyedia AI."
+description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Model."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/model-registry.md
@@ -13,8 +13,9 @@ source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/secrets.rs
   - crates/web/src/routes/config.rs
-  - web/src/kit/ScopedSettings.tsx
-content_hash: "d2ab9ed81b64435feefd1d038de365ab7ce9d56e6a423c5c18dc6e91779c117d"
+  - crates/gateway/src/owner.rs
+  - web/src/kit/settings/Settings.tsx
+content_hash: "ab5fd881372bd934578600380316f04ae9e971a8127ddd75576df6cd5a16ca89"
 ---
 
 MonoHarness mendaftarkan setiap penyedia dan alias model kekal di satu berkas TOML (`models.toml`). Gateway menyematkan **27 preset penyedia** sebagai data (23 penyedia cloud termasuk `palepale`, ditambah 4 runtime lokal tanpa kunci) pada tiga dialek kabel: `openai_chat`, `messages_api`, dan `generate_content_api`. Seluruh panggilan jarak jauh berjalan nir-status (`store: false`).
@@ -58,11 +59,13 @@ MonoHarness mendaftarkan setiap penyedia dan alias model kekal di satu berkas TO
 | `llama-cpp` | llama.cpp | `openai_chat` | `http://127.0.0.1:8080/v1` | `true` |
 | `vllm` | vLLM | `openai_chat` | `http://127.0.0.1:8000/v1` | `true` |
 
-## Web UI: Folder Penyedia yang Dapat Diciutkan & Toggle Model
+## Web UI: Akun dan Modelnya
 
-Di **Pengaturan → Penyedia AI** (*Settings → AI Providers*), setiap penyedia ditampilkan sebagai satu folder yang dapat diciutkan (*collapsible folder*) dengan:
+Di **Pengaturan → Model**, setiap akun penyedia yang terkonfigurasi menampilkan:
 
+- Hasil **panggilan nyata terakhir** (`last_call` pada `GET /api/providers`: `{ ok, reason? }`), lengkap dengan pilihan mengganti kunci yang ditolak.
 - **Toggle aktif/nonaktif penyedia** (`enabled` di `[providers.<id>]`). Mematikan penyedia menghentikan routing ke sana, menghapus kebutuhan kunci API-nya, dan menyembunyikan alias yang hanya dilayani oleh penyedia nonaktif dari pemilih model.
+- Server kustom tanpa nama tampilan memperlihatkan `address` yang dikonfigurasi.
 - **Toggle per model** yang menampilkan model hasil penemuan beserta level upaya penalaran ternormalisasi dan batas output yang diiklankan (`default_max_output_tokens` / `max_output_tokens`).
   - **Mengaktifkan model** menulis alias kekal baru ke `models.toml` dan memperbarui `models.lock` di sebelahnya tanpa mengubah sidik jari terkunci yang sudah ada (atau mengaktifkan kembali alias yang pensiun).
   - **Menonaktifkan model** mempensiunkan alias (`retired = true`) sehingga `models.lock` tetap valid dan riwayat lama tidak rusak.
@@ -72,7 +75,7 @@ Di **Pengaturan → Penyedia AI** (*Settings → AI Providers*), setiap penyedia
 | Endpoint | Perilaku |
 |---|---|
 | `GET /api/providers/presets` | Menampilkan preset tertanam (`id`, `display_name`, `dialect`, `keyless`, `added`). |
-| `GET /api/providers` | Menampilkan penyedia terkonfigurasi dan melaporkan `enabled` per penyedia. |
+| `GET /api/providers` | Menampilkan penyedia terkonfigurasi dan melaporkan `enabled`, `last_call`, serta `address` per penyedia. |
 | `POST /api/providers` | Menerima `{ preset_id, api_key? }` atau `{ custom: { id, display_name?, dialect, base_url, api_key_env?, api_key?, ...flags } }`. Memvalidasi registri secara atomik sebelum menulis `models.toml` dan menyimpan kunci di `secrets.toml`. |
 | `PATCH /api/providers/{id}` | Memperbarui `{ enabled }` penyedia di `models.toml` dan membangun ulang rute aktif. |
 | `GET /api/providers/{id}/models` | Menampilkan model hasil penemuan (`/models` kompatibel OpenAI, di-cache di memori sampai registri dimuat ulang) beserta alias registri yang diarahkan ke penyedia tersebut. Membaca `reasoning_efforts`, `capabilities`, `supported_parameters`, `default_max_output_tokens`, dan `max_output_tokens` (termasuk `top_provider.max_completion_tokens`). |

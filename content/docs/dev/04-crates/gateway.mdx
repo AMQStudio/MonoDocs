@@ -1,9 +1,9 @@
 ---
 title: "monoharness-gateway"
-description: "Single-owner async Tokio runtime: IngressQueue, SoulRegistry, UserMemoryStore, AdminServer socket, κ(b,a) IdentityResolver, XChaCha20Poly1305 AttachmentStore, PreQueueService, LiveModel, ConciergeBody, PluginSupervisor (Landlock), and Marketplace."
+description: "Single-owner async Tokio runtime: IngressQueue, unified Soul struct, SoulRegistry, UserMemoryStore, AdminServer socket, IdentityResolver, AttachmentStore, LiveModel, PluginSupervisor, and Marketplace."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
-last_verified: "2026-12-21"
+verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/Cargo.toml
@@ -15,54 +15,49 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/gateway/src/identity.rs
   - crates/gateway/src/attachments.rs
-  - crates/gateway/src/prequeue.rs
   - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/compaction.rs
   - crates/gateway/src/concierge.rs
   - crates/gateway/src/marketplace.rs
-  - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
+  - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "7605b8955d5dc7f2b739096d7a94981cfdaea0776cd8e881f0f8b2cd36bb48de"
+content_hash: "44957881af40ae8c71cd34ef80ff209fb9a43afc88e22b9c49380c022be15da1"
 ---
 
-`monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a **single audited `#[allow(unsafe_code)]`** in `supervisor.rs` (`apply_sandbox_pre_exec`) for `Command::pre_exec` Landlock sandbox registration.
+`monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a single audited `#[allow(unsafe_code)]` in `supervisor.rs` for Landlock `pre_exec` setup.
 
-## Single-Owner Runtime & `IngressQueue` (`runtime.rs`, `waist2.rs`)
+## Single-Owner Runtime & Unified `Soul` (`runtime.rs`, `waist2.rs`)
 
-`GatewayRuntime` / `GatewayHandle` runs a single serial owner/dispatcher task (`run_core_owner_task`) across all Souls (`SoulBundle::Default` + `SoulBundle::Extra`, preserving Invariant 12), holding each Soul's `Core<SegmentedStore>` and `Valve` to eliminate concurrent mutation of core state:
+`GatewayRuntime` / `GatewayHandle` runs one serial owner/dispatcher task (`run_core_owner_task`) over all assistants using **one unified `struct Soul`** (holding `core`, `doors`, `language`, `budget`, and `epoch`). The default assistant is simply the entry keyed by `DEFAULT_SOUL_ID` (`"soul"`), sharing the exact same dispatch, control, and approval paths as secondary assistants.
 
-- **`IngressQueue`**: Wraps `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`) under an unpoisoned mutex and `Notify`. Back-pressure fails explicitly with `GatewayError::QueueOverflow` (or bounded retries via `submit_with_retry`) rather than dropping events.
-- **Timer Driver**: Wakes strictly at `Core::next_due()` via injected `Clock` (`SystemClock` or `VirtualClock`) to emit `Input::Tick` without polling loops.
-- **Waist-2 Routing (`waist2.rs`)**: `BodyRouter` and `BodyConnection` manage dynamic place ownership, dispatch `action/execute`, track `ActionSettlementTracker`, and forward `percept/emit` and `action/receipt` back into `IngressQueue`. `cues.rs` enforces honest lifecycle cues (`DEFAULT_WORKING_CUE_MS`, `DEFAULT_PROGRESS_NOTE_MS`).
+- **`IngressQueue`**: Wraps `ThreeClassQueue<IngressEnvelope>` (`A=256 > B=512 > C=256`). Back-pressure returns `GatewayError::QueueOverflow` explicitly rather than dropping events.
+- **Timer Driver & Proactive Digests**: Wakes at `Core::next_due()` via injected `Clock` (`SystemClock` or `VirtualClock`). `derive_wake_hint` reads `TurnCause` directly from `CoreState.turns` (including for `ModelResult`), holds proactive items inside Core's commitment book (`record_held_digest`), and marks them delivered only after the digest message has its receipt.
+- **Indexed Task Lookup**: `last_event_at_place_for_soul` reads the tail event of a place via `store.read_place_tail` without scanning whole logs.
+- **Waist-2 Routing & Typed Display (`waist2.rs`, `waist2/display.rs`)**: `BodyRouter` manages dynamic place ownership, parallel dispatch by capability `kind`/`resource`, `ActionSettlementTracker` single-settlement receipts, and typed `display` items (capped at `MAX_DISPLAY_ITEMS = 64` and `MAX_DISPLAY_TEXT_BYTES = 2 MiB`).
 
 ## Multi-Soul Registry & Shared User Memory (`souls.rs`, `user_memory.rs`)
 
-- **`SoulRegistry` (`souls.rs`)**: Manages multi-soul lifecycle, per-tenant soul creation (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `DEFAULT_SOUL_ID = "soul"`), `allowlist_patch` config validation, `DelegationTask` tracking (`MAX_DELEGATION_DEPTH = 3`), and owner grants/ACL checks (`ERR_SOUL_NOT_FOUND` `-32010` .. `ERR_TASK_NOT_FOUND` `-32020`). See [Multi-Soul Architecture](/docs/dev/02-multi-soul).
-- **`UserMemoryStore` (`user_memory.rs`)**: Append-only `SegmentedStore` under `{data_dir}/user_memory/` storing `UserFact` items across four categories (`profile`, `preference`, `fact`, `context`) keyed by verified person ID with `origin_soul_id` provenance—strictly isolated from each Soul's private `souls/{soul_id}/` store.
+- **`SoulRegistry` (`souls.rs`)**: Persists assistants, owner grants, bound approvals, and delegation tasks (`MAX_SOULS_PER_TENANT = 8`, `CREATE_RATE_PER_HOUR = 6`, `MAX_DELEGATION_DEPTH = 3`, `DEFAULT_SOUL_ID = "soul"`). Delegations settle directly from `Core::turn_report` / `GatewayHandle::turn_ended`.
+- **`UserMemoryStore` (`user_memory.rs`)**: Append-only `SegmentedStore` under `{data_dir}/user_memory/` storing `UserFact` items across `profile`, `preference`, `fact`, and `context` keyed by verified person ID with `origin_soul_id` provenance.
 
 ## Owner Admin Socket (`admin.rs`, `owner.rs`)
 
-`AdminServer` binds `<data_dir>/gateway.sock` (falling back to `$XDG_RUNTIME_DIR/monoharness-<hash>.sock` if `sun_path > 107` bytes), sets `0o600` permissions atomically via temp bind + rename, holds `DataDirLock`, and enforces `SO_PEERCRED` (`peer_cred().uid() == uid`) on every Unix stream connection. It serves NDJSON JSON-RPC 2.0 (`MAX_LINE_BYTES = 4 MiB`) for `GatewayOwner` methods (`status`, `config.*`, `plugins.*`, `marketplace.*`, `turn.*`, `approvals.resolve`, `body.attach`, `souls.*`, `governance` queries, and `preview.subscribe`).
+`AdminServer` binds `<data_dir>/gateway.sock` (`0o600`, `DataDirLock`, `SO_PEERCRED`), serving NDJSON JSON-RPC 2.0 (`MAX_LINE_BYTES = 4 MiB`). `GatewayOwner` exposes `last_call` and `address` on provider rows, `last_event_at_place_for_soul`, and streaming pairing (`pair --json`).
 
-## Canonical `κ(b, a)` Identity Resolution (`identity.rs`)
+## Identity, Attachments & Pre-Queue (`identity.rs`, `attachments.rs`, `prequeue.rs`)
 
-`IdentityResolver` maps `(body_id, account_id)` deterministically with `HEURISTIC_MERGE_ENABLED = false` (`HEURISTIC_MERGE_THRESHOLD_MU = +∞`) and `OWNER_ESCALATION_GUARD = true`:
+- **`IdentityResolver`**: Maps `(body_id, account_id)` deterministically via configured `[[person]]`, bilateral links (`actor_linked` / `actor_unlinked`), or length-prefixed `BLAKE3` canonical ids (`HEURISTIC_MERGE_ENABLED = false`).
+- **`AttachmentStore`**: Enforces `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), stages out-of-band `blob/put` / `blob/get` transfers (`STAGING_TTL_MS = 60_000`), and encrypts persisted blobs at rest with `XChaCha20Poly1305` plus `hard_forget` cascade deletion.
 
-1. Configured `[[person]]` mapping (`C_person`).
-2. Active non-revoked bilateral challenge link (`E_link`: `actor_linked` / `actor_unlinked`, `DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`).
-3. Length-prefixed `canonical_kappa` derivation `per_<hex32(BLAKE3("monoharness.actor.v1" || κ(b, a)))>` (or `guest_<hex16(BLAKE3("monoharness.guest.v1" || κ(b, a)))>`).
+## `LiveModel`, Compaction & Side Calls (`provider.rs`, `provider/compaction.rs`)
 
-## AEAD `AttachmentStore` & `PreQueueService` (`attachments.rs`, `prequeue.rs`)
+- **`LiveModel`**: Lock-protected `Arc<LiveRoutes>` per purpose (`reason`, `classify`, `consolidate`) and per assistant. `model.daily_token_budget` is `Option<u64>` (absent/`null` = unlimited).
+- **Compaction**: Runs 80% proactive compaction and typed length-rejection compaction via `compaction::compact_request` using Core's shared `split_indices_for_compaction`, persisting `context.compacted` before stepping `ModelResult`. Failed summaries retry via the route's retry policy; if the prompt still fits `context_window`, it is sent uncut and retried next step.
+- **Side Calls**: Chat titles and non-`Reason` wakes call `lowest_side_call_effort_for_soul` (the lowest effort declared by the route, omitted when unknown) with no fixed `256`-token cap. Failed titles are logged once and not retried.
 
-- **`AttachmentStore`**: Enforces `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), stages out-of-band `blob/put` / `blob/get` transfers (`STAGING_TTL_MS = 60_000`) with SHA-256 verification, and encrypts persisted blobs at rest with **`XChaCha20Poly1305`** (`MAGA1` magic, 24-byte nonce, 16-byte tag) keyed via `AttachmentMasterKey` (`blake3::derive_key` or 64-hex key) plus SQLite `attachments.db` scope tracking and `hard_forget` cascade deletion.
-- **`PreQueueService`**: Enriches incoming percepts with `EmbeddingGemma 2` (`256d`) or configured embedder vectors (`None`, `Hash`, `EmbeddingGemma2Http|Stdio|Remote`, `OpenAiCompatible`) and maintains `ToolRagIndex` for `R-38` progressive capability selection before `IngressQueue` admission.
+## `ConciergeBody`, `PluginSupervisor` & Catalog (`concierge.rs`, `supervisor.rs`, `marketplace.rs`)
 
-## `LiveModel` & `ConciergeBody` (`provider.rs`, `concierge.rs`)
-
-- **`LiveModel` (`provider.rs`)**: Holds lock-protected `Arc<LiveRoutes>` per purpose (`reason`, `classify`, `consolidate`) and per Soul (`set_soul_routes`, `register_soul_from_default`). `config.apply` swaps routes in place so in-flight calls keep their starting provider while the next request picks up the new route. `DailyBudgetTracker` tracks UTC-day token usage and USD cost.
-- **`ConciergeBody` (`concierge.rs`)**: Built-in in-process Waist-2 body (`CONCIERGE_BODY_ID = "builtin-concierge"`, `CONCIERGE_PLACE_ID = "system:gateway"`) exposing schema-driven inspection and owner-gated configuration capabilities: `system.config_inspect`, `system.status_diagnose`, `system.config_set`, `system.plugin_manage`, `system.plugin_config`, `system.interaction_request`, `system.rbac_manage`, and `system.people_manage`.
-
-## `PluginSupervisor` & `OfficialCatalog` (`supervisor.rs`, `marketplace.rs`)
-
-- **`PluginSupervisor` (`supervisor.rs`)**: Autostarts enabled plugins in topological dependency order (`resolve_plugin_boot_order`), guards each plugin with `<data_dir>/plugins/<id>.lock` (`PluginState::RunningElsewhere`), keeps a 20-line stderr tail (`STDERR_TAIL_LINES = 20`), restarts with `RestartPolicy` backoff (`1 s / 5 s / 30 s`, giving up at `4` failures within `10 min`), and sandboxes every spawned child pre-exec via Landlock ABI V5 (`CompatLevel::HardRequirement`: read/exec system trees, write only instance state dir + `/dev/null`, network denied; fail-closed if Landlock cannot enforce).
-- **Remote Catalog (`marketplace`)**: Fetches and validates an optional `schema_version: 2` JSON catalog from `plugin_catalog_url` (empty by default, `https://` only except loopback, 10 s timeout, 1 MiB cap, `plugin-catalog-cache.json` fallback). No embedded official catalog or plugin presets exist in the kernel. Plugins are installed only from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths (`InstallProvenance`: `github` | `local`).
+- **`ConciergeBody`**: Built-in in-process Waist-2 body (`builtin-concierge`, `system:gateway`) exposing owner-gated `system.*` configuration and diagnostic capabilities.
+- **`PluginSupervisor`**: Boots enabled plugins in topological order, guards each with `<data_dir>/plugins/<id>.lock`, applies Landlock sandboxing when enabled, starts `per_assistant` plugins only for assistants that switched them on, and reads per-assistant secrets from `souls/<id>/secrets.toml`.
+- **Remote Catalog**: Optional `schema_version: 2` JSON catalog from `plugin_catalog_url` (empty by default, `https://` except loopback, 10 s timeout, 1 MiB cap). No embedded plugin catalog exists in the kernel.
