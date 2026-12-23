@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "8403cf1d78c5bc154742d0d41cba2243dc86a40fa1566cfce2d1581dcc9a86cc"
+content_hash: "a88e8b7470bd989ce6d9611686bb8161063eba1f6d154fbc12abd3238d344e6f"
 ---
 
 Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.
@@ -36,24 +36,22 @@ Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness
 
 ---
 
-## Empat Pintu & Urutan Hook Pertama-dan-Terakhir
+## Empat Pintu
 
-Diimplementasikan di `crates/valve/src/valve.rs` dan `crates/valve/src/hooks.rs`:
+Diimplementasikan di `crates/valve/src/valve.rs`. Plugin dengan hook `guardrails.before_action` ditanya setelah pintu aksi mengizinkan aksi:
 
 ```mermaid
 flowchart LR
-    Call["Panggilan Pintu Core"] --> Open["Lintasan Pembuka Valve"]
-    Open --> Hooks["SecondaryDoorHooks (Hanya Mempersempit)"]
-    Hooks --> Close["Lintasan Penutup Valve (reconcile_first_and_last)"]
-    Close --> Verdict["Allow -> Strip -> Hold -> Refuse"]
+    Call["Panggilan Pintu Core"] --> Door["Pintu Guardrails"]
+    Door --> Verdict["Allow, Strip, Hold, atau Refuse"]
+    Verdict -->|"aksi diizinkan"| Hooks["Hook plugin (hanya dapat menghentikan)"]
+    Hooks --> Send["Aksi dikirim"]
 ```
 
 1. **`inbound` (`InboundPercept`):** Mewajibkan audiens yang dideklarasikan tidak kosong dan aktor teratestasi/dikenal (`owner`, `known_actor`, `room_present`, atau `physically_present`).
 2. **`context` (`ContextAssemble`):** Menegakkan Garis Mutlak 2 `VisibleScope` (`Line2ScopeStripped` jika item tidak memiliki keanggotaan audiens atau `DeclassToken` valid) dan menghitung taint giliran `tau_turn`.
 3. **`action` (`InvokeCapability` / `SelfModify`):** Mengevaluasi Cedar ABAC, penyempitan RBAC, anggaran token harian (`daily_token_budget = 100_000`), rem rantai kausal (`max_chain_wakes = 8`), jam tenang aman-DST, batas proaktif harian (`PROACTIVE_DAILY_CAP = 8`), karantina taint, dan tingkat risiko `R0..R3`.
 4. **`memory_write` (`WriteMemory`):** Memblokir penulisan tercemar dan penulisan prosedur tidak tertandatangani (`TaintedProcedureWrite`).
-
-`reconcile_first_and_last` menjamin bahwa hook sekunder hanya dapat menggeser keputusan ke mediasi yang lebih ketat (`Allow -> Strip -> Hold -> Refuse`). Upaya pelebaran ditimpa dan ditandai `ValveReasonTag::HookWideningOverridden`.
 
 ---
 
@@ -63,10 +61,10 @@ Didefinisikan di `crates/valve/src/approvals.rs`:
 
 | Tingkat | Kondisi Pemicu | Disposisi Valve |
 |---|---|---|
-| **`R0`** | Kapabilitas baca-saja atau komunikatif yang tidak ireversibel | Diizinkan (tunduk pada anggaran/jam tenang) |
-| **`R1`** | Kapabilitas reversibel, tidak mengubah identitas, beranggaran | Diizinkan |
-| **`R2`** | `identity_changing` (pemilik), `irreversible`, finansial/kredensial, tulis `procedure`, hibah `DeclassToken`, atau aksi non-komunikatif non-`Trusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
-| **`R3`** | `identity_changing` non-pemilik, aksi lintas-audiens tanpa izin, atau `H_act` buruk/basi | `Refuse` Keras |
+| **`R0`** | `kind = "read"` atau `communicative`, tanpa flag di bawah ini | Diizinkan (tunduk pada anggaran/jam tenang) |
+| **`R1`** | Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan | Diizinkan |
+| **`R2`** | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R3`** | `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa | `Refuse` Keras |
 
 - **Hash Kanonik `H_act`:** Dihitung lewat `compute_h_act` atas JSON kanonik berurutan kunci rekursif (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, sehingga invarian terhadap urutan `places`.
 - **Batas Anti-Loopjacking & Anti-Kelelahan:**

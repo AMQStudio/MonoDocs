@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "3244da2d5c612402eb8f382f6718d112f9ec7c6a3700844a642767e436bb9949"
+content_hash: "4f409edc5f9f4b05fbfdab0bee28c8c505af344f83f85c0bc4a9e19a5d1cb7c7"
 ---
 
 MonoHarness hadir sebagai satu biner native Rust (`monoharness`) dengan alias perintah singkat (`mono`). Seluruh perintah CLI bekerja identik baik saat Anda mengetik `mono` maupun `monoharness`.
@@ -99,7 +99,7 @@ Saat `monoharness.toml` belum ada, MonoHarness membuat:
 
 Berkas `models.toml` dan `monoharness.toml` yang sudah ada tidak pernah ditimpa. Ketika belum ada registri model yang dimuat, concierge bawaan melaporkan `model.configured: false` dan pesan `"No model configured yet"` pada `system.status_diagnose`.
 
-Buka URL WebUI yang dicetak di terminal untuk mendaftarkan akun pemilik. Menjalankan ulang server akan membuat boot link baru. WebUI memetakan kode galat autentikasi server (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) ke pesan bahasa Indonesia dan Inggris yang jelas.
+Buka URL WebUI yang dicetak di terminal untuk mendaftarkan akun pemilik. Menjalankan ulang server akan mencetak boot link baru. Browser yang tidak dibuka lewat link itu diminta untuk membukanya. WebUI memetakan kode galat autentikasi server (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) ke pesan bahasa Indonesia dan Inggris yang jelas.
 
 ## Memperbarui MonoHarness
 
@@ -129,4 +129,4 @@ mono --version
 mono --help
 ```
 
-Berikutnya: lanjutkan ke [Panduan Cepat](/id/docs/user/01-getting-started/quickstart) untuk membuka Terminal UI interaktif dan menyelesaikan Setup Wizard.
+Berikutnya: lanjutkan ke [Panduan Cepat](/id/docs/user/01-getting-started/quickstart) untuk membuat akun dan menghubungkan model.

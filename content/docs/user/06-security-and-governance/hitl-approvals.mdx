@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Drawers.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "7b92bf640afe14d9221850d675fde3ef15d512b9331d52e58f83b01c717af7ee"
+content_hash: "61ed3e191c9cacc90fb1daf19255a80e67f9615327093b003149f2aca2474b9c"
 ---
 
 When the agent wants to run an irreversible, identity-changing, financial, or tainted action, MonoHarness does not rely on the agent asking politely in text. The Policy Valve classifies the action deterministically from capability flags and snapshot facts, pauses execution as a `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), and waits for out-of-band cryptographic owner approval.
@@ -22,10 +22,16 @@ When the agent wants to run an irreversible, identity-changing, financial, or ta
 
 | Tier | Trigger Conditions | Valve Disposition |
 |---|---|---|
-| `R0` | Read-only or communicative non-irreversible capability | Permitted (subject to budgets & quiet hours) |
-| `R1` | Reversible, non-identity-changing, budgeted capability | Permitted |
-| `R2` | `identity_changing` (owner), `irreversible`, financial/credential, `procedure` write, `DeclassToken` grant, or non-`Trusted` non-communicative action | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
-| `R3` | Non-owner `identity_changing`, unauthorized cross-audience act, or bad/stale `H_act` | Hard `Refuse` |
+| `R0` | `kind = "read"` or `communicative`, with none of the flags below | Permitted (subject to budgets & quiet hours) |
+| `R1` | Any other capability: `kind` is `write`, `exec`, `network` or not declared | Permitted |
+| `R2` | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R3` | `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act` | Hard `Refuse` |
+
+The tier follows what a capability declares, never its name. A capability without a `kind` counts as changing state.
+
+### Messages to Another Conversation
+
+When the owner asks for a message to another conversation ("tell the family group dinner is at 7") and someone there is not part of the current conversation, or MonoHarness does not know who reads that place, one approval card shows the place and the text. The message is sent after approval. The same request from anyone else is refused.
 
 ### Mandatory Owner Approval for Concierge Mutations
 
@@ -46,7 +52,7 @@ Every held action is cryptographically bound to what was actually inspected:
   - Configure the attestation key via `MONOHARNESS_APPROVAL_ATTESTATION_KEY` or `[approvals].attestation_key` in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml).
 - **Strict TTL & Epoch Binding**:
   - **Chat / standard places (`APPROVAL_TTL_CHAT_S`)**: `900 s` (15 minutes).
-  - **Embodied / physical actuators (`APPROVAL_TTL_EMBODIED_S`)**: `30 s`.
+  - **Physical actions (`APPROVAL_TTL_EMBODIED_S`)**: `30 s`, for a capability that declares a `sensed_effect` or a place that is an embodied one.
   - If the payload changes, `state_epoch` drifts, a grant is replayed, or the TTL expires, Valve rejects the grant with `stale_or_mismatched_approval`.
 
 ## Anti-Approval-Fatigue Sliding Caps

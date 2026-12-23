@@ -8,10 +8,9 @@ status: "stable"
 source_files:
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
   - crates/valve/src/config.rs
-  - crates/valve/src/hooks.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "ea54c704f13a1881b9762f74b04500c34090fd6b7f957aa18919655339868cde"
+content_hash: "de444820e53fa40958bac6632e6368f1d2e8a323479b93036f57b7857bdbea94"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.
@@ -23,7 +22,7 @@ Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi
 2. **Garis Mutlak 2 — Isolasi Audiens `VisibleScope`**
    Tidak ada peristiwa, memori, atau pelajaran di luar `VisibleScope` giliran saat ini yang boleh masuk ke prompt atau memicu aksi lintas audiens tanpa `DeclassToken` pemilik yang tercatat dan cocok dengan `(event_id, context_audience, target_place, now <= expiry)`. Item di luar cakupan dipangkas di Pintu Konteks (`line2_scope_stripped`).
 
-## Empat Pintu & Aturan Pertama-dan-Terakhir
+## Empat Pintu
 
 Setiap giliran melewati empat pintu penegakan berurutan yang dievaluasi pada satu cuplikan `(log_seq, t_now)` yang tidak berubah:
 
@@ -39,9 +38,9 @@ flowchart LR
 3. **Pintu Aksi (`InvokeCapability` / `SelfModify`)**: Mengevaluasi tabel kebijakan deterministik `PolicyBundle` allow/ask/deny, penyempitan RBAC, Garis Mutlak 1 dan 2, anggaran token, rem rantai (*chain brake*), jam tenang, karantina taint, serta [persetujuan HITL](/id/docs/user/06-security-and-governance/hitl-approvals) `R0..R3`.
 4. **Pintu Tulis Memori (`WriteMemory`)**: Memblokir penulisan prosedur yang tercemar atau tidak ditandatangani pemilik (`tainted_procedure_write`) serta penulisan lintas audiens di bawah taint tidak tepercaya.
 
-### Urutan Pertama-dan-Terakhir (*First-and-Last Rule*)
+### Hook Plugin
 
-Plugin dapat mendaftarkan hook penyempit berbatas waktu (`[contributes.events.hooks]`, dibatasi `1..=5000 ms`). Hook hanya dapat **mempersempit** keputusan sepanjang kisi `Allow -> Strip -> Hold -> Refuse`; percobaan memperlonggar akses ditimpa oleh Guardrails dan ditandai `hook_widening_overridden`.
+Plugin dapat meminta untuk ditanya sebelum aksi dikirim (`[[contributes.events.hooks]]` dengan `event = "guardrails.before_action"`). Plugin hanya ditanya setelah Guardrails mengizinkan aksi, dan hanya dapat menghentikannya. `on_failure` menentukan apa yang terjadi bila plugin tidak menjawab dalam `timeout_ms` (paling lama 5000): `allow` (bawaan) atau `deny`.
 
 ## Tabel Kebijakan Deterministik Allow/Ask/Deny
 
@@ -52,8 +51,8 @@ MonoHarness mengganti `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) dengan ta
 `Taint` hanya memiliki **dua tingkat**: `Untrusted < Trusted` (kode biner `0 = Untrusted`, `1 = Trusted`). Saat perakitan konteks, `tau_turn` mengambil tingkat kepercayaan terendah (`Taint::join_min`) dari seluruh segmen yang disertakan. Ketika `tau_turn` bernilai `Untrusted` (misalnya setelah membaca pesan grup tak tepercaya atau halaman web):
 
 - Balasan komunikatif `R0` di dalam audiens tetap diizinkan.
-- Aksi berhak istimewa (`>= R2`, penulisan `procedure`, atau aksi `identity_changing` milik pemilik) ditahan menunggu `ApprovalGrant(H_act)` eksplisit dari pemilik (`taint_blocked`).
-- Aksi lintas audiens tanpa `DeclassToken` ditolak.
+- Aksi berhak istimewa (`>= R2`, termasuk alat yang mengubah keadaan atau tidak mendeklarasikan `kind`) ditahan menunggu `ApprovalGrant(H_act)` eksplisit dari pemilik (`taint_blocked`).
+- Pesan ke orang di luar percakapan menjadi kartu persetujuan bila diminta pemilik, dan ditolak bila diminta orang lain.
 - Penulisan prosedur tak tepercaya atau tanpa tanda tangan pemilik ke memori diblokir (`tainted_procedure_write`).
 
 Jika aksi yang sama ditolak dua kali dalam satu giliran, giliran berakhir dengan kode galat `action_refused` beserta penjelasan penolakannya.

@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "d6c4200802007a48faf074d6a69bf17c891e874562490aea756d6be84a1a77c4"
+content_hash: "b7959483b22f766412ca066f6a9bbb77ea4985c9f0d44d7883a174d88f9d95aa"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
@@ -25,8 +25,8 @@ MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
 ## Waist-2 OpenRPC & JSON Schemas
 
 - **Normative OpenRPC Spec:** `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` (OpenRPC `1.4.1`).
-- **Generated Draft 2020-12 JSON Schemas:** 86 `.schema.json` files in `crates/protocol/jsonschema/` generated with `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) and verified for byte-identical regeneration in `crates/protocol/tests/it/schema_validation.rs`.
-- **Method Surface (12 methods):** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+- **Generated Draft 2020-12 JSON Schemas:** `.schema.json` files in `crates/protocol/jsonschema/` generated with `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) and verified for byte-identical regeneration in `crates/protocol/tests/it/schema_validation.rs`.
+- **Method Surface:** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`, `hook/decide`.
 
 ### Core Event & Capability Protocol Additions
 

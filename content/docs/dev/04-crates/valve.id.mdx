@@ -1,6 +1,6 @@
 ---
 title: "monoharness-valve"
-description: "Tabel kebijakan deterministik allow/ask/deny PolicyBundle dengan Garis Mutlak 1 di Rust, empat pintu, hook first-and-last, RiskTier R0..R3, persetujuan H_act, taint dua tingkat, jam tenang DST, dan ValveReasonTag."
+description: "Tabel kebijakan deterministik allow/ask/deny PolicyBundle dengan Garis Mutlak 1 di Rust, empat pintu, RiskTier R0..R3, persetujuan H_act, taint dua tingkat, jam tenang DST, dan ValveReasonTag."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -10,7 +10,6 @@ source_files:
   - crates/valve/src/lib.rs
   - crates/valve/src/valve.rs
   - crates/valve/src/policy.rs
-  - crates/valve/src/hooks.rs
   - crates/valve/src/approvals.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
@@ -22,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "09abc4759ae88a7ecc18631b704f8563395ca040ed793d3efff2f71d3104b2b0"
+content_hash: "275d6aa5013a93e7e79865faf557f57f14ba0dcc4f114fa3864ae62928f12110"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
@@ -34,22 +33,20 @@ content_hash: "09abc4759ae88a7ecc18631b704f8563395ca040ed793d3efff2f71d3104b2b0"
 - Pembuktian ini menjamin (`ProofStatus::Unsat`, `counterexamples: 0`) bahwa `Action::"SelfModify"` maupun `Action::"InvokeCapability"` (`resource.identity_changing == true`) tidak pernah diizinkan untuk prinsipal mana pun selain `Actor::"owner"`.
 - Tidak ada solver SMT eksternal yang diperlukan saat startup; JSON inspector menghilangkan `symcc_proof`.
 
-## Empat Pintu & Hook First-and-Last (`valve.rs`, `hooks.rs`)
+## Empat Pintu (`valve.rs`)
 
 `Valve` mengimplementasikan `monoharness_core::Doors` (`inbound`, `context`, `action`) ditambah `memory_write` (`MemoryWriteRequest`) terhadap `ValveSnapshot` murni `(log_seq, t_now)`:
 
-1. **Pass Pembuka**: Mengevaluasi ABAC Cedar, Garis Mutlak 1 (identitas khusus pemilik), Garis Mutlak 2 (pemangkasan privasi `VisibleScope`), RBAC (`RbacConfig`), dan `ActionDoorPolicyPlugin`.
-2. **Hook Sekunder (`SecondaryDoorHook`)**: Hook dari plugin memeriksa keputusan di tengah alur.
-3. **Pass Penutup (`reconcile_first_and_last`)**: Membandingkan ketegasan (`Allow < Strip < Hold < Refuse`). Jika hook sekunder mencoba memperlebar akses (atau mengembalikan ID yang sudah dibuang di Pass 1), Valve menimpanya dan mencatat `WideningOverride` (`ValveReasonTag::HookWideningOverridden`).
+Setiap pintu mengevaluasi tabel kebijakan, Garis Mutlak 1 (identitas khusus pemilik), Garis Mutlak 2 (pemangkasan privasi `VisibleScope`), RBAC (`RbacConfig`), dan `ActionDoorPolicyPlugin`. Sebelum pintu aksi menilai pesan ke percakapan lain, core memanggil `Doors::observe_destination` dengan orang yang diketahui membaca tempat itu, atau `None` bila tidak diketahui; pembaca yang tidak diketahui dianggap orang luar. Hook plugin berada di gateway dan berjalan setelah crate ini mengizinkan aksi.
 
 ## `RiskTier` (`R0..R3`) & Persetujuan Kanonik `H_act` (`approvals.rs`)
 
-`classify_action_risk` menentukan tingkat risiko secara deterministik dari `CapabilityFlags`, kepemilikan, cakupan audiens, taint, dan `ActionRiskMetadata`:
+`classify_action_risk` menentukan tingkat risiko secara deterministik dari `CapabilityFlags`, kepemilikan, cakupan audiens, dan taint:
 
-- **`R0`**: Aksi baca-saja atau balasan komunikatif non-ireversibel dalam audiens yang sama.
-- **`R1`**: Aksi teranggarkan yang dapat dibatalkan dan tidak mengubah identitas.
-- **`R2`**: Aksi `identity_changing` oleh pemilik, `irreversible`, finansial/kredensial, penulisan `procedure`, pemberian `DeclassToken`, atau panggilan bertaint selain baca-saja/komunikatif.
-- **`R3`**: Aksi `identity_changing` bukan pemilik atau aksi lintas-audiens tanpa `DeclassToken` (penolakan keras).
+- **`R0`**: `kind = "read"` atau `communicative`, tanpa flag di bawah ini.
+- **`R1`**: Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan.
+- **`R2`**: `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`.
+- **`R3`**: `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa.
 
 Untuk aksi yang ditahan, `compute_h_act(action, state_epoch)` menghitung `blake3("monoharness.act.v1" || canonical_preimage)` di atas kunci JSON payload terkanonisasi (`canonical_json_bytes`) dan `places` terurut. `ApprovalManager` memverifikasi tanda tangan BLAKE3-MAC luar-jalur `I-HITL` (`approval_signing_preimage`) dan menegakkan:
 - `MAX_RETRY_ON_HELD = 0` (tidak pernah mencoba ulang otomatis)
@@ -59,7 +56,7 @@ Untuk aksi yang ditahan, `compute_h_act(action, state_epoch)` menghitung `blake3
 
 ## Karantina Taint Tiga Pintu (`taint.rs`)
 
-Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2`, penulisan `procedure`, atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
+Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2` atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 
@@ -86,7 +83,6 @@ Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `
 | `BudgetExhausted` | `budget_exhausted` | Anggaran token atau runtime habis |
 | `ChainBrake` | `chain_brake` | Rem pemutus rantai kebangkitan beruntun |
 | `CedarDenied` | `cedar_denied` | Ditolak oleh evaluasi kebijakan Cedar |
-| `HookWideningOverridden` | `hook_widening_overridden` | Hook sekunder mencoba memperlebar keputusan Pass 1 |
 | `TaintedProcedureWrite` | `tainted_procedure_write` | Konteks bertaint mencoba menulis skill prosedural |
 | `DailyCapReached` | `daily_cap_reached` | Batas proaktif harian penerima (`8/hari`) tercapai |
 | `PeerLoopBrake` | `peer_loop_brake` | Batas hop/giliran antar-peer otomatis tercapai (`DEFAULT_MAX_A2A_HOPS`, `DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`) |

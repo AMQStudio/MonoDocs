@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "7e556ccdcc4b4522c27349baf9410cd3b215b2fa464da3478245786de0480b12"
+content_hash: "9ae43725df49d36bad20bd18d80da619e9c1f3e1023c9cb327e4dc197cd3a67d"
 ---
 
 MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
@@ -99,7 +99,7 @@ When `monoharness.toml` does not exist yet, MonoHarness creates:
 
 Existing `models.toml` and `monoharness.toml` files are never overwritten. When no model registry is loaded, the built-in concierge reports `model.configured: false` and `"No model configured yet"` in `system.status_diagnose`.
 
-Open the WebUI URL printed in the terminal to register the owner account. Restarting the server generates a new boot link. The WebUI maps server auth error codes (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) to distinct English and Indonesian messages.
+Open the WebUI URL printed in the terminal to register the owner account. Restarting the server prints a new boot link. A browser that did not come through the link is told to open it. The WebUI maps server auth error codes (`boot_link_required`, `invalid_credentials`, `rate_limited`, `already_registered`, `invalid_username`, `invalid_password`, `hosted_mode`) to distinct English and Indonesian messages.
 
 ## Updating MonoHarness
 
@@ -129,4 +129,4 @@ mono --version
 mono --help
 ```
 
-Next: continue to [Quickstart](/docs/user/01-getting-started/quickstart) to launch the interactive Terminal UI and complete the Setup Wizard.
+Next: continue to [Quickstart](/docs/user/01-getting-started/quickstart) to create your account and connect a model.

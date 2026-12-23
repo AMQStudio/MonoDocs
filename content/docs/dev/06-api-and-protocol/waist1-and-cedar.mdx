@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "278e8c5aafa20b5052b0e1cfcba2cc86e06402e9b74038b5e64f2d5db0f10efa"
+content_hash: "04b3d6704cacbc1ca343f7b00fdad77d0839bd5a761d3957167a657e17570810"
 ---
 
 While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.
@@ -36,24 +36,22 @@ While Waist-2 governs external body processes, **Waist-1** and **`monoharness-va
 
 ---
 
-## Four Doors & First-and-Last Hook Ordering
+## Four Doors
 
-Implemented across `crates/valve/src/valve.rs` and `crates/valve/src/hooks.rs`:
+Implemented in `crates/valve/src/valve.rs`. Plugins with a `guardrails.before_action` hook are asked after the action door allowed the action:
 
 ```mermaid
 flowchart LR
-    Call["Core Door Call"] --> Open["Valve Opening Pass"]
-    Open --> Hooks["SecondaryDoorHooks (Narrowing Only)"]
-    Hooks --> Close["Valve Closing Pass (reconcile_first_and_last)"]
-    Close --> Verdict["Allow -> Strip -> Hold -> Refuse"]
+    Call["Core Door Call"] --> Door["Guardrails door"]
+    Door --> Verdict["Allow, Strip, Hold or Refuse"]
+    Verdict -->|"allowed action"| Hooks["Plugin hooks (can only stop it)"]
+    Hooks --> Send["Action is sent"]
 ```
 
 1. **`inbound` (`InboundPercept`):** Requires non-empty declared audience and an attested/known actor (`owner`, `known_actor`, `room_present`, or `physically_present`).
 2. **`context` (`ContextAssemble`):** Enforces Absolute Line 2 `VisibleScope` (`Line2ScopeStripped` if any item lacks audience membership or a valid `DeclassToken`) and computes turn taint `tau_turn`.
 3. **`action` (`InvokeCapability` / `SelfModify`):** Evaluates Cedar ABAC, RBAC narrowing, daily token budget (`daily_token_budget = 100_000`), causal chain brake (`max_chain_wakes = 8`), DST-safe quiet hours, proactive daily cap (`PROACTIVE_DAILY_CAP = 8`), taint quarantine, and risk tiers `R0..R3`.
 4. **`memory_write` (`WriteMemory`):** Blocks tainted writes and unsigned procedure writes (`TaintedProcedureWrite`).
-
-`reconcile_first_and_last` guarantees that secondary hooks can only move a decision toward stricter mediation (`Allow -> Strip -> Hold -> Refuse`). Any widening attempt is overridden and tagged `ValveReasonTag::HookWideningOverridden`.
 
 ---
 
@@ -63,10 +61,10 @@ Defined in `crates/valve/src/approvals.rs`:
 
 | Tier | Trigger Conditions | Valve Disposition |
 |---|---|---|
-| **`R0`** | Read-only or communicative non-irreversible capability | Permitted (subject to budgets/quiet hours) |
-| **`R1`** | Reversible, non-identity-changing, budgeted capability | Permitted |
-| **`R2`** | Owner `identity_changing`, `irreversible`, financial/credential, `procedure` write, `DeclassToken` grant, or non-`Trusted` non-communicative action | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
-| **`R3`** | Non-owner `identity_changing`, unauthorized cross-audience act, or bad/stale `H_act` | Hard `Refuse` |
+| **`R0`** | `kind = "read"` or `communicative`, with none of the flags below | Permitted (subject to budgets/quiet hours) |
+| **`R1`** | Any other capability: `kind` is `write`, `exec`, `network` or not declared | Permitted |
+| **`R2`** | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R3`** | `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act` | Hard `Refuse` |
 
 - **Canonical Hash `H_act`:** Computed via `compute_h_act` over recursive key-sorted canonical JSON (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, making it invariant to `places` ordering.
 - **Anti-Loopjacking & Anti-Fatigue Bounds:**

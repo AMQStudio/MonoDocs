@@ -1,6 +1,6 @@
 ---
 title: "Panduan Cepat"
-description: "Jalankan MonoHarness, selesaikan Setup Wizard pertama kali, atur penyedia serta model, dan jalankan pemeriksaan kesehatan sistem."
+description: "Jalankan MonoHarness, buat akun, hubungkan model, lalu periksa kesehatan sistem."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -8,60 +8,51 @@ status: "stable"
 source_files:
   - README.md
   - crates/cli/src/lib.rs
-  - web/src/kit/SetupWizard.tsx
+  - web/src/kit/ConnectModel.tsx
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/gateway/src/config/mod.rs
-content_hash: "a613604835c36386a7776088ff4f34950e431197891b56a341cb3508b595e839"
+content_hash: "86e69b18dcd947eccbc3dd59f3eea8f0b75b12e7dda448a4d9e8732daa5b9c87"
 ---
 
-Panduan 5 menit ini membawa Anda dari instalasi baru hingga agen MonoHarness siap digunakan di terminal.
+Panduan 5 menit ini membawa Anda dari instalasi baru hingga balasan pertama dari Mono di browser.
 
-## 1. Buka Terminal UI
-
-Jalankan `mono` (atau `monoharness`) di dalam terminal:
+## 1. Jalankan Mono dan buka link
 
 ```bash
-mono
+mono web
 ```
 
-Pada pemakaian pertama:
-- MonoHarness membuat `monoharness.toml` default (`version = 1`, tanpa rahasia/kunci API) di direktori konfigurasi Anda (`~/.config/monoharness/monoharness.toml` di Linux, atau di bawah `$MONOHARNESS_HOME` / `--config`).
-- Data dan log peristiwa disimpan di `~/.local/share/monoharness` (atau `$XDG_DATA_HOME/monoharness`).
-- Karena kunci penyedia AI belum diatur, **Setup Wizard** akan terbuka secara otomatis.
+Buka link yang tercetak di terminal. Hanya browser yang dibuka lewat link ini yang bisa membuat akun pemilik; browser lain menunjukkan di mana link itu berada. Menjalankan ulang server akan mencetak link baru.
 
-> Anda dapat membuka kembali Setup Wizard kapan saja dengan mengetik `/setup` di chat.
+Pada pemakaian pertama MonoHarness menulis `monoharness.toml` default (tanpa rahasia) dan `models.toml` kosong di direktori konfigurasi Anda. Berkas yang sudah ada tidak pernah ditimpa.
 
-## 2. Ikuti Langkah Setup Wizard
+## 2. Buat akun dan hubungkan model
 
-Setup Wizard (`crates/tui/src/wizard.rs`) memandu Anda melewati empat langkah singkat:
+1. **Buat akun pemilik.** Pilih nama pengguna dan kata sandi minimal 8 karakter. Keduanya tetap di komputer ini.
+2. **Hubungkan model.** Halaman ini lebih dulu menampilkan yang sudah siap di komputer ini:
+   - kunci di environment server (misalnya `OPENAI_API_KEY`),
+   - akun yang pernah Anda simpan,
+   - server model lokal seperti Ollama, LM Studio, llama.cpp, atau vLLM. Mono hanya mencarinya di komputer ini.
 
-1. **Pilih Penyedia Model (`Step1Provider`):**
-   Cari dan pilih dari 26+ penyedia bawaan (seperti OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Groq, Ollama, LM Studio, atau vLLM) atau pilih endpoint **Custom** (`openai_chat`, `messages_api`, atau `generate_content_api`).
-2. **Masukkan Endpoint (Khusus Custom) & Kunci API (`StepEndpoint`, `StepKey`):**
-   - Untuk penyedia cloud, tempel kunci API Anda (tersamar saat diketik) lalu tekan `Enter`. MonoHarness menguji koneksi secara langsung ke endpoint daftar model penyedia sebelum melanjutkan.
-   - Kunci disimpan aman ke `secrets.toml` dengan izin berkas `0600` — tidak pernah ditulis ke `monoharness.toml`.
-   - Penyedia lokal tanpa kunci (`ollama`, `lm-studio`, `llama-cpp`, `vllm`) melewati langkah kunci API.
-3. **Pilih Model Default (`StepModel`):**
-   Cari daftar model yang ditemukan secara langsung (atau ketik ID model kustom) lalu tekan `Enter`.
-4. **Pilih Plugin (`Step2Plugins`, Opsional):**
-   Lewati untuk saat ini atau pasang plugin nanti dari rilis GitHub prabangun (`mono plugin install --repo <owner/repo>`) atau path biner lokal. Jika Anda mengatur `plugin_catalog_url` di `monoharness.toml`, Anda juga dapat menelusuri katalog tersebut lewat `/marketplace` atau `mono plugin catalog`. Konfigurasikan server MCP secara terpisah di bawah `[mcp_servers.<id>]` (bukan sebagai plugin).
+   Klik salah satu untuk menghubungkannya. Jika tidak ada, pilih penyedia dan tempel kuncinya, atau pilih **Lainnya… → Server lain** untuk alamat apa pun yang kompatibel dengan OpenAI.
 
-## 3. Jalankan `/doctor` untuk Memeriksa Kesiapan
+Saat menghubungkan, Mono mengirim satu pesan sangat pendek ke penyedia, dibatasi 16 token keluaran. Akun hanya disimpan jika itu berhasil, dan Mono memilih model yang menjawab. Kunci Anda disimpan di `secrets.toml` dengan izin `0600` dan tidak pernah ditampilkan lagi.
 
-Setelah wizard selesai dan kotak input chat muncul, jalankan:
+Jika gagal, tidak ada yang disimpan dan halaman menjelaskan apa yang perlu dilakukan:
 
-```text
-/doctor
-```
+| Pesan | Yang perlu dilakukan |
+|---|---|
+| Penyedia tidak menerima kunci ini | Salin ulang seluruh kunci, atau buat kunci baru |
+| Saldo habis | Isi saldo di penyedia, atau pilih akun lain |
+| Terlalu banyak permintaan | Tunggu sebentar, lalu coba lagi |
+| Penyedia tidak bisa dihubungi | Periksa koneksi internet, atau jalankan server lokalnya |
+| Model tidak menjawab | Pilih model dari daftar, lalu coba lagi |
 
-`/doctor` memeriksa tujuh komponen tanpa memakai token LLM apa pun:
-- `config`: mem-parsing dan memvalidasi `monoharness.toml`
-- `secrets`: memastikan `secrets.toml` ada dan berizin `0600`
-- `provider`: mengecek jangkauan TCP ke endpoint penyedia pilihan Anda
-- `plugins`: memeriksa biner/soket plugin yang dikonfigurasi
-- `embedder`: memverifikasi backend `[embed]` (jika diaktifkan)
-- `data_dir`: memastikan direktori penyimpanan dapat ditulisi
-- `lock`: menampilkan apakah TUI ini berstatus `hosting` Gateway atau `attached` ke daemon latar belakang
+**Lewati dulu** membuka aplikasi tanpa model. Chat menampilkan kartu untuk menghubungkan model, dan Anda bisa mengirim pesan setelah itu.
+
+## 3. Periksa Kesiapan
+
+Buka **Pengaturan → Semua asisten → Sistem & Status**. Halaman ini menunjukkan apakah server, direktori data, model terpilih, dan plugin Anda sehat, tanpa memakai token model. "No selected model can answer" berarti Anda masih perlu menghubungkan model.
 
 ## 4. Langkah Selanjutnya
 

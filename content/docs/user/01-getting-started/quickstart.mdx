@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Launch MonoHarness, complete the first-time Setup Wizard, configure a provider and model, and run a health check."
+description: "Start MonoHarness, create your account, connect a model, and run a health check."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -8,60 +8,51 @@ status: "stable"
 source_files:
   - README.md
   - crates/cli/src/lib.rs
-  - web/src/kit/SetupWizard.tsx
+  - web/src/kit/ConnectModel.tsx
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/gateway/src/config/mod.rs
-content_hash: "b1ec5884f53b8802717d15c8afdeb12af15d2bb081ddf564db9ed63ee887287b"
+content_hash: "99c74a48b307f5fd3a08a70822afac185c7ebc06ccae415b7c19f640a3aba186"
 ---
 
-This 5-minute guide walks you from a fresh install to a working MonoHarness agent in your terminal.
+This 5-minute guide walks you from a fresh install to a first reply from Mono in your browser.
 
-## 1. Launch the Terminal UI
-
-Run `mono` (or `monoharness`) inside a terminal:
+## 1. Start Mono and open the link
 
 ```bash
-mono
+mono web
 ```
 
-On the very first run:
-- MonoHarness initializes a default `monoharness.toml` (`version = 1`, zero secrets) in your config directory (`~/.config/monoharness/monoharness.toml` on Linux, or under `$MONOHARNESS_HOME` / `--config`).
-- Data and event logs live in `~/.local/share/monoharness` (or `$XDG_DATA_HOME/monoharness`).
-- Because no AI provider key is configured yet, the **Setup Wizard** opens automatically.
+Open the link printed in the terminal. Only a browser that came through this link can create the owner account; other browsers show where to find it. Restarting the server prints a new link.
 
-> You can re-open the Setup Wizard anytime by typing `/setup` in chat.
+On the very first run MonoHarness writes a default `monoharness.toml` (no secrets) and an empty `models.toml` in your config directory. Existing files are never overwritten.
 
-## 2. Walk Through the Setup Wizard
+## 2. Create your account and connect a model
 
-The Setup Wizard (`crates/tui/src/wizard.rs`) guides you through four quick steps:
+1. **Create the owner account.** Choose a username and a password of at least 8 characters. Both stay on this computer.
+2. **Connect a model.** The page first lists what already works on this computer:
+   - a key in the server environment (for example `OPENAI_API_KEY`),
+   - an account you saved earlier,
+   - a local model server such as Ollama, LM Studio, llama.cpp or vLLM. Mono looks for these only on this computer.
 
-1. **Choose a Provider (`Step1Provider`):**
-   Search and select from 26+ built-in providers (such as OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Groq, Ollama, LM Studio, or vLLM) or choose a **Custom** endpoint (`openai_chat`, `messages_api`, or `generate_content_api`).
-2. **Enter Endpoint (Custom Only) & API Key (`StepEndpoint`, `StepKey`):**
-   - For cloud providers, paste your API key (masked as you type) and press `Enter`. MonoHarness tests the connection live against the provider's model-listing endpoint before continuing.
-   - Keys are saved securely to `secrets.toml` with `0600` permissions — never written into `monoharness.toml`.
-   - Local keyless providers (`ollama`, `lm-studio`, `llama-cpp`, `vllm`) skip key entry.
-3. **Pick a Default Model (`StepModel`):**
-   Search the live-discovered model list (or type a custom model ID) and press `Enter`.
-4. **Select Plugins (`Step2Plugins`, Optional):**
-   Skip for now or install plugins later from a prebuilt GitHub release (`mono plugin install --repo <owner/repo>`) or a local binary path. If you configure `plugin_catalog_url` in `monoharness.toml`, you can also browse that catalog with `/marketplace` or `mono plugin catalog`. Configure MCP servers separately under `[mcp_servers.<id>]` (they are not plugins).
+   Click one to connect it. Otherwise choose a provider and paste its key, or choose **More… → Other server** for any OpenAI-compatible address.
 
-## 3. Run `/doctor` to Verify Your Setup
+Connecting sends one very short message to the provider, limited to 16 output tokens. The account is saved only when that works, and Mono selects the model that answered. Your key is stored in `secrets.toml` with `0600` permissions and is never shown again.
 
-Once the wizard finishes and the chat composer appears, run:
+If connecting fails, nothing is saved and the page says what to do:
 
-```text
-/doctor
-```
+| Message | What to do |
+|---|---|
+| The provider didn't accept this key | Copy the whole key again, or create a new one |
+| No credit left | Add credit at the provider, or choose another account |
+| Too many requests | Wait a minute, then try again |
+| Couldn't reach the provider | Check the internet connection, or start the local server |
+| The models didn't answer | Choose a model from the list, then try again |
 
-`/doctor` checks seven components without spending any LLM tokens:
-- `config`: parses and validates `monoharness.toml`
-- `secrets`: confirms `secrets.toml` exists and has `0600` permissions
-- `provider`: verifies TCP reachability to your selected provider endpoint
-- `plugins`: checks configured plugin binaries/sockets
-- `embedder`: verifies your `[embed]` backend (if enabled)
-- `data_dir`: confirms your store directory is writable
-- `lock`: shows whether this TUI is `hosting` the Gateway or `attached` to a background daemon
+**Skip for now** opens the app without a model. The chat shows a card to connect one, and you can send messages after that.
+
+## 3. Check Your Setup
+
+Open **Settings → All assistants → System & Status**. It shows whether the server, the data directory, the selected model and your plugins are healthy, without using any model tokens. "No selected model can answer" means you still need to connect a model.
 
 ## 4. Essential Next Steps
 

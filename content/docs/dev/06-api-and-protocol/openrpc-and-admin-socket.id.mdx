@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "6187672145239b84e0c0e501aae5f265d3a756fa4f0b7b5268b99bac940104a4"
+content_hash: "8ec8ccadd4d9d61e355235655ecdce1ee7102774626d84fa2c73c31760ae2a0f"
 ---
 
 MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
@@ -25,8 +25,8 @@ MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
 ## OpenRPC & JSON Schema Waist-2
 
 - **Spesifikasi OpenRPC Normatif:** `crates/protocol/openrpc/monoharness.body.v1.openrpc.json` (OpenRPC `1.4.1`).
-- **JSON Schema Draft 2020-12 Terbangkit:** 86 berkas `.schema.json` di `crates/protocol/jsonschema/` yang dihasilkan melalui `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) dan diverifikasi regenerasi identik per byte di `crates/protocol/tests/it/schema_validation.rs`.
-- **Permukaan Metode (12 metode):** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`.
+- **JSON Schema Draft 2020-12 Terbangkit:** Berkas `.schema.json` di `crates/protocol/jsonschema/` yang dihasilkan melalui `schemars` (`crates/protocol/src/schema.rs`, `--features schema`) dan diverifikasi regenerasi identik per byte di `crates/protocol/tests/it/schema_validation.rs`.
+- **Permukaan Metode:** `body/discover`, `body/heartbeat`, `body/shutdown`, `percept/emit`, `action/execute`, `action/cancel`, `action/receipt`, `approval/resolve`, `question/answer`, `state/query`, `blob/put`, `blob/get`, `hook/decide`.
 
 ### Penambahan Protokol Event & Kapabilitas Core
 

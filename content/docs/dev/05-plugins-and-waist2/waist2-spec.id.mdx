@@ -1,6 +1,6 @@
 ---
 title: "Protokol Waist-2 (monoharness.body.v1)"
-description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, 12 metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
+description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "53a89a3fff1f0a58280af3524b00ed016c84be740e3174d03df1fa93fbee3977"
+content_hash: "f6c39056168a6934aa79933f4216fcbf2eadb672c221b7cd1bf25d3b11631652"
 ---
 
 **Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.
@@ -43,9 +43,9 @@ compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
 - Versi minor yang lebih lama dalam mayor yang sama diterima (`m_msg <= m_gw`).
 - Setiap ketidakcocokan mayor (`M_msg != M_gw`) atau versi minor yang lebih baru (`m_msg > m_gw`) langsung ditolak dengan **`-32004 ERR_UNSUPPORTED_VERSION`**, mengembalikan `Waist2ErrorData` yang mencantumkan `received_version` dan `supported_version`.
 
-## 2. Dua Belas Metode Waist-2
+## 2. Metode Waist-2
 
-`Waist2Method` (`crates/protocol/src/waist2.rs`) mendefinisikan tepat 12 metode JSON-RPC 2.0 stateless:
+`Waist2Method` (`crates/protocol/src/waist2.rs`) mendefinisikan metode JSON-RPC 2.0 stateless:
 
 | Metode | Arah | Tujuan |
 |---|---|---|
@@ -61,6 +61,7 @@ compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
 | `state/query` | Gateway ke Body | Probe pemulihan crash yang mengembalikan `{ action_id, status }` dengan `status` berupa `in_flight`, `terminal { receipt }`, atau `unknown` |
 | `blob/put` | Dua arah | Menitipkan byte lampiran out-of-band di atas batas inline `256 KiB` dengan verifikasi `byte_len` dan SHA-256; mengembalikan `{ blob_ref, sha256, expires_at_ms }` |
 | `blob/get` | Dua arah | Mengambil byte blob bertahap dengan verifikasi `expected_sha256` opsional (`-32005` jika tidak cocok) |
+| `hook/decide` | Gateway ke Body | Menanyakan kepada plugin yang mendeklarasikan hook `guardrails.before_action` apakah aksi yang diizinkan Guardrails boleh dikirim (`event`, `capability_id`, `action_id`, `payload`); mengembalikan `{ decision, reason }` dengan `decision` `allow` atau `deny` |
 
 ## 3. Alur Sekuens: Handshake, Percept, Aksi, Persetujuan & Pemulihan
 
@@ -152,7 +153,9 @@ MonoHarness menjaga privasi, keamanan, replay event, Guardrails, dan host plugin
 - `[contributes.ui]`: `sidebar_views`, `chat_panels`, `message_parts`, `composer_actions`, `commands`
 - `[contributes.capabilities.<id>]`: `kind = "read" | "write" | "exec" | "network"`, `spill = true | false`, `label`
 - `[contributes.channel]`: `place_prefixes`, `text_path`
-- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) dan `hooks` penyempit berbatas waktu (`timeout_ms` dibatasi `1..=5000`; hook hanya boleh mempersempit keputusan Guardrails)
+- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) dan `hooks` dengan `event = "guardrails.before_action"`, `capability_id`, `timeout_ms` (`1..=5000`), serta `on_failure = "allow" | "deny"`. Hook ditanya lewat `hook/decide`, semuanya sekaligus, setelah Guardrails mengizinkan aksi; hook hanya dapat menghentikannya (kode receipt `plugin_hook_denied`)
+
+Guardrails menilai kapabilitas hanya dari yang dideklarasikan. Deklarasikan `kind = "read"` untuk alat yang hanya membaca: tanpa `kind`, kapabilitas dianggap mengubah keadaan dan memerlukan persetujuan pemilik dalam giliran yang memuat teks dari luar. Setel `irreversible`, `identity_changing`, atau `handles_credentials_or_money` pada flag `body/discover` bila pemilik harus menyetujui setiap pemakaian. Manifes yang tidak dapat dibaca membuat plugin tidak dijalankan.
 
 Manifes tanpa `[contributes]` tetap valid dan berjalan tanpa kontribusi UI.
 

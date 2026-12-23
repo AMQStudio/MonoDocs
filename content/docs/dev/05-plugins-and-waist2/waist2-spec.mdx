@@ -1,6 +1,6 @@
 ---
 title: "Waist-2 Protocol (monoharness.body.v1)"
-description: "Stateless JSON-RPC 2.0 NDJSON contract between Gateway and external Bodies: SemVer negotiation, 12 methods, dynamic place ownership, SIGKILL recovery, 256 KiB blobs, error codes, and Option A receipts."
+description: "Stateless JSON-RPC 2.0 NDJSON contract between Gateway and external Bodies: SemVer negotiation, methods, dynamic place ownership, SIGKILL recovery, 256 KiB blobs, error codes, and Option A receipts."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "4a428858a7de16ccf8252b684882e0783317db58b587c079feb6abe78185082d"
+content_hash: "0277a0c209771b6f3b62fb0c82fd68e66c2806a071643ea26dbfdff6e1bcd47b"
 ---
 
 **Waist-2** (`monoharness.body.v1`) is the sole RPC boundary separating **Gateway** (`monoharness-gateway`) from out-of-process **Bodies** and capability plugins (which live in sibling `../mono-*` repositories or standalone crates such as `examples/cleanroom-body/`). Its normative contract is published as an OpenRPC specification (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) with Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`, and all wire types live in `crates/protocol/src/waist2.rs` and `crates/protocol/src/facts.rs`.
@@ -43,9 +43,9 @@ compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
 - Older minor versions within the same major version are accepted (`m_msg <= m_gw`).
 - Any major mismatch (`M_msg != M_gw`) or newer minor version (`m_msg > m_gw`) fails immediately with **`-32004 ERR_UNSUPPORTED_VERSION`**, returning `Waist2ErrorData` populated with both `received_version` and `supported_version`.
 
-## 2. The Twelve Waist-2 Methods
+## 2. Waist-2 Methods
 
-`Waist2Method` (`crates/protocol/src/waist2.rs`) defines exactly 12 stateless JSON-RPC 2.0 methods:
+`Waist2Method` (`crates/protocol/src/waist2.rs`) defines the stateless JSON-RPC 2.0 methods:
 
 | Method | Direction | Purpose |
 |---|---|---|
@@ -61,6 +61,7 @@ compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
 | `state/query` | Gateway to Body | Crash-recovery probe returning `{ action_id, status }` where `status` is `in_flight`, `terminal { receipt }`, or `unknown` |
 | `blob/put` | Bidirectional | Stages out-of-band attachment bytes exceeding the `256 KiB` inline cap, verified by `byte_len` and SHA-256; returns `{ blob_ref, sha256, expires_at_ms }` |
 | `blob/get` | Bidirectional | Fetches staged blob bytes with optional `expected_sha256` verification (`-32005` on mismatch) |
+| `hook/decide` | Gateway to Body | Asks a plugin that declared a `guardrails.before_action` hook whether an action Guardrails allowed may be sent (`event`, `capability_id`, `action_id`, `payload`); returns `{ decision, reason }` with `decision` `allow` or `deny` |
 
 ## 3. Sequence Flow: Handshake, Percept, Action, Approval & Recovery
 
@@ -152,7 +153,9 @@ MonoHarness keeps privacy, security, event replay, Guardrails, and the plugin ho
 - `[contributes.ui]`: `sidebar_views`, `chat_panels`, `message_parts`, `composer_actions`, `commands`
 - `[contributes.capabilities.<id>]`: `kind = "read" | "write" | "exec" | "network"`, `spill = true | false`, `label`
 - `[contributes.channel]`: `place_prefixes`, `text_path`
-- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) and time-bounded narrowing `hooks` (`timeout_ms` clamped to `1..=5000`; hooks can only narrow Guardrails decisions)
+- `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) and `hooks` with `event = "guardrails.before_action"`, `capability_id`, `timeout_ms` (`1..=5000`) and `on_failure = "allow" | "deny"`. Hooks are asked with `hook/decide`, all at once, after Guardrails allowed the action; they can only stop it (receipt code `plugin_hook_denied`)
+
+Guardrails judge a capability only by what it declares. Declare `kind = "read"` for tools that only read: without a `kind` a capability counts as changing state and needs the owner's approval in a turn that contains outside text. Set `irreversible`, `identity_changing` or `handles_credentials_or_money` in the `body/discover` flags when the owner should approve every use. A manifest that does not parse keeps the plugin from starting
 
 A manifest without `[contributes]` remains valid and runs with no UI contributions.
 

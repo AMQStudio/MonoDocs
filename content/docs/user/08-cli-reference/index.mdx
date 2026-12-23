@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "0627bba5ea7140a610323e33cae6748f952230c0e27a3df69864a5c8f597d37a"
+content_hash: "d28069f58539bc3a0ac4327cde57861a8a81e0dd9fd375e6b60c7abb66e47fde"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -68,7 +68,7 @@ mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev
 | `--dev-proxy <URL>` | — | Proxy frontend assets to a running Vite dev server instead of embedded `web/dist` |
 
 - Rejects `--json` with exit code `1`.
-- Boots cleanly even before any provider API key is set so first-time users can complete **Create Owner Account** and the animated **Getting Started** wizard in the browser.
+- Boots cleanly even before any provider API key is set so first-time users can create the owner account and connect a model in the browser.
 
 ---
 

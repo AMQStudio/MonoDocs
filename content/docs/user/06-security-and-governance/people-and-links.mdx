@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "3f8adf5b5a419d674bce347f833a004ef3875b5d901a546a2f8d55b453a3698f"
+content_hash: "36c752d11938871e9b002293375dd272f376a6da062d3ea9b9164bcfa3b6679a"
 ---
 
 When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.
@@ -70,6 +70,10 @@ To link two accounts dynamically without editing `monoharness.toml` by hand, Mon
 2. **Deliver out of band**: Send `nonce_1` to the primary account and `nonce_2` to the secondary account to prove control of both accounts.
 3. **Verify**: Submit `(challenge_id, nonce_1, nonce_2)` (plus `--owner-confirmed` / `owner` if linking into an owner-tier actor).
 4. **Unlink**: Revokes an active dynamic link via an `actor_unlinked` record in `identity_events.jsonl`.
+
+### What a Linked Account Sees
+
+Unless the link was made with `retroactive_merge`, the new account does not see what the person said or was told elsewhere before the link: those items stay out of its answers. Its own chat and everything after the link are visible. Accounts listed in `[[person]]` see everything.
 
 ### Managing People & Links in the TUI (`/people`)
 

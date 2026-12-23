@@ -1,6 +1,6 @@
 ---
 title: "monoharness-valve"
-description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, first-and-last hooks, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
+description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
 version: "0.1.0"
 verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
 last_verified: "2026-12-21"
@@ -10,7 +10,6 @@ source_files:
   - crates/valve/src/lib.rs
   - crates/valve/src/valve.rs
   - crates/valve/src/policy.rs
-  - crates/valve/src/hooks.rs
   - crates/valve/src/approvals.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
@@ -22,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "131b58319898c485aafa4371af9a18f510f6738ccdcec78ba07e099a786da89f"
+content_hash: "57b5c5c5a7d6ae132365924468abc3f428312a6ddd5b2ee5a3d2ebc292e90bc5"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -34,22 +33,20 @@ content_hash: "131b58319898c485aafa4371af9a18f510f6738ccdcec78ba07e099a786da89f"
 - It proves (`ProofStatus::Unsat`, `counterexamples: 0`) that neither `Action::"SelfModify"` nor `Action::"InvokeCapability"` (`resource.identity_changing == true`) can ever be permitted for any principal other than `Actor::"owner"`.
 - No external SMT solver is required at startup; inspector JSON omits `symcc_proof`.
 
-## Four Doors & First-and-Last Hooks (`valve.rs`, `hooks.rs`)
+## Four Doors (`valve.rs`)
 
 `Valve` implements `monoharness_core::Doors` (`inbound`, `context`, `action`) plus `memory_write` (`MemoryWriteRequest`) against a pure `(log_seq, t_now)` `ValveSnapshot`:
 
-1. **Opening Pass**: Evaluates Cedar ABAC, Absolute Line 1 (owner-only identity), Absolute Line 2 (`VisibleScope` privacy stripping), RBAC (`RbacConfig`), and `ActionDoorPolicyPlugin`.
-2. **Secondary Hooks (`SecondaryDoorHook`)**: Plugin-supplied hooks inspect the decision in between.
-3. **Closing Pass (`reconcile_first_and_last`)**: Compares strictness (`Allow < Strip < Hold < Refuse`). If a secondary hook attempts to widen access (or un-strip an ID removed in Pass 1), Valve overrides it and logs a `WideningOverride` (`ValveReasonTag::HookWideningOverridden`).
+Every door evaluates the policy table, Absolute Line 1 (owner-only identity), Absolute Line 2 (`VisibleScope` privacy stripping), RBAC (`RbacConfig`) and `ActionDoorPolicyPlugin`. Before the action door judges a message to another conversation, the core calls `Doors::observe_destination` with the people known to read that place, or `None` when nobody knows; the door treats unknown readers as outsiders. Plugin hooks live in the gateway and run after this crate allowed the action.
 
 ## `RiskTier` (`R0..R3`) & Canonical `H_act` Approvals (`approvals.rs`)
 
-`classify_action_risk` deterministically assigns a tier from `CapabilityFlags`, ownership, audience scope, taint, and `ActionRiskMetadata`:
+`classify_action_risk` deterministically assigns a tier from `CapabilityFlags`, ownership, audience scope and taint:
 
-- **`R0`**: Read-only or in-audience non-irreversible communicative acts.
-- **`R1`**: Reversible, non-identity-changing, budgeted acts.
-- **`R2`**: Owner `identity_changing`, `irreversible`, financial/credential, `procedure` write, `DeclassToken` grant, or untrusted non-read-only/non-communicative acts.
-- **`R3`**: Non-owner `identity_changing` or unauthorized cross-audience acts without a `DeclassToken` (hard refusal).
+- **`R0`**: `kind = "read"` or `communicative`, with none of the flags below.
+- **`R1`**: Any other capability: `kind` is `write`, `exec`, `network` or not declared.
+- **`R2`**: `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn.
+- **`R3`**: `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act`.
 
 For held actions, `compute_h_act(action, state_epoch)` computes `blake3("monoharness.act.v1" || canonical_preimage)` over canonicalized JSON payload keys (`canonical_json_bytes`) and sorted places. `ApprovalManager` verifies out-of-band `I-HITL` BLAKE3-MAC signatures (`approval_signing_preimage`) and enforces:
 - `MAX_RETRY_ON_HELD = 0` (never auto-retries)
@@ -59,7 +56,7 @@ For held actions, `compute_h_act(action, state_epoch)` computes `blake3("monohar
 
 ## Three-Door Taint Quarantine (`taint.rs`)
 
-Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2`, `procedure`-writing, or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
+Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2` or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 
@@ -86,7 +83,6 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 | `BudgetExhausted` | `budget_exhausted` | Token or runtime budget exhausted |
 | `ChainBrake` | `chain_brake` | Runaway causal chain wake brake |
 | `CedarDenied` | `cedar_denied` | Denied by Cedar policy evaluation |
-| `HookWideningOverridden` | `hook_widening_overridden` | Secondary hook tried to widen Pass 1 decision |
 | `TaintedProcedureWrite` | `tainted_procedure_write` | Tainted context attempted to write a procedural skill |
 | `DailyCapReached` | `daily_cap_reached` | Recipient daily proactive cap (`8/day`) reached |
 | `PeerLoopBrake` | `peer_loop_brake` | Automated peer-to-peer hop/turn cap reached (`DEFAULT_MAX_A2A_HOPS`, `DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`) |

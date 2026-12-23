@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "4cc465cae6824435f363e43afed81f4a4e3cbc167bbf341897e63c834a296dc8"
+content_hash: "004cbfa9addcec4db04cbf1ba65f360b39beb98c1bc8f4a90ebdcc2682605852"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -68,7 +68,7 @@ mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev
 | `--dev-proxy <URL>` | — | Memproksi aset frontend ke dev server Vite alih-alih `web/dist` tertanam |
 
 - Menolak `--json` dengan kode keluar `1`.
-- Tetap menyala bersih meski belum ada API key penyedia sehingga pengguna baru dapat langsung menyelesaikan **Register Akun Owner** dan wizard **Getting Started** beranimasi di browser.
+- Tetap menyala bersih meski belum ada API key penyedia sehingga pengguna baru dapat langsung membuat akun pemilik dan menghubungkan model di browser.
 
 ---
 

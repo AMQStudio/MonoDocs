@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/RuntimeHub.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "ee4ff87de3f1bd1abf36ddb2479a331db16f5b84be84ae1f97f83afe79350954"
+content_hash: "aa64cda4ea0c1238d62f84e50429555e89664618ba2ee67ae283ccb877d7eb66"
 ---
 
 Saat Anda berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
@@ -70,6 +70,10 @@ Untuk menautkan dua akun secara dinamis tanpa mengedit `monoharness.toml` secara
 2. **Kirim di luar jalur**: Kirim `nonce_1` ke akun utama dan `nonce_2` ke akun sekunder untuk membuktikan kendali atas kedua akun.
 3. **Verifikasi**: Kirim `(challenge_id, nonce_1, nonce_2)` (serta `--owner-confirmed` / `owner` jika menautkan ke aktor tingkat pemilik).
 4. **Putus tautan**: Mencabut tautan dinamis aktif lewat catatan `actor_unlinked` di `identity_events.jsonl`.
+
+### Yang Terlihat oleh Akun Tertaut
+
+Kecuali tautan dibuat dengan `retroactive_merge`, akun baru tidak melihat apa yang dikatakan atau diterima orang tersebut di tempat lain sebelum ditautkan: item itu tidak ikut dalam jawabannya. Percakapannya sendiri dan semua hal setelah tautan tetap terlihat. Akun yang tercantum di `[[person]]` melihat semuanya.
 
 ### Mengelola Orang & Tautan di TUI (`/people`)
 

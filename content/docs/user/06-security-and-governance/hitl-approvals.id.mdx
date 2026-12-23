@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Drawers.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "071948eb9b7bcacc6a61a544549ddaedb07683babc02dc5935e88b54187fb741"
+content_hash: "1c0752d790c736dbe28d3d85456b254b89c77ffee102e877962ff44069f01de7"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
@@ -22,10 +22,16 @@ Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identita
 
 | Tingkat | Kondisi Pemicu | Keputusan Valve |
 |---|---|---|
-| `R0` | Kapabilitas baca-saja atau komunikatif yang tidak permanen | Diizinkan (tunduk pada anggaran & jam tenang) |
-| `R1` | Kapabilitas yang dapat dibatalkan, tidak mengubah identitas, dan beranggaran | Diizinkan |
-| `R2` | `identity_changing` (pemilik), `irreversible`, finansial/kredensial, penulisan `procedure`, pemberian `DeclassToken`, atau aksi non-komunikatif di bawah taint `< Trusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
-| `R3` | `identity_changing` oleh bukan pemilik, aksi lintas audiens tanpa izin, atau `H_act` rusak/kedaluwarsa | Ditolak keras (`Refuse`) |
+| `R0` | `kind = "read"` atau `communicative`, tanpa flag di bawah ini | Diizinkan (tunduk pada anggaran & jam tenang) |
+| `R1` | Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan | Diizinkan |
+| `R2` | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R3` | `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa | Ditolak keras (`Refuse`) |
+
+Tingkat risiko mengikuti apa yang dideklarasikan kapabilitas, bukan namanya. Kapabilitas tanpa `kind` dianggap mengubah keadaan.
+
+### Pesan ke Percakapan Lain
+
+Saat pemilik meminta pesan ke percakapan lain ("beri tahu grup keluarga makan malam jam 7") dan ada orang di sana yang bukan bagian dari percakapan saat ini, atau MonoHarness tidak tahu siapa yang membaca tempat itu, muncul satu kartu persetujuan yang menampilkan tempat dan isi pesan. Pesan dikirim setelah disetujui. Permintaan yang sama dari orang lain ditolak.
 
 ### Persetujuan Wajib Pemilik untuk Mutasi Concierge
 
@@ -46,7 +52,7 @@ Setiap aksi yang ditahan diikat secara kriptografis pada isi yang benar-benar di
   - Atur kunci atestasi melalui `MONOHARNESS_APPROVAL_ATTESTATION_KEY` atau `[approvals].attestation_key` di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml).
 - **TTL Ketat & Pengikatan Epoch**:
   - **Chat / tempat standar (`APPROVAL_TTL_CHAT_S`)**: `900 detik` (15 menit).
-  - **Aktuator fisik / embodied (`APPROVAL_TTL_EMBODIED_S`)**: `30 detik`.
+  - **Aksi fisik (`APPROVAL_TTL_EMBODIED_S`)**: `30 detik`, untuk kapabilitas yang mendeklarasikan `sensed_effect` atau tempat fisik (*embodied*).
   - Jika payload berubah, `state_epoch` bergeser, izin diputar ulang, atau TTL habis, Valve menolak izin tersebut dengan `stale_or_mismatched_approval`.
 
 ## Batas Anti-Kelelahan Persetujuan (*Anti-Fatigue Caps*)
