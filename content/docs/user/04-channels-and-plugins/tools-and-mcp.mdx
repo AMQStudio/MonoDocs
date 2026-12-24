@@ -2,13 +2,13 @@
 title: "Tools & MCP Servers"
 description: "Configure host-managed MCP servers under [mcp_servers.*], capability plugins over Waist-2, and how Mono sees its tools."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/extension-api.md
   - crates/reason/src/disclosure.rs
-content_hash: "c22a7faac1f4450bec283a1da31820b6cd7e53ecfc47c6db91caeebc6f93244f"
+content_hash: "216ce70c642853ac89094807ef8c92d38da0dc78d0295466f9a3a99b7d6f2dad"
 ---
 
 MonoHarness strictly separates **MCP servers** from **Waist-2 plugins**:
@@ -49,8 +49,7 @@ enabled = true
 Capability plugins run out of process over Waist-2 and are installed from GitHub releases (`mono plugin install --repo <owner/repo>`) or local binary paths.
 
 - **`web-search`** (`AMQStudio/mono-web-search`, external plugin): provides web search (`searxng`, `tavily`, `brave`, `duckduckgo`) and page fetching with fail-closed SSRF protection.
-- **`workspace`** (`AMQStudio/mono-workspace`, external plugin): provides sandboxed file tools, bounded command execution, and PDF indexing/retrieval. Deliverables are stored by the plugin and rendered via message `ui_parts` (`plugin:<plugin_id>/<kind>`) and `GET /api/plugins/{id}/blob/{handle}`.
-  In the Web UI, **Work in a folder** in the add menu (`+`) attaches one of your folders to a conversation. Only the person who chose it works there.
+- **`workspace`** (built in): files, commands and PDFs. Choose a folder in the **Files** tab of the side panel; only the person who chose it works there. Changes can be undone per turn.
 
 ### Parallel Actions, Kinds, and Secrets
 

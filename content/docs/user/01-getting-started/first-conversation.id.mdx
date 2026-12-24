@@ -1,73 +1,58 @@
 ---
 title: "Percakapan Pertama"
-description: "Kirim pesan pertama Anda, periksa proses di balik balasan, uji kontinuitas memori tanpa sesi antar-chat, dan coba ubah konfigurasi lewat chat."
+description: "Hubungkan model, kirim pesan pertama, minta Mono mengingat sesuatu, dan ubah aplikasi cukup dengan meminta."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - README.md
   - web/src/store.ts
-  - web/src/kit/ChatCanvas.tsx
+  - web/src/kit/ConnectModel.tsx
   - crates/gateway/src/concierge.rs
-content_hash: "11438a2bb35cf8cbe73f83e4bbd77f95192daebe7d52fe78976ae5b5552a218b"
+content_hash: "e2928cf4ad13af04555de0a82764f33573d5112ba0519ac74f36fac579f8ca6b"
 ---
 
-Sekarang MonoHarness sudah berjalan, mari coba beberapa interaksi harian yang menunjukkan perbedaan mendasar Mono dibanding aplikasi chat berbasis sesi biasa.
+Jalankan `mono` lalu buka tautan yang ditampilkannya.
 
-## 1. Perkenalkan Diri Anda
+## 1. Hubungkan Model
 
-Di kotak input pada bagian bawah TUI, ketik pesan lalu tekan `Enter` (`Shift+Enter` untuk baris baru):
+Buat akun pemilik, pilih penyedia, lalu tempel kuncinya. Akses yang sudah ada di komputermu, misalnya kunci di environment atau server model lokal, ditawarkan dengan satu klik. Mono menguji koneksi dengan jawaban sungguhan dan baru menyimpannya kalau berhasil.
 
-```text
-Halo Mono! Ingat bahwa saya lebih suka jawaban poin-poin ringkas dan proyek utama saya bernama Atlas.
-```
+Untuk servermu sendiri, pilih **Server lain** dan isi alamatnya.
 
-Saat agen sedang memproses:
-- Anda bisa menyalakan atau mematikan pratinjau draf langsung dengan `/preview on` atau `/preview off`.
-- Jika ingin membatalkan giliran yang sedang berjalan, tekan `Esc` dua kali dalam rentang 1,5 detik.
-- Jika suatu giliran gagal atau terhenti, tekan `F5` (atau `Alt+R` atau `/retry`) untuk mengulanginya.
+## 2. Sapa Mono
 
-## 2. Periksa "Apa yang Terjadi" (`Ctrl+O` dan `/why`)
-
-Setiap balasan asisten memiliki baris ringkasan terlipat di bawahnya (`▸ N actions · valve allowed (Ctrl+O)`).
-
-- Tekan **`Ctrl+O`** untuk membuka atau menutup ringkasan aksi dan putusan Valve langsung di linimasa chat.
-- Atau jalankan **`/why`** untuk membuka overlay penjelasan Valve lengkap atas balasan terakhir (penjelasan yang sama dengan `mono log --explain <id>`).
-
-## 3. Uji Kontinuitas Tanpa Sesi (`/new`)
-
-Aplikasi chat biasa menghapus memori setiap kali Anda membuka utas baru. Mari uji [Memori Tanpa Sesi](/id/docs/user/02-concepts/sessionless-memory) milik MonoHarness:
-
-1. Jalankan `/new Uji Kontinuitas` untuk membuat utas chat lokal yang baru.
-2. Tanyakan:
+Pilih **Mono** di daftar lalu tulis:
 
 ```text
-Apa nama proyek utama saya, dan format jawaban apa yang saya sukai?
+Hai Mono! Ingat ya, aku suka jawaban singkat berupa poin, dan proyek utamaku bernama Atlas.
 ```
 
-Meskipun tampilan utas baru dimulai dari layar bersih, **soul persisten yang sama** akan menjawab menggunakan memori berkelanjutan berbasis log peristiwa (`Atlas`, poin-poin ringkas).
+Kamu melihat yang dikerjakan Mono selama ia bekerja. Klik satu langkah untuk rinciannya. **Hentikan** bisa ditekan kapan saja.
 
-Anda bisa berpindah antar-chat lokal kapan saja lewat `/chats` atau membuka/menutup bilah sisi dengan `Ctrl+B`.
+## 3. Kembali Lagi Nanti
 
-## 4. Atur Mono Cukup Lewat Chat (System Concierge)
-
-Anda tidak harus menghafal kunci TOML untuk mengubah pengaturan. Sebagai **owner**, Anda bisa meminta langsung kepada [System Concierge](/id/docs/user/02-concepts/system-concierge) bawaan di chat:
+Obrolan ini terus berlanjut selama kamu mau. Tutup browser, kembali besok, lalu tanya:
 
 ```text
-Periksa status saya saat ini dan tampilkan zona waktu serta model yang sedang aktif.
+Apa nama proyek utamaku?
 ```
 
-Atau ajukan perubahan:
+Mono masih tahu. Yang diingat asisten ada di **Pengaturan → Asisten**, dan di sana juga kamu bisa membuatnya lupa. Lihat [Memori Tanpa Sesi](/id/docs/user/02-concepts/sessionless-memory).
+
+## 4. Ubah Aplikasi dengan Meminta
 
 ```text
-Ubah zona waktu soul saya ke Asia/Jakarta.
+Buat asisten bernama Scout yang memeriksa fakta, dan channel untuk kalian berdua.
 ```
 
-Karena `system.config_set` bertanda `identity_changing = true`, Valve menahan perubahan yang sensitif secara keamanan untuk konfirmasi luar-jalur (*out-of-band* `PendingApproval`), yang bisa Anda setujui langsung di kartu inline atau melalui `/approvals`.
+Mono menjawab dengan kartu. Tidak ada yang berubah sebelum kamu menekan **Terapkan**. Cara ini juga berlaku untuk pengingat, model, plugin, dan tampilan aplikasi.
 
-## 5. Atur Model & Kedalaman Penalaran Kapan Saja
+## 5. Bekerja di Folder
 
-- Jalankan `/model` untuk membuka pemilih model dua panel (cari di semua penyedia terkonfigurasi atau ketik ID model kustom).
-- Jalankan `/effort` (atau `/effort low|medium|high|max|auto`) untuk menyesuaikan kedalaman penalaran pada model yang mendukungnya.
-- Jalankan `/usage` untuk memantau pemakaian token hari ini dan sisa anggaran harian per tujuan (`reason`, `classify`, `consolidate`).
+Buka tab **File** di panel samping dan pilih folder. Mono lalu bisa membaca dan menulis file di sana serta menjalankan perintah. Setelahnya kamu melihat setiap file yang berubah dan bisa mengurungkannya.
+
+## 6. Lihat Biayanya
+
+Tab **Profil** menampilkan pemakaian asisten hari ini dan bulan ini, dan tempat mengatur batas harian.

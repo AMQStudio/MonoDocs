@@ -2,7 +2,7 @@
 title: "Export, Replay & Backups"
 description: "Export learned agent state to verifiable Markdown with mono export-learning, verify deterministic replay, and back up your config and store safely."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/cli/src/commands/export_learning.rs
   - crates/cli/src/commands/inspect.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "7fe9b9ddfb876ce0bcc27690d5df462170725c219d5ff591558e125f897407f7"
+content_hash: "748663424f9f7b4dc908c67b3fc378e996c3e8973bd23a09958f0707e49f434b"
 ---
 
 Because MonoHarness is event-sourced, everything the agent has learned—procedures, contrastive lessons, beliefs, conventions, episodes, and gists—can be replayed offline and exported to human-readable, checksum-verified Markdown without touching the live store or making any model calls.
@@ -62,4 +62,4 @@ If any decision diverges, `mono replay` exits with code `1` and reports the exac
 |---|---|---|
 | `monoharness.toml` | Gateway configuration | Automatic `monoharness.toml.bak` created on every write |
 | `secrets.toml` | Provider keys, `[env]`, `attachment_master_key`, `attestation_key` | Preserve mode `0600`; **without `attachment_master_key` / `attestation_key`**, stored encrypted attachments or pending approvals cannot be verified |
-| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Stop `mono serve` / TUI before copying `hot.db` (or ensure SQLite WAL is checkpointed) so the copy is consistent |
+| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Stop MonoHarness before copying `hot.db` (or ensure SQLite WAL is checkpointed) so the copy is consistent |

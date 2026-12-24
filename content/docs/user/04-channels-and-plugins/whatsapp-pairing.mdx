@@ -2,7 +2,7 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "aeb34fbc82c59bfd79f662ae9fb70e754235abc356efe92853e898eba5476251"
+content_hash: "dbb984a7f34dcaeb4bfa6aa7050beedeee8cb2c3aa9009f656fec29464ec12df"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -32,7 +32,7 @@ content_hash: "aeb34fbc82c59bfd79f662ae9fb70e754235abc356efe92853e898eba5476251"
 
 ## 1. Install the Plugin
 
-Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or from the TUI `/marketplace` panel:
+Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or in **Settings → Plugins**:
 
 ```sh
 mono plugin install whatsapp
@@ -51,11 +51,11 @@ command = "/path/to/body-whatsapp"
 args = ["--live"]
 ```
 
-## 2. Pair Your Device (CLI or TUI)
+## 2. Pair Your Device (Web UI or CLI)
 
-You can pair once via the CLI or directly inside the TUI. Session credentials are saved to `<data_dir>/plugins/whatsapp/session.db`.
+You can pair once in the Web UI or with the CLI. Session credentials are saved to `<data_dir>/plugins/whatsapp/session.db`.
 
-<Tabs items={["QR Code (CLI)", "Phone Code (CLI)", "In-TUI Pairing"]}>
+<Tabs items={["QR Code (CLI)", "Phone Code (CLI)", "Web UI"]}>
   <Tab value="QR Code (CLI)">
     Run `mono pair whatsapp` to render a terminal QR code on `stderr`, then scan it from WhatsApp on your phone (**Linked Devices** -> **Link a Device**):
 
@@ -76,10 +76,10 @@ You can pair once via the CLI or directly inside the TUI. Session credentials ar
     mono pair whatsapp --phone 6281234567890
     ```
   </Tab>
-  <Tab value="In-TUI Pairing">
-    Open `/settings` -> **Plugins** -> **whatsapp** and start the **Link device** step. The TUI streams the QR code or phone pairing output inside an overlay without leaving your session.
+  <Tab value="Web UI">
+    Open **Settings → Plugins → WhatsApp** and start **Link device**. The page shows the QR code or the phone code.
 
-    If `mono serve` or the TUI gateway already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
+    If MonoHarness already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
   </Tab>
 </Tabs>
 
@@ -107,7 +107,7 @@ accounts = [
 
 ## 4. Self-Managed `plugins/whatsapp.toml`
 
-On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates `<config_dir>/plugins/whatsapp.toml` with defaults you can customize (including via `/settings` -> **Plugins** -> **whatsapp**):
+On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates `<config_dir>/plugins/whatsapp.toml` with defaults you can customize (including via **Settings → Plugins → WhatsApp**):
 
 - `auto_typing_on_speak` — send `composing` presence automatically while preparing replies
 - `auto_mark_read` — emit `mark_as_read` receipts on inbound messages

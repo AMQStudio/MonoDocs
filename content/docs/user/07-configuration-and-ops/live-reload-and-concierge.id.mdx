@@ -2,7 +2,7 @@
 title: "Muat Ulang Langsung & System Concierge"
 description: "Bagaimana MonoHarness menerapkan pembaruan konfigurasi yang menjaga format dengan cadangan .bak, membedakan setelan [Live] vs [Restart required], dan menyediakan konfigurasi aman via builtin-concierge."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,14 +11,14 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "c6147aa8a5a885f312ee38d8ffac7ae56166e828761addcc030ed4b6d7c81407"
+content_hash: "fde667503017a0c1f4e83914c7a1d1861c63a39bafd39643be3ce24b514bf7c7"
 ---
 
-MonoHarness memungkinkan Anda mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik melalui panel `/settings` di TUI, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
+MonoHarness memungkinkan Anda mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik lewat **Pengaturan**, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
 
 ## Penyuntingan Menjaga Format & Cadangan `.bak`
 
-Setiap kali MonoHarness menulis ke `monoharness.toml` (`config.apply` dari TUI `/settings`, `mono plugin`, atau concierge):
+Setiap kali MonoHarness menulis ke `monoharness.toml` (`config.apply` dari **Pengaturan**, `mono plugin`, atau concierge):
 
 1. Berkas yang ada dibaca lalu langsung dicadangkan ke **`monoharness.toml.bak`** di direktori yang sama.
 2. Patch digabungkan menggunakan `toml_edit`, sehingga komentar, format, dan kunci tak dikenal tetap utuh (`null` menghapus kunci).

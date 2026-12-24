@@ -2,16 +2,16 @@
 title: "Asisten & Mode Multi-Soul"
 description: "Jalankan hingga 8 asisten terisolasi dalam satu proses MonoHarness, delegasikan ke pekerja singkat atau asisten lain, dan bagikan fakta pengguna terverifikasi secara aman."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/core/src/turn/workers.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "b23a0f62f16bc8aafd47e7d342f6c09572848daa0a3472fb9f005af013ad0e8d"
+content_hash: "84bc80391468eb18036db0b9730143d124bd7ff6ca0bab635131c6b196207b19"
 ---
 
 MonoHarness mendukung menjalankan **beberapa asisten (soul) terisolasi dalam satu proses Gateway**. Setiap asisten punya penyimpanan privatnya sendiri (`souls/<soul_id>/`), log peristiwa, memori kerja per tempat, komitmen, keyakinan, sakelar plugin, dan batas token harian opsional—sambil berbagi satu proses host dan satu lapisan identitas pengguna terverifikasi.
@@ -25,7 +25,7 @@ MonoHarness mendukung menjalankan **beberapa asisten (soul) terisolasi dalam sat
 
 ## Mengelola Asisten
 
-- **Di Web UI:** Asisten dan plugin selalu terlihat di bilah samping. Atur nama, instruksi, model, dan sakelar plugin per asisten di **Pengaturan → Asisten** dan **Pengaturan → Plugin**.
+- **Di Web UI:** Setiap asisten adalah kontak di daftar. **Profil**-nya berisi karakter, tampilan, model, persetujuan, batas harian, dan plugin. Kamu juga bisa meminta asisten mana pun membuat atau mengubahnya; ia menjawab dengan kartu.
 - **Dari CLI:**
 
 ```sh

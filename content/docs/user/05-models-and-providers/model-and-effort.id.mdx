@@ -1,8 +1,8 @@
 ---
 title: "Model & Upaya Penalaran"
-description: "Pilih model secara interaktif lewat /model, atur parameter generasi, dan kelola reasoning_effort tervalidasi penemuan."
+description: "Pilih model dan lama berpikirnya, untuk satu asisten atau semua asisten baru, dan atur parameter permintaannya."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,20 +13,17 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
   - docs/model-registry.md
-content_hash: "abdd22ef64d8c6b7c1d3c239458ca0c3a9c15b304a2825099fd4c9ec2e632218"
+content_hash: "d191ecddcc6073998c27c99f6820c4f1f1a3f5d9782e9f12d5d373a8fba436a7"
 ---
 
-MonoHarness memungkinkan Anda mengganti model dan menyetel kedalaman penalaran secara langsung lewat perintah slash TUI atau di `monoharness.toml`.
+Model dan tingkat berpikirnya dipilih di aplikasi, atau di `monoharness.toml`.
 
-## Pemilih Model Dua Panel (`/model`)
+## Memilih Model
 
-Jalankan `/model` di TUI untuk membuka pemilih model dua panel:
+- **Untuk satu asisten:** buka **Profil**-nya, lalu pilih model dan lama berpikirnya. Daftarnya hanya berisi tingkat berpikir yang disediakan model itu.
+- **Untuk asisten baru:** **Pengaturan → Model**. Di sana kamu juga menghubungkan akun dan memilih modelnya yang aktif.
 
-- **Panel kiri (Penyedia)**: Menampilkan `All models`, penyedia yang sudah terkonfigurasi (beserta jumlah model ter-cache), pemisah, lalu penyedia katalog yang belum memiliki kunci.
-- **Panel kanan (Model)**: Bilah pencarian instan atas daftar model ter-cache beserta baris detail panjang konteks dan tarif yang tercantum.
-  - Tekan `Ctrl+R` (atau `r` saat panel penyedia fokus) untuk menyegarkan daftar model di latar belakang dari endpoint penemuan penyedia.
-  - Ketik ID model apa saja yang tidak tercantum lalu pilih baris **custom id** untuk memakainya langsung meski penyedia tidak menampilkannya di `/models`.
-  - Memilih model dari penyedia tanpa kunci akan membuka halaman pengisian kunci terlebih dahulu, lalu otomatis menerapkan model tersebut setelah kunci tersimpan.
+Model, ukuran, dan harganya diambil sendiri dari akun. Model yang tidak ada di daftar akun bisa ditambahkan dengan namanya.
 
 ## Parameter Generasi (`[model]`)
 
@@ -65,7 +62,7 @@ backoff_base_ms = 500        # basis exponential backoff untuk retry transien
 max_retries = 2              # jumlah retry transien per target sebelum failover
 ```
 
-## Upaya Penalaran Tervalidasi Penemuan (`/effort`)
+## Upaya Penalaran Tervalidasi Penemuan
 
 Nilai `reasoning_effort` yang didukung di `[model].reasoning_effort`:
 
@@ -87,8 +84,3 @@ Untuk penyedia kompatibel OpenAI, hasil penemuan `/models` di-cache di memori pe
 - **Normalisasi effort:** Daftar upaya hasil penemuan dinormalisasi per keluarga model melalui `reasoning_families.json` (misalnya DeepSeek diringkas menjadi `off`, `low`, `high`, dan `max`).
 - **Batas output hasil penemuan:** Jika rute tidak memiliki `[model] max_output_tokens` eksplisit, permintaan keluar memakai `default_max_output_tokens` hasil penemuan (dibatasi ke `max_output_tokens` bila keduanya dilaporkan) atau `max_output_tokens` sebelum jatuh balik ke `model.output_limits`.
 - **Cadangan:** Bila metadata penemuan tidak tersedia secara luring, level upaya jatuh balik secara konservatif ke `[low, medium, high]` (atau hanya `auto` jika penalaran tidak didukung).
-
-### Mengubah Effort di TUI
-
-- Jalankan `/effort` tanpa argumen untuk membuka pemilih interaktif yang hanya menampilkan level yang didukung model aktif.
-- Jalankan `/effort <level>` (misalnya `/effort high` atau `/effort auto`) untuk memvalidasi dan langsung menerapkan `[model].reasoning_effort` secara live.

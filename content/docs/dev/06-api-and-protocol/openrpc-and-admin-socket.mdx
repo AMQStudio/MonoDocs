@@ -2,7 +2,7 @@
 title: "OpenRPC Spec & Gateway Admin Socket"
 description: "Reference for the normative Waist-2 OpenRPC 1.4.1 / Draft 2020-12 JSON Schemas and the peer-authenticated Gateway Admin Unix Socket (gateway.sock)."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,12 +13,12 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "b7959483b22f766412ca066f6a9bbb77ea4985c9f0d44d7883a174d88f9d95aa"
+content_hash: "891b6e2088c04dfa3569f37efc8be80213be57f77c17559af7246839481059b4"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
 1. **Waist-2 (`monoharness.body.v1`) OpenRPC Contract:** Connects Gateway to external bodies/plugins over `stdio` or UDS.
-2. **Gateway Admin Socket (`gateway.sock`):** Owner-only Unix domain socket connecting `mono` CLI, attached TUI (`SocketClient`), and local management clients to `GatewayOwner`.
+2. **Gateway Admin Socket (`gateway.sock`):** Owner-only Unix domain socket connecting `mono` CLI and local management clients to `GatewayOwner`.
 
 ---
 
@@ -78,7 +78,7 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 
 #### Subscriptions & Body Attachment (`admin.rs`)
 - **Streaming Subscriptions:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. All accept registered non-default `soul_id`s via `check_known_soul` (only unknown or tombstoned IDs return `-32010 ERR_SOUL_NOT_FOUND`): `plugins.subscribe` streams from `soul_supervisor(sid)` and `activity.subscribe` reads `read_events_for_soul` (`logs.subscribe`, `cues.subscribe`, and `preview.subscribe` validate `soul_id` and stream gateway-global feeds).
-- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Upgrades the admin socket connection into a live Waist-2 NDJSON body stream (used by attached TUI `SocketClient` for `body-tui`), optionally bound to a registered `soul_id` (`check_known_soul` -> `connect_ndjson_body_for_soul`). Refuses if another body already owns the requested `body_id` or `places`.
+- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Upgrades the admin socket connection into a live Waist-2 NDJSON body stream (used by local clients), optionally bound to a registered `soul_id` (`check_known_soul` -> `connect_ndjson_body_for_soul`). Refuses if another body already owns the requested `body_id` or `places`.
 
 #### Governance Methods (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS` — 20 methods)
 `approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.

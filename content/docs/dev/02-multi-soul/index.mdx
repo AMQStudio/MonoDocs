@@ -2,22 +2,22 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-  - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/mod.rs
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/marketplace.rs
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "c61db9a656a3a699d6890ed955a2981c4b34be71f5c199ed66d53e7a053044ea"
+content_hash: "8a02197ebf0a845933f021d3237b4f3831e06e4dbd8691f6e98b8d8454217512"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside one single-tenant Gateway process**. Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `struct Soul` (`Core<SegmentedStore>`, `doors`, `language`, `budget`, and `epoch`). The default assistant is simply the entry keyed by `DEFAULT_SOUL_ID` (`"soul"`).
@@ -34,7 +34,7 @@ MonoHarness supports running **multiple isolated assistants (souls) inside one s
 | **Full Per-Soul Config, RBAC, Valve & `ReloadValve`** | **Implemented** | `ensure_soul_bundle` honors `display_name`, `language`, `timezone`, `provider`, per-soul plugin settings/permissions, RBAC/Valve doors; `ReloadValve` reloads all live `Soul` doors |
 | **Complete `hard_forget` (`R-37`) Erasure** | **Implemented** | `ControlCommand::HardForget` via `handle_control_routed` scrubs default core, all live & cold on-disk `souls/{soul_id}/` stores, AND `UserMemoryStore::hard_forget_actors` with byte-scan proof |
 | **Admin Socket & `InProcessClient` Parity** | **Implemented** | `admin.rs` & `owner.rs` support registered `soul_id` across `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, governance RPCs, `body.attach`, and subscriptions (`logs/cues/preview/plugins/activity.subscribe`) |
-| **TUI Settings, Model Picker & `/marketplace`** | **Implemented** | Nested JSON-merge-patch + `is_secret_key` redaction in `souls.rs`, `apply_soul_config_overlay`, `CatalogEvent::ModelSelected` epoch sync, `SoulsPanelView`, and `Panel::Marketplace` (`/marketplace`) |
+| **Settings per assistant** | **Implemented** | JSON merge patch with `is_secret_key` redaction in `souls.rs`, `apply_soul_config_overlay`, and the profile in the Web UI |
 | **CLI `souls`, `delegations` & `user-memory`** | **Implemented** | `mono souls`, `mono delegations`, `mono user-memory` (`crates/cli/src/commands/souls.rs`) with `--json` and socket/offline parity |
 | **Ownership Index & Approval Disambiguation** | **Implemented** | `(action_id, h_act) -> soul_id` in `runtime.rs`, `ActionSettlementTracker` origin-soul tagging in `waist2.rs`, out-of-band `approval/resolve` routing |
 | **Static Place Binding & Spoof Guard** | **Implemented** | `SoulRegistry::place_bindings`, `place_bound_soul`, `spoofed_addressee` (`runtime.rs`) |
@@ -93,7 +93,7 @@ flowchart TD
     - `-32014 ERR_DEFAULT_UNDELETABLE`
     - `-32015 ERR_GRANT_STALE`
     - `-32020 ERR_TASK_NOT_FOUND`
-- **Strict Allowlist Patching, Nested TUI Compatibility & Redaction:** `allowlist_patch` and RFC 7396 `merge_json_patch` accept both flat registry keys (`display_name`, `language` in `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) and nested TUI Settings / Model Picker config patches (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), while `is_secret_key` redacts credentials without dropping non-secret numeric token budget fields (`daily_token_budget`, `max_output_tokens`).
+- **Strict Allowlist Patching, Nested Patches & Redaction:** `allowlist_patch` and RFC 7396 `merge_json_patch` accept both flat registry keys (`display_name`, `language` in `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) and nested config patches (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), while `is_secret_key` redacts credentials without dropping non-secret numeric token budget fields (`daily_token_budget`, `max_output_tokens`).
 - **Optimistic Epoch Concurrency & Revalidation:** Every `souls.update` and `souls.delete` checks `expected_epoch` and bumps `epoch`. Before every dispatch, `revalidate_soul_bundle` (`crates/gateway/src/runtime.rs`) checks that the soul still exists, is not `"tombstoned"`, and matches the live bundle's `epoch`. Any mismatch evicts the bundle, stops its `PluginSupervisor`, and refuses the turn fail-closed.
 
 ---
@@ -139,5 +139,5 @@ MonoHarness separates **Shared User Memory** from **Private Soul Memory**:
 - **Complete `hard_forget` Across All Souls & `UserMemoryStore`:** `ControlCommand::HardForget` scrubs matching events across the default core store, all live secondary `Soul` stores, all cold on-disk `souls/{soul_id}/` stores, AND `UserMemoryStore::hard_forget_actors` with `raw_byte_scan_dir` zero-residue verification.
 - **Ownership & Permissions (Software Boundary Only):** Bots are never treated as `owner`. Bot-initiated `souls.create`, `souls.update`, `souls.delete`, or `delegations.submit` require an unexpired owner-issued `GrantRecord` (scoped by `bot_soul_id`, `operations`, `target_soul_id`, `diff_hash`, `max_creates`, `rate_per_hour`) or a bound `BoundApproval` (`souls.approval_bind`). In-process `delegations_submit_as` enforces that non-owner principals may only send delegations as themselves.
 - **OS & Storage Boundaries:** Logical soul scoping is a software boundary, not a tenant security boundary against same-UID code. Production multi-tenant deployments (`MonoSaaS`) must run **one tenant per OS UID/process** and enforce account storage quotas (such as 500 MB limits) at the infrastructure layer; MonoHarness performs zero quota accounting and surfaces raw filesystem I/O errors honestly. Opt-in Landlock sandboxing (`sandbox = true`) confines child plugin writes to their instance state directory and blocks network access, failing closed if the LSM is unavailable.
-- **TUI & CLI Integration (`/souls`, `/marketplace`, `mono souls/delegations/user-memory`):** `SoulsPanelView` (`crates/tui/src/views/souls.rs`) and TUI Settings / Model Picker work seamlessly with `soul_config` overlays and epoch sync across `InProcessClient` and `SocketClient`, `Panel::Marketplace` (`/marketplace`, `crates/tui/src/views/marketplace.rs`) installs official plugins directly via `marketplace.{catalog,info,install}`, and CLI `mono souls`, `mono delegations`, and `mono user-memory` provide full `--json` administration.
+- **Web UI and CLI:** The Web UI manages assistants through `/api/souls`; `mono souls`, `mono delegations` and `mono user-memory` do the same with `--json`.
 - **Graceful Shutdown & Live Reload:** `ControlCommand::ReloadValve` reloads all live `Soul` doors. `ControlCommand::Shutdown`, `GatewayHandle::shutdown`, and `GatewayOwner::shutdown` stop `builtin-concierge`, every per-soul supervisor in `ctx.soul_supervisors`, and `router.shutdown_all` with bounded real-time timeouts (`2s` control round-trip), draining pending usage cleanly without cross-soul misattribution.

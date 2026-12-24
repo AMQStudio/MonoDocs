@@ -2,7 +2,7 @@
 title: "Marketplace & Siklus Hidup"
 description: "Atur plugin_catalog_url opsional, pasang plugin dari rilis GitHub atau biner lokal, dan kelola supervisi serta sandbox Landlock."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "12df6334a0493280ec892e4fbadefc0b29e9cc0cdf781b8ea7406288f08d5d8f"
+content_hash: "6f6962323d599195c9b274432117e0150793d972e235dc42050085ccb0324fb0"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
@@ -99,7 +99,7 @@ Di WebUI, tab **Plugins** menampilkan entri katalog saat `plugin_catalog_url` di
 
 ## Supervisi, Urutan Boot & Kesiapan
 
-Saat `mono serve` (atau TUI dengan `--with-plugins`) berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
+Saat `mono` atau `mono serve` berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
 
 1. **Urutan dependensi topologis**: Plugin dijalankan berurutan sesuai `dependencies` dan `optional_dependencies` yang terpenuhi (termasuk fitur bawaan seperti `"rbac"`).
 2. **Pemeriksaan kesiapan & `needs_setup`**: Sebelum menyalakan proses, Gateway menjalankan `<binary> status --json` (atau memeriksa flag `--*-env`). Jika pairing atau rahasia belum lengkap, plugin berstatus `needs_setup` dan Gateway melakukan polling setiap `2 s`.

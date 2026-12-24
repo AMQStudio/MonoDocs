@@ -1,0 +1,38 @@
+---
+title: "monoharness-workspace"
+description: "The built-in workspace plugin: files, commands, deliverables and PDFs, with undo per turn."
+version: "0.1.0"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
+status: "stable"
+source_files:
+  - crates/workspace/Cargo.toml
+  - crates/workspace/src/lib.rs
+  - crates/workspace/src/changes.rs
+  - crates/workspace/src/folders.rs
+  - crates/workspace/src/sandbox.rs
+content_hash: "137b77dcfa60f09093e09f01c070ef9ccdf26df79aa60cd9292220cb8384066b"
+---
+
+`monoharness-workspace` (`crates/workspace`) gives assistants files and commands. It ships inside the binary and runs as its own process over Waist-2, like any other plugin. The kernel, the gateway and the Web UI do not know its name.
+
+## Tools
+
+| Family | Tools |
+|---|---|
+| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run` |
+| `artifact.*` | `write`, `get`, `list`, `version` |
+| `pdf.*` | `index`, `search`, `read_page`, `list`, `delete` |
+
+Everyday tools are sent to the model with their full schema. The rest are listed by name and described when needed.
+
+## Limits
+
+- Each person has a folder of their own. Paths outside it and links that lead out of it are refused.
+- A person can choose one of their own folders for a conversation. Only that person works there.
+- Commands run in a sandbox with limits on time and output.
+- File sizes are limited, and quotas can be set per role.
+
+## Undo
+
+Before a file changes, the plugin keeps its old content under the id of the turn. The changed-files card reads the differences from there and can put the files back. A file that changed again afterwards is left alone and reported. What a command does outside the folder cannot be undone.

@@ -2,7 +2,7 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "004cbfa9addcec4db04cbf1ba65f360b39beb98c1bc8f4a90ebdcc2682605852"
+content_hash: "9d4d3f008d152b7ea4b0265263042eaaef5a8e5bb0d512b82041ddd8f027e90f"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -35,7 +35,7 @@ mono [--config <PATH>] [--json] [PERINTAH]
 | Flag | Cakupan | Keterangan |
 |---|---|---|
 | `--config <PATH>` | Global | Menimpa path `monoharness.toml` (mengungguli `MONOHARNESS_HOME` dan direktori XDG) |
-| `--json` | Global | Mengeluarkan JSON yang ramah mesin di stdout (tidak didukung pada TUI interaktif) |
+| `--json` | Global | Mengeluarkan JSON yang ramah mesin di stdout |
 | `-h`, `--help` | Global / Subperintah | Menampilkan bantuan |
 | `-V`, `--version` | Global | Menampilkan versi CLI |
 

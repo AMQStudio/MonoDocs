@@ -1,8 +1,8 @@
 ---
 title: "Running as a Daemon (mono serve)"
-description: "How to run MonoHarness headlessly with mono serve, manage data-dir locks and the owner-only admin Unix socket, and attach a TUI to a running daemon."
+description: "Run MonoHarness in the background with mono serve, and what the locks and the admin socket are for."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/lock.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-content_hash: "0259a9cb70bd070efe81eb2cf756841bc42259333848c8a26e9369dda7e11ef8"
+content_hash: "1499b57c28d48b1b807a206224642a1ccabaea513eb018b507102c30f4ad3e1e"
 ---
 
 When you want MonoHarness to stay online in the background—serving Telegram, WhatsApp, or other plugins without keeping a terminal open—run **`mono serve`** (or `monoharness serve`).
@@ -25,7 +25,7 @@ mono serve
 # Start only specific plugins (also starts a plugin even if enabled = false)
 mono serve --plugin telegram --plugin web-search
 
-# Start with zero plugins configured (for example, to attach a TUI later)
+# Start with zero plugins configured
 mono serve --allow-empty
 
 # Use an alternate data directory or emit JSON startup report
@@ -38,7 +38,7 @@ mono serve --data-dir /srv/mono/data --json
 
 Exactly **one** gateway process may host a given `data_dir` at a time:
 
-- **Gateway lock (`<data_dir>/gateway.lock`)**: Taken exclusively on startup using `File::try_lock` and records the holder's PID. If another `mono serve` or TUI process already holds the lock, startup exits immediately with an error naming the holder PID.
+- **Gateway lock (`<data_dir>/gateway.lock`)**: Taken exclusively on startup using `File::try_lock` and records the holder's PID. If another `mono` or `mono serve` process already holds the lock, startup exits immediately with an error naming the holder PID.
 - **Per-plugin locks (`<data_dir>/plugins/<id>.lock`)**: Prevent two processes from spawning the same plugin binary simultaneously (`RunningElsewhere` if held).
 - **Kernel-released on exit**: Because locks are OS-managed advisory file locks, they are automatically released by the kernel if a process crashes.
 
@@ -50,13 +50,9 @@ While `mono serve` holds `gateway.lock`, it serves an NDJSON JSON-RPC 2.0 contro
 - **Long-path fallback**: If `<data_dir>/gateway.sock` exceeds the 107-byte Unix `sun_path` limit, MonoHarness automatically binds `$XDG_RUNTIME_DIR/monoharness-<blake3_16>.sock` (or `/run/user/<uid>/monoharness-<blake3_16>.sock`, never `/tmp`).
 - **Permissions & authentication**: Created at mode `0600` (via atomic bind + rename), and every incoming connection is verified via `SO_PEERCRED` so only the same OS UID can connect.
 
-## Attaching a TUI to a Running Daemon
+## `mono` or `mono serve`
 
-Because `mono serve` exposes the admin socket, you do **not** need to stop the daemon to open the terminal UI:
-
-1. Run `mono` (or `mono tui`) pointing at the same config / `data_dir`.
-2. The TUI detects the active `gateway.lock` / `gateway.sock` and **attaches** to the running daemon (`body.attach`).
-3. You can chat, inspect `/approvals`, `/people`, `/policy`, `/activity`, `/doctor`, or change `/settings`, and then detach/quit the TUI while `mono serve` keeps running in the background.
+Both use the same data folder, and only one of them can run on it at a time. Run `mono` when you want the Web UI; it also starts your plugins. Run `mono serve` on a machine that only answers through linked apps.
 
 ## Graceful Shutdown & Background OS Service (`mono service`)
 

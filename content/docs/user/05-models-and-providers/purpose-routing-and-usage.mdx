@@ -2,19 +2,19 @@
 title: "Purpose Routing & Usage"
 description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/config/mod.rs
-  - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/mod.rs
   - crates/gateway/src/owner.rs
   - crates/reason/src/model/common.rs
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "e17a788ad1c45db02e3993718d56c56307de5da8b38ea8a991fd0de01531824d"
+content_hash: "3d02192c1c361baee6423234bcba4f2510cb290e181ffd006f0f85e51d886ad2"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -94,10 +94,8 @@ input_per_mtok = 0.05
 output_per_mtok = 0.08
 ```
 
-## Inspecting Spend with `/usage`
+## Seeing What Was Used
 
-Run `/usage` in the TUI (press `r` to refresh, `Esc` or `q` to close) or send `/usage` in an authorized chat to view:
+The **Profile** of an assistant shows its usage today and this month and its daily limit. **Settings → Advanced** shows all assistants together. `/usage` answers in a linked chat app.
 
-- **Daily token budget**: `used`, `limit`, and `left` for today (UTC).
-- **Per-purpose table**: `purpose`, `provider / model`, `calls`, `tokens in`, `tokens out`, and `cost`.
-- **Total cost today**: Shown when every model used today has a price configured in `[model.prices]`; otherwise reported as unknown with a hint to configure `[model.prices]`.
+Costs come from the price list of your provider, or from `[model.prices]`, which has priority. A model without a price is counted in tokens only.

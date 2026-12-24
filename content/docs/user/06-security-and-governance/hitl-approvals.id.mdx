@@ -2,7 +2,7 @@
 title: "Persetujuan HITL & Tingkat Risiko"
 description: "Bagaimana MonoHarness mengklasifikasikan tingkat risiko R0-R3, mengikat persetujuan pada hash H_act dan BLAKE3-MAC, menegakkan batas kelelahan, serta menyelesaikan penahanan lewat Web UI atau CLI."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Turn.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "97a16d63d44c5936735c4633992233dcb6af57a3912e760c4d22339645667674"
+content_hash: "ef6d4437a0c4fffd8f06dd4b08704ebf1c8fd713e883448a5e47abec0bea7219"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
@@ -47,7 +47,7 @@ Bahkan bagi pemilik `Trusted` dengan `Allow` di RBAC, mutasi melalui kapabilitas
 Setiap aksi yang ditahan diikat secara kriptografis pada isi yang benar-benar diperiksa:
 
 - **Hash Aksi Kanonik (`H_act`)**: Dihitung sebagai `BLAKE3("monoharness.act.v1" || canonical_preimage)` atas `capability_id`, `actor`, `places` yang diurutkan dan dideduplikasi, `state_epoch`, serta byte payload JSON dengan kunci yang diurutkan rekursif (`canonical_json_bytes`).
-- **Verifikasi `I-HITL` di Luar Jalur**: Resolusi harus masuk melalui kanal pemilik di luar jalur (`out_of_band_channel: true`, seperti tampilan `/approvals` di TUI atau CLI `mono approvals`) dengan tanda tangan kunci `blake3-mac:<hex>` atas `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
+- **Verifikasi `I-HITL` di Luar Jalur**: Resolusi harus masuk melalui kanal pemilik di luar jalur (`out_of_band_channel: true`, seperti kartu persetujuan di Web UI atau CLI `mono approvals`) dengan tanda tangan kunci `blake3-mac:<hex>` atas `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
   - Atur kunci atestasi melalui `MONOHARNESS_APPROVAL_ATTESTATION_KEY` atau `[approvals].attestation_key` di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml).
 - **TTL Ketat & Pengikatan Epoch**:
   - **Chat / tempat standar (`APPROVAL_TTL_CHAT_S`)**: `900 detik` (15 menit).

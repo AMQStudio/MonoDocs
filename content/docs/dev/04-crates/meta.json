@@ -9,6 +9,7 @@
     "reason",
     "gateway",
     "web",
+    "workspace",
     "cli",
     "lab",
     "conformance"

@@ -2,7 +2,7 @@
 title: "Marketplace & Lifecycle"
 description: "Configure an optional plugin_catalog_url, install plugins from GitHub releases or local binaries, and manage supervision and Landlock sandboxing."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "886745f39811d0db4683f95d043b9ce2ebcb1116b2ded5aa307ad6c17eafec7b"
+content_hash: "4ea11e85e1376aec539fc282efd03124599c13490c8f66b753ef3b40ee89027c"
 ---
 
 MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
@@ -99,7 +99,7 @@ In the WebUI, the **Plugins** tab displays catalog entries when `plugin_catalog_
 
 ## Supervision, Boot Order & Readiness
 
-When `mono serve` (or TUI with `--with-plugins`) runs, the **Plugin Supervisor** manages every enabled plugin:
+When `mono` or `mono serve` runs, the **Plugin Supervisor** manages every enabled plugin:
 
 1. **Topological dependency order**: Plugins boot in deterministic order across `dependencies` and satisfied `optional_dependencies` (including built-in features such as `"rbac"`).
 2. **Readiness & `needs_setup`**: Before spawning, Gateway runs `<binary> status --json` (or inspects `--*-env` flags). If pairing or a secret is missing, the plugin enters `needs_setup` and Gateway polls every `2 s`, starting it automatically once setup completes.

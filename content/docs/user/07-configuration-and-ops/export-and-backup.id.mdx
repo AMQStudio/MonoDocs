@@ -2,7 +2,7 @@
 title: "Ekspor, Putar Ulang & Pencadangan"
 description: "Ekspor status pembelajaran agen ke Markdown terverifikasi checksum dengan mono export-learning, uji replay deterministik, dan cadangkan konfigurasi serta penyimpanan secara aman."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/cli/src/commands/export_learning.rs
   - crates/cli/src/commands/inspect.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "c5b566b35bec280c6c2379c19f32d9835d1da9d6475bf591cad79c04323504cb"
+content_hash: "166e6b4fc766937336af82de614c925b27ac76c4a63c3a223238ec26443ed2ba"
 ---
 
 Karena MonoHarness berbasis log peristiwa (*event-sourced*), seluruh hal yang telah dipelajari agen—prosedur, pelajaran kontrastif, keyakinan, konvensi, episode, dan intisari—dapat diputar ulang secara luring dan diekspor menjadi berkas Markdown berverifikasi checksum tanpa menyentuh penyimpanan aktif maupun memanggil model.
@@ -62,4 +62,4 @@ Jika ada keputusan yang menyimpang, `mono replay` keluar dengan kode `1` dan mel
 |---|---|---|
 | `monoharness.toml` | Konfigurasi gateway | Cadangan otomatis `monoharness.toml.bak` dibuat setiap kali penulisan |
 | `secrets.toml` | Kunci penyedia, `[env]`, `attachment_master_key`, `attestation_key` | Pertahankan izin `0600`; **tanpa `attachment_master_key` / `attestation_key`**, lampiran terenkripsi atau persetujuan tertunda tidak dapat diverifikasi |
-| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Hentikan `mono serve` / TUI sebelum menyalin `hot.db` (atau pastikan WAL SQLite sudah di-checkpoint) agar salinan konsisten |
+| `<data_dir>/` | `hot.db`, `shards/`, `snapshots/`, `identity_events.jsonl`, `plugins/` | Hentikan MonoHarness sebelum menyalin `hot.db` (atau pastikan WAL SQLite sudah di-checkpoint) agar salinan konsisten |

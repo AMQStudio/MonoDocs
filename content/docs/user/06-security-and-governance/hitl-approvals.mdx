@@ -2,7 +2,7 @@
 title: "HITL Approvals & Risk Tiers"
 description: "How MonoHarness classifies R0-R3 risk tiers, binds approvals to canonical H_act digests and BLAKE3 MACs, enforces anti-fatigue caps, and resolves holds in the Web UI or CLI."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Turn.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "54cc36f3daadea19e1e907c940190d2741c51eb4500f5cdb07693d5fccda3afc"
+content_hash: "81c2c632e097997f227c0392fb388caeae8f6f98f321372bf7acd624d7ddfe1a"
 ---
 
 When the agent wants to run an irreversible, identity-changing, financial, or tainted action, MonoHarness does not rely on the agent asking politely in text. The Policy Valve classifies the action deterministically from capability flags and snapshot facts, pauses execution as a `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), and waits for out-of-band cryptographic owner approval.
@@ -47,7 +47,7 @@ Even for a `Trusted` owner with RBAC `Allow`, mutations attempted through `*_man
 Every held action is cryptographically bound to what was actually inspected:
 
 - **Canonical Action Hash (`H_act`)**: Computed as `BLAKE3("monoharness.act.v1" || canonical_preimage)` over `capability_id`, `actor`, sorted & deduplicated `places`, `state_epoch`, and recursively key-sorted JSON payload bytes (`canonical_json_bytes`).
-- **Out-of-Band `I-HITL` Verification**: Resolutions must arrive over an out-of-band owner channel (`out_of_band_channel: true`, such as the TUI `/approvals` view or `mono approvals` CLI) carrying a keyed `blake3-mac:<hex>` signature over `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
+- **Out-of-Band `I-HITL` Verification**: Resolutions must arrive over an out-of-band owner channel (`out_of_band_channel: true`, such as the approval card in the Web UI or `mono approvals` CLI) carrying a keyed `blake3-mac:<hex>` signature over `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
   - Configure the attestation key via `MONOHARNESS_APPROVAL_ATTESTATION_KEY` or `[approvals].attestation_key` in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml).
 - **Strict TTL & Epoch Binding**:
   - **Chat / standard places (`APPROVAL_TTL_CHAT_S`)**: `900 s` (15 minutes).

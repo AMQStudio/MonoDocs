@@ -2,13 +2,13 @@
 title: "User Guide Overview"
 description: "Welcome to MonoHarness — a self-persistent, local-first autonomous AI agent runtime with continuous memory, real privacy boundaries, and full inspectability."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - README.md
   - crates/cli/src/lib.rs
-content_hash: "25e941f2dab30724cd1016233c1340555f9465739e430056385dc5abf5810395"
+content_hash: "ae3c4efebdc4eb3c670550a3fe2685f8afd8315946cd3da20bc602b402bfa834"
 ---
 
 **MonoHarness** (`mono` / `monoharness`) is a self-persistent, local-first autonomous AI agent runtime written in Rust.
@@ -21,7 +21,7 @@ Unlike traditional chat tools that reset your assistant in disposable sessions a
 - **Work with bounded, fast dynamic context:** Instead of re-sending months of raw chat logs on every turn, MonoHarness builds a fresh working context per turn from recalled memories, open commitments, and recent room activity.
 - **Configure by chatting:** Ask the built-in [System Concierge](/docs/user/02-concepts/system-concierge) directly in chat to change settings, switch models, manage plugins, or diagnose issues — gated by owner verification and approvals.
 - **Run safely in DMs and group chats:** Built-in audience scoping (`VisibleScope`) keeps private DM memories isolated from shared group rooms, while adaptive wake gating avoids group-chat spam.
-- **Inspect every decision:** Press `Ctrl+O` or run `/why` in chat (or `mono log --explain <id>` in the CLI) to see exactly why the agent spoke, stayed quiet, allowed a tool, or held an action for approval.
+- **Inspect every decision:** Open a step in an answer (or run `mono log --explain <id>`) to see exactly why the agent spoke, stayed quiet, allowed a tool, or held an action for approval.
 
 ## How This Guide Is Organized
 
@@ -29,9 +29,9 @@ Unlike traditional chat tools that reset your assistant in disposable sessions a
 |---|---|---|
 | **Getting Started** | Tutorials | [Install MonoHarness](/docs/user/01-getting-started/installation), run the [Quickstart](/docs/user/01-getting-started/quickstart), and finish your [First Conversation](/docs/user/01-getting-started/first-conversation) |
 | **Core Concepts** | Explanation | Understand [Sessionless Memory](/docs/user/02-concepts/sessionless-memory), [Dynamic Context](/docs/user/02-concepts/dynamic-context), and [Privacy & Audiences](/docs/user/02-concepts/privacy-and-audiences) |
-| **Interfaces** | How-to & Reference | Master the [Web UI](/docs/user/03-interfaces/web-ui), [Slash Commands](/docs/user/03-interfaces/slash-commands), and [Keybindings & Overlays](/docs/user/03-interfaces/keybindings-and-overlays) |
+| **Interfaces** | How-to & Reference | Master the [Web UI](/docs/user/03-interfaces/web-ui), [Slash Commands](/docs/user/03-interfaces/slash-commands), and [Keyboard Shortcuts](/docs/user/03-interfaces/keybindings-and-overlays) |
 | **Channels & Plugins** | How-to | Connect [Telegram](/docs/user/04-channels-and-plugins/telegram), pair [WhatsApp](/docs/user/04-channels-and-plugins/whatsapp-pairing), or bridge [Tools & MCP](/docs/user/04-channels-and-plugins/tools-and-mcp) |
-| **Models & Providers** | How-to & Reference | Browse the [Providers Catalog](/docs/user/05-models-and-providers/providers-catalog), tune `/effort`, or set up [Embedders](/docs/user/05-models-and-providers/embedders) |
+| **Models & Providers** | How-to & Reference | Browse the [Providers Catalog](/docs/user/05-models-and-providers/providers-catalog), tune the thinking level, or set up [Embedders](/docs/user/05-models-and-providers/embedders) |
 | **Security & Governance** | Explanation & How-to | Learn the [Two Absolute Lines](/docs/user/06-security-and-governance/two-absolute-lines), [RBAC](/docs/user/06-security-and-governance/rbac-and-roles), [HITL Approvals](/docs/user/06-security-and-governance/hitl-approvals), and [Hard Forgetting](/docs/user/06-security-and-governance/hard-forgetting) |
 | **Configuration & Ops** | Reference & How-to | Edit [`monoharness.toml`](/docs/user/07-configuration-and-ops/monoharness-toml), manage [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml), and run [`mono serve`](/docs/user/07-configuration-and-ops/daemon-serve) |
 | **CLI Reference** | Reference | Look up every `mono` / `monoharness` subcommand and flag in the [CLI Reference](/docs/user/08-cli-reference) |

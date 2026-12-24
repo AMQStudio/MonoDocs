@@ -2,22 +2,22 @@
 title: "Arsitektur Multi-Soul"
 description: "Bagaimana MonoHarness menjalankan beberapa soul terisolasi dalam satu proses penyewa lengkap dengan pin model per-soul, isolasi config/RBAC/Valve/plugin, penghapusan hard_forget R-37 di semua soul dan UserMemoryStore, paritas Admin Socket/TUI, dan CLI."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-  - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/mod.rs
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/marketplace.rs
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "48639fc583f658b476322387cc52a41c040854d5d48a55b241548e2a5d2ff765"
+content_hash: "3f064b7045a73e72723d8abec8e172ad3ce3619f0480c1e39624a97979c62747"
 ---
 
 MonoHarness mendukung eksekusi **beberapa asisten (soul) terisolasi di dalam satu proses Gateway penyewa tunggal**. Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `struct Soul` pemiliknya (`Core<SegmentedStore>`, `doors`, `language`, `budget`, dan `epoch`). Asisten bawaan hanyalah entri dengan kunci `DEFAULT_SOUL_ID` (`"soul"`).
@@ -34,7 +34,7 @@ MonoHarness mendukung eksekusi **beberapa asisten (soul) terisolasi di dalam sat
 | **Konfigurasi Per-Soul Penuh, RBAC, Valve & `ReloadValve`** | **Terimplementasi** | `ensure_soul_bundle` menghormati `display_name`, `language`, `timezone`, `provider`, pengaturan/izin plugin per-soul, pintu RBAC/Valve; `ReloadValve` memuat ulang semua pintu `Soul` aktif |
 | **Penghapusan `hard_forget` (`R-37`) Menyeluruh** | **Terimplementasi** | `ControlCommand::HardForget` via `handle_control_routed` menyapu store inti default, semua store `souls/{soul_id}/` aktif maupun dingin di disk, DAN `UserMemoryStore::hard_forget_actors` dengan bukti pemindaian byte |
 | **Paritas Admin Socket & `InProcessClient`** | **Terimplementasi** | `admin.rs` & `owner.rs` mendukung `soul_id` terdaftar pada `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, RPC tata kelola, `body.attach`, dan langganan (`logs/cues/preview/plugins/activity.subscribe`) |
-| **Pengaturan TUI, Pemilih Model & `/marketplace`** | **Terimplementasi** | JSON-merge-patch bertingkat + redaksi `is_secret_key` di `souls.rs`, `apply_soul_config_overlay`, sinkronisasi epoch `CatalogEvent::ModelSelected`, `SoulsPanelView`, dan `Panel::Marketplace` (`/marketplace`) |
+| **Setelan per asisten** | **Terimplementasi** | JSON merge patch dengan redaksi `is_secret_key` di `souls.rs`, `apply_soul_config_overlay`, dan profil di Web UI |
 | **CLI `souls`, `delegations` & `user-memory`** | **Terimplementasi** | `mono souls`, `mono delegations`, `mono user-memory` (`crates/cli/src/commands/souls.rs`) dengan `--json` dan paritas soket/offline |
 | **Indeks Kepemilikan & Disambiguasi Persetujuan** | **Terimplementasi** | `(action_id, h_act) -> soul_id` di `runtime.rs`, penandaan origin-soul di `ActionSettlementTracker` (`waist2.rs`), perutean `approval/resolve` out-of-band |
 | **Pengikatan Place Statis & Penjaga Spoof** | **Terimplementasi** | `SoulRegistry::place_bindings`, `place_bound_soul`, `spoofed_addressee` (`runtime.rs`) |
@@ -93,7 +93,7 @@ flowchart TD
     - `-32014 ERR_DEFAULT_UNDELETABLE`
     - `-32015 ERR_GRANT_STALE`
     - `-32020 ERR_TASK_NOT_FOUND`
-- **Patch Allowlist Ketat, Kompatibilitas TUI Bertingkat & Redaksi:** `allowlist_patch` dan RFC 7396 `merge_json_patch` menerima baik kunci registri datar (`display_name`, `language` di `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) maupun patch konfigurasi Pengaturan TUI / Pemilih Model bertingkat (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), sementara `is_secret_key` meredaksi kredensial tanpa membuang field numerik anggaran token non-rahasia (`daily_token_budget`, `max_output_tokens`).
+- **Patch Allowlist Ketat, Patch Bertingkat & Redaksi:** `allowlist_patch` dan RFC 7396 `merge_json_patch` menerima baik kunci registri datar (`display_name`, `language` di `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) maupun patch konfigurasi setelan bertingkat bertingkat (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), sementara `is_secret_key` meredaksi kredensial tanpa membuang field numerik anggaran token non-rahasia (`daily_token_budget`, `max_output_tokens`).
 - **Konkurensi Epoch Optimistik & Revalidasi:** Setiap `souls.update` dan `souls.delete` memeriksa `expected_epoch` lalu menaikkan `epoch`. Sebelum setiap pengiriman, `revalidate_soul_bundle` (`crates/gateway/src/runtime.rs`) memverifikasi bahwa soul masih ada, bukan `"tombstoned"`, dan cocok dengan `epoch` bundel langsung. Ketidakcocokan akan mengusir bundel, menghentikan `PluginSupervisor`-nya, dan menolak giliran secara fail-closed.
 
 ---
@@ -139,5 +139,5 @@ MonoHarness memisahkan **Memori Pengguna Bersama** dari **Memori Privat Soul**:
 - **Penghapusan `hard_forget` Menyeluruh di Seluruh Soul & `UserMemoryStore`:** `ControlCommand::HardForget` menghapus event yang cocok secara atomik di store inti default, semua store `Soul` sekunder aktif, semua store dingin `souls/{soul_id}/` di disk, DAN `UserMemoryStore::hard_forget_actors` dengan verifikasi pemindaian byte `raw_byte_scan_dir`.
 - **Kepemilikan & Izin (Hanya Batas Perangkat Lunak):** Bot tidak pernah diperlakukan sebagai `owner`. Operasi `souls.create`, `souls.update`, `souls.delete`, atau `delegations.submit` oleh bot wajib menyertakan `GrantRecord` aktif dari pemilik (dibatasi oleh `bot_soul_id`, `operations`, `target_soul_id`, `diff_hash`, `max_creates`, `rate_per_hour`) atau `BoundApproval` terikat (`souls.approval_bind`). Di dalam proses, `delegations_submit_as` menegakkan bahwa prinsipal non-pemilik hanya boleh mengirim delegasi atas namanya sendiri.
 - **Batas OS & Penyimpanan:** Isolasi soul logis adalah batas perangkat lunak, bukan batas keamanan penyewa terhadap kode dengan UID yang sama. Deployment multi-penyewa produksi (`MonoSaaS`) wajib menjalankan **satu penyewa per UID/proses OS** dan menegakkan kuota penyimpanan akun (seperti batas 500 MB) di lapisan infrastruktur; MonoHarness tidak melakukan akuntansi kuota dan memunculkan error I/O sistem berkas mentah secara jujur. Sandboxing Landlock opt-in (`sandbox = true`) membatasi penulisan plugin anak ke direktori status instansnya serta memblokir akses jaringan, dan gagal tertutup jika LSM tidak tersedia.
-- **Integrasi TUI & CLI (`/souls`, `/marketplace`, `mono souls/delegations/user-memory`):** `SoulsPanelView` (`crates/tui/src/views/souls.rs`) serta Pengaturan / Pemilih Model TUI bekerja mulus dengan overlay `soul_config` dan sinkronisasi epoch di `InProcessClient` maupun `SocketClient`, `Panel::Marketplace` (`/marketplace`, `crates/tui/src/views/marketplace.rs`) memasang plugin resmi langsung via `marketplace.{catalog,info,install}`, dan CLI `mono souls`, `mono delegations`, serta `mono user-memory` menyediakan administrasi penuh dengan `--json`.
+- **Web UI dan CLI:** Web UI mengelola asisten lewat `/api/souls`; `mono souls`, `mono delegations`, dan `mono user-memory` melakukan hal yang sama dengan `--json`.
 - **Penghentian Anggun & Muat Ulang Langsung:** `ControlCommand::ReloadValve` memuat ulang seluruh pintu `Soul` yang aktif. `ControlCommand::Shutdown`, `GatewayHandle::shutdown`, dan `GatewayOwner::shutdown` menghentikan `builtin-concierge`, setiap supervisor per-soul di `ctx.soul_supervisors`, serta `router.shutdown_all` dengan batas waktu nyata terbatas (`2s` pulang-pergi kontrol), dan menguras pemakaian tertunda tanpa salah menisbahkan pemakaian lintas soul.

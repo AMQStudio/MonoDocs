@@ -2,7 +2,7 @@
 title: "RBAC & Peran"
 description: "Konfigurasi tingkat peran, ketegasan persetujuan, penyaringan kapabilitas per tempat, basis izin, dan akses tamu dengan RBAC penyempit ketat MonoHarness."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "b28eec1ac5a07b1ac6a2925fe5bdae7eaaab07465065ac8266818339ea380c61"
+content_hash: "d04a7c15c33e67ff924b8163b8df706417387d15653ddc6506c289a962dc63fd"
 ---
 
 MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
@@ -113,5 +113,5 @@ Apakah pesan masuk boleh membangunkan agen diatur oleh izin `agent.converse` ber
 
 ## Mengelola RBAC
 
-- **TUI:** Buka `/settings -> RBAC` untuk mengedit `roles.fallback`, peran, aturan per tempat, dan `[permission_bases]`, atau `/people` untuk menetapkan peran ke orang. Gunakan `/policy` untuk melihat ringkasan RBAC aktif.
+- **Web UI:** **Pengaturan → Izin** menetapkan peran ke orang. **Pengaturan → Lanjutan** mengubah `roles.fallback`, peran, dan aturan per tempat.
 - **System Concierge:** Minta concierge di chat (memanggil `system.rbac_manage` dengan aksi `upsert_role`, `delete_role`, `set_fallback_role`, `assign_roles`, `set_place_rule`, `delete_place_rule`, `set_permission_base`). Seluruh mutasi RBAC oleh concierge wajib melewati Persetujuan Pemilik di luar jalur (*out-of-band*).

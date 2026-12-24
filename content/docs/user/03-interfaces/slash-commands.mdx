@@ -1,82 +1,50 @@
 ---
 title: "Slash Commands"
-description: "Complete reference of every interactive slash command available in the MonoHarness Terminal UI, including Lab simulation and Gateway plugin commands."
+description: "Commands you can type in the message box and in linked chat apps."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
-  - web/src/store.ts
-  - web/src/kit/ChatCanvas.tsx
+  - web/src/kit/ComposerSuggestions.tsx
   - crates/gateway/src/commands.rs
-content_hash: "77e24414f6bfd24ddd153b73aab98c4339df5a9aed28a3fec9e39edd98436296"
+content_hash: "e5c1823c8d7c5867448b688b3762206c4679ec43c940ae356b24ec0f37bcec09"
 ---
 
-Typing `/` in the TUI composer opens the live autocomplete slash menu (`Tab` completes, `PgUp`/`PgDn` pages, `Enter` executes). Commands not handled locally by the TUI are forwarded to the Gateway command registry (including built-in Gateway commands and plugin-declared commands).
+Type `/` in the message box to see the commands. Keep typing to narrow the list, choose with the arrow keys, and press `Enter`.
 
-## Chat & Conversation Commands
+## In the Web UI
 
-| Command | Description |
+| Command | Opens or does |
 |---|---|
-| `/new [name]` | Create a new local chat thread (shares the same persistent soul) |
-| `/chats` (alias `/resume`) | Search and switch between local chats |
-| `/rename <title>` | Rename the active chat and lock it against automatic retitling |
-| `/chat pin` | Pin or unpin the active chat in the sidebar |
-| `/chat search <text>` | Filter the sidebar chat list by title and message content (omit text to clear) |
-| `/delete` | Delete the active chat (with `y`/`n` confirmation; clears instead if it is the last remaining chat) |
-| `/clear` | Clear the active chat viewport |
-| `/export [path]` | Export the active chat as Markdown (defaults to `<data_dir>/exports/`) |
-| `/copy` | Copy the latest assistant reply to the clipboard |
-| `/attach <path>` | Attach an image/PDF card or import a host file via the workspace tool |
-| `/detach [id]` | Remove pending attachment `#id` or clear all pending attachments |
-| `/retry` | Retry a failed boot or re-run the last failed/interrupted turn |
-| `/why` | Explain the Valve decision behind the latest assistant reply |
-| `/notify [off\|bell\|desktop\|both]` | Configure notification mode when unfocused and a reply arrives |
-| `/preview [on\|off]` | Toggle live streaming draft previews while the model generates |
+| `/model` | The model in this assistant's profile |
+| `/profile` | The profile |
+| `/schedule` | Schedules |
+| `/search` | Search |
+| `/stop` | Ends the running work |
+| `/settings` | Settings |
+| `/plugins` | Plugins (`/connectors` in hosted installations) |
+| `/reset` | Forgetting, in **Settings → Assistants** |
+| `/connect` | Connecting a model (self-hosted only) |
 
-## Models, Setup & Configuration
+Plugins can add commands of their own. They appear in the same list.
 
-| Command | Description |
+## In Linked Chat Apps
+
+In Telegram, WhatsApp and other linked apps these commands answer without using a model:
+
+| Command | Answer |
 |---|---|
-| `/setup` | Open the first-time provider, key, model, and plugin Setup Wizard |
-| `/provider` | Log in to providers, add a custom provider, or enable local keyless providers |
-| `/model` | Open the two-pane provider & model picker |
-| `/effort [auto\|off\|minimal\|low\|medium\|high\|xhigh\|max]` | Open the interactive reasoning-effort picker or set effort directly |
-| `/usage` | View today's UTC token usage per purpose (`reason`, `classify`, `consolidate`), remaining daily budget, and estimated cost |
-| `/settings` | Open the 8-tab Settings overlay (also via `Ctrl+K`) |
-| `/plugins` | Jump directly to the Plugins tab & per-plugin `plugins/<id>.toml` editor |
-| `/marketplace` | Open the Plugin Marketplace view to browse `plugin_catalog_url` (if configured) and install plugins from GitHub releases (`owner/repo`) or local binaries |
-| `/valve` | Jump directly to the Valve policy & rule toggles tab |
-| `/reload` | Reload `monoharness.toml`, RBAC, plugins, and provider settings live |
-| `/doctor` | Run non-LLM health checks on config, `secrets.toml` (`0600`), provider reachability, plugins, embedder, and locks |
+| `/help` | The commands you may use |
+| `/whoami` | Who you are here and your role |
+| `/link` | How to link this account to a person |
+| `/roles` | Roles and who has them |
+| `/status` | Status of the app |
+| `/promises [page]` | Your open promises |
+| `/doctor` | Short health check |
+| `/usage` | Usage and budget of today |
+| `/plugins` | Plugins and their connection |
+| `/model` | Current provider and model |
+| `/context` | Size of the last prompt (owner only) |
 
-## Governance, Multi-Soul & Observability Panels
-
-| Command | Description |
-|---|---|
-| `/approvals` | Inspect, grant (`g`), or deny (`d`) pending `Held` actions (including Telegram/WhatsApp holds) |
-| `/people` | Inspect persons, platform accounts, roles, recent unlinked guests, and initiate/verify/unlink account links |
-| `/policy` | View read-only Valve mode, rule toggles, Absolute Lines, allow/ask/deny policy table, and RBAC summary |
-| `/activity` | Read-only feed of adapter messages (`replied`, `held`, `denied`, `silent`, `failed`) |
-| `/events` | Query the persistent event log with filters, inspect traces (`t`), and explain decisions (`Enter`) |
-| `/promises` | View active and recently resolved promises and reminders grouped by due date |
-| `/status` | Inspect Gateway owner PID/mode (`hosting` vs `attached`), data dir, model, embedder, souls, plugins, queue, and budget |
-| `/souls` | List, switch, create, configure, or delete souls, and inspect grants/delegations |
-| `/log` | Open the live runtime log ring (levels `1..4`, source cycling, search, follow) |
-| `/reset` | Open the scoped memory-erasure modal (`All`, `Your Data`, or a person) with typed confirmation |
-
-## Lab Simulation & Session Control
-
-| Command | Description |
-|---|---|
-| `/lab` (or `/lab off`) | Toggle Lab multi-actor simulation & brain telemetry mode |
-| `/as <actor>` | *(Lab mode only)* Switch simulated sender actor |
-| `/group <name> <members...>` | *(Lab mode only)* Enter a simulated multi-actor group room |
-| `/dm [actor]` | *(Lab mode only)* Return to simulated 1:1 DM |
-| `/brain` | *(Lab mode only)* Toggle inline brain telemetry lines |
-| `/help` | Print available commands in the chat timeline |
-| `/exit` (aliases `/quit`, `/q`) | Exit Lab mode (if active), or quit the MonoHarness TUI |
-
-## Gateway & Plugin Commands
-
-When connected to a Gateway (including in Telegram/WhatsApp via `mono serve`), the Gateway Command Registry exposes 11 built-in zero-LLM commands (`/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`) plus any custom commands declared by running plugins. Pending `Held` approvals resolve via inline `approval.prompt` actions (such as Telegram/WhatsApp inline buttons or reactions), the TUI `/approvals` panel, or `mono approvals`.
+You rarely need any of them: asking in your own words works too.

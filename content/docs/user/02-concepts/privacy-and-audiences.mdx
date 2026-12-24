@@ -2,7 +2,7 @@
 title: "Privacy & Audiences"
 description: "How VisibleScope and canonical PlaceId partitioning stop private DM memories from leaking into group chats."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - docs/messaging-bodies.md
   - docs/valve.md
   - crates/gateway/src/identity.rs
-content_hash: "864b399da753b088b2a3c09d4b42311147645d8507ada1b51a6f12dcd4c478b2"
+content_hash: "50091308e324f6679504e1507f175d8802073469c93a3c18641f1f56cfdc4c00"
 ---
 
 When a single persistent agent operates across your terminal, private 1:1 DMs, and shared group chats, **privacy cannot rely on polite system prompt instructions**. If you tell your agent something private in a DM, it must be structurally impossible for that fact to slip into a reply in a public group room.
@@ -35,7 +35,7 @@ Each platform room maps to a deterministic, platform-prefixed `PlaceId` so DMs a
 
 | Channel & Room Type | Canonical `PlaceId` | Example |
 |---|---|---|
-| Terminal UI | `cli:terminal` | `cli:terminal` |
+| Command line | `cli:terminal` | `cli:terminal` |
 | WhatsApp 1:1 DM | `wa:dm:<jid>` | `wa:dm:628123456789@s.whatsapp.net` |
 | WhatsApp Group | `wa:group:<jid>` | `wa:group:120363012345678901@g.us` |
 | Telegram 1:1 DM | `tg:dm:<chat_id>` | `tg:dm:123456789` |

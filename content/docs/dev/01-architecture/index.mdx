@@ -2,7 +2,7 @@
 title: "The Hourglass Stack & System Overview"
 description: "How MonoHarness separates translation, routing, policy mediation, and sans-IO cognition across its four-layer Hourglass Stack plus the Lab."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "cb6be9dd3a62f09d63309f49eee7dc563eefd048f5728a021a22dfce7c87b1aa"
+content_hash: "e19a179d142ad34b7ad4dd1aad703606fabf7f647e1600fa539607768ed9f991"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -61,7 +61,7 @@ Two narrow waists (**Waist-1** and **Waist-2**) constrain coupling so dependenci
 | **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Plain allow/ask/deny policy table, 4 doors, `H_act` approvals, 2-level taint, quiet hours |
 | **Reasoning & Embeddings** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ provider dialects, `ContextPlan` Spotlighting renderer, `EmbeddingGemma 2`, Tool RAG |
 | **Gateway Runtime** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single-owner dispatcher, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |
-| **Operator Interfaces** | `monoharness-tui`, `monoharness-cli` | `#![forbid(unsafe_code)]` | Ratatui TUI (`InProcessClient`/`SocketClient`) and `clap` CLI daemon/inspector |
+| **Operator Interfaces** | `monoharness-web`, `monoharness-cli` | `#![forbid(unsafe_code)]` | Web UI and `clap` commands |
 | **Verification** | `monoharness-lab`, `monoharness-conformance` | `#![forbid(unsafe_code)]` | Discrete-event ablations, 23+ benchmark specs, black-box Body/Core TCK |
 
 *(Note: `monoharness-gateway` uses `#![deny(unsafe_code)]` rather than `forbid` solely so `crates/gateway/src/supervisor.rs` can invoke Landlock pre-exec sandbox registration via a locally audited `#[allow(unsafe_code)]` block.)*

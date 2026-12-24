@@ -2,7 +2,7 @@
 title: "Contributing, Testing & Docs-as-Code Sync"
 description: "Rust 2024 Edition setup, justfile recipes, cargo-fuzz targets, cargo-deny and gitleaks checks, OpenSpec-first workflow, ARCHITECTURE.md owner-only rules, PR policy, and MonoDocs Docs-as-Code sync."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "8798a985ad6f822b94685c66f5d85046384c982371f9ebc793218908fe6423ab"
+content_hash: "c1c9daa871a04c51af12fdbdfc3a2395c4fc60979b5b3bb3e4c0d5e8547b0dd0"
 ---
 
 MonoHarness is an opinionated, deterministic, local-first autonomous agent harness. External contributions focus on **reproducible bug fixes** rather than unsolicited feature PRs, and every behavior change passes through `openspec/changes/` first (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -78,7 +78,7 @@ Three `libFuzzer` targets in `fuzz/fuzz_targets/` continuously exercise protocol
 ## 5. Pull Request & Trademark Policy (`CONTRIBUTING.md`)
 
 - **Bug-fix focus:** Unsolicited new features, UI overhauls, broad refactors, or Valve bypasses are auto-closed unless pre-approved via an Issue, Discussion, or OpenSpec change.
-- **One problem per PR:** Keep each PR scoped to a single bug with tests, docs, and exact `cargo test` / `cargo clippy` output (`"Tests pass" alone is not evidence`). TUI changes require before/after screenshots uploaded in the PR description (not committed).
+- **One problem per PR:** Keep each PR scoped to a single bug with tests, docs, and exact `cargo test` / `cargo clippy` output (`"Tests pass" alone is not evidence`). Web UI changes require before/after screenshots uploaded in the PR description (not committed).
 - **PR limits & lifecycle:** Maximum **3 open PRs** per contributor; merge conflicts unresolved for **7 days** under `needs-rebase` are closed.
 - **Source vs Brand Rights:** Code is licensed under `Apache-2.0`, which excludes trademarks and brand assets (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Public forks must remove proprietary brand assets and avoid implying official endorsement.
 

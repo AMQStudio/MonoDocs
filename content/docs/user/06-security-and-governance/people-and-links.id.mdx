@@ -2,7 +2,7 @@
 title: "Orang & Tautan Identitas Lintas Body"
 description: "Bagaimana MonoHarness menyelesaikan identitas lintas adapter secara deterministik melalui [[person]], tantangan bilateral dua nonce, dan penjaga anti-eskalasi."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "aa64cda4ea0c1238d62f84e50429555e89664618ba2ee67ae283ccb877d7eb66"
+content_hash: "4e80195aefdfc5768fbd1e194a5b1c1abd13417f76bc4155e457345364b26cff"
 ---
 
 Saat Anda berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
@@ -60,9 +60,8 @@ account_id = "628123456789@s.whatsapp.net"
 ```
 
 - Paling banyak satu entri `[[person]]` boleh memiliki `owner = true`.
-- Alias kolom lama `id` (untuk `actor_id`) dan `is_owner` (untuk `owner`) diterima saat membaca, sedangkan TUI dan concierge menulis `actor_id` dan `owner`.
 
-## Penautan Bilateral Dua Nonce (`mono link` / `/people`)
+## Penautan Bilateral Dua Nonce (`mono link`)
 
 Untuk menautkan dua akun secara dinamis tanpa mengedit `monoharness.toml` secara manual, MonoHarness menggunakan tantangan bilateral dua nonce:
 
@@ -75,20 +74,9 @@ Untuk menautkan dua akun secara dinamis tanpa mengedit `monoharness.toml` secara
 
 Kecuali tautan dibuat dengan `retroactive_merge`, akun baru tidak melihat apa yang dikatakan atau diterima orang tersebut di tempat lain sebelum ditautkan: item itu tidak ikut dalam jawabannya. Percakapannya sendiri dan semua hal setelah tautan tetap terlihat. Akun yang tercantum di `[[person]]` melihat semuanya.
 
-### Mengelola Orang & Tautan di TUI (`/people`)
+### Orang di Web UI
 
-Buka `/people` (khusus pemilik) untuk mengelola orang terdaftar, pengirim tamu terbaru, dan tautan aktif:
-
-- `n`: Buat orang baru (`<actor_id> [roles]`).
-- `a`: Tambahkan akun `(body_id, account_id)` ke orang terpilih.
-- `e`: Ubah peran orang terpilih (dipisahkan koma).
-- `o`: Tetapkan orang terpilih sebagai pemilik.
-- `d`: Hapus orang atau akun terpilih (konfirmasi `y`/`n`).
-- `Enter` (pada baris pengirim tamu terbaru): Daftarkan pengirim tak terdaftar langsung ke `[[person]]`.
-- `l`: Mulai tantangan tautan bilateral (`<secondary_body> <secondary_account>` saat akun dipilih, atau keempat argumen).
-- `v`: Verifikasi tantangan (`<challenge_id> <nonce_1> <nonce_2> [owner]`).
-- `u`: Putuskan tautan aktif (konfirmasi `y`/`n`).
-- `r`: Segarkan daftar.
+**Pengaturan → Izin** menampilkan orang-orang, perannya, dan yang boleh dilakukan masing-masing. Pengirim baru dari aplikasi yang ditautkan bisa ditambahkan di sana.
 
 ### Mengelola Tautan di CLI (`mono link`)
 

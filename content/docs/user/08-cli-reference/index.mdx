@@ -2,7 +2,7 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "d28069f58539bc3a0ac4327cde57861a8a81e0dd9fd375e6b60c7abb66e47fde"
+content_hash: "7ef312dfe968c8cadb64190925141e9a445dc37be5fc64ce98e6209b89fc2c2b"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -35,7 +35,7 @@ mono [--config <PATH>] [--json] [COMMAND]
 | Flag | Scope | Description |
 |---|---|---|
 | `--config <PATH>` | Global | Override path to `monoharness.toml` (takes precedence over `MONOHARNESS_HOME` and XDG directories) |
-| `--json` | Global | Emit machine-readable JSON on stdout (not supported with interactive TUI) |
+| `--json` | Global | Emit machine-readable JSON on stdout |
 | `-h`, `--help` | Global / Subcommand | Print help information |
 | `-V`, `--version` | Global | Print CLI version |
 

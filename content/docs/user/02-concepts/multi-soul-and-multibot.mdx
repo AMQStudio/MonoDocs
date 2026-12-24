@@ -2,16 +2,16 @@
 title: "Assistants & Multi-Soul Mode"
 description: "Run up to 8 isolated assistants inside one MonoHarness process, delegate to short-lived workers or named assistants, and share verified user facts safely."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - crates/gateway/src/souls.rs
   - crates/gateway/src/user_memory.rs
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/core/src/turn/workers.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "b39add15f2d4df65dfa48cd588feddf23b49768ed8722f077fdbee60ad5d7031"
+content_hash: "74273c3fc5d9f27c4feee51a4dbf4ba0c2ffc123e619b749d24500c36c95d6ee"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside a single Gateway process**. Each assistant has its own private store (`souls/<soul_id>/`), event log, working memory per place, commitments, beliefs, plugin switches, and optional daily token budget—while sharing one host process and one verified user-identity layer.
@@ -25,7 +25,7 @@ MonoHarness supports running **multiple isolated assistants (souls) inside a sin
 
 ## Managing Assistants
 
-- **In the Web UI:** Assistants and plugins stay visible in the sidebar. Manage names, instructions, models, and per-assistant plugin switches in **Settings → Assistants** and **Settings → Plugins**.
+- **In the Web UI:** Every assistant is a contact in the list. Its **Profile** has the character, look, model, approvals, daily limit and plugins. You can also ask any assistant to create or change one; it answers with a card.
 - **From the CLI:**
 
 ```sh

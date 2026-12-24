@@ -2,13 +2,13 @@
 title: "Alat & Server MCP"
 description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*], plugin kapabilitas di atas Waist-2, dan cara Mono melihat alatnya."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/extension-api.md
   - crates/reason/src/disclosure.rs
-content_hash: "a9953435ae2adeb377de03cc21d3bd5af97a2983cf9b4e53edc7708340217a84"
+content_hash: "688b742bbc8200843231caf6dc8069300ba9a5934700205186c1b3c9abf543e2"
 ---
 
 MonoHarness memisahkan secara tegas antara **server MCP** dan **plugin Waist-2**:
@@ -49,8 +49,7 @@ enabled = true
 Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal.
 
 - **`web-search`** (`AMQStudio/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
-- **`workspace`** (`AMQStudio/mono-workspace`, plugin eksternal): menyediakan alat berkas ter-sandbox, eksekusi perintah terbatas, serta pengindeksan/pencarian PDF. Berkas hasil disimpan oleh plugin dan dirender lewat `ui_parts` (`plugin:<plugin_id>/<kind>`) dan `GET /api/plugins/{id}/blob/{handle}`.
-  Di Web UI, **Kerja di folder** pada menu tambah (`+`) melekatkan salah satu folder kamu ke obrolan. Hanya orang yang memilihnya yang bekerja di sana.
+- **`workspace`** (bawaan): file, perintah, dan PDF. Pilih folder di tab **File** pada panel samping; hanya orang yang memilihnya yang bekerja di sana. Perubahan bisa diurungkan per giliran.
 
 ### Tindakan Paralel, Jenis, dan Rahasia
 

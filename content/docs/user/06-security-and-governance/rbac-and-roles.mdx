@@ -2,7 +2,7 @@
 title: "RBAC & Roles"
 description: "Configure role tiers, approval strictness, per-place capability filters, permission bases, and guest access using MonoHarness's strict-narrowing RBAC."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "53786be8ea0adbff28786ba86278cbaa2b409524c9b1e76250bfb291f08becfa"
+content_hash: "8d69c5c25a1abfdf02cdcdeec70942c81b6d95aae387ba2e0561feb43e278dbd"
 ---
 
 MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
@@ -113,5 +113,5 @@ Whether an incoming message may wake the agent is governed by the `agent.convers
 
 ## Managing RBAC
 
-- **TUI:** Open `/settings -> RBAC` to edit `roles.fallback`, roles, per-place rules, and `[permission_bases]`, or `/people` to assign roles to people. Use `/policy` to inspect the active RBAC summary.
+- **Web UI:** **Settings → Permissions** assigns roles to people. **Settings → Advanced** edits `roles.fallback`, the roles and the rules per place.
 - **System Concierge:** Ask the concierge in chat (which invokes `system.rbac_manage` with actions `upsert_role`, `delete_role`, `set_fallback_role`, `assign_roles`, `set_place_rule`, `delete_place_rule`, `set_permission_base`). All RBAC mutations by the concierge require mandatory out-of-band Owner Approval.

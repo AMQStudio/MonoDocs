@@ -1,73 +1,58 @@
 ---
 title: "First Conversation"
-description: "Send your first message, inspect what happened behind a reply, test sessionless continuity across chats, and try configuring Mono by chatting."
+description: "Connect a model, send your first message, let Mono remember something, and change the app by asking."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - README.md
   - web/src/store.ts
-  - web/src/kit/ChatCanvas.tsx
+  - web/src/kit/ConnectModel.tsx
   - crates/gateway/src/concierge.rs
-content_hash: "8b39b7337c9dbb7aa2f87bb62cf13a35bd5e5a46c2379941f2df1200b8ad1896"
+content_hash: "40a2c22e7aea39651d616841d60ec603ec236e42ad3afd8d124fd8b3ad7e3e0c"
 ---
 
-Now that MonoHarness is running, let's walk through a few everyday interactions that demonstrate how Mono differs from session-based chat apps.
+Run `mono` and open the link it prints.
 
-## 1. Introduce Yourself
+## 1. Connect a Model
 
-In the composer at the bottom of the TUI, type a message and press `Enter` (`Shift+Enter` inserts a newline):
+Create the owner account, then choose your provider and paste its key. Access that is already on your computer, such as a key in the environment or a local model server, is offered with one click. Mono tests the connection with a real answer and saves it only when that works.
 
-```text
-Hi Mono! Remember that I prefer concise bullet points and my main project is called Atlas.
-```
+For a server of your own, choose **Other server** and enter its address.
 
-While the agent is thinking:
-- You can enable or disable streaming draft previews with `/preview on` or `/preview off`.
-- If you want to interrupt an in-progress turn, press `Esc` twice within 1.5 seconds.
-- If a turn fails or was interrupted, press `F5` (or `Alt+R` or `/retry`) to retry it.
+## 2. Say Hello
 
-## 2. Inspect "What Happened" (`Ctrl+O` and `/why`)
-
-Every assistant reply includes a compact collapsed trace line underneath it (`▸ N actions · valve allowed (Ctrl+O)`).
-
-- Press **`Ctrl+O`** to expand or collapse the turn's action and Valve verdict summary directly in the chat timeline.
-- Or run **`/why`** to open the full Valve explanation overlay for the latest reply (the same explanation printed by `mono log --explain <id>`).
-
-## 3. Prove Sessionless Continuity (`/new`)
-
-Traditional chat apps wipe memory when you open a new thread. Let's test MonoHarness's [Sessionless Memory](/docs/user/02-concepts/sessionless-memory):
-
-1. Run `/new Checking Continuity` to create a fresh local chat thread.
-2. Ask:
+Choose **Mono** in the list and write:
 
 ```text
-What is my main project called, and how do I prefer answers formatted?
+Hi Mono! Remember that I prefer short bullet points and that my main project is called Atlas.
 ```
 
-Even though the new chat UI starts visually clean, the **same persistent soul** answers using its continuous event-sourced memory (`Atlas`, concise bullet points).
+You see what Mono does while it works. A click on a step shows the details. **Stop** ends it at any time.
 
-You can switch between local chats anytime using `/chats` or toggling the sidebar with `Ctrl+B`.
+## 3. Come Back Later
 
-## 4. Configure Mono by Chatting (System Concierge)
-
-You don't have to memorize TOML keys to change settings. As the **owner**, you can ask the built-in [System Concierge](/docs/user/02-concepts/system-concierge) right in chat:
+The chat goes on for as long as you like. Close the browser, come back tomorrow, and ask:
 
 ```text
-Check my current status and show what timezone and model are active.
+What is my main project called?
 ```
 
-Or request a change:
+Mono still knows. What an assistant remembers is in **Settings → Assistants**, where you can also make it forget. See [Sessionless Memory](/docs/user/02-concepts/sessionless-memory).
+
+## 4. Change the App by Asking
 
 ```text
-Set my soul timezone to Asia/Jakarta.
+Create an assistant called Scout that checks facts, and a channel for the two of you.
 ```
 
-Because `system.config_set` is marked `identity_changing = true`, Valve holds security-sensitive mutations for your out-of-band confirmation (`PendingApproval`), which you can approve inline or in `/approvals`.
+Mono answers with a card. Nothing happens until you press **Apply**. The same works for reminders, models, plugins and the look of the app.
 
-## 5. Tune Reasoning & Model Anytime
+## 5. Work in a Folder
 
-- Run `/model` to open the two-pane model picker (search across configured providers or type any custom model ID).
-- Run `/effort` (or `/effort low|medium|high|max|auto`) to adjust reasoning depth for models that support it.
-- Run `/usage` to inspect today's token usage and daily budget breakdown by purpose (`reason`, `classify`, `consolidate`).
+Open the **Files** tab of the side panel and choose a folder. Mono can then read and write files there and run commands. Afterwards you see every changed file and can undo the changes.
+
+## 6. Look at the Cost
+
+The **Profile** tab shows what an assistant used today and this month, and lets you set a daily limit.

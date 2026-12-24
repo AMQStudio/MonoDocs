@@ -2,7 +2,7 @@
 title: "Pairing WhatsApp"
 description: "Pasang dan pasangkan adaptor multi-perangkat WhatsApp Web berbahasa Rust (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "3ec49feff7bf05dcf1e1d520f85cad60554f78bc28df8af28f21bd4928818222"
+content_hash: "b69053c88bea0e913c545f425400a33b11423e7f49a5292898cda2b7b0861aa4"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah salah satu plugin multi-perangkat Waist-2 referensi resmi untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti dan tidak membutuhkan token API—cukup satu kali pairing perangkat dan sesinya tersimpan di disk.
@@ -32,7 +32,7 @@ content_hash: "3ec49feff7bf05dcf1e1d520f85cad60554f78bc28df8af28f21bd4928818222"
 
 ## 1. Pasang Plugin
 
-Pasang `whatsapp` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.whatsapp]` ke `monoharness.toml`) atau dari panel TUI `/marketplace`:
+Pasang `whatsapp` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.whatsapp]` ke `monoharness.toml`) atau di **Pengaturan → Plugin**:
 
 ```sh
 mono plugin install whatsapp
@@ -51,11 +51,11 @@ command = "/path/to/body-whatsapp"
 args = ["--live"]
 ```
 
-## 2. Pasangkan Perangkat (CLI atau TUI)
+## 2. Pasangkan Perangkat (Web UI atau CLI)
 
-Anda dapat melakukan pairing satu kali melalui CLI atau langsung dari dalam TUI. Kredensial sesi disimpan di `<data_dir>/plugins/whatsapp/session.db`.
+Anda dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi disimpan di `<data_dir>/plugins/whatsapp/session.db`.
 
-<Tabs items={["Kode QR (CLI)", "Kode Telepon (CLI)", "Pairing di TUI"]}>
+<Tabs items={["Kode QR (CLI)", "Kode Telepon (CLI)", "Web UI"]}>
   <Tab value="Kode QR (CLI)">
     Jalankan `mono pair whatsapp` untuk menampilkan kode QR di terminal, lalu pindai dari WhatsApp di ponsel Anda (**Perangkat Tertaut** -> **Tautkan Perangkat**):
 
@@ -76,10 +76,10 @@ Anda dapat melakukan pairing satu kali melalui CLI atau langsung dari dalam TUI.
     mono pair whatsapp --phone 6281234567890
     ```
   </Tab>
-  <Tab value="Pairing di TUI">
-    Buka `/settings` -> **Plugins** -> **whatsapp** lalu jalankan langkah **Link device**. TUI menampilkan aliran kode QR atau kode pairing telepon di overlay tanpa menutup sesi Anda.
+  <Tab value="Web UI">
+    Buka **Pengaturan → Plugin → WhatsApp** lalu mulai **Link device**. Halamannya menampilkan kode QR atau kode telepon.
 
-    Jika `mono serve` atau gateway TUI sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
+    Jika MonoHarness sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
   </Tab>
 </Tabs>
 
@@ -107,7 +107,7 @@ accounts = [
 
 ## 4. Konfigurasi Mandiri `plugins/whatsapp.toml`
 
-Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` dan membuat `<config_dir>/plugins/whatsapp.toml` berisi setelan bawaan yang dapat Anda ubah (termasuk lewat `/settings` -> **Plugins** -> **whatsapp**):
+Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` dan membuat `<config_dir>/plugins/whatsapp.toml` berisi setelan bawaan yang dapat Anda ubah (termasuk lewat **Pengaturan → Plugin → WhatsApp**):
 
 - `auto_typing_on_speak` — kirim status `composing` otomatis saat menyiapkan balasan
 - `auto_mark_read` — kirim tanda terima `mark_as_read` pada pesan masuk

@@ -2,7 +2,7 @@
 title: "monoharness-cli"
 description: "Clap Cli parser and all 17 Commands variants, global --config/--json mode, daemon serve, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, and export-learning."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
-content_hash: "d4f041f040e13cdc07919b137f8e480bdf06ec5790d2041c930d62c4672a40a0"
+content_hash: "7c729067a87186215ac5aad9481c3faba65fe7dbf35dbe2b459bcfbbd62a2a97"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) builds the `monoharness` binary (`src/main.rs`) using `clap` (`4.6`, derive API) and dispatches all operational commands through `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
@@ -33,7 +33,7 @@ content_hash: "d4f041f040e13cdc07919b137f8e480bdf06ec5790d2041c930d62c4672a40a0"
 - `--config <PATH>`: Overrides the path to `monoharness.toml`.
 - `--json`: Emits strictly machine-readable JSON on `stdout` (unsupported in interactive `tui` mode, which returns an error if `--json` or non-TTY `stdin`/`stdout` is detected).
 
-Invoking `monoharness` with no subcommand in an interactive TTY launches the TUI (`is_tui_invocation(&cli) == true`).
+Invoking `monoharness` with no subcommand in an interactive TTY starts the Web UI.
 
 ## All 17 `Commands` Variants
 

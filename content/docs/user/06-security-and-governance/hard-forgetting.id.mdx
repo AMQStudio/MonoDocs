@@ -2,14 +2,14 @@
 title: "Penghapusan Keras & Reset Memori (/reset)"
 description: "Bagaimana MonoHarness melakukan penghapusan memori atomik terverifikasi kriptografis di SQLite, FTS5, shard tersegel, indeks vektor, lampiran, dan snapshot."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/store/src/forget.rs
   - web/src/kit/settings/Settings.tsx
   - crates/gateway/src/governance/mod.rs
-content_hash: "e24fe47b339fe8d2a0a7c05077194d23a6cda38482339b6b74b660892c181022"
+content_hash: "3f38c01a540b004f36dd60ef2256411a643222f53da87fcb37a5cf80ba833429"
 ---
 
 Menghapus data pada runtime AI berbasis log peristiwa sangat sulit dilakukan secara tuntas: perintah `DELETE` SQL biasa meninggalkan sisa teks di *freelist* B-tree SQLite, berkas WAL, indeks teks penuh FTS5, cache vektor, *shard* arsip tersegel, lampiran, dan snapshot status.
@@ -32,19 +32,8 @@ Saat Anda memicu reset memori untuk satu atau beberapa aktor (atau seluruh penyi
 
 Pada deployment multi-soul, Gateway menjalankan `ControlCommand::HardForget` secara atomik di store inti default, semua store extra soul aktif, semua store dingin `souls/{soul_id}/` di disk, serta `UserMemoryStore` bersama (`{data_dir}/user_memory/`)—Anda juga dapat memicunya langsung lewat `mono user-memory forget <person_id>`.
 
-## Menggunakan `/reset` di TUI
+## Menghapus Ingatan di Web UI
 
-Cara teraman menjalankan Penghapusan Keras adalah lewat perintah **`/reset`** di TUI MonoHarness (memerlukan gateway yang sedang berjalan).
+**Pengaturan → Asisten** menampilkan yang diingat asisten. Kamu bisa menghapus satu hal, atau memilih menghapus semuanya. Dialognya menyebutkan apa yang akan hilang sebelum kamu mengonfirmasi. Tindakan ini tidak bisa diurungkan.
 
-1. Ketik `/reset` di chat untuk membuka modal **Reset memory**.
-2. Pilih salah satu dari tiga cakupan yang dihitung langsung oleh server (TUI menampilkan jumlah peristiwa aktual dari `memory.inventory`):
-
-| Cakupan | Apa yang Dihapus | Teks Konfirmasi Wajib | Chat Lokal TUI Ikut Dihapus? |
-|---|---|---|---|
-| **All** | Seluruh peristiwa yang dapat dihapus untuk semua aktor di penyimpanan | `RESET` | Ya |
-| **Your Data** | Seluruh peristiwa milik aktor pemilik dan semua akun yang tertaut dengannya | `YOUR DATA` | Ya |
-| **A person's data** | Pilih satu orang dari `[[person]]`; menghapus seluruh peristiwa orang tersebut beserta akun tertautnya | `name` persis orang tersebut (atau `actor_id` jika tidak bernama) | Tidak |
-
-3. Ketik teks konfirmasi secara persis (peka huruf besar/kecil), lalu tekan `Enter` atau klik **[ Reset ]**.
-
-Setelah selesai, TUI menampilkan jumlah peristiwa yang dihapus beserta `epoch` baru (misalnya `Memory erased: 142 events (epoch 3)`). Penghapusan ini bersifat permanen dan tidak dapat dibatalkan.
+Untuk menghapus yang diketahui semua asisten tentang satu orang, pakai `mono user-memory forget <person_id>`.

@@ -2,14 +2,14 @@
 title: "Telegram"
 description: "Set up and run the official pure-Rust Telegram Bot API adapter (body-telegram)."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "f7d7e5db411ad0fdbfefd89fc7d93768b69bc2ae0216e6dc6cb3b8d3b4f0837e"
+content_hash: "49b83c2e0d064b189b10c86aadc87cad4def87699f80915816bd7aa6058a4be0"
 ---
 
 `mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
@@ -31,7 +31,7 @@ content_hash: "f7d7e5db411ad0fdbfefd89fc7d93768b69bc2ae0216e6dc6cb3b8d3b4f0837e"
 
 ## 1. Install the Plugin
 
-Install `telegram` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.telegram]` to `monoharness.toml`) or from the TUI `/marketplace` panel:
+Install `telegram` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.telegram]` to `monoharness.toml`) or in **Settings → Plugins**:
 
 ```sh
 mono plugin install telegram
@@ -79,7 +79,7 @@ accounts = [
 ]
 ```
 
-You can also inspect your resolved identity in chat using `/whoami`, or link accounts interactively via `/people` in the TUI or `mono link`.
+You can also inspect your resolved identity in chat using `/whoami`, or link accounts with `mono link`.
 
 ## 4. Self-Managed `plugins/telegram.toml`
 
@@ -90,7 +90,7 @@ On first launch, Gateway injects `MONOHARNESS_PLUGIN_CONFIG=<config_dir>/plugins
 - `approve_button_label`
 - `deny_button_label`
 
-You can edit these values directly in the TUI under `/settings` -> **Plugins** -> **telegram**.
+You can edit these values in **Settings → Plugins → Telegram**.
 
 ## 5. Start & Verify
 

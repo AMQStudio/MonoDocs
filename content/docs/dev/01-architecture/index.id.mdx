@@ -2,7 +2,7 @@
 title: "Tumpukan Hourglass & Ringkasan Sistem"
 description: "Bagaimana MonoHarness memisahkan translasi, perutean, mediasi kebijakan, dan kognisi sans-IO dalam tumpukan empat lapis Hourglass serta Lab."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "14de2f832bde92b4076380f3692d9dffc75976d6ca08ae12112a2655ad508731"
+content_hash: "c0eda106836748afa700e36c521527c86f5aea0cb2c51efd6b3aaa9d28a869eb"
 ---
 
 MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
@@ -61,7 +61,7 @@ Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ket
 | **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Tabel kebijakan allow/ask/deny polos, 4 pintu, persetujuan `H_act`, taint 2 tingkat, jam tenang |
 | **Penalaran & Embedding** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ dialek penyedia, renderer Spotlighting `ContextPlan`, `EmbeddingGemma 2`, Tool RAG |
 | **Runtime Gateway** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Dispatcher pemilik tunggal, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |
-| **Antarmuka Operator** | `monoharness-tui`, `monoharness-cli` | `#![forbid(unsafe_code)]` | TUI Ratatui (`InProcessClient`/`SocketClient`) dan CLI `clap` daemon/inspektor |
+| **Antarmuka Operator** | `monoharness-web`, `monoharness-cli` | `#![forbid(unsafe_code)]` | Web UI dan perintah `clap` |
 | **Verifikasi** | `monoharness-lab`, `monoharness-conformance` | `#![forbid(unsafe_code)]` | Ablasi peristiwa diskret, 23+ spesifikasi tolok ukur, TCK *black-box* Body/Core |
 
 *(Catatan: `monoharness-gateway` memakai `#![deny(unsafe_code)]` alih-alih `forbid` semata-mata agar `crates/gateway/src/supervisor.rs` dapat mendaftarkan sandbox pra-eksekusi Landlock melalui blok `#[allow(unsafe_code)]` yang diaudit lokal.)*

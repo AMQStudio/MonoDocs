@@ -2,19 +2,19 @@
 title: "Routing Tujuan & Penggunaan"
 description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - crates/gateway/src/config/model.rs
   - crates/gateway/src/config/mod.rs
-  - crates/gateway/src/provider.rs
+  - crates/gateway/src/provider/mod.rs
   - crates/gateway/src/owner.rs
   - crates/reason/src/model/common.rs
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "08e59ceecc68954d6547adfee166d565bd89aac359f6bdabf668e65ecec59996"
+content_hash: "0ea11332b508a2ff06db1845b4c52aa44cf2044723b999adcfc9de7af2a3c727"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -94,10 +94,8 @@ input_per_mtok = 0.05
 output_per_mtok = 0.08
 ```
 
-## Memantau Pemakaian via `/usage`
+## Melihat Pemakaian
 
-Jalankan `/usage` di TUI (tekan `r` untuk menyegarkan, `Esc` atau `q` untuk menutup) atau kirim `/usage` di chat yang diizinkan untuk melihat:
+**Profil** asisten menampilkan pemakaiannya hari ini dan bulan ini serta batas hariannya. **Pengaturan → Lanjutan** menampilkan semua asisten sekaligus. `/usage` menjawab di aplikasi chat yang ditautkan.
 
-- **Anggaran token harian**: `used`, `limit`, dan sisa (`left`) untuk hari ini (UTC).
-- **Tabel per tujuan**: `purpose`, `provider / model`, `calls`, `tokens in`, `tokens out`, dan `cost`.
-- **Total biaya hari ini**: Ditampilkan jika semua model yang dipakai hari ini memiliki tarif di `[model.prices]`; jika ada yang belum, statusnya dilaporkan tidak diketahui dengan petunjuk ke `[model.prices]`.
+Biaya dihitung dari daftar harga penyediamu, atau dari `[model.prices]` yang lebih diutamakan. Model tanpa harga hanya dihitung tokennya.

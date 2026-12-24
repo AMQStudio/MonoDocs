@@ -2,7 +2,7 @@
 title: "People & Cross-Body Identity Links"
 description: "How MonoHarness resolves cross-adapter identities deterministically via [[person]], bilateral dual-nonce challenges, and strict anti-escalation guards."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "36c752d11938871e9b002293375dd272f376a6da062d3ea9b9164bcfa3b6679a"
+content_hash: "6348850b8a05ef4bd0acd5e6925062cc93f6ee0c0354b70c7c68a5ce63b73b02"
 ---
 
 When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.
@@ -60,9 +60,8 @@ account_id = "628123456789@s.whatsapp.net"
 ```
 
 - At most one `[[person]]` entry may have `owner = true`.
-- Legacy field aliases `id` (for `actor_id`) and `is_owner` (for `owner`) are accepted on read, while TUI/concierge writers emit `actor_id` and `owner`.
 
-## Dual-Nonce Bilateral Linking (`mono link` / `/people`)
+## Dual-Nonce Bilateral Linking (`mono link`)
 
 To link two accounts dynamically without editing `monoharness.toml` by hand, MonoHarness uses a dual-nonce bilateral challenge:
 
@@ -75,20 +74,9 @@ To link two accounts dynamically without editing `monoharness.toml` by hand, Mon
 
 Unless the link was made with `retroactive_merge`, the new account does not see what the person said or was told elsewhere before the link: those items stay out of its answers. Its own chat and everything after the link are visible. Accounts listed in `[[person]]` see everything.
 
-### Managing People & Links in the TUI (`/people`)
+### People in the Web UI
 
-Open `/people` (owner-only) to manage configured people, recent guest senders, and active links:
-
-- `n`: Create a new person (`<actor_id> [roles]`).
-- `a`: Add a `(body_id, account_id)` account to the selected person.
-- `e`: Edit roles for the selected person (comma-separated).
-- `o`: Set the selected person as owner.
-- `d`: Delete the selected person or account (`y`/`n` confirm).
-- `Enter` (on a recent guest row): Register a recent unregistered sender directly into `[[person]]`.
-- `l`: Initiate a bilateral link challenge (`<secondary_body> <secondary_account>` when an account is selected, or all 4 arguments).
-- `v`: Verify a challenge (`<challenge_id> <nonce_1> <nonce_2> [owner]`).
-- `u`: Unlink an active link (`y`/`n` confirm).
-- `r`: Refresh the list.
+**Settings → Permissions** lists the people, their roles and what each may do. New senders from linked apps can be added there.
 
 ### Managing Links in the CLI (`mono link`)
 

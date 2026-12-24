@@ -1,82 +1,50 @@
 ---
 title: "Perintah Slash"
-description: "Referensi lengkap seluruh perintah slash interaktif di Terminal UI MonoHarness, termasuk simulasi Lab dan perintah plugin Gateway."
+description: "Perintah yang bisa diketik di kotak pesan dan di aplikasi chat yang ditautkan."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
-  - web/src/store.ts
-  - web/src/kit/ChatCanvas.tsx
+  - web/src/kit/ComposerSuggestions.tsx
   - crates/gateway/src/commands.rs
-content_hash: "faf412687fff94e6269079fa0fb9ebceafb27585285d828ae93b918f1953c71f"
+content_hash: "9384f778c8c8a2f4febbc7d74dcde15763d62abfb0bc8dbb508fc86b277d133b"
 ---
 
-Mengetik `/` di kotak input TUI membuka menu pelengkapan otomatis secara langsung (`Tab` melengkapi, `PgUp`/`PgDn` menggulir halaman, `Enter` menjalankan). Perintah yang tidak ditangani langsung oleh TUI akan diteruskan ke registri perintah Gateway (termasuk perintah bawaan Gateway dan perintah dari plugin).
+Ketik `/` di kotak pesan untuk melihat perintahnya. Lanjutkan mengetik untuk mempersempit daftar, pilih dengan tombol panah, lalu tekan `Enter`.
 
-## Perintah Chat & Percakapan
+## Di Web UI
 
-| Perintah | Deskripsi |
+| Perintah | Yang dibuka atau dilakukan |
 |---|---|
-| `/new [nama]` | Membuat utas chat lokal baru (tetap memakai soul persisten yang sama) |
-| `/chats` (alias `/resume`) | Mencari dan berpindah antar-chat lokal |
-| `/rename <judul>` | Mengubah nama chat aktif dan menguncinya dari penamaan ulang otomatis |
-| `/chat pin` | Menyematkan atau melepas sematan chat aktif di bilah sisi |
-| `/chat search <teks>` | Menyaring daftar chat di bilah sisi berdasarkan judul dan isi pesan (kosongkan teks untuk mereset) |
-| `/delete` | Menghapus chat aktif (dengan konfirmasi `y`/`n`; membersihkan isi jika itu chat terakhir) |
-| `/clear` | Membersihkan tampilan layar chat aktif |
-| `/export [path]` | Mengekspor chat aktif sebagai berkas Markdown (default ke `<data_dir>/exports/`) |
-| `/copy` | Menyalin balasan asisten terakhir ke papan klip |
-| `/attach <path>` | Melampirkan kartu gambar/PDF atau mengimpor berkas host lewat alat ruang kerja |
-| `/detach [id]` | Menghapus lampiran tertunda `#id` atau membersihkan semua lampiran tertunda |
-| `/retry` | Mengulangi boot yang gagal atau menjalankan ulang giliran terakhir yang gagal/terhenti |
-| `/why` | Menjelaskan keputusan Valve di balik balasan asisten terakhir |
-| `/notify [off\|bell\|desktop\|both]` | Mengatur mode notifikasi saat jendela tidak fokus dan balasan tiba |
-| `/preview [on\|off]` | Mengaktifkan/menonaktifkan pratinjau draf langsung saat model menulis |
+| `/model` | Model di profil asisten ini |
+| `/profile` | Profil |
+| `/schedule` | Jadwal |
+| `/search` | Pencarian |
+| `/stop` | Mengakhiri pekerjaan yang berjalan |
+| `/settings` | Pengaturan |
+| `/plugins` | Plugin (`/connectors` di pemasangan yang dihosting) |
+| `/reset` | Menghapus ingatan, di **Pengaturan → Asisten** |
+| `/connect` | Menghubungkan model (khusus self-host) |
 
-## Model, Penyiapan & Konfigurasi
+Plugin bisa menambah perintah sendiri. Perintahnya muncul di daftar yang sama.
 
-| Perintah | Deskripsi |
+## Di Aplikasi Chat yang Ditautkan
+
+Di Telegram, WhatsApp, dan aplikasi lain yang ditautkan, perintah ini menjawab tanpa memakai model:
+
+| Perintah | Jawaban |
 |---|---|
-| `/setup` | Membuka Setup Wizard penyedia, kunci API, model, dan plugin |
-| `/provider` | Masuk ke penyedia model, menambah penyedia kustom, atau mengaktifkan penyedia lokal tanpa kunci |
-| `/model` | Membuka pemilih penyedia & model dua panel |
-| `/effort [auto\|off\|minimal\|low\|medium\|high\|xhigh\|max]` | Membuka pemilih tingkat penalaran interaktif atau mengaturnya langsung |
-| `/usage` | Melihat pemakaian token hari ini (UTC) per tujuan (`reason`, `classify`, `consolidate`), sisa anggaran harian, dan estimasi biaya |
-| `/settings` | Membuka overlay Pengaturan 8 tab (juga via `Ctrl+K`) |
-| `/plugins` | Langsung membuka tab Plugin & editor `plugins/<id>.toml` per plugin |
-| `/marketplace` | Membuka tampilan Plugin Marketplace untuk menelusuri `plugin_catalog_url` (jika diatur) dan memasang plugin dari rilis GitHub (`owner/repo`) atau biner lokal |
-| `/valve` | Langsung membuka tab kebijakan & toggle aturan Valve |
-| `/reload` | Memuat ulang `monoharness.toml`, RBAC, plugin, dan penyedia secara langsung (*live reload*) |
-| `/doctor` | Menjalankan pemeriksaan kesehatan tanpa panggilan LLM atas konfigurasi, `secrets.toml` (`0600`), keterjangkauan penyedia, plugin, embedder, dan kunci proses |
+| `/help` | Perintah yang boleh kamu pakai |
+| `/whoami` | Siapa kamu di sini dan peranmu |
+| `/link` | Cara menautkan akun ini ke seseorang |
+| `/roles` | Peran dan siapa yang memilikinya |
+| `/status` | Status aplikasi |
+| `/promises [halaman]` | Janji kepadamu yang belum selesai |
+| `/doctor` | Cek kesehatan singkat |
+| `/usage` | Pemakaian dan batas hari ini |
+| `/plugins` | Plugin dan koneksinya |
+| `/model` | Penyedia dan model saat ini |
+| `/context` | Ukuran prompt terakhir (khusus pemilik) |
 
-## Panel Tata Kelola, Multi-Soul & Keteramatan
-
-| Perintah | Deskripsi |
-|---|---|
-| `/approvals` | Memeriksa, menyetujui (`g`), atau menolak (`d`) aksi berstatus `Held` (termasuk dari Telegram/WhatsApp) |
-| `/people` | Mengelola daftar orang, akun platform, peran, tamu terbaru, serta menautkan/memverifikasi/memutus tautan akun |
-| `/policy` | Melihat mode Valve baca-saja, toggle aturan, Dua Garis Mutlak, tabel kebijakan allow/ask/deny, dan ringkasan RBAC |
-| `/activity` | Umpan baca-saja lalu lintas adapter (`replied`, `held`, `denied`, `silent`, `failed`) |
-| `/events` | Menyaring log peristiwa persisten, menelusuri jejak (`t`), dan menjelaskan keputusan (`Enter`) |
-| `/promises` | Melihat janji aktif dan yang baru selesai dikelompokkan berdasarkan tenggat waktu |
-| `/status` | Memeriksa PID/mode pemilik Gateway (`hosting` vs `attached`), direktori data, model, embedder, soul, plugin, antrean, dan anggaran |
-| `/souls` | Melihat daftar, berpindah, membuat, mengatur, atau menghapus soul, serta melihat hibah dan delegasi |
-| `/log` | Membuka cincin log runtime langsung (level `1..4`, filter sumber, pencarian, mode ikuti) |
-| `/reset` | Membuka modal penghapusan memori bercakupan (`All`, `Your Data`, atau satu orang) dengan konfirmasi ketik |
-
-## Simulasi Lab & Kontrol Sesi
-
-| Perintah | Deskripsi |
-|---|---|
-| `/lab` (atau `/lab off`) | Mengaktifkan/mematikan mode simulasi multi-aktor Lab & telemetri otak |
-| `/as <aktor>` | *(Khusus mode Lab)* Berganti aktor pengirim simulasi |
-| `/group <nama> <anggota...>` | *(Khusus mode Lab)* Masuk ke ruang grup multi-aktor simulasi |
-| `/dm [aktor]` | *(Khusus mode Lab)* Kembali ke simulasi DM 1:1 |
-| `/brain` | *(Khusus mode Lab)* Mengaktifkan/mematikan baris telemetri otak inline |
-| `/help` | Menampilkan daftar perintah yang tersedia di linimasa chat |
-| `/exit` (alias `/quit`, `/q`) | Keluar dari mode Lab (jika aktif), atau menutup TUI MonoHarness |
-
-## Perintah Gateway & Plugin
-
-Saat terhubung ke Gateway (termasuk di Telegram/WhatsApp melalui `mono serve`), registri perintah Gateway menyediakan 11 perintah bawaan tanpa LLM (`/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`) serta perintah khusus dari plugin yang berjalan. Persetujuan berstatus `Held` diselesaikan melalui aksi `approval.prompt` inline (seperti tombol inline atau reaksi di Telegram/WhatsApp), panel TUI `/approvals`, atau perintah `mono approvals`.
+Kamu jarang membutuhkannya: meminta dengan kata-katamu sendiri juga bisa.

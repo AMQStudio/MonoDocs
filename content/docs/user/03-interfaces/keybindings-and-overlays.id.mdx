@@ -1,76 +1,34 @@
 ---
-title: "Pintasan Keyboard & Overlay"
-description: "Pintasan keyboard default, kustomisasi keybindings.toml, Palet Perintah, dan overlay Pengaturan 8 tab."
+title: "Pintasan Keyboard"
+description: "Tombol untuk pencarian, pengaturan, menulis, dan panel di Web UI."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
 status: "stable"
 source_files:
-  - crates/web/src/routes.rs
+  - web/src/App.tsx
+  - web/src/kit/Composer.tsx
   - web/src/kit/QuickSearch.tsx
-  - web/src/kit/settings/Settings.tsx
-content_hash: "dbfb527890f0f383418fed8603c41f8ae7ae5d1e5b7087fe4391893a8502b2fa"
+content_hash: "4e230537d8ada760924ebac8badc5bb2600596f1bd8846370c60ed85cd07c4db"
 ---
 
-TUI MonoHarness mengutamakan navigasi keyboard sekaligus mendukung mouse penuh (klik, gulir roda, seret bilah gulir, dan menu klik kanan). Menekan `F1` (atau `?` saat kotak input kosong) membuka daftar pintasan langsung yang dihasilkan dari pemetaan tombol aktif Anda.
+Di Mac, pakai `Cmd` sebagai pengganti `Ctrl`.
 
-## Pintasan Global & Chat
+| Tombol | Fungsinya |
+|---|---|
+| `Ctrl+K` | Mencari asisten, channel, setelan, dan pesan |
+| `Ctrl+Shift+,` | Pengaturan |
+| `Enter` | Mengirim pesan, atau memakai saran yang dipilih |
+| `Shift+Enter` | Baris baru |
+| `Ctrl+U` | Melampirkan file |
+| `/`, `@`, `:` | Saran untuk perintah, nama, dan emoji |
+| `Esc` | Menutup saran atau jendela yang terbuka |
+| `Shift+F10` | Menu obrolan yang dipilih di daftar |
 
-| ID Aksi | Tombol Default | Cakupan | Deskripsi | Bisa Diubah |
-|---|---|---|---|---|
-| `ui.help` | `F1` (juga `?` di input kosong) | Global | Menampilkan daftar pintasan aktif | Ya |
-| `ui.palette` | `Ctrl+K` | Global | Membuka Palet Perintah fuzzy (perintah, pengaturan, chat) | Ya |
-| `ui.sidebar` | `Ctrl+B` | Global | Membuka/menutup bilah sisi | Ya |
-| `app.reset_display` | `Alt+L` | Global | Membersihkan dan menggambar ulang terminal | Ya |
-| `app.suspend` | `Ctrl+Z` | Global | Menangguhkan proses ke shell | Ya |
-| `app.quit` | `Ctrl+C` (juga `Ctrl+Q`) | Global | Menghapus draf; keluar jika kotak input kosong | Tidak |
-| `chat.send` | `Enter` | Chat | Mengirim pesan atau menjalankan perintah slash | Tidak |
-| `chat.newline` | `Shift+Enter` | Chat | Menyisipkan baris baru di kotak input | Tidak |
-| `chat.clear` | `Esc` | Chat | Mengosongkan kotak input (disimpan untuk dipulihkan) | Tidak |
-| `chat.paste` | `Ctrl+V` | Chat | Menempel teks atau gambar | Tidak |
-| `chat.slash` | `/` | Chat | Membuka menu perintah slash (`Tab` melengkapi, `PgUp`/`PgDn` halaman) | Tidak |
-| `chat.unqueue` | `Alt+Up` | Chat | Menarik kembali pesan terakhir dari antrean ke kotak input | Tidak |
-| `chat.interrupt` | `Esc` `Esc` | Chat | Menghentikan giliran yang sedang berjalan (`Esc` 2× dalam 1,5 dtk) | Tidak |
-| `chat.retry` | `F5` (juga `Alt+R`) | Chat | Mengulangi giliran yang gagal atau terhenti | Tidak |
-| `chat.history_search` | `Ctrl+R` | Chat | Mencari riwayat pesan terkirim (`Enter` pilih, `Esc` tutup) | Tidak |
-| `chat.retry_boot` | `Ctrl+R` | Chat | Mengulangi boot Gateway saat banner error konfigurasi tampil | Tidak |
-| `chat.editor` | `Ctrl+G` | Chat | Mengedit draf saat ini di `$VISUAL` / `$EDITOR` | Tidak |
-| `chat.select_message` | `Ctrl+Up` / `Ctrl+Down` | Chat | Memilih pesan di linimasa (`c` salin, `q` kutip, `w` why) | Tidak |
-| `chat.what_happened` | `Ctrl+O` | Chat | Membuka/menutup ringkasan jejak `"what happened"` | Tidak |
-| `chat.find` | `Ctrl+F` | Chat | Menyaring pesan di dalam chat aktif | Tidak |
-| `chat.restore_draft` | `Up` | Chat | Memulihkan draf yang baru dihapus saat kotak input kosong | Tidak |
+## Panel
 
-## Kustomisasi `keybindings.toml`
+Tepi daftar obrolan dan panel samping bisa dipilih dengan `Tab`. Tombol panah lalu mengubah lebarnya, sedangkan `Home` dan `End` menuju lebar terkecil dan terbesar.
 
-Anda dapat mengubah tombol untuk aksi bertanda **Bisa Diubah = Ya** melalui berkas `keybindings.toml` di direktori yang sama dengan `monoharness.toml` (`<config_dir>/keybindings.toml`):
+## Gerakan Lebih Sedikit
 
-```toml
-"ui.palette" = "ctrl+p"
-"ui.sidebar" = "alt+b"
-"ui.help" = "f2"
-"app.reset_display" = "ctrl+l"
-```
-
-Awali dengan modifier `ctrl` / `control`, `alt` / `meta` / `option`, dan `shift` (misalnya `ctrl+k`, `alt+l`, `f1`, `shift+tab`). ID aksi tak dikenal, string tombol tidak valid, atau konflik dengan pintasan chat tetap akan dilaporkan di `/log` dan diabaikan dengan aman.
-
-## Palet Perintah (`Ctrl+K`)
-
-Menekan `Ctrl+K` membuka pencarian cepat (*fuzzy search*) atas:
-- **Commands:** Seluruh perintah slash yang tersedia
-- **Settings:** Langsung melompat ke baris pengaturan tertentu di `/settings`
-- **Chats:** Langsung berpindah ke utas percakapan lokal mana saja
-
-## Overlay Pengaturan 8 Tab (`/settings`)
-
-`/settings` mengelompokkan seluruh pengaturan non-rahasia (serta pengelolaan rahasia tersamar) ke dalam 8 tab (`crates/tui/src/settings.rs`):
-
-1. **Appearance:** Theme & Layout, Motion & Shimmer, Chat & Status Line, Keybindings
-2. **Soul & Brain:** Soul Identity (`name`, `language`, `timezone`, `seed`, `core_config`) dan Embeddings (`[embed]`)
-3. **Model:** Provider & Model, Output Limits, Budget & Headers, Usage Paths & Prices, Per-purpose Models
-4. **Valve:** Enforcement (`mode`, `max_chain_wakes`, `guest_access`) dan 8 Rule Toggles
-5. **RBAC:** Fallback & Roles, Actors, Places & Bases
-6. **Providers:** Providers (`secrets.toml`), Embeddings Key, Plugin `[env]` Secrets
-7. **Plugins:** Configured & Catalog plugins, start/stop/restart langsung, pairing, dan editor `plugins/<id>.toml` per plugin
-8. **Runtime:** Timeouts & Cues, Identity Linking, Storage (`data_dir`), Resolved Paths
-
-Navigasi di Pengaturan: `Left`/`Right` ganti tab, `Tab` lompat bagian, `Up`/`Down` pindah baris, `Enter` edit (`Space` ubah boolean), mengetik langsung menyaring baris, dan `Esc` kembali satu tingkat.
+Aplikasi mengikuti setelan "kurangi gerakan" di sistemmu.

@@ -2,7 +2,7 @@
 title: "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code"
 description: "Penyiapan Rust Edisi 2024, resep justfile, target cargo-fuzz, pemeriksaan cargo-deny dan gitleaks, alur OpenSpec-first, aturan khusus pemilik ARCHITECTURE.md, kebijakan PR, serta sinkronisasi Docs-as-Code MonoDocs."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "de2d474460bdcf5df22c292d6d97429bb036e2c4ceeed09c38813a29e33610d2"
+content_hash: "4092076ed37c309a9f11acb17bb7edc272fdf6bba586101545a5b3ebb000752c"
 ---
 
 MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -78,7 +78,7 @@ Tiga target `libFuzzer` di `fuzz/fuzz_targets/` terus-menerus menguji parsing pr
 ## 5. Kebijakan Pull Request & Merek Dagang (`CONTRIBUTING.md`)
 
 - **Fokus perbaikan bug:** Fitur baru tanpa permintaan, perombakan UI, refaktor luas, atau pintasan Valve akan langsung ditutup kecuali disetujui lebih dulu lewat Issue, Discussion, atau perubahan OpenSpec.
-- **Satu masalah per PR:** Batasi setiap PR pada satu bug lengkap dengan tes, dokumentasi, serta keluaran persis `cargo test` / `cargo clippy` (`"Tests pass" saja bukan bukti`). Perubahan TUI wajib menyertakan tangkapan layar sebelum/sesudah di deskripsi PR (jangan di-commit).
+- **Satu masalah per PR:** Batasi setiap PR pada satu bug lengkap dengan tes, dokumentasi, serta keluaran persis `cargo test` / `cargo clippy` (`"Tests pass" saja bukan bukti`). Perubahan Web UI wajib menyertakan tangkapan layar sebelum/sesudah di deskripsi PR (jangan di-commit).
 - **Batas & siklus PR:** Maksimal **3 PR terbuka** per kontributor; konflik merge yang dibiarkan **7 hari** berlabel `needs-rebase` akan ditutup.
 - **Hak Kode vs Merek:** Kode sumber berlisensi `Apache-2.0`, yang tidak mencakup merek dagang dan aset merek (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Fork publik wajib menghapus aset merek milik pemilik dan tidak mengesankan afiliasi resmi.
 

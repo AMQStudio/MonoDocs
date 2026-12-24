@@ -2,17 +2,17 @@
 title: "C4 Context, Containers, and Components"
 description: "C4 Level 1 (System Context), Level 2 (Containers), and Level 3 (Components) architectural views of MonoHarness."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
   - Cargo.toml
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/web/src/server.rs
-content_hash: "742bc3dab3394ac7b4ddf992f64a6878fdfa4013c8b0602fcd3156a6a44255e5"
+content_hash: "b66faaa0e13afa683a0e3db9bcc3439a07c784213a51608541edf0cac450e16a"
 ---
 
 This page maps MonoHarness across C4 Levels 1–3 using verified workspace crates, transport boundaries, and external dependencies.
@@ -23,7 +23,7 @@ MonoHarness runs as a single-tenant, local-first daemon or interactive terminal 
 
 ```mermaid
 flowchart LR
-    Owner["Human Owner (Terminal TUI, CLI, OOB Approver)"]
+    Owner["Human Owner (Web UI, CLI, OOB Approver)"]
     Participants["External Participants (Telegram, WhatsApp, Group Members)"]
     LLM["LLM Providers (26+ Dialects via OpenAI/Anthropic/Gemini)"]
     Embed["Embedder Sidecar (EmbeddingGemma 2 256d)"]
@@ -45,7 +45,7 @@ At runtime, the MonoHarness workspace splits into distinct process-level and lib
 flowchart TD
     subgraph Operator ["Operator Surfaces"]
         CLI["monoharness CLI (crates/cli)"]
-        TUI["monoharness TUI (crates/tui)"]
+        Web["monoharness Web UI (crates/web)"]
     end
 
     subgraph Runtime ["MonoHarness Gateway Process"]
@@ -62,7 +62,7 @@ flowchart TD
     end
 
     CLI -- "Spawns or connects UDS" --> Gateway
-    TUI -- "InProcessClient or SocketClient" --> Gateway
+    Web -- "GatewayHandle" --> Gateway
     Gateway -- "Doors (4-door mediation)" --> Valve
     Gateway -- "Render ContextPlan + Parse ThoughtBatch" --> Reason
     Gateway -- "Core::open / enqueue / step" --> Core
@@ -73,7 +73,7 @@ flowchart TD
 
 ### Container Responsibilities
 
-- **`monoharness-cli` & `monoharness-tui`:** Operator entrypoints. The TUI accesses the gateway exclusively through `GatewayClient` (`crates/tui/src/client.rs`), which abstracts `InProcessClient` (lock holder) and `SocketClient` (attached over `<data_dir>/gateway.sock` using `body.attach`).
+- **`monoharness-cli` & `monoharness-web`:** Operator entrypoints. The CLI starts the gateway and serves the Web UI; the Web UI reaches the runtime only through `GatewayHandle`.
 - **`monoharness-gateway`:** Owns the `DataDirLock`, bounded 3-class `IngressQueue`, single Core-owner / multi-soul dispatcher loop, `AdminServer` Unix socket, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, and `BodyRouter`.
 - **`monoharness-valve`:** Deterministic policy evaluator backed by a plain allow/ask/deny `PolicyBundle` table with Absolute Line 1 enforced directly in Rust before lookup.
 - **`monoharness-core`:** Pure deterministic state machine (`Core<S: Store>`). Consumes `Input` and emits `Effect::Model` or `Effect::Dispatch`.
@@ -127,6 +127,6 @@ flowchart LR
 
 ### Key Architectural Separations
 
-1. **No Direct Core Access:** Neither plugins, `AdminServer`, nor `TUI` hold a reference to `Core<S>`. All mutations enter as `Input` variants through `IngressQueue`, and `AdminServer` inspects state via `ControlCommand` channels or read-only log projections in `crates/gateway/src/governance/`.
+1. **No Direct Core Access:** Neither plugins, `AdminServer`, nor the Web UI hold a reference to `Core<S>`. All mutations enter as `Input` variants through `IngressQueue`, and `AdminServer` inspects state via `ControlCommand` channels or read-only log projections in `crates/gateway/src/governance/`.
 2. **Pre-Queue Enrichment Outside Core:** Computing embeddings (`EmbeddingGemma 2`), stripping attachments over `256 KiB` (`MAX_INLINE_ATTACHMENT_BYTES`), and scoring `dialogue_act_gap` happen in `PreQueueService` and `AttachmentStore` *before* an `Input::Percept` enters `IngressQueue`, preserving Core's sans-IO invariant.
 3. **Out-of-Band Approvals:** In-band chat bodies cannot call `approval/resolve` to approve their own actions; `crates/gateway/src/waist2.rs` (`handle_approval_resolve`) rejects `from_in_band_body` and admits resolutions only from attested out-of-band control channels or the peer-authenticated owner socket.

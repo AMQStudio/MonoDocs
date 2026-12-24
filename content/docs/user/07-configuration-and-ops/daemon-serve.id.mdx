@@ -1,8 +1,8 @@
 ---
 title: "Menjalankan sebagai Daemon (mono serve)"
-description: "Cara menjalankan MonoHarness di latar belakang dengan mono serve, memahami kunci direktori data dan soket admin khusus pemilik, serta menempelkan TUI ke daemon yang berjalan."
+description: "Menjalankan MonoHarness di latar belakang dengan mono serve, serta fungsi kunci dan soket admin."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/lock.rs
   - crates/gateway/src/admin.rs
   - crates/gateway/src/owner.rs
-content_hash: "1b3f470bd8c6791087bc34dfbbda4c6a2234f306f9cc0e8923116d06c60a8660"
+content_hash: "9a0bbdde95a4ef3422956ad516eb9d92857596e1b81f5bd364bb74671f928049"
 ---
 
 Jika Anda ingin MonoHarness tetap online di latar belakang—melayani Telegram, WhatsApp, atau plugin lain tanpa harus membiarkan jendela terminal terbuka—jalankan **`mono serve`** (atau `monoharness serve`).
@@ -25,7 +25,7 @@ mono serve
 # Jalankan plugin tertentu saja (tetap menyalakan plugin meski enabled = false)
 mono serve --plugin telegram --plugin web-search
 
-# Jalankan tanpa plugin terkonfigurasi (misalnya untuk ditempeli TUI nanti)
+# Jalankan tanpa plugin terkonfigurasi
 mono serve --allow-empty
 
 # Gunakan direktori data alternatif atau keluarkan laporan startup JSON
@@ -38,7 +38,7 @@ mono serve --data-dir /srv/mono/data --json
 
 Tepat **satu** proses gateway yang boleh menguasai satu `data_dir` pada satu waktu:
 
-- **Kunci gateway (`<data_dir>/gateway.lock`)**: Diambil secara eksklusif saat startup dengan `File::try_lock` dan mencatat PID pemegangnya. Jika proses `mono serve` atau TUI lain sudah memegang kunci ini, startup langsung keluar dengan pesan galat yang menyebut PID pemegang.
+- **Kunci gateway (`<data_dir>/gateway.lock`)**: Diambil secara eksklusif saat startup dengan `File::try_lock` dan mencatat PID pemegangnya. Jika proses `mono` atau `mono serve` lain sudah memegang kunci ini, startup langsung keluar dengan pesan galat yang menyebut PID pemegang.
 - **Kunci per plugin (`<data_dir>/plugins/<id>.lock`)**: Mencegah dua proses menjalankan biner plugin yang sama secara bersamaan (`RunningElsewhere` jika sudah dikunci).
 - **Dilepas kernel saat keluar**: Karena merupakan *advisory file lock* milik OS, kunci dilepas otomatis oleh kernel jika proses berhenti mendadak.
 
@@ -50,13 +50,9 @@ Selama `mono serve` memegang `gateway.lock`, ia melayani soket kontrol NDJSON JS
 - **Fallback path panjang**: Jika `<data_dir>/gateway.sock` melebihi batas 107 byte `sun_path` Unix, MonoHarness otomatis mengikat `$XDG_RUNTIME_DIR/monoharness-<blake3_16>.sock` (atau `/run/user/<uid>/monoharness-<blake3_16>.sock`, tidak pernah `/tmp`).
 - **Izin & autentikasi**: Dibuat dengan mode `0600` (lewat bind + rename atomik), dan setiap koneksi masuk diperiksa via `SO_PEERCRED` sehingga hanya UID OS yang sama yang dapat terhubung.
 
-## Menempelkan TUI ke Daemon yang Berjalan
+## `mono` atau `mono serve`
 
-Karena `mono serve` membuka soket admin, Anda **tidak perlu** menghentikan daemon hanya untuk membuka antarmuka terminal:
-
-1. Jalankan `mono` (atau `mono tui`) pada konfigurasi / `data_dir` yang sama.
-2. TUI mendeteksi `gateway.lock` / `gateway.sock` aktif lalu **menempel** (*attach*) ke daemon yang sedang berjalan (`body.attach`).
-3. Anda dapat mengobrol, memeriksa `/approvals`, `/people`, `/policy`, `/activity`, `/doctor`, atau mengubah `/settings`, lalu keluar dari TUI sementara `mono serve` tetap berjalan di latar belakang.
+Keduanya memakai folder data yang sama, dan hanya satu yang bisa berjalan di sana dalam satu waktu. Jalankan `mono` kalau kamu ingin Web UI; perintah itu juga menyalakan plugin. Jalankan `mono serve` di mesin yang hanya menjawab lewat aplikasi yang ditautkan.
 
 ## Penghentian Halus & Layanan Latar Belakang OS (`mono service`)
 

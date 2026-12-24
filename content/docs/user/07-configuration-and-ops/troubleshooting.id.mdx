@@ -2,7 +2,7 @@
 title: "Pemecahan Masalah & Diagnostik"
 description: "Gunakan /doctor, mono log --explain, dan mono inspector untuk mendiagnosis masalah startup, izin berkas, kunci direktori, penyedia model, dan plugin."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,14 +11,14 @@ source_files:
   - crates/gateway/src/secrets.rs
   - crates/gateway/src/lock.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "41d977e6891a1c49be37feafe1fa71b090904cb30a9f897654357d8278a01ec4"
+content_hash: "d166d96b21d15e15284ff75698a32572296212cee5e53d83d4f077d1e63ce587"
 ---
 
-Ketika ada kendala yang menghambat MonoHarness berjalan, terhubung ke penyedia model, atau menyalakan plugin, mulailah dengan **`/doctor`** di TUI serta perintah inspeksi CLI di bawah ini.
+Kalau MonoHarness tidak mau berjalan, tidak terhubung ke penyedia model, atau tidak menyalakan plugin, mulailah dari cek kesehatan di **Pengaturan → Lanjutan** dan perintah di bawah ini.
 
-## Menjalankan `/doctor` di TUI
+## Cek Kesehatan
 
-`/doctor` menjalankan tujuh pemeriksaan kesehatan lokal secara independen tanpa memanggil API model berbayar:
+Cek ini menjalankan tujuh pemeriksaan kesehatan lokal secara independen tanpa memanggil API model berbayar:
 
 1. **`config`**: Mem-parse dan memvalidasi `monoharness.toml` (melaporkan galat sintaks, tipe, rentang, atau rahasia sebaris).
 2. **`secrets`**: Memastikan `secrets.toml` ada (kecuali memakai `scripted`) dan berizin Unix **`0600`**.
@@ -26,17 +26,17 @@ Ketika ada kendala yang menghambat MonoHarness berjalan, terhubung ke penyedia m
 4. **`plugin:<id>`**: Untuk setiap plugin aktif, memastikan perintah `stdio` dapat dieksekusi (`+x`) atau path `unix_socket` tersedia.
 5. **`embedder`**: Untuk backend embedding lokal, memverifikasi keberadaan `embed.model_path`.
 6. **`data dir`**: Menguji izin tulis pada `<data_dir>`.
-7. **`lock`**: Melaporkan apakah `<data_dir>/gateway.lock` dipegang TUI saat ini (`hosting`), gateway lain (`attached`), atau kosong.
+7. **`lock`**: Melaporkan apakah `<data_dir>/gateway.lock` dipegang proses ini, proses lain, atau tidak ada.
 
 ## Galat Umum & Solusinya
 
 ### `first run: wrote default configuration ... add provider credentials`
 Pada eksekusi pertama, MonoHarness menulis `monoharness.toml` bawaan tanpa rahasia lalu keluar agar Anda dapat menyetel kredensial:
-- Buka `mono` (wizard TUI memandu login `/provider`), atau
+- Jalankan `mono` dan hubungkan model di halaman yang terbuka, atau
 - Setel kunci via `mono secret set` atau variabel lingkungan (mis. `OPENAI_API_KEY`) dan pilih penyedia katalog di `monoharness.toml`.
 
 ### `inline secret found in config file 'monoharness.toml'`
-Anda menaruh kunci terlarang (`api_key`, `secret`, `password`, `auth_token`, dll.) atau token `Bearer ...` / `sk-...` di dalam `monoharness.toml`. Pindahkan ke `secrets.toml` (lewat `mono secret set` atau `/provider`) lalu hapus dari `monoharness.toml`.
+Anda menaruh kunci terlarang (`api_key`, `secret`, `password`, `auth_token`, dll.) atau token `Bearer ...` / `sk-...` di dalam `monoharness.toml`. Pindahkan ke `secrets.toml` (lewat `mono secret set` atau dengan menghubungkan akunnya di **Pengaturan → Model**) lalu hapus dari `monoharness.toml`.
 
 ### `secrets.toml has mode 0644` (atau galat izin serupa)
 Batasi izin `secrets.toml` hanya untuk baca/tulis pemilik:
@@ -45,8 +45,7 @@ chmod 600 ~/.config/monoharness/secrets.toml
 ```
 
 ### `data dir '...' is already hosted by pid <PID>`
-Proses `mono serve` atau TUI lain sedang memegang `<data_dir>/gateway.lock`.
-- Jika ingin membuka TUI bersama `mono serve` yang sedang berjalan, jalankan `mono` (tanpa `serve`) untuk menempel (*attach*) ke sana.
+Proses `mono` atau `mono serve` lain sedang memegang `<data_dir>/gateway.lock`.
 - Jika tidak, hentikan proses pemegang `<PID>` sebelum menyalakan daemon baru pada `data_dir` yang sama.
 
 ### `plugin not installed` / `NOT_INSTALLED`
@@ -58,7 +57,7 @@ Concierge `system.plugin_manage` tidak lagi mendaftarkan plugin yang belum terpa
 
 ## Melacak & Menjelaskan Keputusan
 
-- **Di chat:** Jalankan `/why` (atau tekan `Ctrl+O`) untuk melihat alasan giliran terakhir menjawab, memilih diam, atau menahan aksi.
+- **Di chat:** Buka langkahnya di jawaban untuk melihat alasan langkah itu ditahan atau diblokir.
 - **Di CLI:**
   ```bash
   # Cari putusan pintu atau kegagalan terbaru

@@ -2,7 +2,7 @@
 title: "monoharness-cli"
 description: "Parser Cli clap dan seluruh 17 varian Commands, mode global --config/--json, daemon serve, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, serta export-learning."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
-content_hash: "99597ea568874b15084643d89799610bedea1e007b8383fcb2100a5c8c7a742a"
+content_hash: "06ce06b7a75ed2e228ba4a34ec67eb6c91498d8d77d1185a49cffa9091c926cd"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) membangun biner `monoharness` (`src/main.rs`) menggunakan `clap` (`4.6`, derive API) dan menyalurkan seluruh perintah operasional melalui `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
@@ -33,7 +33,7 @@ content_hash: "99597ea568874b15084643d89799610bedea1e007b8383fcb2100a5c8c7a742a"
 - `--config <PATH>`: Menimpa jalur berkas `monoharness.toml`.
 - `--json`: Mengeluarkan JSON terstruktur ke `stdout` (tidak didukung pada mode interaktif `tui`, yang mengembalikan galat bila `--json` atau `stdin`/`stdout` non-TTY terdeteksi).
 
-Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung meluncurkan TUI (`is_tui_invocation(&cli) == true`).
+Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung menyalakan Web UI.
 
 ## Seluruh 17 Varian `Commands`
 

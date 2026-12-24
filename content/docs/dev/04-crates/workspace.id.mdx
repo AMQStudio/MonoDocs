@@ -1,0 +1,38 @@
+---
+title: "monoharness-workspace"
+description: "Plugin workspace bawaan: file, perintah, hasil kerja, dan PDF, dengan pengurungan per giliran."
+version: "0.1.0"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+last_verified: "2026-12-24"
+status: "stable"
+source_files:
+  - crates/workspace/Cargo.toml
+  - crates/workspace/src/lib.rs
+  - crates/workspace/src/changes.rs
+  - crates/workspace/src/folders.rs
+  - crates/workspace/src/sandbox.rs
+content_hash: "a01d8397c007319cbaed4eeb2bac4092586a0145fe38d44f8be8c92bcdf884da"
+---
+
+`monoharness-workspace` (`crates/workspace`) memberi asisten file dan perintah. Plugin ini ikut di dalam binary dan berjalan sebagai proses sendiri lewat Waist-2, sama seperti plugin lain. Kernel, gateway, dan Web UI tidak mengenal namanya.
+
+## Alat
+
+| Keluarga | Alat |
+|---|---|
+| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run` |
+| `artifact.*` | `write`, `get`, `list`, `version` |
+| `pdf.*` | `index`, `search`, `read_page`, `list`, `delete` |
+
+Alat sehari-hari dikirim ke model dengan skema lengkap. Sisanya didaftar menurut nama dan dijelaskan saat dibutuhkan.
+
+## Batas
+
+- Setiap orang punya folder sendiri. Path di luar folder itu dan tautan yang keluar darinya ditolak.
+- Seseorang bisa memilih salah satu foldernya sendiri untuk sebuah percakapan. Hanya orang itu yang bekerja di sana.
+- Perintah berjalan di sandbox dengan batas waktu dan batas keluaran.
+- Ukuran file dibatasi, dan kuota bisa diatur per peran.
+
+## Mengurungkan
+
+Sebelum sebuah file berubah, plugin menyimpan isi lamanya dengan id giliran. Kartu file yang berubah membaca perbedaannya dari sana dan bisa mengembalikan file itu. File yang berubah lagi sesudahnya dibiarkan dan dilaporkan. Yang dilakukan perintah di luar folder tidak bisa diurungkan.

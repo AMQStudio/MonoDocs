@@ -2,7 +2,7 @@
 title: "Spesifikasi OpenRPC & Soket Admin Gateway"
 description: "Referensi spesifikasi normatif OpenRPC 1.4.1 / JSON Schema Draft 2020-12 Waist-2 serta Soket Unix Admin Gateway terautentikasi peer (gateway.sock)."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,12 +13,12 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "8ec8ccadd4d9d61e355235655ecdce1ee7102774626d84fa2c73c31760ae2a0f"
+content_hash: "90c4e7a4c2714c0ec2ef697db542e7efa75f2be1c8e3162d14ae5ffce8360b24"
 ---
 
 MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
 1. **Kontrak OpenRPC Waist-2 (`monoharness.body.v1`):** Menghubungkan Gateway ke body/plugin eksternal melalui `stdio` atau UDS.
-2. **Soket Admin Gateway (`gateway.sock`):** Soket domain Unix khusus pemilik yang menghubungkan CLI `mono`, TUI terlampir (`SocketClient`), dan klien manajemen lokal ke `GatewayOwner`.
+2. **Soket Admin Gateway (`gateway.sock`):** Soket domain Unix khusus pemilik yang menghubungkan CLI `mono` dan klien manajemen lokal ke `GatewayOwner`.
 
 ---
 
@@ -78,7 +78,7 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 
 #### Langganan Streaming & Penyambungan Body (`admin.rs`)
 - **Langganan Streaming:** `plugins.subscribe`, `logs.subscribe`, `cues.subscribe`, `activity.subscribe`, `preview.subscribe` / `preview.unsubscribe`. Seluruhnya menerima `soul_id` non-default yang terdaftar melalui `check_known_soul` (hanya ID tak dikenal atau *tombstoned* yang mengembalikan `-32010 ERR_SOUL_NOT_FOUND`): `plugins.subscribe` mengalirkan dari `soul_supervisor(sid)` dan `activity.subscribe` membaca `read_events_for_soul` (`logs.subscribe`, `cues.subscribe`, dan `preview.subscribe` memvalidasi `soul_id` dan mengalirkan umpan global gateway).
-- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Meningkatkan koneksi soket admin menjadi aliran *body* Waist-2 NDJSON langsung (dipakai oleh TUI terlampir `SocketClient` untuk `body-tui`), secara opsional terikat ke `soul_id` terdaftar (`check_known_soul` -> `connect_ndjson_body_for_soul`). Menolak jika *body* lain sudah memiliki `body_id` atau `places` yang diminta.
+- **`body.attach`:** `{ body_id?, places?, soul_id? }` — Meningkatkan koneksi soket admin menjadi aliran *body* Waist-2 NDJSON langsung (dipakai oleh klien lokal), secara opsional terikat ke `soul_id` terdaftar (`check_known_soul` -> `connect_ndjson_body_for_soul`). Menolak jika *body* lain sudah memiliki `body_id` atau `places` yang diminta.
 
 #### Metode Tata Kelola (`crates/gateway/src/governance/mod.rs` `GOVERNANCE_METHODS` — 20 metode)
 `approvals.list`, `people.list`, `people.recent`, `links.initiate`, `links.verify`, `links.unlink`, `policy.get`, `policy.inspect`, `rbac.get`, `events.query`, `events.explain`, `events.trace`, `activity.list`, `lab.replay`, `lab.export_learning`, `lab.job`, `lab.cancel`, `memory.inventory`, `memory.forget`, `promises.list`.

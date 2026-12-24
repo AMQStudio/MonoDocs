@@ -2,17 +2,17 @@
 title: "C4 Konteks, Kontainer, dan Komponen"
 description: "Tampilan arsitektur C4 Level 1 (Konteks Sistem), Level 2 (Kontainer), dan Level 3 (Komponen) pada MonoHarness."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
   - ARCHITECTURE.md
   - Cargo.toml
-  - crates/gateway/src/runtime.rs
+  - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/web/src/server.rs
-content_hash: "59440c81dd525b413f604814ede41076c54d0750a158893624709a08acb602d2"
+content_hash: "41bcd8ca9f78fd0ee05b5389cd86e62b93a4a7323706020b6c6d138f3ae4734d"
 ---
 
 Halaman ini memetakan MonoHarness melintasi C4 Level 1–3 menggunakan crate workspace, batas transport, dan dependensi eksternal yang terverifikasi.
@@ -23,7 +23,7 @@ MonoHarness berjalan sebagai proses daemon lokal-pertama (*local-first*) atau te
 
 ```mermaid
 flowchart LR
-    Owner["Pemilik Manusia (Terminal TUI, CLI, Penyetuju OOB)"]
+    Owner["Pemilik Manusia (Web UI, CLI, Penyetuju OOB)"]
     Participants["Partisipan Eksternal (Telegram, WhatsApp, Anggota Grup)"]
     LLM["Penyedia LLM (26+ Dialek via OpenAI/Anthropic/Gemini)"]
     Embed["Sidecar Embedder (EmbeddingGemma 2 256d)"]
@@ -45,7 +45,7 @@ Saat runtime, workspace MonoHarness terbagi menjadi kontainer tingkat proses dan
 flowchart TD
     subgraph Operator ["Antarmuka Operator"]
         CLI["monoharness CLI (crates/cli)"]
-        TUI["monoharness TUI (crates/tui)"]
+        Web["monoharness Web UI (crates/web)"]
     end
 
     subgraph Runtime ["Proses Gateway MonoHarness"]
@@ -62,7 +62,7 @@ flowchart TD
     end
 
     CLI -- "Menjalankan atau menyambung UDS" --> Gateway
-    TUI -- "InProcessClient atau SocketClient" --> Gateway
+    Web -- "GatewayHandle" --> Gateway
     Gateway -- "Pintu (mediasi 4-pintu)" --> Valve
     Gateway -- "Render ContextPlan + Parse ThoughtBatch" --> Reason
     Gateway -- "Core::open / enqueue / step" --> Core
@@ -73,7 +73,7 @@ flowchart TD
 
 ### Tanggung Jawab Kontainer
 
-- **`monoharness-cli` & `monoharness-tui`:** Titik masuk operator. TUI mengakses gateway secara eksklusif melalui `GatewayClient` (`crates/tui/src/client.rs`), yang mengabstraksi `InProcessClient` (pemegang kunci) dan `SocketClient` (menempel lewat `<data_dir>/gateway.sock` menggunakan `body.attach`).
+- **`monoharness-cli` & `monoharness-web`:** Titik masuk operator. CLI menyalakan gateway dan menyajikan Web UI; Web UI menjangkau runtime hanya lewat `GatewayHandle`.
 - **`monoharness-gateway`:** Memiliki `DataDirLock`, `IngressQueue` 3-kelas terbatas, loop pemilik Core tunggal / dispatcher multi-soul, soket Unix `AdminServer`, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, dan `BodyRouter`.
 - **`monoharness-valve`:** Evaluator kebijakan deterministik berbasis tabel `PolicyBundle` allow/ask/deny polos dengan Garis Mutlak 1 ditegakkan langsung di Rust sebelum pencarian tabel.
 - **`monoharness-core`:** Mesin status deterministik murni (`Core<S: Store>`). Mengonsumsi `Input` dan mengeluarkan `Effect::Model` atau `Effect::Dispatch`.
@@ -127,6 +127,6 @@ flowchart LR
 
 ### Pemisahan Arsitektural Utama
 
-1. **Tanpa Akses Core Langsung:** Baik plugin, `AdminServer`, maupun `TUI` tidak memegang referensi langsung ke `Core<S>`. Semua mutasi masuk sebagai varian `Input` melalui `IngressQueue`, dan `AdminServer` memeriksa status lewat saluran `ControlCommand` atau proyeksi log baca-saja di `crates/gateway/src/governance/`.
+1. **Tanpa Akses Core Langsung:** Baik plugin, `AdminServer`, maupun Web UI tidak memegang referensi langsung ke `Core<S>`. Semua mutasi masuk sebagai varian `Input` melalui `IngressQueue`, dan `AdminServer` memeriksa status lewat saluran `ControlCommand` atau proyeksi log baca-saja di `crates/gateway/src/governance/`.
 2. **Pengayaan Pra-Antrean di Luar Core:** Komputasi embedding (`EmbeddingGemma 2`), pelepasan lampiran di atas `256 KiB` (`MAX_INLINE_ATTACHMENT_BYTES`), dan penilaian `dialogue_act_gap` berjalan di `PreQueueService` dan `AttachmentStore` *sebelum* `Input::Percept` masuk ke `IngressQueue`, menjaga invarian sans-IO Core.
 3. **Persetujuan Out-of-Band:** *Body* chat in-band tidak dapat memanggil `approval/resolve` untuk menyetujui aksinya sendiri; `crates/gateway/src/waist2.rs` (`handle_approval_resolve`) menolak `from_in_band_body` dan hanya menerima resolusi dari saluran kontrol out-of-band teratestasi atau soket pemilik terautentikasi peer.

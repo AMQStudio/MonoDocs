@@ -2,7 +2,7 @@
 title: "Troubleshooting & Diagnostics"
 description: "Use /doctor, mono log --explain, and mono inspector to diagnose startup, permissions, lock, provider, and plugin issues."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,14 +11,14 @@ source_files:
   - crates/gateway/src/secrets.rs
   - crates/gateway/src/lock.rs
   - crates/cli/src/commands/inspect.rs
-content_hash: "38b70d660016ffd0703e11dd4df064b7265d47f112962032ca2770b30f4bf24b"
+content_hash: "161acd61d8f56bb631ad7d468fc1ec6fb079b4c34013bdf8f30ce479b6ff0085"
 ---
 
-When something prevents MonoHarness from starting, connecting to a provider, or launching a plugin, start with **`/doctor`** in the TUI and the CLI inspection commands below.
+When MonoHarness does not start, does not reach a provider, or does not start a plugin, begin with the health check in **Settings → Advanced** and the commands below.
 
-## Running `/doctor` in the TUI
+## The Health Check
 
-`/doctor` runs seven independent local health checks without making any paid model API calls:
+It runs seven independent local health checks without making any paid model API calls:
 
 1. **`config`**: Parses and validates `monoharness.toml` (reports syntax, type, range, or inline-secret errors).
 2. **`secrets`**: Checks that `secrets.toml` exists (unless using `scripted`) and has Unix permissions **`0600`**.
@@ -26,17 +26,17 @@ When something prevents MonoHarness from starting, connecting to a provider, or 
 4. **`plugin:<id>`**: For each enabled plugin, checks that its `stdio` command is executable (`+x`) in `PATH`/path or its `unix_socket` path exists.
 5. **`embedder`**: For local embedder backends, verifies that `embed.model_path` exists.
 6. **`data dir`**: Probes `<data_dir>` write permissions.
-7. **`lock`**: Reports whether `<data_dir>/gateway.lock` is held by the current TUI (`hosting`), another gateway (`attached`), or idle.
+7. **`lock`**: Reports whether `<data_dir>/gateway.lock` is held by this process, by another one, or by nobody.
 
 ## Common Errors & Fixes
 
 ### `first run: wrote default configuration ... add provider credentials`
 On first run, MonoHarness writes a clean default `monoharness.toml` without secrets and exits cleanly so you can set credentials:
-- Launch `mono` (the TUI onboarding wizard walks you through `/provider` login), or
+- Launch `mono` and connect a model on the page it opens, or
 - Configure a key via `mono secret set` or environment variables (e.g. `OPENAI_API_KEY`) and select a catalog provider in `monoharness.toml`.
 
 ### `inline secret found in config file 'monoharness.toml'`
-You placed a forbidden key (`api_key`, `secret`, `password`, `auth_token`, etc.) or a `Bearer ...` / `sk-...` token inside `monoharness.toml`. Move it into `secrets.toml` (via `mono secret set` or `/provider`) and remove it from `monoharness.toml`.
+You placed a forbidden key (`api_key`, `secret`, `password`, `auth_token`, etc.) or a `Bearer ...` / `sk-...` token inside `monoharness.toml`. Move it into `secrets.toml` (via `mono secret set` or by connecting the account in **Settings → Models**) and remove it from `monoharness.toml`.
 
 ### `secrets.toml has mode 0644` (or similar permission error)
 Restrict permissions on `secrets.toml` to owner read/write only:
@@ -45,9 +45,8 @@ chmod 600 ~/.config/monoharness/secrets.toml
 ```
 
 ### `data dir '...' is already hosted by pid <PID>`
-Another `mono serve` or TUI process already holds `<data_dir>/gateway.lock`.
-- If you meant to open the TUI alongside a running `mono serve`, run `mono` (without `serve`) to attach to it.
-- Otherwise, stop the process holding `<PID>` before starting a new daemon on the same `data_dir`.
+Another `mono` or `mono serve` process already holds `<data_dir>/gateway.lock`.
+- Stop the process holding `<PID>` before starting a new daemon on the same `data_dir`.
 
 ### `plugin not installed` / `NOT_INSTALLED`
 Concierge `system.plugin_manage` no longer auto-registers uninstalled plugins. Install the plugin explicitly from a GitHub release (`mono plugin install --repo <owner/repo>`) or a local binary path before enabling or starting it.
@@ -58,7 +57,7 @@ Concierge `system.plugin_manage` no longer auto-registers uninstalled plugins. I
 
 ## Tracing & Explaining Decisions
 
-- **In chat:** Run `/why` (or press `Ctrl+O`) to inspect why the last turn responded, stayed quiet, or held an action.
+- **In chat:** Open the step in the answer to see why it was held or blocked.
 - **In the CLI:**
   ```bash
   # Query recent door verdicts or failures
