@@ -24,7 +24,7 @@ Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identita
 |---|---|---|
 | `R0` | `kind = "read"` atau `communicative`, tanpa flag di bawah ini | Diizinkan (tunduk pada anggaran & jam tenang) |
 | `R1` | Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan | Diizinkan |
-| `R2` | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R2` | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`, kecuali kapabilitas itu `undoable` dan gilirannya milik pemilik | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
 | `R3` | `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa | Ditolak keras (`Refuse`) |
 
 Tingkat risiko mengikuti apa yang dideklarasikan kapabilitas, bukan namanya. Kapabilitas tanpa `kind` dianggap mengubah keadaan.
@@ -50,7 +50,7 @@ Setiap aksi yang ditahan diikat secara kriptografis pada isi yang benar-benar di
 - **Verifikasi `I-HITL` di Luar Jalur**: Resolusi harus masuk melalui kanal pemilik di luar jalur (`out_of_band_channel: true`, seperti kartu persetujuan di Web UI atau CLI `mono approvals`) dengan tanda tangan kunci `blake3-mac:<hex>` atas `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
   - Atur kunci atestasi melalui `MONOHARNESS_APPROVAL_ATTESTATION_KEY` atau `[approvals].attestation_key` di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml).
 - **TTL Ketat & Pengikatan Epoch**:
-  - **Chat / tempat standar (`APPROVAL_TTL_CHAT_S`)**: `900 detik` (15 menit).
+  - **Chat / tempat standar (`APPROVAL_TTL_CHAT_S`)**: `86400 detik` (sehari). Jika permintaan habis waktunya, asisten diberi tahu dan melanjutkan tanpa langkah itu.
   - **Aksi fisik (`APPROVAL_TTL_EMBODIED_S`)**: `30 detik`, untuk kapabilitas yang mendeklarasikan `sensed_effect` atau tempat fisik (*embodied*).
   - Jika payload berubah, `state_epoch` bergeser, izin diputar ulang, atau TTL habis, Valve menolak izin tersebut dengan `stale_or_mismatched_approval`.
 
@@ -60,13 +60,15 @@ Untuk mencegah banjir permintaan persetujuan atau klik refleks (*rubber-stamp*, 
 
 | Konstanta | Default | Fungsi |
 |---|---|---|
-| `MAX_PENDING_QUEUE` | `3` | Jumlah maksimum item bersamaan dalam antrean `PendingApproval` |
+| `MAX_PENDING_QUEUE` | `10` | Jumlah maksimum item bersamaan dalam antrean `PendingApproval` |
 | `MAX_PROMPTS_PER_HOUR` | `6` | Batas maksimum permintaan persetujuan dalam jendela geser 1 jam |
 | `MIN_TRUSTED_SLOTS_PER_HOUR` | `2` | Slot per jam yang dicadangkan khusus untuk rantai pemilik `Taint::Trusted` |
 | `MAX_UNTRUSTED_PROMPTS_PER_HOUR` | `2` | Batas maksimum permintaan per jam untuk rantai tak tepercaya (`Taint < Trusted` atau bukan pemilik) |
 | `DEDUP_COOLDOWN_S` | `600` dtk | Jeda sebelum meminta ulang `H_act` yang identik |
 
-Ketika antrean atau batas per jam tercapai, Valve menolak permintaan berlebih dengan `oversight_budget_exhausted`.
+Ketika antrean atau batas per jam tercapai, Valve menolak permintaan berlebih dengan `oversight_budget_exhausted`. Batas per jam mulai dari nol lagi saat pemilik menulis.
+
+Tidak ada permintaan izin untuk melihat setelan, untuk perubahan yang bisa diurungkan (berkas dan artefak di folder asisten sendiri), atau untuk membuka alamat web yang Anda atau hasil pencarian sebelumnya sebutkan.
 
 ## Menyelesaikan Persetujuan Tertunda
 

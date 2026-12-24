@@ -45,13 +45,13 @@ Every door evaluates the policy table, Absolute Line 1 (owner-only identity), Ab
 
 - **`R0`**: `kind = "read"` or `communicative`, with none of the flags below.
 - **`R1`**: Any other capability: `kind` is `write`, `exec`, `network` or not declared.
-- **`R2`**: `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn.
+- **`R2`**: `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn, unless it is `undoable` and the turn is the owner's.
 - **`R3`**: `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act`.
 
 For held actions, `compute_h_act(action, state_epoch)` computes `blake3("monoharness.act.v1" || canonical_preimage)` over canonicalized JSON payload keys (`canonical_json_bytes`) and sorted places. `ApprovalManager` verifies out-of-band `I-HITL` BLAKE3-MAC signatures (`approval_signing_preimage`) and enforces:
 - `MAX_RETRY_ON_HELD = 0` (never auto-retries)
-- `APPROVAL_TTL_CHAT_S = 900`, `APPROVAL_TTL_EMBODIED_S = 30`
-- `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+- `APPROVAL_TTL_CHAT_S = 86400`, `APPROVAL_TTL_EMBODIED_S = 30`
+- `MAX_PENDING_QUEUE = 10`, `DEDUP_COOLDOWN_S = 600`
 - Partitioned sliding caps: `MAX_PROMPTS_PER_HOUR = 6`, `MIN_TRUSTED_SLOTS_PER_HOUR = 2`, `MAX_UNTRUSTED_PROMPTS_PER_HOUR = 2`, `RUBBER_STAMP_LATENCY_MS = 500`
 
 ## Three-Door Taint Quarantine (`taint.rs`)

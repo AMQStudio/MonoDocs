@@ -63,13 +63,13 @@ Didefinisikan di `crates/valve/src/approvals.rs`:
 |---|---|---|
 | **`R0`** | `kind = "read"` atau `communicative`, tanpa flag di bawah ini | Diizinkan (tunduk pada anggaran/jam tenang) |
 | **`R1`** | Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan | Diizinkan |
-| **`R2`** | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted` | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R2`** | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`, kecuali kapabilitas itu `undoable` dan gilirannya milik pemilik | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
 | **`R3`** | `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa | `Refuse` Keras |
 
 - **Hash Kanonik `H_act`:** Dihitung lewat `compute_h_act` atas JSON kanonik berurutan kunci rekursif (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, sehingga invarian terhadap urutan `places`.
 - **Batas Anti-Loopjacking & Anti-Kelelahan:**
-  - `APPROVAL_TTL_CHAT_S = 900` (15 menit) / `APPROVAL_TTL_EMBODIED_S = 30` (30 detik)
-  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+  - `APPROVAL_TTL_CHAT_S = 86400` (sehari) / `APPROVAL_TTL_EMBODIED_S = 30` (30 detik)
+  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 10`, `DEDUP_COOLDOWN_S = 600`
   - Penyelesaian memverifikasi kecocokan `action_id`, `h_act`, `state_epoch`, dan `now <= expires_at_ms`; ketidakcocokan mengembalikan `StaleOrMismatchedApproval`.
 
 ---

@@ -45,13 +45,13 @@ Setiap pintu mengevaluasi tabel kebijakan, Garis Mutlak 1 (identitas khusus pemi
 
 - **`R0`**: `kind = "read"` atau `communicative`, tanpa flag di bawah ini.
 - **`R1`**: Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan.
-- **`R2`**: `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`.
+- **`R2`**: `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`, kecuali kapabilitas itu `undoable` dan gilirannya milik pemilik.
 - **`R3`**: `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa.
 
 Untuk aksi yang ditahan, `compute_h_act(action, state_epoch)` menghitung `blake3("monoharness.act.v1" || canonical_preimage)` di atas kunci JSON payload terkanonisasi (`canonical_json_bytes`) dan `places` terurut. `ApprovalManager` memverifikasi tanda tangan BLAKE3-MAC luar-jalur `I-HITL` (`approval_signing_preimage`) dan menegakkan:
 - `MAX_RETRY_ON_HELD = 0` (tidak pernah mencoba ulang otomatis)
-- `APPROVAL_TTL_CHAT_S = 900`, `APPROVAL_TTL_EMBODIED_S = 30`
-- `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+- `APPROVAL_TTL_CHAT_S = 86400`, `APPROVAL_TTL_EMBODIED_S = 30`
+- `MAX_PENDING_QUEUE = 10`, `DEDUP_COOLDOWN_S = 600`
 - Batas geser terpartisi: `MAX_PROMPTS_PER_HOUR = 6`, `MIN_TRUSTED_SLOTS_PER_HOUR = 2`, `MAX_UNTRUSTED_PROMPTS_PER_HOUR = 2`, `RUBBER_STAMP_LATENCY_MS = 500`
 
 ## Karantina Taint Tiga Pintu (`taint.rs`)

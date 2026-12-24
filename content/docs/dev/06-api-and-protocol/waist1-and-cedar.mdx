@@ -63,13 +63,13 @@ Defined in `crates/valve/src/approvals.rs`:
 |---|---|---|
 | **`R0`** | `kind = "read"` or `communicative`, with none of the flags below | Permitted (subject to budgets/quiet hours) |
 | **`R1`** | Any other capability: `kind` is `write`, `exec`, `network` or not declared | Permitted |
-| **`R2`** | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| **`R2`** | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn, unless it is `undoable` and the turn is the owner's | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
 | **`R3`** | `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act` | Hard `Refuse` |
 
 - **Canonical Hash `H_act`:** Computed via `compute_h_act` over recursive key-sorted canonical JSON (`canonical_json_bytes`) + `(capability_id, sorted_dedup_places, audience, body_id)`, making it invariant to `places` ordering.
 - **Anti-Loopjacking & Anti-Fatigue Bounds:**
-  - `APPROVAL_TTL_CHAT_S = 900` (15 minutes) / `APPROVAL_TTL_EMBODIED_S = 30` (30 seconds)
-  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 3`, `DEDUP_COOLDOWN_S = 600`
+  - `APPROVAL_TTL_CHAT_S = 86400` (a day) / `APPROVAL_TTL_EMBODIED_S = 30` (30 seconds)
+  - `MAX_PROMPTS_PER_HOUR = 6`, `MAX_PENDING_QUEUE = 10`, `DEDUP_COOLDOWN_S = 600`
   - Resolution verifies matching `action_id`, `h_act`, `state_epoch`, and `now <= expires_at_ms`; mismatches return `StaleOrMismatchedApproval`.
 
 ---

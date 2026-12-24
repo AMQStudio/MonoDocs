@@ -24,7 +24,7 @@ When the agent wants to run an irreversible, identity-changing, financial, or ta
 |---|---|---|
 | `R0` | `kind = "read"` or `communicative`, with none of the flags below | Permitted (subject to budgets & quiet hours) |
 | `R1` | Any other capability: `kind` is `write`, `exec`, `network` or not declared | Permitted |
-| `R2` | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
+| `R2` | `identity_changing` (owner), `irreversible`, `handles_credentials_or_money`, or an `R1` capability called in an `Untrusted` turn, unless it is `undoable` and the turn is the owner's | Held as `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
 | `R3` | `identity_changing` by someone else, a message to people outside the conversation asked by someone who is not the owner, or a bad/stale `H_act` | Hard `Refuse` |
 
 The tier follows what a capability declares, never its name. A capability without a `kind` counts as changing state.
@@ -50,7 +50,7 @@ Every held action is cryptographically bound to what was actually inspected:
 - **Out-of-Band `I-HITL` Verification**: Resolutions must arrive over an out-of-band owner channel (`out_of_band_channel: true`, such as the approval card in the Web UI or `mono approvals` CLI) carrying a keyed `blake3-mac:<hex>` signature over `"monoharness.approval.v1|action_id|h_act|state_epoch|approved|resolved_at_ms"`.
   - Configure the attestation key via `MONOHARNESS_APPROVAL_ATTESTATION_KEY` or `[approvals].attestation_key` in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml).
 - **Strict TTL & Epoch Binding**:
-  - **Chat / standard places (`APPROVAL_TTL_CHAT_S`)**: `900 s` (15 minutes).
+  - **Chat / standard places (`APPROVAL_TTL_CHAT_S`)**: `86400 s` (a day). When a request runs out, the assistant is told so and goes on without it.
   - **Physical actions (`APPROVAL_TTL_EMBODIED_S`)**: `30 s`, for a capability that declares a `sensed_effect` or a place that is an embodied one.
   - If the payload changes, `state_epoch` drifts, a grant is replayed, or the TTL expires, Valve rejects the grant with `stale_or_mismatched_approval`.
 
@@ -60,13 +60,15 @@ To prevent prompt flooding or accidental "rubber-stamp" clicks (`RUBBER_STAMP_LA
 
 | Constant | Default | Purpose |
 |---|---|---|
-| `MAX_PENDING_QUEUE` | `3` | Maximum concurrent items in the `PendingApproval` queue |
+| `MAX_PENDING_QUEUE` | `10` | Maximum concurrent items in the `PendingApproval` queue |
 | `MAX_PROMPTS_PER_HOUR` | `6` | Maximum approval prompts emitted in a sliding 1-hour window |
 | `MIN_TRUSTED_SLOTS_PER_HOUR` | `2` | Hourly slots reserved exclusively for `Taint::Trusted` owner-originated chains |
 | `MAX_UNTRUSTED_PROMPTS_PER_HOUR` | `2` | Maximum hourly prompts allowed for untrusted (`Taint < Trusted` or non-owner) chains |
 | `DEDUP_COOLDOWN_S` | `600` s | Cooldown before re-prompting an identical `H_act` |
 
-When any queue or hourly cap is hit, Valve refuses excess requests with `oversight_budget_exhausted`.
+When any queue or hourly cap is hit, Valve refuses excess requests with `oversight_budget_exhausted`. The hourly caps start anew when the owner writes.
+
+No request is made for looking at settings, for changes that Undo covers (files and artifacts in the assistant's own folder), or for opening a web address that you or an earlier search result named.
 
 ## Resolving Pending Approvals
 

@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "0277a0c209771b6f3b62fb0c82fd68e66c2806a071643ea26dbfdff6e1bcd47b"
+content_hash: "a76babcdb5497ecdd3e6ee261b481d74c50f60b85ece44902d89262b30933448"
 ---
 
 **Waist-2** (`monoharness.body.v1`) is the sole RPC boundary separating **Gateway** (`monoharness-gateway`) from out-of-process **Bodies** and capability plugins (which live in sibling `../mono-*` repositories or standalone crates such as `examples/cleanroom-body/`). Its normative contract is published as an OpenRPC specification (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) with Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`, and all wire types live in `crates/protocol/src/waist2.rs` and `crates/protocol/src/facts.rs`.
@@ -99,6 +99,15 @@ Static adapters declare fixed places in `body/discover.places`, whereas dynamic 
 - **5-second recovery bound (`B-MUST-03`):** After a `SIGKILL` crash, Gateway respawns the body, re-runs `body/discover`, and issues `state/query` within `5000 ms`, receiving `in_flight`, `terminal { receipt }`, or `unknown`.
 - **Single-settlement guarantee:** Gateway's `ActionSettlementTracker` (`crates/gateway/src/waist2.rs`) settles each `ActionId` at most once (`receipt_cardinality == 1`). On crash or timeout, Gateway records `ReceiptOutcome::Unknown` once and rejects any subsequent conflicting receipt.
 
+### Restarting in the Middle of a Turn
+
+When the whole process stops (crash, kill or update) while a turn is running, the turn goes on by itself at the next start, in the same conversation:
+
+- **Open actions are settled, never repeated:** Gateway sends one `state/query` per open action to the connected bodies that offer its capability and allows 5 seconds for a result. A `terminal` answer becomes the receipt. After `in_flight` the body may still send its own `action/receipt`. If nobody can tell in time, the receipt is `unknown` with reason `interrupted_by_restart`, and the model decides what to do next.
+- **What waits keeps waiting:** Turns that wait for an approval or for the user's answer do not wake. A message that was recorded but not handled yet is handled now.
+- **No endless loop:** A turn interrupted twice with no progress in between ends as failed with reason `restart_loop`.
+- **Limits:** Background jobs that a body runs itself stop with it. In conversations whose messages carry no turn id (messaging channels), interrupted actions are settled and answered, but an interrupted model call is not repeated.
+
 ## 5. Inline Media Strip (`256 KiB`) & `blob/put` / `blob/get` (`60 s` TTL)
 
 `MAX_INLINE_ATTACHMENT_BYTES` in `crates/protocol/src/waist2.rs` (and `crates/protocol/src/facts.rs`) caps inline message payloads at **`256 KiB` (`262_144` bytes)**.
@@ -155,7 +164,7 @@ MonoHarness keeps privacy, security, event replay, Guardrails, and the plugin ho
 - `[contributes.channel]`: `place_prefixes`, `text_path`
 - `[contributes.events]`: `observe` (`session.deleted`, `soul.deleted`, `turn.completed`) and `hooks` with `event = "guardrails.before_action"`, `capability_id`, `timeout_ms` (`1..=5000`) and `on_failure = "allow" | "deny"`. Hooks are asked with `hook/decide`, all at once, after Guardrails allowed the action; they can only stop it (receipt code `plugin_hook_denied`)
 
-Guardrails judge a capability only by what it declares. Declare `kind = "read"` for tools that only read: without a `kind` a capability counts as changing state and needs the owner's approval in a turn that contains outside text. Set `irreversible`, `identity_changing` or `handles_credentials_or_money` in the `body/discover` flags when the owner should approve every use. A manifest that does not parse keeps the plugin from starting
+Guardrails judge a capability only by what it declares. Declare `kind = "read"` for tools that only read: without a `kind` a capability counts as changing state and needs the owner's approval in a turn that contains outside text. Set `undoable` in the `body/discover` flags when the tool changes only your own storage or the chosen folder, keeps what stood there before and refuses a change that it cannot undo: the owner is then not asked. Set `irreversible`, `identity_changing` or `handles_credentials_or_money` in the `body/discover` flags when the owner should approve every use. A manifest that does not parse keeps the plugin from starting
 
 A manifest without `[contributes]` remains valid and runs with no UI contributions.
 
