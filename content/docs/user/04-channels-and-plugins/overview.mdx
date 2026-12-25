@@ -65,6 +65,18 @@ All messaging adapters follow the same Gateway invariants:
 4. **Honest latency cues & media limits**: Artificial delay is `0 ms`. Long waits surface `working_cue` (`1_000 ms` default) as native typing indicators. Inline attachments are capped at `256 KiB` (`262_144` bytes); larger files stage out-of-band via `blob/put` and `blob/get` with SHA-256 verification.
 5. **Self-managed config & secret isolation**: Gateway injects `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `MONOHARNESS_RBAC_ENABLED` (`1` or `0`) into each spawned plugin. Secrets stay in `secrets.toml` `[env]` or environment variables—never in `monoharness.toml`.
 
+## Who Gets an Answer
+
+An assistant answers you and the people you added. What others write is kept, so you can ask about it, but gets no answer. Tell the assistant in your own words whom it should answer; it shows you the change before it counts.
+
+- **Everybody**, for a shop or an organisation (`answer_everyone`). In groups it still answers only when somebody calls it or replies to it.
+- **Nobody except** some people or groups (`always_answer`). In a group you name, people need not call it: it answers questions its instructions cover, and stays out of news, thanks and what people ask each other.
+- **Never** some people or groups (`never_answer`), whatever else is set.
+
+Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. Name a group by its full name. When you write in a chat yourself, the assistant stays out of it for an hour.
+
+WhatsApp can also be connected so that it only reads: then nothing is ever sent from your number, not even that a message was read.
+
 ## Related Guides
 
 - [Marketplace & Lifecycle](/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — Optional `plugin_catalog_url`, GitHub release/local installs, supervision, Landlock sandboxing, and RBAC slash commands.

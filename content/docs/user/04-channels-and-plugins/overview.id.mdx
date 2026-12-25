@@ -65,6 +65,18 @@ Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
 4. **Isyarat Latensi Jujur & Batas Media**: Penundaan buatan adalah `0 ms`. Waktu tunggu nyata memicu `working_cue` (bawaan `1_000 ms`) menjadi indikator mengetik bawaan platform. Lampiran inline dibatasi hingga `256 KiB` (`262_144` byte); berkas lebih besar ditransfer melalui `blob/put` dan `blob/get` dengan verifikasi SHA-256.
 5. **Konfigurasi Mandiri & Isolasi Rahasia**: Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, dan `MONOHARNESS_RBAC_ENABLED` (`1` atau `0`) ke setiap plugin. Rahasia disimpan di `[env]` pada `secrets.toml` atau variabel lingkungan—jangan pernah di `monoharness.toml`.
 
+## Siapa yang Dijawab
+
+Asisten menjawab kamu dan orang yang kamu tambahkan. Tulisan orang lain disimpan sehingga bisa kamu tanyakan, tetapi tidak dijawab. Sampaikan dengan kata-katamu sendiri siapa yang perlu dijawab; asisten menunjukkan perubahannya sebelum berlaku.
+
+- **Semua orang**, untuk toko atau organisasi (`answer_everyone`). Di grup ia tetap hanya menjawab bila dipanggil atau dibalas.
+- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`). Di grup yang kamu sebut, orang tidak perlu memanggilnya: ia menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
+- **Tidak pernah** orang atau grup tertentu (`never_answer`), apa pun setelan lainnya.
+
+Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Sebut grup dengan nama lengkapnya. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam.
+
+WhatsApp juga bisa disambungkan hanya untuk membaca: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
+
 ## Panduan Terkait
 
 - [Marketplace & Siklus Hidup](/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle) — `plugin_catalog_url` opsional, instalasi rilis GitHub/lokal, supervisi, sandbox Landlock, dan perintah slash RBAC.
