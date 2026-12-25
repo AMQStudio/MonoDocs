@@ -31,7 +31,7 @@ content_hash: "8b0ff6511908ad31a7a7772408185e666aa14b43bc4bdd0982874e02b317bf05"
 
 ## 1. Pasang Plugin
 
-Pasang `telegram` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.telegram]` ke `monoharness.toml`) atau di **Pengaturan → Plugin**:
+Pasang `telegram` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.telegram]` ke `monoharness.toml`) atau di **Pengaturan → Aplikasi**:
 
 ```sh
 mono plugin install telegram
@@ -52,7 +52,7 @@ args = ["--token-env", "TELEGRAM_BOT_TOKEN"]
 
 ## 2. Buat Bot & Simpan `TELEGRAM_BOT_TOKEN`
 
-1. Buka `@BotFather` di Telegram, jalankan `/newbot`, lalu salin token bot Anda.
+1. Buka `@BotFather` di Telegram, jalankan `/newbot`, lalu salin token botmu.
 2. Simpan token ke `secrets.toml` di bawah `[env]` (jangan pernah menaruhnya di `monoharness.toml`):
 
 ```sh
@@ -62,12 +62,12 @@ mono secret set TELEGRAM_BOT_TOKEN --env --stdin
 Atau ekspor `TELEGRAM_BOT_TOKEN` di variabel lingkungan proses Gateway.
 
 <Callout type="warn">
-Jika Anda ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
+Jika kamu ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
 </Callout>
 
 ## 3. Ikat Akun Pemilik
 
-Petakan ID numerik pengguna Telegram Anda (`tg:user:<id>`) ke `actor_id = "owner"` di `monoharness.toml` agar tombol persetujuan inline `approval.prompt` dan perintah RBAC tingkat pemilik mengenali Anda:
+Petakan ID numerik pengguna Telegram kamu (`tg:user:<id>`) ke `actor_id = "owner"` di `monoharness.toml` agar tombol persetujuan inline `approval.prompt` dan perintah RBAC tingkat pemilik mengenalimu:
 
 ```toml
 [[person]]
@@ -79,7 +79,7 @@ accounts = [
 ]
 ```
 
-Anda juga dapat memeriksa identitas yang terdeteksi di chat memakai `/whoami`, atau menautkan akun dengan `mono link`.
+Kamu juga dapat memeriksa identitas yang terdeteksi di chat memakai `/whoami`, atau menautkan akun dengan `mono link`.
 
 ## 4. Konfigurasi Mandiri `plugins/telegram.toml`
 
@@ -90,7 +90,7 @@ Saat dijalankan pertama kali, Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG=<c
 - `approve_button_label`
 - `deny_button_label`
 
-Anda dapat mengubah nilai ini di **Pengaturan → Plugin → Telegram**.
+Kamu dapat mengubah nilai ini di **Pengaturan → Aplikasi → Telegram**.
 
 ## 5. Jalankan & Verifikasi
 
@@ -98,4 +98,4 @@ Anda dapat mengubah nilai ini di **Pengaturan → Plugin → Telegram**.
 mono serve --plugin telegram
 ```
 
-Kirim `/help` atau `/whoami` ke bot Anda di chat pribadi Telegram untuk memastikan koneksi dan penyaringan perintah RBAC berjalan tanpa memanggil LLM.
+Kirim `/help` atau `/whoami` ke botmu di chat pribadi Telegram untuk memastikan koneksi dan penyaringan perintah RBAC berjalan tanpa memanggil LLM.

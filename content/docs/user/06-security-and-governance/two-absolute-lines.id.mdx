@@ -52,10 +52,12 @@ MonoHarness mengganti `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) dengan ta
 
 - Balasan komunikatif `R0` di dalam audiens tetap diizinkan.
 - Aksi berhak istimewa (`>= R2`, termasuk alat yang mengubah keadaan atau tidak mendeklarasikan `kind`) ditahan menunggu `ApprovalGrant(H_act)` eksplisit dari pemilik (`taint_blocked`).
+- Alat yang mendeklarasikan `undoable` tetap di `R1` saat ada teks luar di giliran pemilik, karena setiap perubahan menyimpan isi sebelumnya.
+- Alat `network` tetap diizinkan saat ada teks luar bila setiap alamat di argumennya sudah disebut oleh orang atau hasil alat jaringan sebelumnya di obrolan.
 - Pesan ke orang di luar percakapan menjadi kartu persetujuan bila diminta pemilik, dan ditolak bila diminta orang lain.
 - Penulisan prosedur tak tepercaya atau tanpa tanda tangan pemilik ke memori diblokir (`tainted_procedure_write`).
 
-Jika aksi yang sama ditolak dua kali dalam satu giliran, giliran berakhir dengan kode galat `action_refused` beserta penjelasan penolakannya.
+Beberapa panggilan ditolak sebelum kartu persetujuan muncul: setelan yang tidak ada, pesan ke obrolan yang aplikasinya belum terhubung, dan nomor telepon yang meleset satu angka dari nomor yang ditulis di obrolan. Jika aksi yang sama ditolak dua kali dalam satu giliran, giliran berakhir dengan kode galat `action_refused` beserta penjelasan penolakannya.
 
 ## Mode Valve & Toggle Aturan (`[valve]`)
 
@@ -64,7 +66,9 @@ Periksa atau atur aturan di `monoharness.toml` di bawah `[valve]`, di **Pengatur
 | Kunci | Default | Fungsi |
 |---|---|---|
 | `valve.mode` | `"enforcing"` | `"enforcing"` (penegakan penuh), `"partial"` (melonggarkan penahanan non-kritis), atau `"off"` (khusus pengembangan) |
-| `valve.guest_access` | `true` | Menerima pengirim tak terdaftar sebagai tamu; izin bercakap-cakap tetap ditentukan oleh RBAC `agent.converse` |
+| `valve.answer_everyone` | `false` | Menjawab semua orang yang menulis; mati secara bawaan sehingga hanya pemilik dan orang terdaftar yang dijawab |
+| `valve.always_answer` | `[]` | Orang dan grup yang tetap dijawab saat `answer_everyone` bernilai `false`; grup di sini dijawab tanpa harus dipanggil |
+| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya |
 | `valve.line2_scope` | `true` | Menegakkan batas `VisibleScope` Garis Mutlak 2 |
 | `valve.taint_blocking` | `true` | Menegakkan karantina taint asal-usul tiga pintu (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Menahan aksi berisiko tinggi `R2` untuk persetujuan pemilik |

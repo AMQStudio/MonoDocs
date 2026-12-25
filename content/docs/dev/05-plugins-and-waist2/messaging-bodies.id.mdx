@@ -43,7 +43,7 @@ flowchart LR
     ELink -- "Tidak ada" --> Fallback["3. Alias guest atau kappa(b, a) deterministik"]
 ```
 
-1. **`[[person]]` statis (`C_person`) di `monoharness.toml`:** Prioritas tertinggi. Mengikat akun WhatsApp, Telegram, dan CLI Anda ke `actor_id = "owner"` (`owner = true`) agar Garis Mutlak 1 (`SelfModify`) dan `PendingApproval` mengenali Anda secara konsisten di semua kanal.
+1. **`[[person]]` statis (`C_person`) di `monoharness.toml`:** Prioritas tertinggi. Mengikat akun WhatsApp, Telegram, dan CLI kamu ke `actor_id = "owner"` (`owner = true`) agar Garis Mutlak 1 (`SelfModify`) dan `PendingApproval` mengenalimu secara konsisten di semua kanal.
 2. **Tautan bilateral append-only aktif (`E_link`):** Dikelola saat runtime melalui `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) dengan komitmen dual-nonce (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Pengirim belum terpetakan vs `kappa(b, a)` deterministik:**
    - Pada `percept/emit` langsung, pengirim tak terpetakan masuk sebagai tamu (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) yang dicatat di `guest_aliases.jsonl` di luar `hot.db` agar pemilik dapat meninjau dan mempromosikan tamu lewat `/people` atau `/link`.
@@ -64,7 +64,19 @@ Awalan panjang pada `canonical_kappa` mencegah tabrakan delimiter pada MXID Matr
 - **Grup:** Isi `audience` dengan anggota grup yang sedang aktif (tanpa akun bot) ditambah `"soul"`. Keluarkan anggota yang meninggalkan grup dari giliran berikutnya.
 - **Jangan memalsukan tag peran:** Adapter tidak boleh menyintesis `owner`, `room_present`, atau `physically_present` dari teks pesan.
 
-## 4. Higienitas UX Chat
+## 4. Payload Pesan Chat & Higienitas UX
+
+Selain `text` dan lampiran, plugin pesan boleh menyertakan field berikut pada payload JSON persept pesan:
+
+| Field | Arti |
+|---|---|
+| `chat_kind` | `"dm"`, `"group"`, atau `"channel"` |
+| `chat_title` | Nama grup atau channel (jangan diisi jika tidak diketahui) |
+| `sender_name` | Nama tampilan yang dipasang pengirim |
+| `sender_phone` | Nomor telepon pengirim `+<negara><nomor>` bila diketahui; jangan menebak dari id |
+| `from_me` | `true` bila pemilik sendiri yang menulis pesan di aplikasi |
+| `history` | `true` untuk pesan yang disimpan untuk pencarian dan tidak dijawab (misalnya pesan sebelum aplikasi terhubung) |
+| `listen_only` | `true` bila tidak ada yang dapat ditulis di obrolan ini (misalnya mode baca-saja atau grup pengumuman di mana akun ini bukan admin) |
 
 - **Penekanan self-echo:** Bridge mencatat ID pesan keluar platform (`pid_1..pid_M`, melalui `EchoRegistry` di `monoharness-body-kit` pada repo saudara `mono-sdk`) dan membuang echo webhook/socket masuk yang cocok agar soul tidak memicu loop umpan balik terhadap balasannya sendiri.
 - **Indikator mengetik jujur (`working_cue`):** Penundaan buatan nol (`d_art = 0 ms`). Saat penantian nyata melewati `working_cue_ms` (default `1_000 ms`), adapter meneruskan `working_cue` ke presence `composing` WhatsApp atau `sendChatAction("typing")` Telegram.

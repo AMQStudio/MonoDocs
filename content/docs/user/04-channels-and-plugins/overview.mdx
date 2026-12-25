@@ -15,7 +15,7 @@ source_files:
 content_hash: "f12b4fbaf4e50970ed071c2dacdf1ebf6c98fc3dae92f39ddcdeaf6d23e13b76"
 ---
 
-MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs.
+MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
 
 **MCP servers** are a separate host feature configured under `[mcp_servers.<id>]`—they are not plugins and do not use Waist-2 manifests.
 
@@ -70,10 +70,14 @@ All messaging adapters follow the same Gateway invariants:
 An assistant answers you and the people you added. What others write is kept, so you can ask about it, but gets no answer. Tell the assistant in your own words whom it should answer; it shows you the change before it counts.
 
 - **Everybody**, for a shop or an organisation (`answer_everyone`). In groups it still answers only when somebody calls it or replies to it.
-- **Nobody except** some people or groups (`always_answer`). In a group you name, people need not call it: it answers questions its instructions cover, and stays out of news, thanks and what people ask each other.
+- **Nobody except** some people or groups (`always_answer`, shown as **May get answers**). In a group you name, people need not call it: a small model request weighs what was said, answers questions its instructions cover, and stays out of news, thanks and what people ask each other.
 - **Never** some people or groups (`never_answer`), whatever else is set.
 
-Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. Name a group by its full name. When you write in a chat yourself, the assistant stays out of it for an hour.
+Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. Name a group by its full name. When you write in a chat yourself, the assistant stays out of it for an hour. When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
+
+You can also allow a whole group something with `people.allow` and `group`. That permission is bound to the group's id, applies only in that group, and gives nothing to another group with the same name. Rights given to one person are shown only in a private chat, not in a group where others read along.
+
+An app linked to an assistant stays linked when the assistant is changed. Switching an app on for another assistant alone means linking an account of its own. To hand a linked connection over with its settings, keys, and old chats, use `plugin.move`.
 
 WhatsApp can also be connected so that it only reads: then nothing is ever sent from your number, not even that a message was read.
 

@@ -64,7 +64,19 @@ Length-prefixing in `canonical_kappa` eliminates delimiter collisions across Mat
 - **Groups:** Populate `audience` with current active group members (excluding the bot account) plus `"soul"`. Remove departing members immediately from subsequent turns.
 - **Never spoof role tags:** Adapters must never synthesize `owner`, `room_present`, or `physically_present` from raw chat text.
 
-## 4. Chat UX Hygiene
+## 4. Chat Message Payload & UX Hygiene
+
+Besides `text` and attachments, a messaging plugin may set these fields in the JSON payload of a message percept:
+
+| Field | Meaning |
+|---|---|
+| `chat_kind` | `"dm"`, `"group"`, or `"channel"` |
+| `chat_title` | Name of the group or channel (omit when unknown) |
+| `sender_name` | Display name the sender gave themselves |
+| `sender_phone` | Sender phone number as `+<country><number>` when known; omit instead of guessing from an id |
+| `from_me` | `true` when the owner wrote the message in the app |
+| `history` | `true` for a message kept for searching that nobody answers (for example, pre-connect history) |
+| `listen_only` | `true` when nothing can be written in this chat (for example, read-only mode or announcement groups where this account is not an admin) |
 
 - **Self-echo suppression:** Bridges record outbound platform message IDs (`pid_1..pid_M`, via `EchoRegistry` in sibling `mono-sdk`'s `monoharness-body-kit`) and drop matching inbound webhook/socket echoes so the soul never triggers feedback loops on its own messages.
 - **Honest typing indicators (`working_cue`):** Zero artificial delay (`d_art = 0 ms`). When a genuine turn wait crosses `working_cue_ms` (`1_000 ms` default), adapters map `working_cue` to WhatsApp `composing` presence or Telegram `sendChatAction("typing")`.

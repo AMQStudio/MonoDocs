@@ -52,10 +52,12 @@ MonoHarness replaced `cedar-policy` and `cedar-policy-symcc` (`cvc5`) with a pla
 
 - `R0` in-audience communicative replies remain allowed.
 - Privileged actions (`>= R2`, including tools that change state or declare no `kind`) are held for an explicit owner `ApprovalGrant(H_act)` (`taint_blocked`).
+- A tool that declares `undoable` stays at `R1` under untrusted text in an owner's turn, because every change keeps what stood there before.
+- A `network` tool stays allowed under untrusted text when every address in its arguments was named earlier by a person or by a network tool result in the conversation.
 - A message to people outside the conversation becomes an approval card when the owner asked for it, and is refused for anyone else.
 - Writing untrusted or unsigned procedures to memory is blocked (`tainted_procedure_write`).
 
-If an action is refused twice identically in one turn, the turn ends with error code `action_refused` and the refusal reason.
+Some calls are refused before an approval card appears: an unknown setting, words for a chat whose app is not connected, and a phone number that is one digit off a number written in the chat. If an action is refused twice identically in one turn, the turn ends with error code `action_refused` and the refusal reason.
 
 ## Valve Modes & Rule Toggles (`[valve]`)
 
@@ -64,7 +66,9 @@ Inspect or tune rules in `monoharness.toml` under `[valve]`, in **Settings → A
 | Key | Default | What It Controls |
 |---|---|---|
 | `valve.mode` | `"enforcing"` | `"enforcing"` (full enforcement), `"partial"` (relaxes non-critical holds), or `"off"` (development only) |
-| `valve.guest_access` | `true` | Admits unregistered senders as guests; whether they can chat depends on RBAC `agent.converse` |
+| `valve.answer_everyone` | `false` | Answers everybody who writes; off by default so only the owner and registered people are answered |
+| `valve.always_answer` | `[]` | People and groups answered while `answer_everyone` is `false`; named groups are answered without being called |
+| `valve.never_answer` | `[]` | People and groups that are never answered, whatever else is set |
 | `valve.line2_scope` | `true` | Enforces Absolute Line 2 `VisibleScope` boundary |
 | `valve.taint_blocking` | `true` | Enforces 3-door provenance taint quarantine (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Holds `R2` high-risk actions for explicit owner approval |

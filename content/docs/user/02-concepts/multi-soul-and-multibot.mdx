@@ -21,7 +21,7 @@ MonoHarness supports running **multiple isolated assistants (souls) inside a sin
 - **Up to 8 active assistants per tenant (`MAX_SOULS_PER_TENANT = 8`):** Create specialist assistants alongside your main assistant (up to `CREATE_RATE_PER_HOUR = 6` new assistants per hour).
 - **Protected default assistant (`Mono` / `soul`):** Always present and cannot be deleted (`ERR_DEFAULT_UNDELETABLE`).
 - **Per-assistant model routing:** Each assistant can pin its own `provider` and `model` independently of the default, with fail-closed credential checks (`require_soul_catalog_credentials`) if a pinned provider is not configured.
-- **Isolated state, plugin switches, and secrets:** Each secondary assistant has its own `SegmentedStore` under `<data_dir>/souls/<soul_id>/`, its own language/timezone/display name, and its own plugin secrets in `souls/<soul_id>/secrets.toml`. An `all_assistants` plugin that is off globally is off for every assistant; a `per_assistant` plugin runs only for assistants that enable it.
+- **Isolated state, plugin switches, and secrets:** Each secondary assistant has its own `SegmentedStore` under `<data_dir>/souls/<soul_id>/`, its own language/timezone/display name, and its own plugin secrets in `souls/<soul_id>/secrets.toml`. An `all_assistants` plugin that is off globally is off for every assistant; a `per_assistant` plugin runs only for assistants that enable it. An app linked to an assistant stays linked when the assistant is changed; switching it on for another assistant alone means linking an account of its own. Use `plugin.move` to hand a linked connection (settings, keys, and old chats) to another assistant. Linking, checking, or starting a `per_assistant` app acts on the assistant that holds it.
 
 ## Managing Assistants
 

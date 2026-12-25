@@ -32,7 +32,7 @@ content_hash: "b69053c88bea0e913c545f425400a33b11423e7f49a5292898cda2b7b0861aa4"
 
 ## 1. Pasang Plugin
 
-Pasang `whatsapp` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.whatsapp]` ke `monoharness.toml`) atau di **Pengaturan → Plugin**:
+Pasang `whatsapp` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.whatsapp]` ke `monoharness.toml`) atau di **Pengaturan → Aplikasi**:
 
 ```sh
 mono plugin install whatsapp
@@ -53,11 +53,11 @@ args = ["--live"]
 
 ## 2. Pasangkan Perangkat (Web UI atau CLI)
 
-Anda dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi disimpan di `<data_dir>/plugins/whatsapp/session.db`.
+Kamu dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi disimpan di `<data_dir>/plugins/whatsapp/session.db`.
 
 <Tabs items={["Kode QR (CLI)", "Kode Telepon (CLI)", "Web UI"]}>
   <Tab value="Kode QR (CLI)">
-    Jalankan `mono pair whatsapp` untuk menampilkan kode QR di terminal, lalu pindai dari WhatsApp di ponsel Anda (**Perangkat Tertaut** -> **Tautkan Perangkat**):
+    Jalankan `mono pair whatsapp` untuk menampilkan kode QR di terminal, lalu pindai dari WhatsApp di ponselmu (**Perangkat Tertaut** -> **Tautkan Perangkat**):
 
     ```sh
     mono pair whatsapp
@@ -70,14 +70,14 @@ Anda dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi
     ```
   </Tab>
   <Tab value="Kode Telepon (CLI)">
-    Gunakan `--phone` bersama nomor telepon internasional Anda (angka kode negara tanpa `+`) untuk memakai kode pairing alih-alih kode QR:
+    Gunakan `--phone` bersama nomor telepon internasionalmu (angka kode negara tanpa `+`) untuk memakai kode pairing alih-alih kode QR:
 
     ```sh
     mono pair whatsapp --phone 6281234567890
     ```
   </Tab>
   <Tab value="Web UI">
-    Buka **Pengaturan → Plugin → WhatsApp** lalu mulai **Link device**. Halamannya menampilkan kode QR atau kode telepon.
+    Buka **Pengaturan → Aplikasi → WhatsApp** lalu mulai **Link device**. Halamannya menampilkan kode QR atau kode telepon.
 
     Jika MonoHarness sempat menandai `whatsapp` sebagai `needs_setup`, pemeriksa kesiapan melakukan polling setiap `2 s` dan otomatis menyalakan `body-whatsapp` begitu pairing berhasil.
   </Tab>
@@ -93,7 +93,7 @@ Anda dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi
 
 ## 3. Ikat Akun Pemilik
 
-Petakan JID akun WhatsApp Anda (`wa:user:<jid>`) ke `actor_id = "owner"` di `monoharness.toml`:
+Petakan JID akun WhatsApp kamu (`wa:user:<jid>`) ke `actor_id = "owner"` di `monoharness.toml`:
 
 ```toml
 [[person]]
@@ -107,11 +107,12 @@ accounts = [
 
 ## 4. Konfigurasi Mandiri `plugins/whatsapp.toml`
 
-Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` dan membuat `<config_dir>/plugins/whatsapp.toml` berisi setelan bawaan yang dapat Anda ubah (termasuk lewat **Pengaturan → Plugin → WhatsApp**):
+Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` dan membuat `<config_dir>/plugins/whatsapp.toml` berisi setelan bawaan yang bisa kamu ubah (termasuk lewat **Pengaturan → Aplikasi → WhatsApp**):
 
 - `auto_typing_on_speak` — kirim status `composing` otomatis saat menyiapkan balasan
 - `auto_mark_read` — kirim tanda terima `mark_as_read` pada pesan masuk
 - `approve_emojis` / `deny_emojis` — emoji reaksi yang diterima oleh `approval.prompt`
+- `read_only` — buat WhatsApp hanya membaca (tidak ada yang terkirim, bahkan tanda dibaca)
 
 ## 5. Jalankan & Verifikasi
 
@@ -119,4 +120,4 @@ Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` 
 mono serve --plugin whatsapp
 ```
 
-Kirim `/whoami` atau `/help` dari chat tertaut untuk memverifikasi identitas aktor dan izin RBAC Anda.
+Kirim `/whoami` atau `/help` dari chat tertaut untuk memverifikasi identitas aktor dan izin RBAC-mu.

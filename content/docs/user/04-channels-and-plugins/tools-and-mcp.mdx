@@ -42,7 +42,7 @@ enabled = true
 
 - Supports `tools/list`, `tools/call`, `resources/list`, `resources/read`, and optional MCP Apps UI metadata (`_meta.ui.resourceUri`).
 - Every tool call passes through **Guardrails** (`allow` / `ask` / `deny` and taint checks) before execution.
-- Inspect configured servers via `GET /api/mcp-servers` or in **Settings → Plugins**.
+- Inspect configured servers via `GET /api/mcp-servers` or in **Settings → Apps**.
 
 ## 3. Capability Plugins (Waist-2)
 
@@ -55,7 +55,8 @@ Capability plugins run out of process over Waist-2 and are installed from GitHub
 
 - In `body/discover`, declare `kind` (`read`, `network`, `write`, `exec`) and optional `resource` (a JSON pointer into the payload). `read` and `network` calls run together; `write`, `exec`, and capabilities without a `kind` run alone on their resource (or the whole plugin when `resource` is omitted).
 - Answer `body/discover` with `_meta: { "concurrent": true }` to receive several actions at once; replies may arrive in any order.
-- A plugin switched on for all assistants can be switched off per assistant in **Settings → Plugins**. A `per_assistant` plugin runs only for assistants that switch it on.
+- A plugin switched on for all assistants can be switched off per assistant in **Settings → Apps**. A `per_assistant` plugin runs only for assistants that switch it on.
+- An app linked to an assistant stays linked when the assistant is changed. To hand a linked connection over to another assistant with its settings, keys, and old chats, use `plugin.move`.
 - Secrets entered for one assistant are stored in `souls/<id>/secrets.toml` and passed only to that assistant's plugins.
 
 See [Cleanroom Body & SDKs](/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) and [Waist-2 Specification](/docs/dev/05-plugins-and-waist2/waist2-spec) for the full contract.

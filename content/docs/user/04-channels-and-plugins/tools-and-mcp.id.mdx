@@ -42,7 +42,7 @@ enabled = true
 
 - Mendukung `tools/list`, `tools/call`, `resources/list`, `resources/read`, serta metadata UI MCP Apps opsional (`_meta.ui.resourceUri`).
 - Setiap pemanggilan tool melewati **Guardrails** (`allow` / `ask` / `deny` dan pemeriksaan taint) sebelum dieksekusi.
-- Periksa server terkonfigurasi lewat `GET /api/mcp-servers` atau di **Pengaturan → Plugin**.
+- Periksa server terkonfigurasi lewat `GET /api/mcp-servers` atau di **Pengaturan → Aplikasi**.
 
 ## 3. Plugin Kapabilitas (Waist-2)
 
@@ -55,7 +55,8 @@ Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari ril
 
 - Di `body/discover`, nyatakan `kind` (`read`, `network`, `write`, `exec`) dan `resource` opsional (JSON pointer ke dalam payload). Panggilan `read` dan `network` berjalan bersama; `write`, `exec`, dan kapabilitas tanpa `kind` berjalan sendiri pada sumber dayanya (atau seluruh plugin jika `resource` tidak diisi).
 - Jawab `body/discover` dengan `_meta: { "concurrent": true }` untuk menerima beberapa tindakan sekaligus; urutan balasan boleh bebas.
-- Plugin yang aktif untuk semua asisten bisa dimatikan per asisten di **Pengaturan → Plugin**. Plugin `per_assistant` hanya berjalan untuk asisten yang mengaktifkannya.
+- Plugin yang aktif untuk semua asisten bisa dimatikan per asisten di **Pengaturan → Aplikasi**. Plugin `per_assistant` hanya berjalan untuk asisten yang mengaktifkannya.
+- Aplikasi yang tertaut ke satu asisten tetap tertaut saat asisten itu diubah. Untuk memindahkan sambungan beserta setelan, kunci, dan obrolan lamanya ke asisten lain, pakai `plugin.move`.
 - Rahasia yang diisi untuk satu asisten disimpan di `souls/<id>/secrets.toml` dan hanya diberikan ke plugin milik asisten itu.
 
 Lihat [Cleanroom Body & SDK](/id/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks) dan [Spesifikasi Waist-2](/id/docs/dev/05-plugins-and-waist2/waist2-spec) untuk kontrak lengkap.

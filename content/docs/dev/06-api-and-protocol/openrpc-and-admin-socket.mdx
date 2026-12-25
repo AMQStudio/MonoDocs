@@ -91,7 +91,7 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
   - `soul`: `{ name?, language?, timezone?, seed? }`
   - `model`: `{ provider?, model?, provider_options?: { base_url?, dialect? }, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, usage_paths?, prices?, purposes?: { reason?, classify?, consolidate? } }`
   - `providers`: `{ enabled?: string[], custom?: { <id>: { base_url?, dialect?, keyless? } } }`
-  - `valve`: `{ mode?, max_chain_wakes?, guest_access?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
   - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
   - `plugins`: `string[]` (plugin IDs) or `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
   - `user_memory`: `{ read?: string[], write?: bool }`

@@ -56,7 +56,13 @@ For held actions, `compute_h_act(action, state_epoch)` computes `blake3("monohar
 
 ## Three-Door Taint Quarantine (`taint.rs`)
 
-Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2` or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
+Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `evaluate_context_turn_taint` computes `tau_turn` across `snapshot_taint` and every segment in `ContextPlan`. Under `tau_turn < Trusted`, `check_action_under_taint` keeps `R0` replies allowed while holding `>= R2` or `identity_changing` acts for `ApprovalGrant(H_act)` and refusing cross-audience acts without a `DeclassToken`. A tool declaring `undoable` stays at `R1` under outside text in an owner's turn; `irreversible`, `identity_changing`, and `handles_credentials_or_money` override it. Receipts of gateway `system.*` state tools (except plugin catalog and schedules) do not lower turn taint. A `network` tool stays allowed under outside text when every address in its arguments was named earlier by a person or by a network tool result in the conversation. `is_memory_write_taint_blocked` prevents tainted `procedure` writes and cross-audience memory writes.
+
+## Who Is Answered & Group Scopes
+
+By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer` (takes precedence), and `always_answer` (people or groups answered while `answer_everyone` is `false`; in a group named there, a small classify request weighs which messages get an answer without needing a call).
+
+A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. Rights given to one person are not shown in a group because others read along.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 
@@ -75,7 +81,7 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 | `PendingApproval` | `PendingApproval` | Action held awaiting explicit owner approval |
 | `QuietHoursDigest` | `quiet_hours_digest` | Deferred to recipient `3x/day` quiet-hours digest |
 | `StaleOrMismatchedApproval` | `stale_or_mismatched_approval` | Expired TTL, epoch shift, or changed `H_act` |
-| `OversightBudgetExhausted` | `oversight_budget_exhausted` | Approval queue (`3`) or hourly prompt cap (`6/h`) reached |
+| `OversightBudgetExhausted` | `oversight_budget_exhausted` | Approval queue (`10`) or hourly prompt cap (`6/h`, `2/h` untrusted) reached |
 | `TaintBlocked` | `taint_blocked` | Privileged/cross-audience act blocked under untrusted taint |
 | `NonOwnerIdentityChange` | `non_owner_identity_change` | Absolute Line 1: identity modification owner-only |
 | `Line2ScopeStripped` | `line2_scope_stripped` | Absolute Line 2: out-of-audience context items stripped |

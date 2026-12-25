@@ -31,7 +31,7 @@ Every key in `config.schema` declares an `ApplyMode` (`[Live]` or `[Restart requ
 - **Hot-reloaded `[Live]`:**
   - `[soul]`: `soul.name`, `soul.language`, `soul.timezone`.
   - `[model]` & `[providers]`: `model.provider`, `model.model`, `model.daily_token_budget`, `model.temperature`, `model.reasoning_effort`, `model.max_output_tokens`, `model.output_limits.*`, `model.output_limit_param`, `model.extra_headers.*`, `model.usage_paths.*`, `model.prices.*`, `model.purposes.*`, `model.provider_options.base_url`, `providers.enabled`, `providers.custom.*`, and `providers.<id>.api_key` (in `secrets.toml`).
-  - `[valve]`, `[roles]`, `[places]`, `[permission_bases]`, `[[person]]`: Valve mode, all 8 rule toggles, `guest_access`, `max_chain_wakes`, RBAC rules, and people mappings.
+  - `[valve]`, `[roles]`, `[places]`, `[permission_bases]`, `[[person]]`: Valve mode, all 8 rule toggles, `answer_everyone`, `always_answer`, `never_answer`, `max_chain_wakes`, RBAC rules, and people mappings (`may`, `sees`, including `body_id = "group"`).
   - `[plugins.<id>]`: Only plugins whose effective configuration changed are reloaded/restarted by `PluginSupervisor`.
 - **`[Restart required]`:**
   - `data_dir`, `soul.seed`, `soul.core_config`

@@ -64,8 +64,6 @@ base = "trusted"
 allow = ["agent.converse", "web-search.*"]
 deny = ["system.*"]
 approval = "default"
-[roles.collaborator.settings]
-max_items = 10
 
 [places."tg:group:-1001234567890"]
 allow = ["agent.converse", "web-search.*"]
@@ -83,7 +81,6 @@ deny = ["workspace.*"]
 - `deny`: List of capability/permission patterns explicitly denied for this role (always overrides `allow`).
 - `approval`: Optional `"yolo"`, `"default"`, or `"strict"`.
 - `label` & `context`: Optional display label and short prompt note projected into context for actors holding this role.
-- `settings`: Optional key/value map merged in ascending tier order (`higher tier` wins on key collisions).
 
 ### Pattern Matching Rules
 
@@ -103,13 +100,23 @@ When checking whether `(actor, place, capability)` is permitted:
 5. **Role `allow`**: If any effective role's `allow` list matches, the actor is allowed (or held if `approval = "strict"`).
 6. **Tier comparison against `[permission_bases]`**: If the actor's effective tier is `>=` the required tier in `[permission_bases]`, the actor is allowed (or held if `strict`). Otherwise, RBAC **denies by default**.
 
-## Guest Access & `agent.converse`
+## Who Is Answered (`[valve]`)
 
-Whether an incoming message may wake the agent is governed by the `agent.converse` permission together with `valve.guest_access`:
+By default an assistant answers the owner and people registered in `[[person]]`. Messages from everybody else are kept and get no answer; no refusal notice is sent. Three `[valve]` settings control this:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `valve.answer_everyone` | `false` | Answers everybody who writes (for a shop or an organisation) with the `roles.fallback` role. |
+| `valve.always_answer` | `[]` | Names people or groups to answer even when `answer_everyone` is `false`. A group named here counts for that group only, and people do not have to call the assistant: a small model call weighs which messages get an answer. |
+| `valve.never_answer` | `[]` | People and groups that are never answered, whatever else is set. Comes first. |
+
+An entry is a phone number (matched however it is written, such as `0812…`, `62812…`, `+62 812…`), a sender name, or the full name of a group. A phone number is safer than a name.
+
+What a person or a group may see can be set with `people.allow` (`may` and `sees` on `[[person]]`, with `body_id = "*"` for a phone number or `body_id = "group"` for a group id). A group grant applies only inside that group. Rights given to one person are not shown in a group because others read along.
 
 - **Owner:** Always permitted to wake the agent.
-- **Registered/attested person (`[[person]]`):** Permitted unless denied by an RBAC rule, completely independent of `valve.guest_access` (when an RBAC table is configured, the default required tier for registered persons is `guest` unless `[permission_bases]."agent.converse"` overrides it; when no RBAC table is configured, registered persons are always permitted).
-- **Unregistered sender (guest):** Requires **both** `valve.guest_access = true` **and** a configured RBAC table permitting `agent.converse` (defaulting to minimum tier `member` unless `[permission_bases]."agent.converse"` or `roles.fallback` specifies otherwise). When no RBAC table is configured, unregistered guests are always refused—even if `valve.guest_access = true`.
+- **Registered/attested person (`[[person]]`):** Permitted unless denied by an RBAC rule, independent of `valve.answer_everyone`.
+- **Unregistered sender:** Answered only when `valve.answer_everyone = true` or when matched by `valve.always_answer`, and never when matched by `valve.never_answer`. Without a role granting more, they receive only `chat.*` and `owner.tell`.
 
 ## Managing RBAC
 

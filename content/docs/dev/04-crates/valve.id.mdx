@@ -56,7 +56,13 @@ Untuk aksi yang ditahan, `compute_h_act(action, state_epoch)` menghitung `blake3
 
 ## Karantina Taint Tiga Pintu (`taint.rs`)
 
-Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2` atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
+Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `evaluate_context_turn_taint` menghitung `tau_turn` di seluruh `snapshot_taint` dan setiap segmen di `ContextPlan`. Ketika `tau_turn < Trusted`, `check_action_under_taint` tetap mengizinkan balasan `R0`, menahan aksi `>= R2` atau `identity_changing` untuk menunggu `ApprovalGrant(H_act)`, dan menolak aksi lintas-audiens tanpa `DeclassToken`. Alat yang mendeklarasikan `undoable` tetap di `R1` saat ada teks luar di giliran pemilik; `irreversible`, `identity_changing`, dan `handles_credentials_or_money` menang atasnya. Tanda terima alat status `system.*` gateway (selain katalog plugin dan jadwal) tidak menurunkan taint giliran. Alat `network` tetap diizinkan saat ada teks luar bila setiap alamat di argumennya sudah disebut oleh orang atau hasil alat jaringan sebelumnya di obrolan. `is_memory_write_taint_blocked` memblokir penulisan `procedure` dan penulisan memori lintas-audiens saat bertaint.
+
+## Siapa yang Dijawab & Cakupan Grup
+
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`; pesan dari orang lain disimpan tanpa jawaban dan tanpa balasan penolakan. `[valve]` menambahkan `answer_everyone` (default `false`), `never_answer` (selalu menang lebih dulu), dan `always_answer` (orang atau grup yang tetap dijawab saat `answer_everyone` bernilai `false`; di grup yang disebut di sana, permintaan classify kecil menimbang pesan mana yang dijawab tanpa harus dipanggil).
+
+Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "*"` cocok dengan nomor telepon di aplikasi mana pun, `body_id = "group"` cocok dengan id grup (terikat ke grup itu sendiri, bukan namanya, hanya berlaku di grup itu), dan `actor_id = "everybody"` cocok dengan semua pengirim. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 
@@ -75,7 +81,7 @@ Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `
 | `PendingApproval` | `PendingApproval` | Aksi ditahan menunggu persetujuan eksplisit pemilik |
 | `QuietHoursDigest` | `quiet_hours_digest` | Ditunda ke digest jam tenang `3x/hari` penerima |
 | `StaleOrMismatchedApproval` | `stale_or_mismatched_approval` | TTL kedaluwarsa, pergeseran epoch, atau `H_act` berubah |
-| `OversightBudgetExhausted` | `oversight_budget_exhausted` | Antrean persetujuan (`3`) atau batas prompt per jam (`6/jam`) tercapai |
+| `OversightBudgetExhausted` | `oversight_budget_exhausted` | Antrean persetujuan (`10`) atau batas prompt per jam (`6/jam`, `2/jam` tak tepercaya) tercapai |
 | `TaintBlocked` | `taint_blocked` | Aksi berprivilese/lintas-audiens diblokir karena taint tak tepercaya |
 | `NonOwnerIdentityChange` | `non_owner_identity_change` | Garis Mutlak 1: perubahan identitas khusus pemilik |
 | `Line2ScopeStripped` | `line2_scope_stripped` | Garis Mutlak 2: item konteks di luar audiens dipangkas |

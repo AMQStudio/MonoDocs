@@ -44,7 +44,7 @@ Setting `data_dir = "/custom/path"` at the top level of `monoharness.toml` overr
 
 | Key | Type | Default | Apply | Description |
 |---|---|---|---|---|
-| `soul.name` | string | `"MonoHarness"` | Live | Display name used by the agent |
+| `soul.name` | string | `"Mono"` | Live | Display name used by the agent |
 | `soul.language` | enum | `"en"` | Live | Gateway user-notice language: `"en"` or `"id"` |
 | `soul.timezone` | string | `"UTC"` | Live | IANA timezone name (e.g. `"UTC"`, `"Asia/Jakarta"`) for prompt times and quiet hours |
 | `soul.seed` | integer | `1` | Restart | Deterministic PRNG seed (`0..=9223372036854775807`) |
@@ -74,7 +74,7 @@ All `[model]` and `[providers]` settings hot-reload `[Live]`.
 |---|---|---|---|
 | `model.provider` | string | `"openai_compatible"` *(legacy default)* | Catalog provider ID, custom provider name, `"scripted"`, or the legacy `"openai_compatible"` default (still accepted by the parser) |
 | `model.model` | string | `"gpt-4o-mini"` | Primary model identifier for reasoning turns |
-| `model.daily_token_budget` | `1..=100000000` | `100000` | UTC-day token budget cap enforced by Valve |
+| `model.daily_token_budget` | `1..=100000000` or unset | unset (`null`, unlimited) | UTC-day token budget cap enforced by Valve |
 | `model.provider_options.base_url` | string | unset | Base URL override for the active provider |
 | `model.temperature` | `0.0..=2.0` | unset | Sampling temperature override |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"` |
@@ -98,8 +98,8 @@ All `[model]` and `[providers]` settings hot-reload `[Live]`.
 
 All `[valve]` and RBAC sections reload `[Live]`. See [Two Absolute Lines](/docs/user/06-security-and-governance/two-absolute-lines) and [RBAC & Roles](/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `guest_access` (`true`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
-- `[roles]`: `fallback = "<role>"` and `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`, `settings`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[roles]`: `fallback = "<role>"` and `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.
 
@@ -107,8 +107,8 @@ All `[valve]` and RBAC sections reload `[Live]`. See [Two Absolute Lines](/docs/
 
 See [People & Identity Links](/docs/user/06-security-and-governance/people-and-links) for details.
 
-- `[[person]]`: `actor_id` (Live), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `accounts` (Live array of `{ body_id, account_id }`), or `body_id` + `account_id` (Live).
-- `[identity]` (Restart required): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (invariant-locked `false`), `owner_escalation_guard` (invariant-locked `true`), `retroactive_merge` (excluded/unwired).
+- `[[person]]`: `actor_id` (Live; `"everybody"` matches all senders), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `may` (Live), `sees` (Live array of `{ tool, with }`), `accounts` (Live array of `{ body_id, account_id }`; `body_id = "*"` is a phone number in any app, `body_id = "group"` is a group id that counts only in that group), or `body_id` + `account_id` (Live). Rights given to one person are not shown in a group.
+- `[identity]` (Restart required): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (invariant-locked `false`), `owner_escalation_guard` (invariant-locked `true`), `retroactive_merge` (default `false`).
 
 ## `[embed]` — Pre-Queue Embeddings
 

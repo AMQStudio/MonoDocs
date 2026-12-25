@@ -32,7 +32,7 @@ content_hash: "dbb984a7f34dcaeb4bfa6aa7050beedeee8cb2c3aa9009f656fec29464ec12df"
 
 ## 1. Install the Plugin
 
-Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or in **Settings → Plugins**:
+Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or in **Settings → Apps**:
 
 ```sh
 mono plugin install whatsapp
@@ -77,7 +77,7 @@ You can pair once in the Web UI or with the CLI. Session credentials are saved t
     ```
   </Tab>
   <Tab value="Web UI">
-    Open **Settings → Plugins → WhatsApp** and start **Link device**. The page shows the QR code or the phone code.
+    Open **Settings → Apps → WhatsApp** and start **Link device**. The page shows the QR code or the phone code.
 
     If MonoHarness already marked `whatsapp` as `needs_setup`, the readiness watcher polls every `2 s` and starts `body-whatsapp` automatically as soon as pairing succeeds.
   </Tab>
@@ -107,11 +107,12 @@ accounts = [
 
 ## 4. Self-Managed `plugins/whatsapp.toml`
 
-On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates `<config_dir>/plugins/whatsapp.toml` with defaults you can customize (including via **Settings → Plugins → WhatsApp**):
+On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates `<config_dir>/plugins/whatsapp.toml` with defaults you can customize (including via **Settings → Apps → WhatsApp**):
 
 - `auto_typing_on_speak` — send `composing` presence automatically while preparing replies
 - `auto_mark_read` — emit `mark_as_read` receipts on inbound messages
 - `approve_emojis` / `deny_emojis` — reaction emojis accepted by `approval.prompt`
+- `read_only` — keep WhatsApp strictly listen-only (nothing is sent, not even read receipts)
 
 ## 5. Run & Verify
 

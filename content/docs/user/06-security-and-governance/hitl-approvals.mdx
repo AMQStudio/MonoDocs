@@ -68,7 +68,9 @@ To prevent prompt flooding or accidental "rubber-stamp" clicks (`RUBBER_STAMP_LA
 
 When any queue or hourly cap is hit, Valve refuses excess requests with `oversight_budget_exhausted`. The hourly caps start anew when the owner writes.
 
-No request is made for looking at settings, for changes that Undo covers (files and artifacts in the assistant's own folder), or for opening a web address that you or an earlier search result named.
+No request is made for looking at settings, for changes that Undo covers (files and artifacts in the assistant's own folder), or for opening a web address that you or an earlier search result named. Some calls are refused before a card appears: an unknown setting, words for a chat whose app is not connected, and a phone number that is one digit off a number written in the chat.
+
+An approval request goes into a connected app only when the owner alone reads that chat. A newer change of the same thing closes the older card. Forms ask every question they were given, and a form can be sent with just one answer.
 
 ## Resolving Pending Approvals
 

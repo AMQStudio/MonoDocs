@@ -15,7 +15,7 @@ source_files:
 content_hash: "392e135dcfe61cf4097f826494be30b858e9068493f8855e4c1b9fda1af889f5"
 ---
 
-MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu.
+MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
 
 **Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin dan tidak memakai manifes Waist-2.
 
@@ -70,10 +70,14 @@ Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
 Asisten menjawab kamu dan orang yang kamu tambahkan. Tulisan orang lain disimpan sehingga bisa kamu tanyakan, tetapi tidak dijawab. Sampaikan dengan kata-katamu sendiri siapa yang perlu dijawab; asisten menunjukkan perubahannya sebelum berlaku.
 
 - **Semua orang**, untuk toko atau organisasi (`answer_everyone`). Di grup ia tetap hanya menjawab bila dipanggil atau dibalas.
-- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`). Di grup yang kamu sebut, orang tidak perlu memanggilnya: ia menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
+- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut, orang tidak perlu memanggilnya: permintaan kecil ke model menimbang isi pesan, menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
 - **Tidak pernah** orang atau grup tertentu (`never_answer`), apa pun setelan lainnya.
 
-Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Sebut grup dengan nama lengkapnya. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam.
+Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Sebut grup dengan nama lengkapnya. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
+
+Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
+
+Aplikasi yang sudah ditautkan ke satu asisten tetap tertaut saat asisten itu diubah. Menyalakan aplikasi untuk asisten lain saja berarti menautkan akun tersendiri. Untuk memindahkan sambungan beserta setelan, kunci, dan obrolan lamanya ke asisten lain, pakai `plugin.move`.
 
 WhatsApp juga bisa disambungkan hanya untuk membaca: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
 

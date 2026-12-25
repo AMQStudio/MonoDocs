@@ -64,8 +64,6 @@ base = "trusted"
 allow = ["agent.converse", "web-search.*"]
 deny = ["system.*"]
 approval = "default"
-[roles.collaborator.settings]
-max_items = 10
 
 [places."tg:group:-1001234567890"]
 allow = ["agent.converse", "web-search.*"]
@@ -83,7 +81,6 @@ deny = ["workspace.*"]
 - `deny`: Daftar pola kapabilitas/izin yang secara eksplisit ditolak untuk peran ini (selalu menimpa `allow`).
 - `approval`: Opsional `"yolo"`, `"default"`, atau `"strict"`.
 - `label` & `context`: Label tampilan opsional dan catatan konteks singkat yang diproyeksikan ke prompt untuk aktor dengan peran ini.
-- `settings`: Peta kunci/nilai opsional yang digabungkan dalam urutan tingkat naik (tingkat lebih tinggi menang jika kunci bertabrakan).
 
 ### Pencocokan Pola (*Pattern Matching*)
 
@@ -103,13 +100,23 @@ Saat memeriksa apakah `(actor, place, capability)` diizinkan:
 5. **Aturan `allow` peran**: Jika ada peran efektif yang daftar `allow`-nya cocok, aktor diizinkan (atau ditahan jika `approval = "strict"`).
 6. **Perbandingan tingkat terhadap `[permission_bases]`**: Jika tingkat efektif aktor `>=` tingkat yang disyaratkan di `[permission_bases]`, aktor diizinkan (atau ditahan jika `strict`). Selain itu, RBAC **menolak secara bawaan (*default-deny*)**.
 
-## Akses Tamu & `agent.converse`
+## Siapa yang Dijawab (`[valve]`)
 
-Apakah pesan masuk boleh membangunkan agen diatur oleh izin `agent.converse` bersama `valve.guest_access`:
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`. Pesan dari orang lain disimpan dan tidak dijawab; tidak ada balasan penolakan. Tiga setelan `[valve]` mengatur ini:
 
-- **Pemilik:** Selalu diizinkan membangunkan agen.
-- **Orang terdaftar/teratestasi (`[[person]]`):** Diizinkan kecuali ditolak oleh aturan RBAC, terlepas dari nilai `valve.guest_access` (ketika tabel RBAC dikonfigurasi, tingkat minimum bawaan untuk orang terdaftar adalah `guest` kecuali `[permission_bases]."agent.converse"` menimpanya; ketika tidak ada tabel RBAC yang dikonfigurasi, orang terdaftar selalu diizinkan).
-- **Pengirim tak terdaftar (tamu):** Memerlukan **keduanya**: `valve.guest_access = true` **dan** tabel RBAC terkonfigurasi yang mengizinkan `agent.converse` (secara bawaan mensyaratkan minimal tingkat `member` kecuali `[permission_bases]."agent.converse"` atau `roles.fallback` mengaturnya lain). Ketika tidak ada tabel RBAC yang dikonfigurasi, pengirim tamu tak terdaftar selalu ditolak—meskipun `valve.guest_access = true`.
+| Setelan | Default | Arti |
+|---|---|---|
+| `valve.answer_everyone` | `false` | Menjawab semua orang yang menulis (untuk toko atau organisasi) dengan peran `roles.fallback`. |
+| `valve.always_answer` | `[]` | Menyebut orang atau grup yang tetap dijawab walau `answer_everyone` bernilai `false`. Grup di daftar ini hanya berlaku di grup itu, dan orang tidak perlu memanggil asisten: permintaan kecil ke model menimbang pesan mana yang dijawab. |
+| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya. Ini selalu menang lebih dulu. |
+
+Setiap entri bisa berupa nomor telepon (cocok bagaimanapun ditulis, seperti `0812…`, `62812…`, `+62 812…`), nama pengirim, atau nama lengkap grup. Nomor telepon lebih aman daripada nama.
+
+Yang boleh dilihat satu orang atau satu grup bisa diatur lewat `people.allow` (`may` dan `sees` di `[[person]]`, dengan `body_id = "*"` untuk nomor telepon atau `body_id = "group"` untuk id grup). Izin grup hanya berlaku di grup itu. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
+
+- **Pemilik:** Selalu diizinkan membangunkan asisten.
+- **Orang terdaftar/teratestasi (`[[person]]`):** Diizinkan kecuali ditolak oleh aturan RBAC, tidak bergantung pada `valve.answer_everyone`.
+- **Pengirim tak terdaftar:** Hanya dijawab saat `valve.answer_everyone = true` atau cocok dengan `valve.always_answer`, dan tidak pernah bila cocok dengan `valve.never_answer`. Tanpa peran tambahan, mereka hanya mendapat `chat.*` dan `owner.tell`.
 
 ## Mengelola RBAC
 

@@ -44,7 +44,7 @@ Menetapkan `data_dir = "/path/kustom"` di tingkat atas `monoharness.toml` akan m
 
 | Kunci | Tipe | Default | Penerapan | Keterangan |
 |---|---|---|---|---|
-| `soul.name` | string | `"MonoHarness"` | Live | Nama tampilan agen |
+| `soul.name` | string | `"Mono"` | Live | Nama tampilan agen |
 | `soul.language` | enum | `"en"` | Live | Bahasa pemberitahuan gateway: `"en"` atau `"id"` |
 | `soul.timezone` | string | `"UTC"` | Live | Nama zona waktu IANA (mis. `"UTC"`, `"Asia/Jakarta"`) untuk jam lokal prompt dan jam tenang |
 | `soul.seed` | integer | `1` | Restart | Seed PRNG deterministik (`0..=9223372036854775807`) |
@@ -74,7 +74,7 @@ Seluruh pengaturan `[model]` dan `[providers]` dimuat ulang secara `[Live]`.
 |---|---|---|---|
 | `model.provider` | string | `"openai_compatible"` *(default lama)* | ID penyedia katalog, nama penyedia kustom, `"scripted"`, atau default lama `"openai_compatible"` (masih diterima oleh parser) |
 | `model.model` | string | `"gpt-4o-mini"` | Pengidentifikasi model utama untuk giliran penalaran |
-| `model.daily_token_budget` | `1..=100000000` | `100000` | Batas anggaran token per hari UTC yang ditegakkan Valve |
+| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas anggaran token per hari UTC yang ditegakkan Valve |
 | `model.provider_options.base_url` | string | kosong | Penimpa base URL untuk penyedia aktif |
 | `model.temperature` | `0.0..=2.0` | kosong | Penimpa temperatur sampling |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, atau `"max"` |
@@ -98,8 +98,8 @@ Seluruh pengaturan `[model]` dan `[providers]` dimuat ulang secara `[Live]`.
 
 Seluruh bagian `[valve]` dan RBAC dimuat ulang secara `[Live]`. Lihat [Dua Garis Mutlak](/id/docs/user/06-security-and-governance/two-absolute-lines) dan [RBAC & Peran](/id/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `guest_access` (`true`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
-- `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`, `settings`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.
 
@@ -107,8 +107,8 @@ Seluruh bagian `[valve]` dan RBAC dimuat ulang secara `[Live]`. Lihat [Dua Garis
 
 Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links) untuk detailnya.
 
-- `[[person]]`: `actor_id` (Live), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `accounts` (larik Live `{ body_id, account_id }`), atau `body_id` + `account_id` (Live).
-- `[identity]` (Perlu restart): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (terkunci permanen `false`), `owner_escalation_guard` (terkunci permanen `true`), `retroactive_merge` (dikecualikan/tidak terhubung).
+- `[[person]]`: `actor_id` (Live; `"everybody"` cocok untuk semua pengirim), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `may` (Live), `sees` (larik Live `{ tool, with }`), `accounts` (larik Live `{ body_id, account_id }`; `body_id = "*"` adalah nomor telepon di aplikasi mana pun, `body_id = "group"` adalah id grup yang hanya berlaku di grup itu), atau `body_id` + `account_id` (Live). Hak milik satu orang tidak ditampilkan di grup.
+- `[identity]` (Perlu restart): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (terkunci permanen `false`), `owner_escalation_guard` (terkunci permanen `true`), `retroactive_merge` (default `false`).
 
 ## `[embed]` — Embedding Pra-Antrean
 

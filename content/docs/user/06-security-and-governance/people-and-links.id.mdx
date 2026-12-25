@@ -14,7 +14,7 @@ source_files:
 content_hash: "4e80195aefdfc5768fbd1e194a5b1c1abd13417f76bc4155e457345364b26cff"
 ---
 
-Saat Anda berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
+Saat kamu berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
 
 ## Urutan Prioritas Resolusi Deterministik
 
@@ -61,6 +61,25 @@ account_id = "628123456789@s.whatsapp.net"
 
 - Paling banyak satu entri `[[person]]` boleh memiliki `owner = true`.
 
+## Yang Boleh Ditanyakan Seseorang atau Grup (`may` dan `sees`)
+
+Beri tahu asisten apa yang boleh ditanyakan satu orang, satu grup, atau semua orang di aplikasi yang terhubung. Asisten menyiapkan kartu untuk kamu konfirmasi (`people.allow`).
+
+```toml
+[[person]]
+actor_id = "per_board"
+name = "Board of the club"
+may = "tanya buku kas"
+sees = [{ tool = "workspace.read", with = { path = "cash.md" } }]
+accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
+```
+
+- `body_id = "*"` adalah nomor telepon di aplikasi mana pun: satu orang.
+- `body_id = "group"` adalah sebuah grup berdasarkan id-nya: berlaku untuk siapa saja yang menulis di grup itu dan tidak di tempat lain. Izin ini terikat ke id grup, jadi grup lain dengan nama sama tidak mendapat apa-apa.
+- `actor_id = "everybody"` berlaku untuk semua yang menulis.
+- Orang atau grup dengan `may` dan `sees` hanya mendapat obrolan, pesan ke pemilik (`owner.tell`), serta alat dan file yang tertulis di `sees`—tidak ada yang lain, apa pun perannya.
+- Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi. Di grup, orang lain ikut membaca, jadi yang berlaku hanya izin milik grup atau semua orang.
+
 ## Penautan Bilateral Dua Nonce (`mono link`)
 
 Untuk menautkan dua akun secara dinamis tanpa mengedit `monoharness.toml` secara manual, MonoHarness menggunakan tantangan bilateral dua nonce:
@@ -76,7 +95,7 @@ Kecuali tautan dibuat dengan `retroactive_merge`, akun baru tidak melihat apa ya
 
 ### Orang di Web UI
 
-**Pengaturan → Izin** menampilkan orang-orang, perannya, dan yang boleh dilakukan masing-masing. Pengirim baru dari aplikasi yang ditautkan bisa ditambahkan di sana.
+**Pengaturan → Izin** menampilkan orang-orang, perannya, dan yang boleh dilakukan masing-masing. Pengirim dari aplikasi yang terhubung bisa ditambahkan di sana.
 
 ### Mengelola Tautan di CLI (`mono link`)
 
