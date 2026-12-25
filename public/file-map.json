@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "ac23fdd85d2694bd3803a33f117f427b3109d88e",
-  "generated_at": "2026-12-25T13:03:52.877Z",
+  "build_commit": "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8",
+  "generated_at": "2026-12-25T13:57:59.808Z",
   "eligible_file_count": 1614,
   "files": [
     {
@@ -2170,7 +2170,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 80890,
+      "size_bytes": 80882,
       "symbols": [
         "fn core_tool_flags",
         "fn door_refusal_detail"
@@ -3729,7 +3729,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 122075,
+      "size_bytes": 122121,
       "symbols": [
         "const ERR_METHOD_NOT_FOUND",
         "const ERR_INVALID_PARAMS",
@@ -3925,7 +3925,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 53609,
+      "size_bytes": 54553,
       "symbols": [
         "fn plugin_name",
         "fn plugin_visual_metadata",
@@ -5289,7 +5289,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 125315,
+      "size_bytes": 125331,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5459,7 +5459,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 55142,
+      "size_bytes": 55150,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -8657,7 +8657,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 42895,
+      "size_bytes": 43118,
       "symbols": [
         "enum ChannelLevel",
         "fn as_str",
@@ -10224,7 +10224,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 17752,
+      "size_bytes": 18415,
       "symbols": [
         "fn of_archive",
         "fn unread",
@@ -10608,7 +10608,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9057,
+      "size_bytes": 9045,
       "symbols": [
         "fn soul_photo_upload_handler",
         "fn soul_photo_get_handler",
@@ -11048,7 +11048,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 85366,
+      "size_bytes": 86698,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -11721,7 +11721,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "crate-asset",
       "ext": "html",
-      "size_bytes": 628,
+      "size_bytes": 648,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11761,7 +11761,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "crate-asset",
       "ext": "js",
-      "size_bytes": 11636,
+      "size_bytes": 12363,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
