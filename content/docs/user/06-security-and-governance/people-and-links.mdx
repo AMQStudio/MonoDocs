@@ -70,7 +70,7 @@ Tell an assistant what one person, a group, or everybody may ask in connected ap
 actor_id = "per_board"
 name = "Board of the club"
 may = "ask about the cash book"
-sees = [{ tool = "workspace.read", with = { path = "cash.md" } }]
+sees = [{ tool = "workspace.read", with = { path = "cash.md" }, of = "soul" }]
 accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 ```
 
@@ -78,6 +78,7 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 - `body_id = "group"` is a group, by its id: it counts for everybody who writes in that group and nowhere else. It is bound to the group's id, so another group with the same name gets nothing.
 - `actor_id = "everybody"` counts for all who write.
 - A person or group with `may` and `sees` gets talk, a word to the owner (`owner.tell`), and only the tools and files named in `sees`—nothing else, whatever their role says.
+- `of` in `sees` is the assistant that keeps the file, whichever assistant answers there. Without it, the one that answers looks in its own files.
 - What one person may see is shown to them in a private chat only. In a group others read along, so there only what the group or everybody may see counts.
 
 ## Dual-Nonce Bilateral Linking (`mono link`)

@@ -70,7 +70,7 @@ Beri tahu asisten apa yang boleh ditanyakan satu orang, satu grup, atau semua or
 actor_id = "per_board"
 name = "Board of the club"
 may = "tanya buku kas"
-sees = [{ tool = "workspace.read", with = { path = "cash.md" } }]
+sees = [{ tool = "workspace.read", with = { path = "cash.md" }, of = "soul" }]
 accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 ```
 
@@ -78,6 +78,7 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 - `body_id = "group"` adalah sebuah grup berdasarkan id-nya: berlaku untuk siapa saja yang menulis di grup itu dan tidak di tempat lain. Izin ini terikat ke id grup, jadi grup lain dengan nama sama tidak mendapat apa-apa.
 - `actor_id = "everybody"` berlaku untuk semua yang menulis.
 - Orang atau grup dengan `may` dan `sees` hanya mendapat obrolan, pesan ke pemilik (`owner.tell`), serta alat dan file yang tertulis di `sees`—tidak ada yang lain, apa pun perannya.
+- `of` di dalam `sees` adalah asisten yang menyimpan file itu, siapa pun asisten yang menjawab di sana. Tanpa itu, asisten yang menjawab mencari di file miliknya sendiri.
 - Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi. Di grup, orang lain ikut membaca, jadi yang berlaku hanya izin milik grup atau semua orang.
 
 ## Penautan Bilateral Dua Nonce (`mono link`)
