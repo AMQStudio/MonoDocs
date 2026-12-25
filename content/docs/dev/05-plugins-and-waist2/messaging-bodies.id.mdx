@@ -2,8 +2,8 @@
 title: "Messaging Bodies & Integrasi Lintas Platform"
 description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -78,6 +78,10 @@ Selain `text` dan lampiran, plugin pesan boleh menyertakan field berikut pada pa
 | `history` | `true` untuk pesan yang disimpan untuk pencarian dan tidak dijawab (misalnya pesan sebelum aplikasi terhubung) |
 | `listen_only` | `true` bila tidak ada yang dapat ditulis di obrolan ini (misalnya mode baca-saja atau grup pengumuman di mana akun ini bukan admin) |
 
+- **Buku alamat:** kirim `type: "person"` dengan `history` saat aplikasinya punya nama untuk seseorang: `sender_name`, `sender_phone`, dan `accounts`, di tempat obrolan pribadinya (`me` menandai akun plugin itu sendiri). Pesan lamanya ikut memakai nama itu.
+- **Anggota:** pesan `type: "chat"` yang memperkenalkan sebuah grup boleh memuat `members` berisi `{ "accounts", "name", "phone" }`.
+- **Kutipan dan sebutan:** bersama `quoted_text`, tulis siapa penulisnya di `quoted_from` sebagai `{ "name", "me" }`. Tulis nama, bukan nomor akun, di `text`, dan daftarkan di `mentions` sebagai `{ "name", "me" }`.
+- **File pesan lama:** pesan dengan `history` tidak perlu membawa isi file. Saat seseorang membukanya, gateway memanggil `blob/get` dengan `message:` diikuti JSON (`place`, `id`, `from_me`, `phone`, `next`). Jawab dalam 75 detik, atau dengan galat yang memuat "not found". File yang hanya boleh ditampilkan aplikasinya sendiri dijawab dengan galat `only_in_app`; pesan baru jenis itu membawa `seen_once: true`.
 - **Penekanan self-echo:** Bridge mencatat ID pesan keluar platform (`pid_1..pid_M`, melalui `EchoRegistry` di `monoharness-body-kit` pada repo saudara `mono-sdk`) dan membuang echo webhook/socket masuk yang cocok agar soul tidak memicu loop umpan balik terhadap balasannya sendiri.
 - **Indikator mengetik jujur (`working_cue`):** Penundaan buatan nol (`d_art = 0 ms`). Saat penantian nyata melewati `working_cue_ms` (default `1_000 ms`), adapter meneruskan `working_cue` ke presence `composing` WhatsApp atau `sendChatAction("typing")` Telegram.
 - **Pengiriman split-bubble:** Balasan panjang yang melebihi batas platform (`4096` karakter) dipecah rapi di batas spasi/baris baru (`split_text_chunks` / `deliver_split_bubbles` di `monoharness-body-kit`), menghitung `delivered_units`, mendukung pembatalan tengah jalan (`action/cancel`), dan menyelesaikan satu `Receipt` gabungan.

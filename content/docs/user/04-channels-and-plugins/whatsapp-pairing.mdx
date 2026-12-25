@@ -2,8 +2,8 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -114,7 +114,14 @@ On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates 
 - `approve_emojis` / `deny_emojis` — reaction emojis accepted by `approval.prompt`
 - `read_only` — keep WhatsApp strictly listen-only (nothing is sent, not even read receipts)
 
-## 5. Run & Verify
+## 5. Names, Old Files and Stickers
+
+- People have the names of your phone's address book, also in older messages. Members of groups who are not in it have the name they gave themselves.
+- Photos, videos, voice messages, stickers and documents from before the link are fetched from your phone when you press them. The phone has to be on and online, and very old files may be gone.
+- A photo or video to be seen only once opens only in WhatsApp on your phone.
+- In a group that the assistant may answer, it answers, reacts with a sign or stays silent, whichever fits.
+
+## 6. Run & Verify
 
 ```sh
 mono serve --plugin whatsapp

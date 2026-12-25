@@ -2,8 +2,8 @@
 title: "Ringkasan Kanal & Plugin"
 description: "Cara MonoHarness menghubungkan plugin Waist-2 dan server MCP terpisah."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/extension-api.md
@@ -82,6 +82,10 @@ Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812
 Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Mengisi `may` kosong (dengan `sees` kosong) langsung mencabut hak seseorang tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
 
 Aplikasi yang sudah ditautkan ke satu asisten berbicara dengan asisten itu dan tetap tertaut saat asistennya diubah. Asisten utama bisa membaca obrolan-obrolan tersebut dan juga bisa menulis di dalamnya (`chat.speak` dengan `places`) setelah kamu menyetujui kartu yang menampilkan tujuan dan teksnya. Menyalakan aplikasi untuk asisten lain saja berarti menautkan akun tersendiri. Untuk memindahkan sambungan beserta setelan, kunci, dan obrolan lamanya ke asisten lain, pakai `plugin.move`.
+
+Obrolan lama dan kontak adalah milik asisten yang punya aplikasinya; asisten lain tidak menemukannya. Dua asisten bisa punya aplikasi yang sama dengan akun masing-masing, bahkan di satu grup. Selama akun yang satu tidak tersambung, ia tidak pernah berbicara lewat akun yang lain.
+
+Saat penyedia AI sedang tidak bisa dihubungi, asisten bilang sekali bahwa jawabannya menyusul. Ia mencoba lagi setelah 1, 4, 10, dan 30 menit, juga setelah aplikasi dinyalakan ulang, dan tidak pernah menjawab dua kali.
 
 WhatsApp melaporkan semua grup begitu ditautkan, sehingga kamu bisa menyebut satu grup sebelum ada yang menulis di sana. WhatsApp juga bisa diatur hanya-baca sebelum ditautkan: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
 

@@ -2,8 +2,8 @@
 title: "Pairing WhatsApp"
 description: "Pasang dan pasangkan adaptor multi-perangkat WhatsApp Web berbahasa Rust (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -114,7 +114,14 @@ Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` 
 - `approve_emojis` / `deny_emojis` — emoji reaksi yang diterima oleh `approval.prompt`
 - `read_only` — buat WhatsApp hanya membaca (tidak ada yang terkirim, bahkan tanda dibaca)
 
-## 5. Jalankan & Verifikasi
+## 5. Nama, File Lama, dan Stiker
+
+- Orang tampil dengan nama dari buku alamat HP-mu, juga di pesan lama. Anggota grup yang tidak ada di sana tampil dengan nama yang mereka pasang sendiri.
+- Foto, video, pesan suara, stiker, dan dokumen dari sebelum ditautkan diambil dari HP-mu saat kamu menekannya. HP-nya harus menyala dan daring, dan file yang sangat lama mungkin sudah tidak ada.
+- Foto atau video sekali lihat hanya terbuka di WhatsApp pada HP-mu.
+- Di grup yang boleh dijawab, asisten menjawab, memberi reaksi, atau diam, mana yang paling pas.
+
+## 6. Jalankan & Verifikasi
 
 ```sh
 mono serve --plugin whatsapp

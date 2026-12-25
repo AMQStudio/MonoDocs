@@ -2,8 +2,8 @@
 title: "Pemecahan Masalah & Diagnostik"
 description: "Gunakan /doctor, mono log --explain, dan mono inspector untuk mendiagnosis masalah startup, izin berkas, kunci direktori, penyedia model, dan plugin."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - web/src/kit/settings/Settings.tsx
@@ -36,7 +36,7 @@ Pada eksekusi pertama, MonoHarness menulis `monoharness.toml` bawaan tanpa rahas
 - Setel kunci via `mono secret set` atau variabel lingkungan (mis. `OPENAI_API_KEY`) dan pilih penyedia katalog di `monoharness.toml`.
 
 ### `inline secret found in config file 'monoharness.toml'`
-Anda menaruh kunci terlarang (`api_key`, `secret`, `password`, `auth_token`, dll.) atau token `Bearer ...` / `sk-...` di dalam `monoharness.toml`. Pindahkan ke `secrets.toml` (lewat `mono secret set` atau dengan menghubungkan akunnya di **Pengaturan → Model**) lalu hapus dari `monoharness.toml`.
+Anda menaruh kunci terlarang (`api_key`, `secret`, `password`, `auth_token`, dll.) atau token `Bearer ...` / `sk-...` di dalam `monoharness.toml`. Pindahkan ke `secrets.toml` (lewat `mono secret set` atau dengan menghubungkan akunnya di **Pengaturan → Penyedia**) lalu hapus dari `monoharness.toml`.
 
 ### `secrets.toml has mode 0644` (atau galat izin serupa)
 Batasi izin `secrets.toml` hanya untuk baca/tulis pemilik:

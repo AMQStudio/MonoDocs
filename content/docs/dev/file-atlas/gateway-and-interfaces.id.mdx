@@ -2,20 +2,20 @@
 title: "Gateway, TUI & CLI"
 description: "Atlas berkas untuk crate gateway, tui, dan cli."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-25"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "df008937d3a615f4a97d4acdabbc2ded25cfab3eb2540c6166d36e0ce66f19f7"
+content_hash: "14ed04718fa7f063049d72608ccc654cf0da38b51eb15202f05a089488cccafa"
 ---
 
 Mencakup host runtime dan antarmuka operator: `crates/gateway`, `crates/tui`, dan `crates/cli`.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
+Total berkas terindeks pada grup ini: **186** (commit `cf0423c`).
 </Callout>
 
 ## Pohon Berkas
@@ -133,6 +133,7 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
           <File name="handle.rs" />
           <File name="memory_admin.rs" />
           <File name="mod.rs" />
+          <File name="owed.rs" />
           <File name="soul.rs" />
           <File name="start.rs" />
           <File name="tests.rs" />
@@ -150,6 +151,7 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
         <File name="app_archive.rs" />
         <File name="attachments.rs" />
         <File name="capabilities.rs" />
+        <File name="changes.rs" />
         <File name="channel_routing.rs" />
         <File name="channels.rs" />
         <File name="clock.rs" />
@@ -284,9 +286,10 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/examples/fake_plugin.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/action_registry.rs` | `monoharness-gateway` | rust-source | `enum ActionRisk`, `struct SecretFieldSpec`, `struct ActionEntry`, `struct PendingChange`, `fn replaces`, `struct UndoRecord` (+8) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/admin.rs` | `monoharness-gateway` | rust-source | `const ADMIN_SOCKET_FILENAME`, `fn admin_socket_path`, `fn admin_socket_path_in`, `struct AdminServer`, `fn start`, `fn path` (+6) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/app_archive.rs` | `monoharness-gateway` | rust-source | `struct AppArchive`, `struct Archived`, `fn message`, `fn open`, `fn keep`, `fn give` (+9) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/app_archive.rs` | `monoharness-gateway` | rust-source | `struct AppArchive`, `struct Archived`, `fn is_said_by`, `fn message`, `struct Person`, `fn open` (+15) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/attachments.rs` | `monoharness-gateway` | rust-source | `const STAGING_TTL_MS`, `const DEFAULT_CUSTODY_TTL_MS`, `const MAX_UPLOAD_ATTACHMENT_BYTES`, `const PASSTHROUGH_IMAGE_MIME_TYPES`, `enum AttachmentCustodyError`, `struct AttachmentMasterKey` (+40) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/capabilities.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_CACHE_FILENAME`, `fn friendly_capability_label_with_declared`, `fn friendly_capability_label`, `struct CapabilityText`, `fn for_call`, `fn friendly_plugin_label` (+6) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/changes.rs` | `monoharness-gateway` | rust-source | `enum Did`, `enum Thing`, `struct Change`, `struct Changes`, `fn of`, `fn last` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/channel_routing.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/channels.rs` | `monoharness-gateway` | rust-source | `const CHANNELS_FILENAME`, `const CHANNEL_PLACE_PREFIX`, `const PAIR_PLACE_PREFIX`, `struct ChannelRecord`, `struct ChannelPatch`, `enum ChannelError` (+56) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/clock.rs` | `monoharness-gateway` | rust-source | `type SleepFuture`, `trait Clock`, `struct SystemClock`, `fn new`, `struct VirtualClock`, `fn advance_by` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -326,8 +329,8 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/src/governance/links.rs` | `monoharness-gateway` | rust-source | `const IDENTITY_LOG_FILENAME`, `fn open_resolver`, `fn link_list_json`, `fn link_initiate_json`, `fn link_verify_json`, `fn link_unlink_json` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/mod.rs` | `monoharness-gateway` | rust-source | `mod activity`, `mod approvals`, `mod events`, `mod export`, `mod inspector`, `mod jobs` (+5) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/identity.rs` | `monoharness-gateway` | rust-source | `const ACTOR_ID_DOMAIN_PREFIX`, `const GUEST_ACTOR_ID_DOMAIN_PREFIX`, `const LINK_NONCE_DOMAIN_PREFIX`, `const HEURISTIC_MERGE_ENABLED`, `const HEURISTIC_MERGE_THRESHOLD_MU`, `const DEFAULT_LINK_CHALLENGE_TTL_S` (+25) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/interactions.rs` | `monoharness-gateway` | rust-source | `struct InteractionField`, `enum InteractionKind`, `enum InteractionState`, `fn is_open`, `struct InteractionSession`, `enum SetupStreamEvent` (+14) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod action_registry`, `mod admin`, `mod app_archive`, `mod attachments`, `mod capabilities`, `mod channel_routing` (+36) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/interactions.rs` | `monoharness-gateway` | rust-source | `struct InteractionField`, `enum InteractionKind`, `enum InteractionState`, `fn is_open`, `struct InteractionSession`, `enum SetupStreamEvent` (+16) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod action_registry`, `mod admin`, `mod app_archive`, `mod attachments`, `mod capabilities`, `mod changes` (+37) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/lock.rs` | `monoharness-gateway` | rust-source | `const GATEWAY_LOCK_FILENAME`, `struct LockHeld`, `enum LockError`, `struct FileLock`, `fn path`, `fn acquire_file_lock` (+3) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/logging.rs` | `monoharness-gateway` | rust-source | `enum LogLevel`, `struct DiagnosticRecord`, `struct DiagnosticSink`, `type DiagnosticMirror`, `fn new`, `fn set_mirror` (+8) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const PLUGIN_CATALOG_SCHEMA_VERSION`, `const MAX_CATALOG_BYTES`, `const CATALOG_FETCH_TIMEOUT_SECS`, `const CATALOG_CACHE_FILENAME`, `struct PluginCatalog`, `struct PluginCatalogEntry` (+29) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -335,7 +338,7 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/src/model_registry.rs` | `monoharness-gateway` | rust-source | `fn key_lookup`, `fn load_registry`, `fn inspect_registry`, `fn read_registry` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/notices.rs` | `monoharness-gateway` | rust-source | `const SUPPORTED_SOUL_LANGUAGES`, `const DEFAULT_SOUL_LANGUAGE`, `enum GatewayNoticeKind`, `fn render_gave_up`, `fn normalize_soul_language`, `fn render_welcome` (+5) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/numbers.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `const ERR_CAPABILITY_UNAVAILABLE`, `struct AdminError`, `fn new` (+72) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `const ERR_CAPABILITY_UNAVAILABLE`, `struct AdminError`, `fn new` (+73) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/abilities.rs` | `monoharness-gateway` | rust-source | `fn person_abilities`, `fn set_person_ability` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/chat.rs` | `monoharness-gateway` | rust-source | `fn chat_turn_submit`, `fn chat_turn_submit_with_id`, `fn chat_turn_submit_with_addressing` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/connect.rs` | `monoharness-gateway` | rust-source | `struct ConnectRequest`, `enum ConnectReason`, `enum ConnectError`, `fn setup_detect`, `fn provider_connect` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -343,13 +346,13 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/src/owner/interactions.rs` | `monoharness-gateway` | rust-source | `fn interactions`, `fn forget_kept_memory`, `fn user_memory_record`, `fn user_memory_list`, `fn interactions_list`, `fn interactions_submit` (+1) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/lost_apps.rs` | `monoharness-gateway` | rust-source | `fn tell_about_lost_apps` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/marketplace.rs` | `monoharness-gateway` | rust-source | `fn plugin_catalog_url`, `fn load_plugin_catalog`, `fn look_at_catalog`, `fn marketplace_catalog`, `fn marketplace_info`, `fn marketplace_install` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/owner/plugins.rs` | `monoharness-gateway` | rust-source | `fn plugin_name`, `fn plugin_visual_metadata`, `fn plugin_on`, `fn plugin_holder`, `fn plugin_meant`, `fn plugins_held_by` (+17) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner/plugins.rs` | `monoharness-gateway` | rust-source | `fn plugin_name`, `fn plugin_visual_metadata`, `fn plugin_on`, `fn supervisor_with`, `fn has_app_of`, `fn plugin_holder` (+19) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/skills.rs` | `monoharness-gateway` | rust-source | `fn skills_list`, `fn skills_read`, `fn skills_create`, `fn skills_update`, `fn skills_delete`, `fn skills_promote_learned` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/souls.rs` | `monoharness-gateway` | rust-source | `fn souls_grant_list`, `fn souls_approval_bind`, `fn soul_display_name`, `fn soul_named`, `fn soul_is_quiet_hours`, `fn run_speak_check` (+31) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/turns.rs` | `monoharness-gateway` | rust-source | `struct UnseenTurn`, `fn resume_turns`, `fn open_turn_at`, `fn turn_submit_delegated_to_soul`, `fn turn_submit_to_soul`, `fn turn_submit_answer` (+7) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/percept_commands.rs` | `monoharness-gateway` | rust-source | `struct CommandContext`, `struct CommandRuntimeSnapshot`, `fn from_config`, `fn is_reserved_actor`, `fn percept_text`, `fn answer` (+1) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/plugin_context.rs` | `monoharness-gateway` | rust-source | `const MAX_CONTEXT_BYTES`, `struct PluginContext`, `fn check`, `fn take_label` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/plugin_looks.rs` | `monoharness-gateway` | rust-source | `fn open`, `fn of`, `fn remember_settings`, `fn remember` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/plugin_looks.rs` | `monoharness-gateway` | rust-source | `fn open`, `fn of`, `fn of_app`, `fn remember_settings`, `fn remember` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/plugins.rs` | `monoharness-gateway` | rust-source | `const ENV_PLUGIN_CONFIG`, `const ENV_PLUGIN_STATE_DIR`, `const ENV_BODY_STATE_DIR`, `const ENV_RBAC_ENABLED`, `struct SkippedPlugin`, `struct PluginBootPlan` (+60) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/prequeue.rs` | `monoharness-gateway` | rust-source | `struct EmbedInitError`, `fn build_embedder_from_config`, `fn build_embedder_from_config_async`, `struct ToolRagHit`, `struct ToolRagQueryResult`, `struct ToolRagIndex` (+12) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/preview.rs` | `monoharness-gateway` | rust-source | `const SPEAK_CAPABILITY`, `fn parse_partial_json`, `fn draft_text_of`, `struct DraftExtractor`, `fn new`, `fn push` (+17) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -370,9 +373,10 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/src/runlog.rs` | `monoharness-gateway` | rust-source | `const LOG_BUFFER_CAPACITY`, `const LOG_FILE_MAX_BYTES`, `const LOG_FILE_KEEP`, `const GATEWAY_LOG_FILENAME`, `enum LogLevel`, `fn label` (+24) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/approvals.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/dispatch.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/runtime/handle.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+76) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/runtime/handle.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+77) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/memory_admin.rs` | `monoharness-gateway` | rust-source | `struct PromiseListItem`, `fn promise_list_items`, `struct CommitmentListItem`, `fn commitment_list_items`, `struct SoulMemoryStats` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/mod.rs` | `monoharness-gateway` | rust-source | `struct OwnershipStats`, `fn max_concurrent_calls`, `fn total_steps`, `fn director_percept` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/runtime/owed.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/soul.rs` | `monoharness-gateway` | rust-source | `fn apply_soul_config_overlay` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/start.rs` | `monoharness-gateway` | rust-source | `struct GatewayOptions`, `struct GatewayRuntime`, `fn start`, `fn start_segmented`, `fn start_segmented_with_configured_core`, `fn handle` (+1) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/tests.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
@@ -384,7 +388,7 @@ Total berkas terindeks pada grup ini: **184** (commit `c45f254`).
 | `crates/gateway/src/supervisor.rs` | `monoharness-gateway` | rust-source | `const STDERR_TAIL_LINES`, `enum PluginState`, `fn as_str`, `struct PluginInfo`, `struct PluginStateEvent`, `struct RestartPolicy` (+26) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/sync_util.rs` | `monoharness-gateway` | rust-source | `const DEFAULT_BOUNDED_QUEUE_CAP`, `fn lock_unpoisoned`, `fn read_unpoisoned`, `fn write_unpoisoned`, `trait UnpoisonedMutexExt`, `trait UnpoisonedRwLockExt` (+2) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/user_memory.rs` | `monoharness-gateway` | rust-source | `const USER_MEMORY_CATEGORIES`, `struct UserFact`, `struct UserMemoryStore`, `fn open`, `fn record`, `fn record_with_id` (+7) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/waist2.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_APPROVAL_PROMPT`, `struct ApprovalPromptRequest`, `enum BodyRpcError`, `enum SettlementOutcome`, `struct ActionSettlementTracker`, `fn new` (+59) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/waist2.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_APPROVAL_PROMPT`, `struct ApprovalPromptRequest`, `enum BodyRpcError`, `enum SettlementOutcome`, `struct ActionSettlementTracker`, `fn new` (+62) | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/connect.rs` | `monoharness-gateway` | rust-source | `fn connect_stdio_process_with_env`, `fn connect_ndjson_stream`, `fn connect_ndjson_stream_for_soul` | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/display.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/hooks.rs` | `monoharness-gateway` | rust-source | — | [/id/docs/dev/04-crates/gateway](/id/docs/dev/04-crates/gateway) |

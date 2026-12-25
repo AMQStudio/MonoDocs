@@ -2,8 +2,8 @@
 title: "Messaging Bodies & Cross-Platform Integration"
 description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -78,6 +78,10 @@ Besides `text` and attachments, a messaging plugin may set these fields in the J
 | `history` | `true` for a message kept for searching that nobody answers (for example, pre-connect history) |
 | `listen_only` | `true` when nothing can be written in this chat (for example, read-only mode or announcement groups where this account is not an admin) |
 
+- **Address book:** send `type: "person"` with `history` when the app has a name for somebody: `sender_name`, `sender_phone` and `accounts`, at the place of their private chat (`me` marks the account of the plugin itself). What they wrote before gets that name.
+- **Members:** the `type: "chat"` message that makes a group known may list `members` as `{ "accounts", "name", "phone" }`.
+- **Quotes and mentions:** with `quoted_text`, say who wrote it in `quoted_from` as `{ "name", "me" }`. Write names, not account numbers, into `text`, and list them in `mentions` as `{ "name", "me" }`.
+- **Files of old messages:** a message with `history` needs no bytes. When somebody opens the file, the gateway calls `blob/get` with `message:` followed by JSON (`place`, `id`, `from_me`, `phone`, `next`). Answer within 75 seconds, or with an error that says "not found". A file that only the app itself may show gets the error `only_in_app`; a new message of that kind carries `seen_once: true`.
 - **Self-echo suppression:** Bridges record outbound platform message IDs (`pid_1..pid_M`, via `EchoRegistry` in sibling `mono-sdk`'s `monoharness-body-kit`) and drop matching inbound webhook/socket echoes so the soul never triggers feedback loops on its own messages.
 - **Honest typing indicators (`working_cue`):** Zero artificial delay (`d_art = 0 ms`). When a genuine turn wait crosses `working_cue_ms` (`1_000 ms` default), adapters map `working_cue` to WhatsApp `composing` presence or Telegram `sendChatAction("typing")`.
 - **Split-bubble delivery:** Long replies exceeding platform limits (`4096` chars) split cleanly across whitespace/newline boundaries (`split_text_chunks` / `deliver_split_bubbles` in `monoharness-body-kit`), counting `delivered_units`, supporting mid-stream `action/cancel`, and settling one combined `Receipt`.

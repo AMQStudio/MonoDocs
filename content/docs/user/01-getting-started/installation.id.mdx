@@ -2,8 +2,8 @@
 title: "Instalasi"
 description: "Pasang MonoHarness di Linux, macOS, WSL2, atau Windows, bangun dari source bersama WebUI, dan selesaikan penyiapan awal."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - README.md
@@ -39,7 +39,7 @@ Yang dilakukan oleh `install.sh`:
 4. Memasang `monoharness` ke `~/.local/bin` dan membuat symlink `mono` di direktori yang sama.
 
 Opsi pemasang dapat diteruskan melalui `bash -s --`:
-- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`).
+- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`). Prarilis, misalnya `v0.1.0-rc.2`, hanya terpasang kalau kamu menyebutnya; `mono update` juga melewati prarilis.
 - `--from-source`: membangun langsung dari branch `main` GitHub memakai Cargo. Pemasang membangun SPA WebUI sebelum `cargo build --release` bila Node.js tersedia.
 - `--dir <path>`: mengubah direktori tujuan biner (default: `~/.local/bin`, atau `MONO_INSTALL_DIR`).
 

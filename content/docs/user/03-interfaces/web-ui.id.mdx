@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Asisten sebagai kontak, channel dengan beberapa asisten, kartu untuk perubahan, dan panel samping berisi tugas, file, dan profil."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-24"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -21,6 +21,7 @@ Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya
 - **Asisten** adalah kontak. Masing-masing punya satu obrolan pribadi yang terus berlanjut; tidak ada "obrolan baru". Pesan lama diringkas sendiri untuk model, dan tetap bisa kamu baca dan cari.
 - **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: model kecil menentukan siapa yang menjawab.
 - **Antarasisten** menampilkan yang saling ditanyakan asisten. Bagian ini hanya bisa dibaca.
+- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Di sini kamu hanya membacanya; untuk menulis, pakai aplikasinya sendiri atau minta asistennya. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
 - **Cari** (`Ctrl+K`) menemukan asisten, channel, setelan, dan isi percakapan.
 
 ## Menulis
@@ -61,10 +62,12 @@ Setiap asisten memakai satu dari tiga mode di profilnya: **Ketat** bertanya sebe
 | Bagian | Yang diatur |
 |---|---|
 | **Umum** | Tampilan, bahasa, zona waktu, notifikasi, akun |
-| **Model** | Akun, model yang aktif, model bawaan |
+| **Penyedia** | Akun, model yang aktif, model untuk asisten baru |
 | **Asisten** | Semua asisten dan yang mereka ingat |
 | **Izin** | Mode persetujuan, jam tenang, orang |
 | **Aplikasi** | Plugin, server alat (MCP), dan skill |
 | **Lanjutan** | Semua setelan menurut kuncinya, penggunaan, cek kesehatan, aktivitas, dan aturan |
 
 Sakelar langsung tersimpan. Kalau gagal, sakelar kembali seperti semula dan menampilkan alasannya. Pemasangan yang dihosting menyembunyikan **Lanjutan**.
+
+**Lanjutan → Aktivitas** mencatat apa yang diubah, oleh siapa, dan kapan. Asisten bisa membaca catatan yang sama.

@@ -2,8 +2,8 @@
 title: "Channels & Plugins Overview"
 description: "How MonoHarness connects Waist-2 plugins and separate MCP servers."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/extension-api.md
@@ -82,6 +82,10 @@ Name a person by phone number, however it is written (`0812…`, `62812…`, `+6
 You can also allow a whole group something with `people.allow` and `group`. That permission is bound to the group's id, applies only in that group, and gives nothing to another group with the same name. Setting an empty `may` (with empty `sees`) removes a person's rights at once, without a confirmation button, including inside a group that may ask the assistant. Rights given to one person are shown only in a private chat, not in a group where others read along.
 
 An app linked to an assistant speaks to that assistant and stays linked when the assistant is changed. The main assistant can read those chats and can also write in them (`chat.speak` with `places`) after you approve the card showing the place and text. Switching an app on for another assistant alone means linking an account of its own. To hand a linked connection over with its settings, keys, and old chats, use `plugin.move`.
+
+Old chats and contacts belong to the assistant that has the app; no other assistant finds them. Two assistants can have the same app with an account each, even in the same group. While the account of one is not connected, it never speaks through the account of the other.
+
+When the AI provider is away, the assistant says once that its answer comes later. It tries again after 1, 4, 10 and 30 minutes, also after a restart, and never answers twice.
 
 WhatsApp tells of all groups once linked, so you can name a group before anyone writes there. It can also be set to read-only before linking: then nothing is ever sent from your number, not even a read receipt.
 

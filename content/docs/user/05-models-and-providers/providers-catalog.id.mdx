@@ -1,9 +1,9 @@
 ---
 title: "Katalog Penyedia & Registri Model"
-description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Model."
+description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Penyedia."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-24"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/model-registry.md
@@ -61,7 +61,7 @@ MonoHarness mendaftarkan setiap penyedia dan alias model kekal di satu berkas TO
 
 ## Web UI: Akun dan Modelnya
 
-Di **Pengaturan → Model**, setiap akun penyedia yang terkonfigurasi menampilkan:
+Di **Pengaturan → Penyedia**, setiap akun penyedia yang terkonfigurasi menampilkan:
 
 - Hasil **panggilan nyata terakhir** (`last_call` pada `GET /api/providers`: `{ ok, reason? }`), lengkap dengan pilihan mengganti kunci yang ditolak.
 - **Toggle aktif/nonaktif penyedia** (`enabled` di `[providers.<id>]`). Mematikan penyedia menghentikan routing ke sana, menghapus kebutuhan kunci API-nya, dan menyembunyikan alias yang hanya dilayani oleh penyedia nonaktif dari pemilih model.

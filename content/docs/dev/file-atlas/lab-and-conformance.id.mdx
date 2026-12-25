@@ -2,20 +2,20 @@
 title: "Lab, Konformansi, Fuzz & Contoh"
 description: "Atlas berkas untuk lab, conformance, skenario lab non-sealed, target fuzz, dan contoh cleanroom."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-25"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "7fe090216eff4036df29e928f85b105f48ef77b5c050750839d351bbdf646284"
+content_hash: "008c6666ce6a77595349bdfb1ee0ca6e04786e39e00b7b222d22af6d7feb8cdc"
 ---
 
 Mencakup harness evaluasi, TCK black-box Waist-1/Waist-2, adapter/profil/skenario lab non-sealed, target fuzzing, dan `examples/cleanroom-body`. (`lab/scenarios/sealed/` dikecualikan secara ketat oleh kebijakan.)
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **282** (commit `c45f254`).
+Total berkas terindeks pada grup ini: **282** (commit `cf0423c`).
 </Callout>
 
 ## Pohon Berkas
@@ -645,7 +645,7 @@ Total berkas terindeks pada grup ini: **282** (commit `c45f254`).
 | `crates/web/src/chat_log.rs` | `monoharness-web` | rust-source | `fn of_archive`, `fn unread`, `fn has_promise_alert`, `fn drop_soul`, `fn chats` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/hosted.rs` | `monoharness-web` | rust-source | `const MAX_TOKEN_TTL_SECS`, `const CLOCK_SKEW_SECS`, `const HOSTED_AUTH_FILE`, `const TENANT_POLICY_FILE`, `struct HostedIdentity`, `fn has_scope` (+19) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/lib.rs` | `monoharness-web` | rust-source | `mod artifacts`, `mod assets`, `mod auth`, `mod hosted`, `mod plugin_ui`, `mod routes` (+8) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+11) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/plugin_ui.rs` | `monoharness-web` | rust-source | `fn load_hidden_keys`, `fn ui_visibility_get_handler`, `fn ui_visibility_put_handler`, `fn default_plugin_roots`, `fn plugin_candidate_dirs`, `fn resolve_plugin_manifest_in_state` (+12) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes.rs` | `monoharness-web` | rust-source | `fn err_json`, `fn err_code_json`, `fn admin_err`, `fn ok_json`, `fn needs_setup_from_providers_list`, `fn needs_setup` (+2) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/approvals.rs` | `monoharness-web` | rust-source | `fn approvals_list_handler`, `fn approval_resolve_handler`, `fn delegations_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/attachments.rs` | `monoharness-web` | rust-source | `fn attachment_post_handler`, `fn attachment_get_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
@@ -654,7 +654,7 @@ Total berkas terindeks pada grup ini: **282** (commit `c45f254`).
 | `crates/web/src/routes/config.rs` | `monoharness-web` | rust-source | `fn config_schema_handler`, `fn config_get_handler`, `fn config_patch_handler`, `fn providers_presets_handler`, `fn providers_add_handler`, `fn provider_enabled_handler` (+5) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/events.rs` | `monoharness-web` | rust-source | `fn events_stream_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/messages.rs` | `monoharness-web` | rust-source | `struct PageQuery`, `fn messages_handler`, `fn proposal_action_handler`, `fn message_kept_delete_handler`, `fn place_quiet_handler`, `fn message_route_handler` (+2) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/routes/operator.rs` | `monoharness-web` | rust-source | `fn usage_handler`, `fn people_handler`, `fn person_abilities_handler`, `fn person_ability_set_handler`, `fn people_link_create_handler`, `fn people_link_delete_handler` (+9) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/routes/operator.rs` | `monoharness-web` | rust-source | `fn usage_handler`, `fn people_handler`, `fn person_abilities_handler`, `fn person_ability_set_handler`, `fn people_link_create_handler`, `fn people_link_delete_handler` (+10) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/plugin_contexts.rs` | `monoharness-web` | rust-source | `fn session_contexts_handler`, `struct ContextQuery`, `fn plugin_context_get_handler`, `struct ContextChange`, `fn plugin_context_put_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/plugins.rs` | `monoharness-web` | rust-source | `fn plugins_list_handler`, `fn marketplace_handler`, `fn plugins_install_handler`, `fn plugin_start_handler`, `fn plugin_stop_handler`, `fn plugin_restart_handler` (+7) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/routes/promises.rs` | `monoharness-web` | rust-source | `fn promises_handler`, `fn jobs_handler`, `fn schedules_handler`, `fn schedule_change_handler`, `fn schedule_delete_handler` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
@@ -671,7 +671,7 @@ Total berkas terindeks pada grup ini: **282** (commit `c45f254`).
 | `crates/web/src/server.rs` | `monoharness-web` | rust-source | `struct WebConfig`, `struct BootQuery`, `fn boot_handler`, `fn build_app`, `struct WebServerHandle`, `fn shutdown` (+1) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/sse.rs` | `monoharness-web` | rust-source | `fn sse_event`, `fn sse_envelope`, `fn decode_payload_value`, `fn value_text`, `fn sanitize_assistant_speech`, `fn event_text` (+14) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/turn_fold.rs` | `monoharness-web` | rust-source | `const ENVELOPE_VERSION`, `const TURN_LOG_CAPACITY`, `const METRICS_PART_ID`, `const SPEECH_DRAFT_ID`, `enum TurnStatus`, `fn is_terminal` (+28) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
-| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const ACTIVITY_HEARTBEAT_MS`, `fn join_reasoning_chunks`, `struct ModelCallSample`, `enum TurnEvent`, `struct TurnSnapshot` (+34) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
+| `crates/web/src/turn_registry.rs` | `monoharness-web` | rust-source | `const TOMBSTONE_TTL`, `const ACTIVITY_HEARTBEAT_MS`, `fn join_reasoning_chunks`, `struct ModelCallSample`, `enum TurnEvent`, `struct TurnSnapshot` (+35) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/web_body.rs` | `monoharness-web` | rust-source | `const WEB_BODY_ID`, `const WEB_PLACE_ID`, `fn register_web_body_with_attachments` | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/src/working_context.rs` | `monoharness-web` | rust-source | `enum WorkingTaskStatus`, `struct WorkingTask`, `struct BgTaskSummary`, `struct QuestionOption`, `struct TurnQuestionItem`, `const QUESTION_CONDITION_PREFIX` (+10) | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |
 | `crates/web/tests/fixtures/turn-fold/approval.json` | `monoharness-web` | rust-test | — | [/id/docs/dev/04-crates/web](/id/docs/dev/04-crates/web) |

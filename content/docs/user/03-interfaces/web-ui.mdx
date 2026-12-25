@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Assistants as contacts, channels with several assistants, cards for changes, and the side panel with tasks, files and the profile."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-24"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -21,6 +21,7 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 - **Assistants** are contacts. Each has one private chat that goes on; there is no "new chat". Older messages are summarised for the model by themselves, and you can still read and search them.
 - **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a small model decides who should answer.
 - **Between assistants** shows what assistants asked each other. You can read it and not write in it.
+- **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. You read them here and write in them in the app itself, or ask the assistant to. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
 
 ## Writing
@@ -61,10 +62,12 @@ Each assistant has one of three modes in its profile: **Strict** asks before eve
 | Section | What you manage |
 |---|---|
 | **General** | Appearance, language, time zone, notifications, account |
-| **Models** | Accounts, the models that are on, the default model |
+| **Providers** | Accounts, the models that are on, the model for new assistants |
 | **Assistants** | All assistants and what they remember |
 | **Permissions** | Approval mode, quiet hours, people |
 | **Apps** | Plugins, tool servers (MCP) and skills |
 | **Advanced** | Every setting by its key, usage, health check, activity and rules |
 
 A switch saves at once. If saving fails, it goes back and shows the reason. Hosted installations hide **Advanced**.
+
+**Advanced → Activity** lists what was changed, by whom and when. Assistants can read the same list.

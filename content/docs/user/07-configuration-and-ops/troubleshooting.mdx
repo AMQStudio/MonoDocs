@@ -2,8 +2,8 @@
 title: "Troubleshooting & Diagnostics"
 description: "Use /doctor, mono log --explain, and mono inspector to diagnose startup, permissions, lock, provider, and plugin issues."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - web/src/kit/settings/Settings.tsx
@@ -36,7 +36,7 @@ On first run, MonoHarness writes a clean default `monoharness.toml` without secr
 - Configure a key via `mono secret set` or environment variables (e.g. `OPENAI_API_KEY`) and select a catalog provider in `monoharness.toml`.
 
 ### `inline secret found in config file 'monoharness.toml'`
-You placed a forbidden key (`api_key`, `secret`, `password`, `auth_token`, etc.) or a `Bearer ...` / `sk-...` token inside `monoharness.toml`. Move it into `secrets.toml` (via `mono secret set` or by connecting the account in **Settings → Models**) and remove it from `monoharness.toml`.
+You placed a forbidden key (`api_key`, `secret`, `password`, `auth_token`, etc.) or a `Bearer ...` / `sk-...` token inside `monoharness.toml`. Move it into `secrets.toml` (via `mono secret set` or by connecting the account in **Settings → Providers**) and remove it from `monoharness.toml`.
 
 ### `secrets.toml has mode 0644` (or similar permission error)
 Restrict permissions on `secrets.toml` to owner read/write only:

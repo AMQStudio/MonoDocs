@@ -2,8 +2,8 @@
 title: "Installation"
 description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, build from source with the WebUI, and complete first-run setup."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-21"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - README.md
@@ -39,7 +39,7 @@ What `install.sh` does:
 4. Installs `monoharness` into `~/.local/bin` and symlinks `mono` alongside it.
 
 Installer flags can be passed via `bash -s --`:
-- `--version <tag>`: install a specific release tag (for example `v0.1.0`).
+- `--version <tag>`: install a specific release tag (for example `v0.1.0`). A pre-release, such as `v0.1.0-rc.2`, is only installed when you name it; `mono update` passes over pre-releases too.
 - `--from-source`: build directly from GitHub `main` using Cargo. The installer builds the WebUI SPA before running `cargo build --release` when Node.js is available.
 - `--dir <path>`: override the target binary directory (default: `~/.local/bin`, or `MONO_INSTALL_DIR`).
 

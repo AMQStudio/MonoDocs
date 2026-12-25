@@ -1,9 +1,9 @@
 ---
 title: "Providers Catalog & Model Registry"
-description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> Models."
+description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> Providers."
 version: "0.1.0"
-verified_commit: "c45f254f4f42e2c4e196ab2bba51004dfa5fb0d8"
-last_verified: "2026-12-24"
+verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+last_verified: "2026-12-26"
 status: "stable"
 source_files:
   - docs/model-registry.md
@@ -61,7 +61,7 @@ MonoHarness registers every provider and immutable model alias in a single TOML 
 
 ## Web UI: Accounts and Their Models
 
-In **Settings → Models**, each configured provider account shows:
+In **Settings → Providers**, each configured provider account shows:
 
 - How its **last real call** ended (`last_call` in `GET /api/providers`: `{ ok, reason? }`), with an inline option to replace a rejected key.
 - A **provider on/off toggle** (`enabled` in `[providers.<id>]`). Turning a provider off stops routing to it, removes its key requirement, and hides aliases served only by disabled providers from the model picker.
