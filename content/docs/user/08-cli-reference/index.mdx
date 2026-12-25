@@ -2,7 +2,7 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "7ef312dfe968c8cadb64190925141e9a445dc37be5fc64ce98e6209b89fc2c2b"
+content_hash: "6190e86cbaa936bb5dba315164fa3b066237a0dcce5d465115617ad5b66b4ad7"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -56,17 +56,17 @@ mono [--config <PATH>] [--json] [COMMAND]
 Launch the built-in localhost **WebUI** (Axum HTTP/SSE server + embedded Vite/React SPA) and open it in the default browser. Legacy `crates/tui` has been archived outside the repository.
 
 ```bash
-mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev-proxy <URL>]
+mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--dev-proxy <URL>]
 ```
 
 | Flag | Default | Description |
 |---|---|---|
-| `--port <PORT>` | `3847` (ephemeral fallback) | Loopback port on `127.0.0.1` (`0` picks any free port) |
+| `--port <PORT>` | `0` (ephemeral, or chosen port) | Loopback port on `127.0.0.1` (`0` picks any free port; busy ports fall back to ephemeral) |
 | `--no-open` | `false` | Print the localhost URL without opening a browser tab |
 | `--data-dir <PATH>` | From config / XDG | Override data/store directory for this session |
-| `--with-plugins` | `false` | Auto-start configured enabled plugins on WebUI launch |
 | `--dev-proxy <URL>` | — | Proxy frontend assets to a running Vite dev server instead of embedded `web/dist` |
 
+- Enabled plugins start with the app automatically.
 - Rejects `--json` with exit code `1`.
 - Boots cleanly even before any provider API key is set so first-time users can create the owner account and connect a model in the browser.
 
@@ -229,7 +229,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 | Subcommand | Arguments & Flags | Description |
 |---|---|---|
 | `list` | — | List configured plugins in `monoharness.toml` and discovered built-in plugins |
-| `catalog` | `[--locale <LOCALE>] [<ID>]` | Show the read-only official plugin catalog (no downloads or installs) |
+| `catalog` | `[--locale <LOCALE>] [<ID>]` | Show entries from the optional `plugin_catalog_url` (no downloads or installs) |
 | `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Install plugins from prebuilt GitHub Releases (`--repo` or `github:owner/repo` / `https://github.com/owner/repo`, fail-closed `SHA256SUMS.txt` verification) or local binaries/sockets. Building plugins from source is not supported. `--allow-unverified` applies only to missing checksums on third-party releases (mismatches always fail closed); provenance is `github` or `local` |
 | `enable` | `<ID>` | Set `enabled = true` on `[plugins.<id>]` |
 | `disable` | `<ID>` | Set `enabled = false` on `[plugins.<id>]` |
@@ -334,8 +334,8 @@ mono souls <list | get | create | update | delete | grant | revoke | grants> ...
 |---|---|---|
 | `list` | — | List registered souls (`default` first) |
 | `get` | `<SOUL_ID>` | Show one soul's record, redacted config, and epoch |
-| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Create a new isolated soul |
-| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Update a soul's display name or redacted config (epoch-checked) |
+| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <ALIAS>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Create a new isolated soul (`--model` pins an alias from `models.toml`) |
+| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <ALIAS>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Update a soul's display name or redacted config (epoch-checked) |
 | `delete` | `<SOUL_ID> [--expected-epoch <U64>] [--grant-id <ID>] [--approval-id <ID>]` | Tombstone (delete) a non-default soul |
 | `grant` | `--bot-soul-id <ID> --ops <OPS>... [--max-creates <U32>] [--rate-per-hour <U32>] [--expires-hours <U64>]` | Issue a bounded capability grant to a bot soul |
 | `revoke` | `<GRANT_ID>` | Revoke an active grant by `grant_id` |
@@ -379,9 +379,10 @@ mono user-memory <list | record | forget> ...
 Validate the model registry (`models.toml`) against `models.lock` and provider configuration.
 
 ```sh
-mono registry check
+mono registry check <PATH> [--write-lock]
 ```
 
-| Subcommand | Description |
+| Subcommand / Flag | Description |
 | --- | --- |
-| `check` | Verify `models.toml` syntax, aliases, routes, and `models.lock` identity guard |
+| `check <PATH>` | Verify `models.toml` syntax, aliases, routes, and sibling `models.lock` identity guard |
+| `--write-lock` | Append aliases missing from `models.lock` without rewriting existing fingerprints |

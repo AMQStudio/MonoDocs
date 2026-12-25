@@ -2,7 +2,7 @@
 title: "Marketplace & Siklus Hidup"
 description: "Atur plugin_catalog_url opsional, pasang plugin dari rilis GitHub atau biner lokal, dan kelola supervisi serta sandbox Landlock."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "6f6962323d599195c9b274432117e0150793d972e235dc42050085ccb0324fb0"
+content_hash: "fd1bc04ccf668c323d37cc0f783bc86f8c38de0f8e13cda2ea0f2787b3a4aab9"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
@@ -75,7 +75,7 @@ mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
 mono plugin install --repo acme/mono-custom-tool --allow-unverified
 ```
 
-Concierge `system.plugin_manage` tidak pernah mendaftarkan plugin yang belum terpasang secara otomatis. Memanggil `enable`, `start`, atau `setup` untuk plugin yang belum terpasang mengembalikan `NOT_INSTALLED` beserta petunjuk instalasi (dan `repo` katalog jika tersedia).
+Concierge `system.plugin_manage` tidak pernah mendaftarkan plugin yang belum terpasang secara otomatis. Memanggil `enable`, `start`, atau `setup` untuk plugin yang belum terpasang mengembalikan `NOT_INSTALLED` beserta petunjuk instalasi (dan `repo` katalog jika tersedia). Saat `plugin_catalog_url` dikonfigurasi, MonoHarness memuat katalog di latar belakang ketika startup agar asisten tahu aplikasi apa saja yang tersedia (beserta ringkasannya) dan dapat mengusulkan pemasangan aplikasi yang kurang langsung dari obrolan alih-alih menyiasatinya dengan perintah. Kartu pemasangan menyatakan bahwa belum ada akun yang tersambung dari pemasangan tersebut, dan pemasangan dari rilis ikut menyimpan manifes, skill, serta halamannya (bukan hanya binernya).
 
 ### Biner Lokal, Soket & Siklus Hidup
 

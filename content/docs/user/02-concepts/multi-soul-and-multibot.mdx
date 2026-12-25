@@ -2,7 +2,7 @@
 title: "Assistants & Multi-Soul Mode"
 description: "Run up to 8 isolated assistants inside one MonoHarness process, delegate to short-lived workers or named assistants, and share verified user facts safely."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime/mod.rs
   - crates/core/src/turn/workers.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "74273c3fc5d9f27c4feee51a4dbf4ba0c2ffc123e619b749d24500c36c95d6ee"
+content_hash: "744259f082ac1d25a2e6d9531d4c139b2f3fee7fe2a8b383a33c44895d86c8c2"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside a single Gateway process**. Each assistant has its own private store (`souls/<soul_id>/`), event log, working memory per place, commitments, beliefs, plugin switches, and optional daily token budget—while sharing one host process and one verified user-identity layer.

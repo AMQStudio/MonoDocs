@@ -2,7 +2,7 @@
 title: "Waist-1 & Katup Kebijakan Cedar"
 description: "Referensi mendalam tentang fakta domain Waist-1, tabel kebijakan deterministik allow/ask/deny PolicyBundle, mediasi Empat Pintu, RiskTier R0..R3, taint dua tingkat, dan pengikatan persetujuan H_act."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "6c4346023aa56b4a8dd1bc6c0d1166d83874416249812d7279ae6bd0eef41908"
+content_hash: "3ff1fc720958ccfaa069eab29fed89d22406088a8e7de120dfa6a559dc057c54"
 ---
 
 Sementara Waist-2 mengatur proses body eksternal, **Waist-1** dan **`monoharness-valve`** mengatur setiap batas yang masuk dan keluar dari `Core`. Valve membungkus loop keputusan `Core` secara deterministik di atas satu `ValveSnapshot` `(log_seq, t_now)` yang tidak berubah.
@@ -78,4 +78,4 @@ Didefinisikan di `crates/valve/src/approvals.rs`:
 
 - **Karantina Taint Tiga Pintu (`taint` di `monoharness-valve`):** `Taint` mematuhi urutan kisi dua tingkat `Untrusted < Trusted` (kode biner `0` dan `1`) melalui `combine_taint` (`min`). Di bawah `tau_turn < Trusted`, balasan `R0` tetap diizinkan, sedangkan `>= R2`, penulisan `procedure`, atau aksi `identity_changing` pemilik memerlukan `ApprovalGrant(H_act)` eksplisit.
 - **Jam Tenang Aman-DST (`crates/valve/src/quiet_hours.rs`):** Mengevaluasi zona waktu IANA asisten melalui `jiff::tz::TimeZone` melintasi `[22:00, 07:00)`. Pesan proaktif (ditentukan murni dari `TurnCause`) dikumpulkan ke `DIGEST_HOURS_LOCAL = [8, 13, 19]` sebagai komitmen `digest:` di Core.
-- **15 Varian Kanonik `ValveReasonTag` (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, dan `PeerLoopBrake`. Ke-15 varian dipetakan secara lengkap ke isyarat `ValveGuideEntry` yang tidak membocorkan aturan di dalam `[SELF_GUIDE]`.
+- **14 Varian Kanonik `ValveReasonTag` (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `TaintedProcedureWrite`, `DailyCapReached`, dan `PeerLoopBrake`. Ke-14 varian dipetakan secara lengkap ke isyarat `ValveGuideEntry` yang tidak membocorkan aturan di dalam `[SELF_GUIDE]`.

@@ -2,7 +2,7 @@
 title: "Spesifikasi OpenRPC & Soket Admin Gateway"
 description: "Referensi spesifikasi normatif OpenRPC 1.4.1 / JSON Schema Draft 2020-12 Waist-2 serta Soket Unix Admin Gateway terautentikasi peer (gateway.sock)."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "90c4e7a4c2714c0ec2ef697db542e7efa75f2be1c8e3162d14ae5ffce8360b24"
+content_hash: "5e69f780c32fe6c62bfe165600a8d7083342f10182328332376b8a79aa77c782"
 ---
 
 MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
@@ -30,7 +30,7 @@ MonoHarness mengekspos dua antarmuka NDJSON JSON-RPC 2.0 yang berbeda:
 
 ### Penambahan Protokol Event & Kapabilitas Core
 
-- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 18`):** Varian pembaruan memori kerja *event-sourced* yang diserialisasi memakai `#[derive(Serialize, Deserialize)]` dan MessagePack (`rmp-serde::to_vec_named`) di bawah `EventKind::LearningChange` dan disimpan di dalam snapshot `CoreState`. Lihat [Log & Store Event-Sourced](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Perakitan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 19`):** Varian pembaruan memori kerja per-tempat *event-sourced* yang diserialisasi memakai `#[derive(Serialize, Deserialize)]` dan MessagePack (`rmp-serde::to_vec_named`) di bawah `EventKind::LearningChange` dan disimpan di dalam snapshot `CoreState`. Lihat [Log & Store Event-Sourced](/id/docs/dev/03-memory-architecture/event-sourced-log-and-store) dan [Perakitan Konteks Kronologis](/id/docs/dev/03-memory-architecture/chronological-context-assembly).
 - **Auto-Recall yang Diinjeksi Core:** Tool `memory.recall` yang dipanggil model telah dihapus; Core menjalankan penarikan hibrida otomatis dan menambahkan `[RECALLED]` setelah `[TRIGGER]`. Lihat [Recall Vektor & Hibrida](/id/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
@@ -66,9 +66,7 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 #### Penyedia, Rahasia, Plugin, Marketplace, & Interaksi
 | Metode | Sorotan Parameter | Perilaku |
 |---|---|---|
-| `providers.list` | `{}` | Mendaftar katalog penyedia bawaan & status ketersediaan |
-| `models.discover` | `{ provider, refresh? }` | Memeriksa model langsung/cache untuk suatu penyedia |
-| `providers.test` | `{ provider, api_key? }` | Menguji keterjangkauan/autentikasi penyedia |
+| `providers.list` | `{}` | Mendaftar penyedia registri dari `models.toml` & status kunci |
 | `secrets.set` | `{ provider, api_key }` atau `{ env\|key, value? }` | Pembaruan tulis-saja ke `secrets.toml` (`0600`); **tidak pernah menggemakan nilai** |
 | `plugins.list` | `{ soul_id? }` | Mendaftar plugin terkonfigurasi & `PluginState` runtime (plugin supervisor per-soul untuk soul tambahan) |
 | `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Kontrol siklus hidup melalui `PluginSupervisor` (atau `soul_supervisor` bila `soul_id` diisi) |
@@ -87,16 +85,16 @@ Diimplementasikan di `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient
 
 #### Multi-Soul, Delegasi, & Memori Pengguna Bersama (`admin.rs`, `souls.rs`, `owner.rs`)
 - **Soul & Grant:** `souls.list`, `souls.get`, `souls.create`, `souls.update`, `souls.delete`, `souls.grant`, `souls.grant_revoke`, `souls.grant_list`, `souls.approval_bind`.
-- **Skema Patch RFC 7396 Bersarang `souls.update` (`config_patch`):** Divalidasi oleh `allowlist_patch` di `crates/gateway/src/souls.rs` (`null` menghapus kunci; kunci menyerupai rahasia disensor). Mendukung penimpaan skalar tingkat atas (`display_name`, `language`, `timezone`, `model`, `provider`, `seed`) serta bagian bersarang:
-  - `soul`: `{ name?, language?, timezone?, seed? }`
-  - `model`: `{ provider?, model?, provider_options?: { base_url?, dialect? }, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, usage_paths?, prices?, purposes?: { reason?, classify?, consolidate? } }`
-  - `providers`: `{ enabled?: string[], custom?: { <id>: { base_url?, dialect?, keyless? } } }`
-  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+- **Skema Patch RFC 7396 Bersarang `souls.update` (`config_patch`):** Divalidasi oleh `allowlist_patch` di `crates/gateway/src/souls.rs` (`null` menghapus kunci; kunci menyerupai rahasia disensor). Mendukung penimpaan skalar tingkat atas (`display_name`, `language`, `timezone`, alias `model`, `seed`) serta bagian bersarang:
+  - `soul`: `{ name?, language?, timezone?, seed?, instructions? }`
+  - `model`: `{ alias?, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, prices?, purposes?: { reason?, classify?, consolidate? } }`
+  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, always_answer?, never_answer?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
   - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
   - `plugins`: `string[]` (daftar ID plugin) atau `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
   - `user_memory`: `{ read?: string[], write?: bool }`
   - `places`: `string[]`
   - `plugin_secrets`: `string[]`
+  Untuk asisten utama (`Mono`), `souls.update` menulis model, mode persetujuan, karakter, zona waktu, dan bahasa langsung ke tabel `[model]`, `[valve]`, dan `[soul]` aplikasi.
 - **Delegasi:** `delegations.submit`, `delegations.get`, `delegations.list`, `delegations.cancel`.
 - **Memori Pengguna:** `user_memory.record`, `user_memory.list`.
 

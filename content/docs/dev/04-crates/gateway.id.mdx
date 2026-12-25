@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Runtime Tokio asinkron pemilik tunggal: IngressQueue, struct Soul terpadu, SoulRegistry, UserMemoryStore, soket AdminServer, IdentityResolver, AttachmentStore, LiveModel, PluginSupervisor, dan Marketplace."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "f3cddd477323045934ba601c2def3f85aa08aa5033e345b7cfba89aba5ea274f"
+content_hash: "5ec1af8e07b7b3033ea63be3a9f20c09cc70ec926ece29e71bf25f2e8fa3a7fe"
 ---
 
 `monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (body eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan satu `#[allow(unsafe_code)]` teraudit di `supervisor.rs` untuk setup Landlock `pre_exec`.
@@ -48,7 +48,7 @@ content_hash: "f3cddd477323045934ba601c2def3f85aa08aa5033e345b7cfba89aba5ea274f"
 ## Identitas, Lampiran & Pre-Queue (`identity.rs`, `attachments.rs`, `prequeue.rs`)
 
 - **`IdentityResolver`**: Memetakan `(body_id, account_id)` secara deterministik lewat `[[person]]`, tautan bilateral (`actor_linked` / `actor_unlinked`), atau ID kanonis `BLAKE3` (`HEURISTIC_MERGE_ENABLED = false`).
-- **`AttachmentStore`**: Membatasi `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), menampung transfer `blob/put` / `blob/get` di luar jalur (`STAGING_TTL_MS = 60_000`), dan mengenkripsi blob dengan `XChaCha20Poly1305` serta penghapusan berantai `hard_forget`.
+- **`AttachmentStore`**: Membatasi `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), menampung transfer `blob/put` / `blob/get` di luar jalur (`STAGING_TTL_MS = 600_000`), dan mengenkripsi blob dengan `XChaCha20Poly1305` serta penghapusan berantai `hard_forget`.
 
 ## `LiveModel`, Kompresi & Panggilan Sampingan (`provider.rs`, `provider/compaction.rs`)
 

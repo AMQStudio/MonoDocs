@@ -2,7 +2,7 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "8a02197ebf0a845933f021d3237b4f3831e06e4dbd8691f6e98b8d8454217512"
+content_hash: "7316146142b1e069ef8ee4e22690e36feaed88eb9a0500ffcaea5da725b6c41c"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside one single-tenant Gateway process**. Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `struct Soul` (`Core<SegmentedStore>`, `doors`, `language`, `budget`, and `epoch`). The default assistant is simply the entry keyed by `DEFAULT_SOUL_ID` (`"soul"`).
@@ -36,7 +36,7 @@ MonoHarness supports running **multiple isolated assistants (souls) inside one s
 | **Admin Socket & `InProcessClient` Parity** | **Implemented** | `admin.rs` & `owner.rs` support registered `soul_id` across `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, governance RPCs, `body.attach`, and subscriptions (`logs/cues/preview/plugins/activity.subscribe`) |
 | **Settings per assistant** | **Implemented** | JSON merge patch with `is_secret_key` redaction in `souls.rs`, `apply_soul_config_overlay`, and the profile in the Web UI |
 | **CLI `souls`, `delegations` & `user-memory`** | **Implemented** | `mono souls`, `mono delegations`, `mono user-memory` (`crates/cli/src/commands/souls.rs`) with `--json` and socket/offline parity |
-| **Ownership Index & Approval Disambiguation** | **Implemented** | `(action_id, h_act) -> soul_id` in `runtime.rs`, `ActionSettlementTracker` origin-soul tagging in `waist2.rs`, out-of-band `approval/resolve` routing |
+| **Action ID Uniqueness & Approval Disambiguation** | **Implemented** | `act-{soul}-{n}` for created souls (`act-{n}` for default), `(action_id, h_act) -> soul_id` in `runtime.rs`, `ActionSettlementTracker::is_pending` in `waist2.rs` (settled receipts no longer kept in memory), out-of-band `approval/resolve` routing |
 | **Static Place Binding & Spoof Guard** | **Implemented** | `SoulRegistry::place_bindings`, `place_bound_soul`, `spoofed_addressee` (`runtime.rs`) |
 | **Per-Soul Stdio Plugin Instances & Clean Shutdown** | **Implemented** | `PluginSupervisor::new_for_soul_with_router` (`{plugin}@{soul}`, `souls/{id}/plugins/`, `plugin_secrets` env filter, opt-in Landlock `sandbox = true`); clean `soul_supervisors` teardown on shutdown |
 | **Shared User Memory & Bot Delegation Auth** | **Implemented** | `UserMemoryStore` (`crates/gateway/src/user_memory.rs`), `{data_dir}/user_memory/`, `[SHARED USER MEMORY]` wake injection, `delegations_submit_as` (`MAX_DELEGATION_DEPTH = 3`) |
@@ -93,7 +93,7 @@ flowchart TD
     - `-32014 ERR_DEFAULT_UNDELETABLE`
     - `-32015 ERR_GRANT_STALE`
     - `-32020 ERR_TASK_NOT_FOUND`
-- **Strict Allowlist Patching, Nested Patches & Redaction:** `allowlist_patch` and RFC 7396 `merge_json_patch` accept both flat registry keys (`display_name`, `language` in `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) and nested config patches (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), while `is_secret_key` redacts credentials without dropping non-secret numeric token budget fields (`daily_token_budget`, `max_output_tokens`).
+- **Strict Allowlist Patching, Nested Patches & Redaction:** `allowlist_patch` and RFC 7396 `merge_json_patch` accept both flat registry keys (`display_name`, `language` in `{"en","id"}`, `timezone`, `model` alias, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) and nested config patches (`soul`, `model`, `valve`, `rbac`, `plugins`), while `is_secret_key` redacts credentials without dropping non-secret numeric token budget fields (`daily_token_budget`, `max_output_tokens`). For the default assistant (`Mono`), model, approval mode, character, timezone, and language live in `[model]`, `[valve]`, and `[soul]`.
 - **Optimistic Epoch Concurrency & Revalidation:** Every `souls.update` and `souls.delete` checks `expected_epoch` and bumps `epoch`. Before every dispatch, `revalidate_soul_bundle` (`crates/gateway/src/runtime.rs`) checks that the soul still exists, is not `"tombstoned"`, and matches the live bundle's `epoch`. Any mismatch evicts the bundle, stops its `PluginSupervisor`, and refuses the turn fail-closed.
 
 ---
@@ -104,7 +104,7 @@ When `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) materializes a non-d
 - **Storage:** Opens an isolated `SegmentedStore` at `<data_dir>/souls/<soul_id>/` (`hot.db`, `shards/`, `snapshots/`) and opens a fresh `Core` with `core.set_soul_actor_id(ActorId::new(target))`.
 - **Policy Valve:** Spawns a dedicated `Valve::with_default_policies` on a blocking thread with `snapshot.known_actors` seeded for that assistant, replays its private event log into its `doors` controller, and runs the exact same approval and dispatch code as the default assistant.
 - **Token Budgets & Usage Attribution:** `ctx.soul_budgets` tracks per-soul `DailyBudgetTracker`. Async `PersistedModelUsage` carries `soul_id` back to the dispatcher so token usage persists strictly to the originating soul's log (never misattributed to Mono).
-- **Ownership Index (`(action_id, h_act) -> soul_id`):** Because independent `Core` instances each start `next_action_seq` at `1`, two souls can both mint `act-1`. `ActionSettlementTracker` tags each in-flight action with its originating `soul_id`, while the dispatcher indexes `(action_id, h_act) -> soul_id` at dispatch and pending-approval persistence. Ambiguous or missing ownership fails closed (dropped/refused and logged), never falling back to Mono.
+- **Action IDs & Ownership Index (`(action_id, h_act) -> soul_id`):** Action IDs are unique across souls: the default soul issues `act-{n}`, and created souls issue `act-{soul}-{n}`. `ActionSettlementTracker::is_pending` tracks only pending actions (replacing `is_settled`; settled receipts are not kept in memory). The gateway forgets which soul owns an action once it settles, and ambiguous or missing ownership fails closed rather than falling back to Mono.
 
 ---
 

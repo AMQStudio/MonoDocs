@@ -1,41 +1,58 @@
 ---
 title: "Embedders"
-description: "Configure pre-queue vector embeddings, local EmbeddingGemma 2 sidecars, OpenAI-compatible endpoints, and partition isolation."
+description: "Configure pre-queue vector embeddings, built-in local EmbeddingGemma 2, optional sidecars, OpenAI-compatible endpoints, and partition isolation."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/gateway/src/config/embed.rs
   - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/gemma_files.rs
   - crates/gateway/src/prequeue.rs
   - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/local.rs
   - crates/reason/src/embed/embeddinggemma2.rs
   - crates/reason/src/embed/openai.rs
   - crates/reason/src/embed/hash.rs
-content_hash: "7da7986bf48d488674df6dba55a47f0deaaa474d9b14ae58bee51b58a9c69cc6"
+content_hash: "63f11c959e4a8622287278c175b07368cce60e89643f85ae1b1ac68dc44fb8df"
 ---
 
-MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval (combining multilingual EmbeddingGemma 2 embeddings with an `8K` / `8192`-token context window in hybrid BM25 + vector recall) and hybrid BM25 + `256d` **Tool RAG** capability indexing.
+MonoHarness uses pre-queue vector embeddings under `[embed]` in `monoharness.toml` for semantic memory retrieval (combining multilingual EmbeddingGemma 2 embeddings in hybrid BM25 + vector recall) and hybrid BM25 + `256d` **Tool RAG** capability indexing.
+
+By default (`embed.backend = "embeddinggemma2"`), **EmbeddingGemma 2** runs inside the MonoHarness process on the CPU through ONNX Runtime, without Python. Its files (the text model, tokenizer, and ONNX Runtime, about **220 MB** total, checksum-verified) are fetched once in the background after startup starts and stored in `~/.cache/monoharness/embeddinggemma-2` (or `$XDG_CACHE_HOME/monoharness/embeddinggemma-2`; `%LOCALAPPDATA%\monoharness\embeddinggemma-2` on Windows). Until the download finishes and the model loads, search works by words alone. Loading it needs about **350 MB** of memory. Pictures and sound are found by the words next to them.
+
+Set `embed.backend = "hash"` to turn off EmbeddingGemma 2 and use the offline BLAKE3 fallback instead. Vectors created by the hash embedder are not used by EmbeddingGemma 2.
 
 ## Supported `[embed]` Backends
 
 | Backend (`embed.backend`) | Transport | Modalities | Notes |
 |---|---|---|---|
-| `none` *(default)* | Disabled | — | Disables pre-queue vector embedding |
-| `hash` | In-process BLAKE3 | `text`, `image`, `audio_voice` | Deterministic offline fallback (`hash-blake3-v1`, `256d` default); requires no weights or server |
+| `embeddinggemma2` *(default)* | In-process CPU (ONNX Runtime) | `text` | No Python needed; downloads about 220 MB once and needs about 350 MB of memory. Retries every 30 minutes if fetching fails; searches by words until ready |
+| `hash` | In-process BLAKE3 | `text`, `image`, `audio_voice` | Deterministic offline fallback (`hash-blake3-v1`, `256d` default); requires no download or server. Its vectors are not reused by EmbeddingGemma 2 |
 | `embeddinggemma2_http` | Local/external HTTP sidecar | `text`, `image`, `audio_voice` | Requires `endpoint_url` (or `MONOHARNESS_EMBED_ENDPOINT`); validates `model_path` when supplied |
 | `embeddinggemma2_stdio` | Local stdio JSON-lines sidecar | `text`, `image`, `audio_voice` | Requires `program` (plus `args`) and existing local `model_path` |
 | `embeddinggemma2_remote` | Remote OpenAI-compatible API | `text` *(runtime)* | `OpenAiEmbedder` rejects non-text inputs at runtime; requires `endpoint_url`, optional `remote_model` and `embed_api_key` |
 | `openai_compatible` | Remote `/v1/embeddings` HTTP | `text` | Standard OpenAI-compatible embeddings endpoint |
 
 <Callout type="info">
-Model weights are never vendored inside MonoHarness binaries. If you use `embeddinggemma2_stdio`, you must supply a valid local `model_path`.
+Model weights are never bundled inside MonoHarness binaries. For the default `embeddinggemma2` backend, MonoHarness fetches them automatically into `~/.cache/monoharness/embeddinggemma-2` (or `embed.model_path` if set). If you use `embeddinggemma2_stdio`, you must supply a valid local `model_path`.
 </Callout>
 
 ## Configuration Examples (`monoharness.toml` & `secrets.toml`)
 
-<Tabs items={["Local HTTP Sidecar", "Local Stdio Sidecar", "Remote OpenAI-Compatible", "Deterministic Hash"]}>
+<Tabs items={["Built-in EmbeddingGemma 2", "Local HTTP Sidecar", "Local Stdio Sidecar", "Remote OpenAI-Compatible", "Deterministic Hash"]}>
+  <Tab value="Built-in EmbeddingGemma 2">
+    ```toml
+    # monoharness.toml (this is the default; [embed] can be omitted)
+    [embed]
+    backend = "embeddinggemma2"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    # Optional custom folder (defaults to ~/.cache/monoharness/embeddinggemma-2)
+    # model_path = "/path/to/embeddinggemma-2"
+    ```
+  </Tab>
   <Tab value="Local HTTP Sidecar">
     ```toml
     # monoharness.toml
@@ -91,10 +108,11 @@ Model weights are never vendored inside MonoHarness binaries. If you use `embedd
 
 ### `[embed]` Field Limits & Defaults
 
-- `backend`: `"none"` (default), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, or `"openai_compatible"`.
+- `backend`: `"embeddinggemma2"` (default), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, or `"openai_compatible"`.
 - `model_ver`: Non-empty version tag recorded on every stored vector (default `"egemma2-256"`).
 - `dim_d`: Output vector dimensionality in `1..=8192` (default `256`).
 - `timeout_ms`: Request timeout in `1..=600_000` ms (default `2_000`).
+- `model_path`: Optional folder for local model files; leave empty to use the default cache folder.
 
 ## Task Prefixes & Strict Partition Isolation
 

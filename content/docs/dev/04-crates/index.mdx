@@ -2,7 +2,7 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -19,7 +19,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "e92b5fdcc9924549b8cb93a896ccffeeefc64e04b3c26f3f8a7a80238b0b9588"
+content_hash: "b85adbfa8aa16ce2adfe548117591d5aaa4f083f791c6269fbec0547e801e76f"
 ---
 
 MonoHarness is organized as a single 10-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Two standalone subprojects—`fuzz` and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so fuzz targets and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
@@ -89,7 +89,7 @@ The root `Cargo.toml` sets `[workspace.lints.rust] unsafe_code = "deny"` along w
 | :--- | :--- | :--- | :--- |
 | `crates/protocol` | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Pure data contracts and OpenRPC/JSON Schema generation |
 | `crates/core` | `monoharness-core` | `#![forbid(unsafe_code)]` | Sans-IO deterministic state machine |
-| `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Delegates to audited `rusqlite`, `usearch`, `hnsw_rs`, `blake3`, `postcard` |
+| `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Delegates to audited `rusqlite`, `blake3`, `rmp-serde` |
 | `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Deterministic allow/ask/deny policy table & Guardrails |
 | `crates/reason` | `monoharness-reason` | `#![forbid(unsafe_code)]` | Pure rendering, strict JSON parsing, HTTP model/embed clients |
 | `crates/gateway` | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single local `#[allow(unsafe_code)]` in `supervisor.rs` for `Command::pre_exec` Landlock sandbox setup |

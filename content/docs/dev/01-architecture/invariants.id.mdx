@@ -2,7 +2,7 @@
 title: "Invarian Arsitektur"
 description: "Seluruh 12 Invarian Arsitektur dari ARCHITECTURE.md yang dipetakan ke modul Rust, pengujian, dan penjagaan Cedar/Core."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/lib.rs
   - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "268144cf42f36742a21ac8cb40d8fe2759067ef55ed41a2fdda168dad0ef5b40"
+content_hash: "f586d238b72664d04708b79ddafe4870f8d8ca081cf8c2c251de28af3908944d"
 ---
 
 Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) adalah garis keras yang dipertahankan oleh desain. Hanya pemilik repositori yang boleh mengubah `ARCHITECTURE.md`; segala hal lain dapat didesain ulang hanya selama seluruh 12 invarian tetap terjaga.
@@ -34,7 +34,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 | **6** | Core | Tanpa emosi, suasana hati, perasaan simulasi, atau daftar kata | `crates/protocol/src/message.rs` (`FModal`), `crates/reason/src/info_gap_clf.rs` |
 | **7** | Gateway | Sama generiknya dengan Core; tidak mengenal platform dan tidak menerjemahkan apa pun | `crates/gateway/src/identity.rs`, `crates/gateway/src/waist2.rs` |
 | **8** | Gateway | Gateway tidak pernah belajar; status persisten disimpan sebagai event, bukan memori proses | `crates/gateway/src/runtime.rs`, `crates/gateway/src/souls.rs` (`souls.jsonl`) |
-| **9** | Valve | Berjalan pertama dan terakhir di setiap pintu dalam proses; hook hanya mempersempit | `crates/valve/src/hooks.rs` (`reconcile_first_and_last`), `crates/valve/src/valve.rs` |
+| **9** | Valve | Berjalan pertama dan terakhir di setiap pintu dalam proses; hook hanya mempersempit | `crates/valve/src/valve.rs`, `hook/decide` (`guardrails.before_action`) |
 | **10** | Valve | Valve memutuskan dari fakta secara deterministik, tidak pernah melalui model | `crates/valve/src/policy.rs`, `crates/valve/src/approvals.rs` |
 | **11** | Plugin | Adapter tidak pernah berpikir; satu plugin rusak tidak pernah menghentikan soul | `crates/gateway/src/plugins.rs`, `crates/gateway/src/supervisor.rs` |
 | **12** | Runtime & Batas | Satu antrean dan satu konsumen; catat dulu baru bertindak; ketergantungan satu arah | `crates/gateway/src/runtime.rs` (`IngressQueue`), `crates/core/src/turn/inbound.rs`, `Cargo.toml` |
@@ -89,7 +89,7 @@ Pernyataan yang ditandai **Architecture invariant** di [`ARCHITECTURE.md`](https
 ### 9. Aturan Pertama-dan-Terakhir Valve di Dalam Proses
 > *Valve berjalan pertama dan terakhir di setiap pintu dan selalu berjalan di dalam proses. Aturan lain hanya boleh mempersempit apa yang diizinkannya, tidak pernah memperluas.*
 
-- **Jalur Kode:** `crates/valve/src/hooks.rs` (`reconcile_first_and_last`) menegakkan urutan ketegasan monoton `Allow -> Strip -> Hold -> Refuse`. Jika ada `SecondaryDoorHook` yang mencoba memperluas keputusan, Valve menimpanya kembali ke vonis yang lebih ketat dan mencatat `ValveReasonTag::HookWideningOverridden`.
+- **Jalur Kode:** `crates/valve/src/valve.rs` mengevaluasi setiap pintu di dalam proses. Plugin yang mendeklarasikan `guardrails.before_action` dipanggil lewat Waist-2 `hook/decide` hanya setelah pintu aksi mengizinkan sebuah aksi; hook dapat menolak (`plugin_hook_denied`) dan tidak pernah memperluas keputusan. (`SecondaryDoorHook` dan `HookWideningOverridden` telah dihapus.)
 
 ### 10. Valve Deterministik Berbasis Fakta
 > *Valve memutuskan dari fakta, secara deterministik, tidak pernah melalui model.*

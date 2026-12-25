@@ -1,8 +1,8 @@
 {
   "version": "0.1.0",
-  "build_commit": "8f553c1d98f503a92b8ee5644086cfb700702b2d",
-  "generated_at": "2026-12-24T03:54:06.268Z",
-  "eligible_file_count": 1599,
+  "build_commit": "ac23fdd85d2694bd3803a33f117f427b3109d88e",
+  "generated_at": "2026-12-25T13:03:52.877Z",
+  "eligible_file_count": 1614,
   "files": [
     {
       "path": ".agents/skills/.openspec-target",
@@ -610,7 +610,7 @@
       "crate_or_domain": "repo-root",
       "category": "root-config",
       "ext": "lock",
-      "size_bytes": 107927,
+      "size_bytes": 123282,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -723,7 +723,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 31303,
+      "size_bytes": 31354,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -753,7 +753,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15084,
+      "size_bytes": 14892,
       "symbols": [
         "struct ServeBodyReport",
         "struct ServeStartupReport",
@@ -826,7 +826,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6181,
+      "size_bytes": 5749,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -836,7 +836,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13143,
+      "size_bytes": 12837,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -846,7 +846,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 26083,
+      "size_bytes": 25981,
       "symbols": [
         "mod commands",
         "struct Cli",
@@ -916,7 +916,7 @@
       "crate_or_domain": "monoharness-cli",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 51516,
+      "size_bytes": 51429,
       "symbols": [],
       "doc_url": "/docs/user/08-cli-reference"
     },
@@ -1206,14 +1206,13 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 37408,
+      "size_bytes": 37171,
       "symbols": [
         "const DEFAULT_DOMAIN_ID",
         "const CREDENCE_LAMBDA_FAST",
         "struct BetaCredence",
         "fn from_prior",
         "fn expected",
-        "fn effective_evidence",
         "fn decay_toward_prior",
         "fn apply_evidence",
         "struct BeliefRecord",
@@ -1356,7 +1355,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 55373,
+      "size_bytes": 54495,
       "symbols": [
         "const MAX_SIM_ATTEMPTS_PER_PROBLEM",
         "const MAX_SIM_PROBLEMS",
@@ -1385,7 +1384,6 @@
         "fn record_success_episode",
         "fn cluster_contrastive_lessons",
         "fn record_consolidated_lesson",
-        "fn update_lesson_credence",
         "fn extract_procedure_from_goal_chain",
         "fn register_consolidated_procedure",
         "fn invalidate_procedures_on_schema_change",
@@ -1408,13 +1406,12 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 63802,
+      "size_bytes": 63525,
       "symbols": [
         "struct IdentityAnchor",
         "fn from_owner_signed",
         "enum PrincipleSeverity",
         "struct PrincipleDescriptor",
-        "enum PrincipleAuditVerdict",
         "enum TrustSegmentKind",
         "fn classify_trust_segment",
         "enum ContextSlotKind",
@@ -1499,7 +1496,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 23382,
+      "size_bytes": 22898,
       "symbols": [
         "enum DomainTransitionKind",
         "fn code",
@@ -1522,7 +1519,6 @@
         "enum DecisionOutcome",
         "enum ExpectationLifecycleState",
         "enum EventDetail",
-        "struct EventRecordV1",
         "struct EventRecord"
       ],
       "doc_url": "/docs/dev/04-crates/core"
@@ -1656,7 +1652,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 27719,
+      "size_bytes": 26679,
       "symbols": [
         "struct WitnessedFactSummary",
         "struct OpenRequestItem",
@@ -1675,8 +1671,6 @@
         "fn meta_d_prime",
         "fn shrunk_bias",
         "fn recalibrated_confidence",
-        "struct PrincipleRecordSummary",
-        "struct RecalibrationTrigger",
         "struct PerceptionLedger",
         "fn set_actor_facts",
         "fn record_witnessed",
@@ -1692,7 +1686,6 @@
         "fn build_source_cards",
         "fn build_source_cards_in_scope",
         "fn remove_actor",
-        "fn collect_source_card_actors",
         "fn collect_source_card_actors_in_scope"
       ],
       "doc_url": "/docs/dev/04-crates/core"
@@ -1703,7 +1696,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 46090,
+      "size_bytes": 46172,
       "symbols": [
         "mod activation",
         "mod beliefs",
@@ -1736,6 +1729,8 @@
         "enum CoreError",
         "struct Core",
         "fn open",
+        "fn set_group_prefixes",
+        "fn group_prefixes",
         "fn set_model_context_window",
         "fn model_context_window",
         "fn enqueue",
@@ -1778,7 +1773,6 @@
         "fn hard_forget",
         "fn run_sleep_if_due",
         "fn cluster_contrastive_lessons",
-        "fn link_action_to_procedure",
         "fn record_failure_episode",
         "fn record_success_episode",
         "fn extract_procedure_from_goal_chain",
@@ -1867,7 +1861,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 19049,
+      "size_bytes": 19338,
       "symbols": [
         "enum StoreError",
         "struct SnapshotCheckpoint",
@@ -1888,7 +1882,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 262,
+      "size_bytes": 205,
       "symbols": [
         "mod visible_scope"
       ],
@@ -1900,11 +1894,9 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 3093,
+      "size_bytes": 2063,
       "symbols": [
         "trait ScopedCandidate",
-        "fn project_visible_scope",
-        "fn project_candidate_ids",
         "fn is_valid_declass_token",
         "fn build_visible_scope"
       ],
@@ -1916,11 +1908,13 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 57376,
+      "size_bytes": 60111,
       "symbols": [
         "const DEFAULT_VECTOR_TOP_K",
         "const DEFAULT_TEXT_TOP_K",
         "enum RecallTimeMode",
+        "struct VerbatimFrom",
+        "fn talk_at",
         "struct RecallQuery",
         "fn new",
         "struct RecalledItem",
@@ -1949,7 +1943,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 736,
+      "size_bytes": 806,
       "symbols": [
         "mod engine",
         "mod importance",
@@ -1964,7 +1958,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6594,
+      "size_bytes": 9017,
       "symbols": [
         "enum MemoryBasis",
         "fn code",
@@ -2018,10 +2012,9 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2133,
+      "size_bytes": 1952,
       "symbols": [
         "struct SeededRng",
-        "struct GateDraw",
         "fn for_event",
         "fn next_u64",
         "fn next_unit_f64",
@@ -2067,7 +2060,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13578,
+      "size_bytes": 14239,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2077,7 +2070,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 57759,
+      "size_bytes": 57445,
       "symbols": [
         "mod snapshot",
         "const MAX_RECEIPT_ARTIFACTS",
@@ -2117,8 +2110,7 @@
         "fn apply_event",
         "fn encode_snapshot",
         "fn decode_snapshot",
-        "fn without_member",
-        "fn decode_actor_facts_entry"
+        "fn without_member"
       ],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2168,7 +2160,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 67548,
+      "size_bytes": 65992,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2178,7 +2170,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 80320,
+      "size_bytes": 80890,
       "symbols": [
         "fn core_tool_flags",
         "fn door_refusal_detail"
@@ -2221,7 +2213,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2787,
+      "size_bytes": 2968,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2231,7 +2223,17 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 37621,
+      "size_bytes": 38980,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/core"
+    },
+    {
+      "path": "crates/core/src/turn/known_address.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-core",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 5994,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2241,7 +2243,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 69012,
+      "size_bytes": 71051,
       "symbols": [
         "struct ActionTurn",
         "fn build_fallback_task_report"
@@ -2254,7 +2256,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 1009,
+      "size_bytes": 1028,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2276,7 +2278,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35458,
+      "size_bytes": 36031,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2311,7 +2313,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 3764,
+      "size_bytes": 3771,
       "symbols": [
         "enum TurnExitReason",
         "fn as_str"
@@ -2324,7 +2326,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 23254,
+      "size_bytes": 22995,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2381,7 +2383,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 46818,
+      "size_bytes": 47708,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2421,7 +2423,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 66608,
+      "size_bytes": 69007,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2446,6 +2448,16 @@
       "doc_url": "/docs/dev/04-crates/core"
     },
     {
+      "path": "crates/core/tests/it/known_address.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-core",
+      "category": "rust-test",
+      "ext": "rs",
+      "size_bytes": 5886,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/core"
+    },
+    {
       "path": "crates/core/tests/it/learning_tck_c7.rs",
       "group": "core-runtime",
       "crate_or_domain": "monoharness-core",
@@ -2461,7 +2473,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 49219,
+      "size_bytes": 53211,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2471,7 +2483,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 332,
+      "size_bytes": 351,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2491,7 +2503,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 8981,
+      "size_bytes": 9824,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2511,7 +2523,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 54141,
+      "size_bytes": 54211,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2521,7 +2533,7 @@
       "crate_or_domain": "monoharness-core",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 13999,
+      "size_bytes": 14932,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/core"
     },
@@ -2571,7 +2583,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "manifest",
       "ext": "toml",
-      "size_bytes": 1074,
+      "size_bytes": 1090,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2591,12 +2603,13 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 67913,
+      "size_bytes": 78053,
       "symbols": [
         "enum ActionRisk",
         "struct SecretFieldSpec",
         "struct ActionEntry",
         "struct PendingChange",
+        "fn replaces",
         "struct UndoRecord",
         "struct ActionApplied",
         "struct AtomicApplyError",
@@ -2615,7 +2628,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 37782,
+      "size_bytes": 37875,
       "symbols": [
         "const ADMIN_SOCKET_FILENAME",
         "fn admin_socket_path",
@@ -2633,18 +2646,43 @@
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
+      "path": "crates/gateway/src/app_archive.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 11989,
+      "symbols": [
+        "struct AppArchive",
+        "struct Archived",
+        "fn message",
+        "fn open",
+        "fn keep",
+        "fn give",
+        "fn keep_message",
+        "fn before",
+        "fn search",
+        "fn title",
+        "fn chats",
+        "fn has",
+        "fn beginnings",
+        "struct Before",
+        "const END"
+      ],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
       "path": "crates/gateway/src/attachments.rs",
       "group": "gateway-and-interfaces",
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 88979,
+      "size_bytes": 93804,
       "symbols": [
         "const STAGING_TTL_MS",
         "const DEFAULT_CUSTODY_TTL_MS",
         "const MAX_UPLOAD_ATTACHMENT_BYTES",
         "const PASSTHROUGH_IMAGE_MIME_TYPES",
-        "const PASSTHROUGH_PDF_MIME_TYPE",
         "enum AttachmentCustodyError",
         "struct AttachmentMasterKey",
         "fn from_secrets",
@@ -2662,6 +2700,9 @@
         "fn put_staged_blob",
         "fn get_blob",
         "fn promote_staged_blob",
+        "fn staged_name",
+        "fn note_sent",
+        "fn sent",
         "fn promote_staged_blob_named",
         "fn purge_expired_staging",
         "fn fetch_scoped_bytes",
@@ -2677,7 +2718,6 @@
         "struct GatewayAttachmentBridge",
         "fn store",
         "fn sniff_attachment_mime",
-        "fn modality_slot_for_mime",
         "fn upload_modality_slot_for_mime",
         "fn open_attachment_seam",
         "fn ingest_percept_attachments",
@@ -2694,12 +2734,13 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16591,
+      "size_bytes": 22017,
       "symbols": [
         "const CAPABILITY_CACHE_FILENAME",
         "fn friendly_capability_label_with_declared",
         "fn friendly_capability_label",
         "struct CapabilityText",
+        "fn for_call",
         "fn friendly_plugin_label",
         "struct CapabilityCache",
         "fn cache_path",
@@ -2726,7 +2767,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 28316,
+      "size_bytes": 31785,
       "symbols": [
         "const CHANNELS_FILENAME",
         "const CHANNEL_PLACE_PREFIX",
@@ -2770,6 +2811,7 @@
         "fn asked_for_place",
         "fn get_asked_by_task",
         "fn put_proposal",
+        "fn close_replaced",
         "fn update_proposal",
         "fn set_pref",
         "fn get_pref",
@@ -2846,15 +2888,15 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 31096,
+      "size_bytes": 34939,
       "symbols": [
+        "mod chats",
         "const CONCIERGE_BODY_ID",
         "const CONCIERGE_PLACE_ID",
         "const CAP_CONFIG_INSPECT",
         "const CAP_STATUS_DIAGNOSE",
         "const CAP_CONFIG_SET",
         "const CAP_PLUGIN_MANAGE",
-        "const CAP_PLUGIN_CATALOG",
         "const CAP_PLUGIN_CONFIG",
         "const CAP_INTERACTION_REQUEST",
         "const CAP_RBAC_MANAGE",
@@ -2867,10 +2909,27 @@
         "const CAP_ASSISTANT_HAND_OVER",
         "const CAP_HARNESS_CHANGE",
         "const CAP_HARNESS_STATE",
+        "const CAP_MEMORY_SEARCH",
+        "const CAP_CHATS_READ",
         "struct ConciergeBody",
         "fn capabilities",
         "fn concierge_capabilities",
         "fn execute_concierge_action"
+      ],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
+      "path": "crates/gateway/src/concierge/chats.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 24484,
+      "symbols": [
+        "struct AppMessage",
+        "fn read",
+        "fn is_in",
+        "fn is_connected_app"
       ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2880,7 +2939,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16276,
+      "size_bytes": 16391,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2890,7 +2949,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 14003,
+      "size_bytes": 14677,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2900,7 +2959,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 12493,
+      "size_bytes": 20949,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2910,7 +2969,17 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15157,
+      "size_bytes": 16293,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
+      "path": "crates/gateway/src/concierge/open_groups.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 23410,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2920,7 +2989,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 11957,
+      "size_bytes": 12352,
       "symbols": [
         "const PEER_NOTE_PREFIX"
       ],
@@ -2932,18 +3001,10 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 19899,
-      "symbols": [],
-      "doc_url": "/docs/dev/04-crates/gateway"
-    },
-    {
-      "path": "crates/gateway/src/concierge/plugin_catalog.rs",
-      "group": "gateway-and-interfaces",
-      "crate_or_domain": "monoharness-gateway",
-      "category": "rust-source",
-      "ext": "rs",
-      "size_bytes": 2354,
-      "symbols": [],
+      "size_bytes": 20671,
+      "symbols": [
+        "fn persons_patch_json"
+      ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
@@ -2952,7 +3013,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 10151,
+      "size_bytes": 3861,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2962,7 +3023,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 28592,
+      "size_bytes": 27810,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -2982,7 +3043,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 19882,
+      "size_bytes": 28425,
       "symbols": [
         "fn fired_schedule",
         "struct PersistedSchedule",
@@ -3017,7 +3078,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13584,
+      "size_bytes": 13677,
       "symbols": [
         "const CONFIG_KEYS",
         "const SECRET_KEYS"
@@ -3030,7 +3091,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 60870,
+      "size_bytes": 61416,
       "symbols": [
         "const CONFIG_SCHEMA_VERSION",
         "struct ConfigSchema",
@@ -3058,7 +3119,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2052,
+      "size_bytes": 2071,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3083,7 +3144,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 66866,
+      "size_bytes": 69587,
       "symbols": [
         "mod mcp",
         "const CURRENT_CONFIG_VERSION",
@@ -3109,6 +3170,11 @@
         "fn quiet_end_hour",
         "struct PersonAccountConfig",
         "struct PersonMappingConfig",
+        "struct PersonLimits",
+        "fn is_nothing",
+        "const ANY_APP",
+        "const GROUP",
+        "const AMONG_OTHERS",
         "struct IdentityConfig",
         "struct ChannelsConfig",
         "struct WebConfig",
@@ -3116,6 +3182,7 @@
         "struct EmbedConfig",
         "struct GatewayConfig",
         "struct PolicySections",
+        "fn for_new_installation",
         "fn policy_sections",
         "fn to_json_tree",
         "fn effective_plugins",
@@ -3153,7 +3220,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 5342,
+      "size_bytes": 5571,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3173,7 +3240,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7438,
+      "size_bytes": 7657,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3202,6 +3269,18 @@
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
+      "path": "crates/gateway/src/gemma_files.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 7368,
+      "symbols": [
+        "fn default_gemma_dir"
+      ],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
       "path": "crates/gateway/src/governance/activity.rs",
       "group": "gateway-and-interfaces",
       "crate_or_domain": "monoharness-gateway",
@@ -3224,7 +3303,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 12801,
+      "size_bytes": 12382,
       "symbols": [
         "struct PendingApprovalEntry",
         "fn extract_human_prompt",
@@ -3361,7 +3440,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 38402,
+      "size_bytes": 39796,
       "symbols": [
         "const ACTOR_ID_DOMAIN_PREFIX",
         "const GUEST_ACTOR_ID_DOMAIN_PREFIX",
@@ -3382,6 +3461,7 @@
         "fn new",
         "fn replay_from_events",
         "fn resolve_registered",
+        "fn in_group",
         "fn reload_persons",
         "fn heuristic_merge_enabled",
         "fn resolve",
@@ -3402,7 +3482,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 19713,
+      "size_bytes": 22681,
       "symbols": [
         "struct InteractionField",
         "enum InteractionKind",
@@ -3411,17 +3491,19 @@
         "struct InteractionSession",
         "enum SetupStreamEvent",
         "fn parse_setup_stream_line",
+        "struct SetupRun",
         "struct InteractionManager",
         "fn new",
         "fn create",
         "fn attach_cancel",
+        "fn run_setup",
+        "fn run_again",
         "fn list",
         "fn get",
         "fn update_live",
         "fn complete",
         "fn fail",
-        "fn cancel",
-        "fn spawn_setup_subprocess"
+        "fn cancel"
       ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3431,10 +3513,11 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 10523,
+      "size_bytes": 10512,
       "symbols": [
         "mod action_registry",
         "mod admin",
+        "mod app_archive",
         "mod attachments",
         "mod capabilities",
         "mod channel_routing",
@@ -3483,7 +3566,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4348,
+      "size_bytes": 4056,
       "symbols": [
         "const GATEWAY_LOCK_FILENAME",
         "struct LockHeld",
@@ -3493,8 +3576,7 @@
         "fn acquire_file_lock",
         "struct DataDirLock",
         "fn acquire_data_dir_lock",
-        "fn acquire_plugin_lock",
-        "fn read_data_dir_lock_pid"
+        "fn acquire_plugin_lock"
       ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3529,7 +3611,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 53603,
+      "size_bytes": 56925,
       "symbols": [
         "const PLUGIN_CATALOG_SCHEMA_VERSION",
         "const MAX_CATALOG_BYTES",
@@ -3575,14 +3657,13 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 21989,
+      "size_bytes": 21591,
       "symbols": [
         "const MCP_BODY_ID",
         "const MCP_PLACE_ID",
         "fn mcp_capability_id",
         "struct McpAppMeta",
         "struct McpToolDescriptor",
-        "struct McpResourceDescriptor",
         "struct McpServerStatus",
         "enum McpClientError",
         "struct McpClient",
@@ -3616,13 +3697,15 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9076,
+      "size_bytes": 10101,
       "symbols": [
         "const SUPPORTED_SOUL_LANGUAGES",
         "const DEFAULT_SOUL_LANGUAGE",
         "enum GatewayNoticeKind",
         "fn render_gave_up",
         "fn normalize_soul_language",
+        "fn render_welcome",
+        "fn render_lost_app",
         "fn render_notice",
         "fn render_owner_status",
         "fn render_non_owner_status",
@@ -3631,12 +3714,22 @@
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
+      "path": "crates/gateway/src/numbers.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 4023,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
       "path": "crates/gateway/src/owner.rs",
       "group": "gateway-and-interfaces",
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 119617,
+      "size_bytes": 122075,
       "symbols": [
         "const ERR_METHOD_NOT_FOUND",
         "const ERR_INVALID_PARAMS",
@@ -3655,12 +3748,12 @@
         "fn mcp_registry",
         "fn mcp_server_statuses",
         "fn plugin_env_context",
-        "fn env_api_key_for",
         "fn session_seed_messages",
         "fn generate_short_title",
         "fn wait_concierge_ready",
         "fn shutdown",
         "fn approvals_pending",
+        "fn approvals_pending_for_soul",
         "fn body_to_plugin_map",
         "fn approvals_full_replays",
         "fn effective_plugins",
@@ -3669,9 +3762,9 @@
         "fn declared_plugins",
         "fn rbac_config",
         "fn persons",
+        "fn name_of_person_at",
         "fn soul_settings",
         "fn model_settings",
-        "fn runtime_settings",
         "fn valve_settings",
         "fn web_settings",
         "fn config_snapshot",
@@ -3705,7 +3798,7 @@
         "fn events_since_soul",
         "fn events_since",
         "fn events_since_seq",
-        "fn last_event_at_place_for_soul",
+        "fn place_events",
         "fn last_seq_for_soul",
         "fn commands_list",
         "fn command_run",
@@ -3715,8 +3808,7 @@
         "fn config_get",
         "fn config_apply",
         "fn config_reload",
-        "fn write_provider_key",
-        "fn apply_config_patch_to_file"
+        "fn write_provider_key"
       ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3739,12 +3831,11 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7334,
+      "size_bytes": 6038,
       "symbols": [
         "fn chat_turn_submit",
         "fn chat_turn_submit_with_id",
-        "fn chat_turn_submit_with_addressing",
-        "fn channel_submit_message"
+        "fn chat_turn_submit_with_addressing"
       ],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -3754,7 +3845,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 27743,
+      "size_bytes": 28329,
       "symbols": [
         "struct ConnectRequest",
         "enum ConnectReason",
@@ -3770,7 +3861,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 11808,
+      "size_bytes": 12137,
       "symbols": [
         "fn delegations_submit",
         "fn delegations_submit_as",
@@ -3787,7 +3878,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 8346,
+      "size_bytes": 8486,
       "symbols": [
         "fn interactions",
         "fn forget_kept_memory",
@@ -3800,15 +3891,28 @@
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
+      "path": "crates/gateway/src/owner/lost_apps.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 1485,
+      "symbols": [
+        "fn tell_about_lost_apps"
+      ],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
       "path": "crates/gateway/src/owner/marketplace.rs",
       "group": "gateway-and-interfaces",
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7473,
+      "size_bytes": 10541,
       "symbols": [
         "fn plugin_catalog_url",
         "fn load_plugin_catalog",
+        "fn look_at_catalog",
         "fn marketplace_catalog",
         "fn marketplace_info",
         "fn marketplace_install"
@@ -3821,17 +3925,24 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35988,
+      "size_bytes": 53609,
       "symbols": [
+        "fn plugin_name",
         "fn plugin_visual_metadata",
         "fn plugin_on",
+        "fn plugin_holder",
+        "fn plugin_meant",
+        "fn plugins_held_by",
         "fn is_plugin_managed",
         "fn plugin_assistant_scope",
         "fn plugins_list",
         "fn plugins_list_soul",
         "fn plugin_set_enabled_soul",
+        "fn plugin_move",
+        "fn prepare_embedder",
         "fn start_assistant_plugins",
         "fn plugin_pair",
+        "fn who_is_answered",
         "fn plugin_config_get",
         "fn plugin_config_set",
         "fn plugin_remove",
@@ -3865,7 +3976,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 27452,
+      "size_bytes": 29457,
       "symbols": [
         "fn souls_grant_list",
         "fn souls_approval_bind",
@@ -3877,7 +3988,6 @@
         "fn soul_routable_known",
         "fn config_get_soul",
         "fn soul_effective_config",
-        "fn approvals_pending_for_soul",
         "fn all_souls_memory_stats",
         "fn souls_list",
         "fn souls_get",
@@ -3914,12 +4024,14 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 14350,
+      "size_bytes": 17129,
       "symbols": [
         "struct UnseenTurn",
         "fn resume_turns",
+        "fn open_turn_at",
         "fn turn_submit_delegated_to_soul",
         "fn turn_submit_to_soul",
+        "fn turn_submit_answer",
         "fn turn_submit",
         "fn turn_submit_percept_to_soul",
         "fn turn_submit_percept",
@@ -3936,7 +4048,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 11832,
+      "size_bytes": 11893,
       "symbols": [
         "struct CommandContext",
         "struct CommandRuntimeSnapshot",
@@ -3964,12 +4076,27 @@
       "doc_url": "/docs/dev/04-crates/gateway"
     },
     {
+      "path": "crates/gateway/src/plugin_looks.rs",
+      "group": "gateway-and-interfaces",
+      "crate_or_domain": "monoharness-gateway",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 3366,
+      "symbols": [
+        "fn open",
+        "fn of",
+        "fn remember_settings",
+        "fn remember"
+      ],
+      "doc_url": "/docs/dev/04-crates/gateway"
+    },
+    {
       "path": "crates/gateway/src/plugins.rs",
       "group": "gateway-and-interfaces",
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 73346,
+      "size_bytes": 74425,
       "symbols": [
         "const ENV_PLUGIN_CONFIG",
         "const ENV_PLUGIN_STATE_DIR",
@@ -3978,7 +4105,6 @@
         "struct SkippedPlugin",
         "struct PluginBootPlan",
         "struct PluginEnvContext",
-        "struct PluginStartupReport",
         "struct BuiltinExtension",
         "fn to_plugin_config",
         "fn contributes",
@@ -4014,6 +4140,7 @@
         "fn as_str",
         "struct PluginConfigField",
         "struct PluginVisualMetadata",
+        "fn declare",
         "fn validate_icon_svg",
         "fn parse_plugin_metadata_json",
         "const PLUGIN_UI_MANIFEST_FILES",
@@ -4034,6 +4161,7 @@
         "fn load_plugin_contributes",
         "fn load_plugin_ui_contributions",
         "fn is_secret_like_plugin_key",
+        "fn secret_like_key",
         "fn read_plugin_toml_config",
         "fn write_plugin_toml_config"
       ],
@@ -4045,7 +4173,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 34751,
+      "size_bytes": 37901,
       "symbols": [
         "struct EmbedInitError",
         "fn build_embedder_from_config",
@@ -4062,6 +4190,7 @@
         "fn to_core_catalog",
         "struct PreQueueEnrichReport",
         "struct PreQueueService",
+        "fn embedder",
         "fn core_capability_catalog",
         "fn enrich_percept_async"
       ],
@@ -4073,7 +4202,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 28383,
+      "size_bytes": 28643,
       "symbols": [
         "const SPEAK_CAPABILITY",
         "fn parse_partial_json",
@@ -4142,7 +4271,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7537,
+      "size_bytes": 8433,
       "symbols": [
         "enum CircuitState",
         "enum CircuitCheck",
@@ -4168,7 +4297,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 29093,
+      "size_bytes": 31660,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4178,7 +4307,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 43600,
+      "size_bytes": 44020,
       "symbols": [
         "const CANCELLED_BY_OWNER",
         "struct TurnRegistry",
@@ -4198,7 +4327,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 25966,
+      "size_bytes": 29319,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4208,7 +4337,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4405,
+      "size_bytes": 4749,
       "symbols": [
         "struct GatewayModelExecutor"
       ],
@@ -4220,7 +4349,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 11380,
+      "size_bytes": 11718,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4230,7 +4359,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 49268,
+      "size_bytes": 57846,
       "symbols": [
         "struct LastWakeContextStats",
         "fn with_routes",
@@ -4250,7 +4379,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 28172,
+      "size_bytes": 28184,
       "symbols": [
         "struct ProviderInitError",
         "fn build_provider_from_config",
@@ -4287,13 +4416,14 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 8170,
+      "size_bytes": 9151,
       "symbols": [
         "const SOUL_USAGE_FILENAME",
         "struct SoulTrouble",
         "struct Used",
         "struct SoulHealthTracker",
         "fn open",
+        "fn set_timezone",
         "fn classify_trouble",
         "fn record_success",
         "fn record_failure",
@@ -4309,7 +4439,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 56540,
+      "size_bytes": 58181,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4342,10 +4472,11 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9623,
+      "size_bytes": 10306,
       "symbols": [
         "const READINESS_TIMEOUT",
         "struct PluginSetupStep",
+        "fn asks",
         "struct Readiness",
         "fn reason",
         "fn effective_setup_steps",
@@ -4403,7 +4534,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 11963,
+      "size_bytes": 13814,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4413,7 +4544,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 22568,
+      "size_bytes": 23894,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4423,7 +4554,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 51231,
+      "size_bytes": 51302,
       "symbols": [
         "struct TurnOutcome",
         "struct BodyConnectOutcome",
@@ -4455,14 +4586,10 @@
         "fn submit_and_wait_to_soul",
         "fn connect_ndjson_body",
         "fn connect_ndjson_body_for_soul",
-        "fn connect_stdio_body",
-        "fn connect_stdio_body_with_env",
-        "fn connect_unix_body",
         "fn command_registry",
         "fn read_events",
-        "fn read_events_after",
         "fn read_events_after_seq",
-        "fn last_event_at_place_for_soul",
+        "fn place_tail_for_soul",
         "fn last_seq_for_soul",
         "fn get_event_for_soul",
         "fn has_unfinished_work_live",
@@ -4481,6 +4608,7 @@
         "fn memory_inventory",
         "fn all_souls_memory_stats",
         "fn list_store_actors",
+        "fn forgets",
         "fn hard_forget",
         "fn register_out_of_band_control_body",
         "fn resolve_approval",
@@ -4519,7 +4647,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 31443,
+      "size_bytes": 28005,
       "symbols": [
         "struct PromiseListItem",
         "fn promise_list_items",
@@ -4535,7 +4663,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 67692,
+      "size_bytes": 71704,
       "symbols": [
         "struct OwnershipStats",
         "fn max_concurrent_calls",
@@ -4550,7 +4678,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 40350,
+      "size_bytes": 40639,
       "symbols": [
         "fn apply_soul_config_overlay"
       ],
@@ -4562,7 +4690,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13785,
+      "size_bytes": 14921,
       "symbols": [
         "struct GatewayOptions",
         "struct GatewayRuntime",
@@ -4580,7 +4708,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9436,
+      "size_bytes": 12136,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4600,7 +4728,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 26709,
+      "size_bytes": 31958,
       "symbols": [
         "struct SeamError",
         "fn new",
@@ -4621,14 +4749,13 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 28811,
+      "size_bytes": 28492,
       "symbols": [
         "enum SecretsLoadError",
         "const ENV_ATTACHMENT_MASTER_KEY",
         "const ENV_APPROVAL_ATTESTATION_KEY",
         "fn is_forbidden_secret_key",
         "fn validate_no_inline_secrets_in_toml",
-        "fn validate_non_secret_file",
         "fn load_provider_secrets",
         "fn load_secrets_toml_file",
         "fn parse_secrets_toml_str",
@@ -4683,7 +4810,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 118397,
+      "size_bytes": 118571,
       "symbols": [
         "const ERR_SOUL_NOT_FOUND",
         "const ERR_SOUL_FORBIDDEN",
@@ -4756,7 +4883,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 52288,
+      "size_bytes": 54262,
       "symbols": [
         "const STDERR_TAIL_LINES",
         "enum PluginState",
@@ -4765,6 +4892,7 @@
         "struct PluginStateEvent",
         "struct RestartPolicy",
         "enum SupervisorError",
+        "struct LostPlugin",
         "enum FirstOutcome",
         "struct PluginSupervisor",
         "fn new",
@@ -4776,10 +4904,10 @@
         "fn subscribe",
         "fn list",
         "fn set_plugin_env",
+        "fn env_context",
         "fn readiness",
         "fn info",
         "fn start_enabled",
-        "fn start_builtins",
         "fn start",
         "fn stop",
         "fn should_activate_for",
@@ -4841,7 +4969,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 98019,
+      "size_bytes": 104067,
       "symbols": [
         "const CAPABILITY_APPROVAL_PROMPT",
         "struct ApprovalPromptRequest",
@@ -4864,7 +4992,10 @@
         "fn call_method",
         "fn shutdown",
         "struct BodyRouter",
+        "struct OnBehalf",
         "fn set_background_origins_path",
+        "fn lost_plugins",
+        "fn archive",
         "fn contexts_at",
         "fn set_context",
         "fn copy_contexts",
@@ -4914,9 +5045,8 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 18562,
+      "size_bytes": 17995,
       "symbols": [
-        "fn connect_stdio_process",
         "fn connect_stdio_process_with_env",
         "fn connect_ndjson_stream",
         "fn connect_ndjson_stream_for_soul"
@@ -4939,7 +5069,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7199,
+      "size_bytes": 7470,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4949,7 +5079,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 25205,
+      "size_bytes": 27848,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -4959,7 +5089,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7379,
+      "size_bytes": 7624,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5099,7 +5229,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 8260,
+      "size_bytes": 8368,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5109,7 +5239,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 5439,
+      "size_bytes": 5565,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5119,7 +5249,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 9572,
+      "size_bytes": 9610,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5129,7 +5259,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "json",
-      "size_bytes": 2893,
+      "size_bytes": 2945,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5139,7 +5269,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 28048,
+      "size_bytes": 28074,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5149,7 +5279,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 14364,
+      "size_bytes": 15934,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5159,7 +5289,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 102104,
+      "size_bytes": 125315,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5203,7 +5333,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 101353,
+      "size_bytes": 104924,
       "symbols": [
         "struct BodyControl",
         "fn wait_connected",
@@ -5229,7 +5359,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 9795,
+      "size_bytes": 9798,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5249,7 +5379,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 61116,
+      "size_bytes": 64710,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5269,7 +5399,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 62213,
+      "size_bytes": 63253,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5279,7 +5409,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 11972,
+      "size_bytes": 12085,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5299,7 +5429,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 9587,
+      "size_bytes": 9625,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5319,7 +5449,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 31055,
+      "size_bytes": 31881,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5329,7 +5459,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 54084,
+      "size_bytes": 55142,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5379,7 +5509,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 24404,
+      "size_bytes": 24494,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5436,7 +5566,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 101851,
+      "size_bytes": 118478,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5456,7 +5586,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 17064,
+      "size_bytes": 17067,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5466,7 +5596,7 @@
       "crate_or_domain": "monoharness-gateway",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 15699,
+      "size_bytes": 15751,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/gateway"
     },
@@ -5506,7 +5636,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "crate-asset",
       "ext": "lock",
-      "size_bytes": 105889,
+      "size_bytes": 115198,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -5600,7 +5730,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 26637,
+      "size_bytes": 26682,
       "symbols": [
         "enum BenchmarkDomain",
         "struct BenchmarkDatasetSpec",
@@ -5621,10 +5751,13 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16405,
+      "size_bytes": 17866,
       "symbols": [
         "struct DatasetMember",
         "struct DatasetMessage",
+        "enum ExpectedTo",
+        "enum EverybodyWord",
+        "enum NobodyWord",
         "struct DatasetTurnExpect",
         "struct ChannelTurnCase",
         "struct ChannelTimingCase",
@@ -5788,7 +5921,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 86557,
+      "size_bytes": 86612,
       "symbols": [
         "const SILENT_THINK_JSON",
         "enum HistoryMode",
@@ -6338,7 +6471,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35133,
+      "size_bytes": 35657,
       "symbols": [
         "const ENGINEERING_BENCH_SCHEMA_VERSION",
         "const DEFAULT_ENGINEERING_SEED",
@@ -6395,7 +6528,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 24489,
+      "size_bytes": 24502,
       "symbols": [
         "struct IndonesianSmokeOptions",
         "struct IndonesianSmokeTurnLog",
@@ -6468,7 +6601,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 104494,
+      "size_bytes": 104887,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -6607,7 +6740,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 92694,
+      "size_bytes": 92715,
       "symbols": [
         "const MEMORY_HARNESS_VERSION",
         "const MEMORY_MODEL_TIMEOUT_MS",
@@ -7183,7 +7316,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 36224,
+      "size_bytes": 36237,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7203,7 +7336,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 96557,
+      "size_bytes": 96681,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7213,7 +7346,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 11810,
+      "size_bytes": 11844,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7223,7 +7356,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 17960,
+      "size_bytes": 17973,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7233,7 +7366,7 @@
       "crate_or_domain": "monoharness-lab",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 48782,
+      "size_bytes": 48795,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/lab"
     },
@@ -7469,7 +7602,7 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 5858,
+      "size_bytes": 6125,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/protocol"
     },
@@ -7529,7 +7662,7 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 6361,
+      "size_bytes": 6628,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/protocol"
     },
@@ -7549,7 +7682,7 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 4468,
+      "size_bytes": 4735,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/protocol"
     },
@@ -7559,7 +7692,7 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 2041,
+      "size_bytes": 2292,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/protocol"
     },
@@ -8149,8 +8282,21 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 75395,
+      "size_bytes": 75670,
       "symbols": [],
+      "doc_url": "/docs/dev/04-crates/protocol"
+    },
+    {
+      "path": "crates/protocol/src/app_words.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-protocol",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 3324,
+      "symbols": [
+        "fn words_of_thing",
+        "fn words_of_change"
+      ],
       "doc_url": "/docs/dev/04-crates/protocol"
     },
     {
@@ -8187,7 +8333,7 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 22699,
+      "size_bytes": 23037,
       "symbols": [
         "enum DomainFactKind",
         "enum ProtocolError",
@@ -8266,8 +8412,9 @@
       "crate_or_domain": "monoharness-protocol",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2710,
+      "size_bytes": 2729,
       "symbols": [
+        "mod app_words",
         "mod display",
         "mod facts",
         "mod ids",
@@ -8475,7 +8622,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "manifest",
       "ext": "toml",
-      "size_bytes": 712,
+      "size_bytes": 907,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -8510,7 +8657,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35687,
+      "size_bytes": 42895,
       "symbols": [
         "enum ChannelLevel",
         "fn as_str",
@@ -8528,6 +8675,10 @@
         "fn route_deterministic",
         "struct DirectorOutput",
         "fn build_director_request",
+        "struct GroupQuestion",
+        "fn build_group_request",
+        "struct GroupVerdict",
+        "fn parse_group_output",
         "fn parse_director_output",
         "fn exchange_cost_cap_usd",
         "enum ExchangeAction",
@@ -8612,15 +8763,37 @@
       "doc_url": "/docs/dev/04-crates/reason"
     },
     {
+      "path": "crates/reason/src/embed/local.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-reason",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 8628,
+      "symbols": [
+        "const LOCAL_GEMMA",
+        "const GEMMA_TOKENIZER",
+        "const GEMMA_MODEL",
+        "const GEMMA_WEIGHTS",
+        "const ONNX_LIBRARY",
+        "struct LocalGemma",
+        "fn new",
+        "fn folder",
+        "fn is_ready",
+        "fn load"
+      ],
+      "doc_url": "/docs/dev/04-crates/reason"
+    },
+    {
       "path": "crates/reason/src/embed/mod.rs",
       "group": "core-runtime",
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 21120,
+      "size_bytes": 20923,
       "symbols": [
         "mod embeddinggemma2",
         "mod hash",
+        "mod local",
         "mod openai",
         "mod sidecar",
         "enum TaskPrefix",
@@ -8642,7 +8815,6 @@
         "trait Embedder",
         "fn l2_normalize",
         "fn is_l2_normalized",
-        "fn same_partition",
         "fn check_partition_match",
         "fn partitioned_cosine",
         "struct PartitionedSearchResult",
@@ -8689,7 +8861,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4196,
+      "size_bytes": 4055,
       "symbols": [
         "mod attachments",
         "mod channel_routing",
@@ -8698,8 +8870,7 @@
         "mod model",
         "mod parse",
         "mod render",
-        "mod secrets",
-        "mod tools"
+        "mod secrets"
       ],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -8759,7 +8930,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 86019,
+      "size_bytes": 91687,
       "symbols": [
         "enum GenAiDialect",
         "fn provider_name",
@@ -8809,7 +8980,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 70161,
+      "size_bytes": 76606,
       "symbols": [
         "mod common",
         "mod discovery",
@@ -8842,7 +9013,8 @@
         "struct ModelCallFailure",
         "fn to_core_input",
         "fn output_format_record",
-        "trait ModelProvider"
+        "trait ModelProvider",
+        "fn http_status_in"
       ],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -8948,12 +9120,22 @@
       "doc_url": "/docs/dev/04-crates/reason"
     },
     {
+      "path": "crates/reason/src/model/written_calls.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-reason",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 8426,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/reason"
+    },
+    {
       "path": "crates/reason/src/parse.rs",
       "group": "core-runtime",
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 68578,
+      "size_bytes": 70229,
       "symbols": [
         "enum MotivationLevel",
         "fn from_u8",
@@ -8970,6 +9152,7 @@
         "fn anyof_response_schema",
         "fn parse_thought_output",
         "fn parse_thought_output_with_options",
+        "const NO_REPLY",
         "fn parse_classification_verdict"
       ],
       "doc_url": "/docs/dev/04-crates/reason"
@@ -8980,12 +9163,12 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 108999,
+      "size_bytes": 104635,
       "symbols": [
         "const SELF_GUIDE_MAX_TOKENS",
         "fn estimate_prompt_tokens",
         "fn format_absolute_utc",
-        "fn format_local_datetime",
+        "fn format_when",
         "fn spotlight_delimiters",
         "fn escape_spotlight_payload",
         "fn self_guide_section_line",
@@ -8996,7 +9179,6 @@
         "struct EventTranscriptMeta",
         "struct RenderExtras",
         "fn populate_payloads_from_store",
-        "fn apply_selected_tools",
         "struct RenderedTranscriptMessage",
         "struct RenderedContext",
         "fn into_model_request",
@@ -9048,26 +9230,6 @@
       "doc_url": "/docs/dev/04-crates/reason"
     },
     {
-      "path": "crates/reason/src/tools.rs",
-      "group": "core-runtime",
-      "crate_or_domain": "monoharness-reason",
-      "category": "rust-source",
-      "ext": "rs",
-      "size_bytes": 8934,
-      "symbols": [
-        "const MAX_STATIC_CORE_CAPS",
-        "const DEFAULT_K_CAP",
-        "const DEFAULT_K_PROC",
-        "struct ToolSelectionBudget",
-        "fn neutral",
-        "struct CapabilityCatalogItem",
-        "struct ProcedureCatalogItem",
-        "struct SelectedTools",
-        "fn select_tools"
-      ],
-      "doc_url": "/docs/dev/04-crates/reason"
-    },
-    {
       "path": "crates/reason/src/turn_note.rs",
       "group": "core-runtime",
       "crate_or_domain": "monoharness-reason",
@@ -9083,7 +9245,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 103078,
+      "size_bytes": 85478,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9093,7 +9255,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 17940,
+      "size_bytes": 15451,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9103,7 +9265,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 33491,
+      "size_bytes": 27593,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9143,7 +9305,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 62900,
+      "size_bytes": 65224,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9183,7 +9345,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 84381,
+      "size_bytes": 82386,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9193,7 +9355,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 99688,
+      "size_bytes": 92295,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9203,7 +9365,7 @@
       "crate_or_domain": "monoharness-reason",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 10312,
+      "size_bytes": 11890,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/reason"
     },
@@ -9406,7 +9568,7 @@
       "crate_or_domain": "monoharness-store",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15867,
+      "size_bytes": 15982,
       "symbols": [
         "fn unwrap_chat_text_envelope_for_indexing",
         "fn extract_indexable_text",
@@ -9484,7 +9646,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 68733,
+      "size_bytes": 69370,
       "symbols": [
         "const MAX_RETRY_ON_HELD",
         "const APPROVAL_TTL_CHAT_S",
@@ -9517,6 +9679,7 @@
         "fn is_security_sensitive_config_key",
         "fn flatten_config_patch_keys",
         "fn message_elsewhere_summary",
+        "fn only_reads",
         "fn requires_mandatory_owner_approval",
         "struct HoldRequestContext",
         "struct ApprovalManager",
@@ -9539,6 +9702,7 @@
         "fn record_spoof_rejection",
         "fn prune_at",
         "fn replay_from_events",
+        "fn owner_spoke",
         "fn resolve_out_of_band",
         "fn check_approval_or_toctou",
         "fn consume_grant",
@@ -9555,7 +9719,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9542,
+      "size_bytes": 10098,
       "symbols": [
         "const DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS",
         "const DEFAULT_MAX_A2A_HOPS",
@@ -9563,6 +9727,7 @@
         "fn as_str",
         "enum ValveRuleToggle",
         "struct ValveConfig",
+        "fn answers_others",
         "fn off",
         "fn is_rule_active",
         "fn any_rule_enabled",
@@ -9577,10 +9742,11 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 3050,
+      "size_bytes": 3028,
       "symbols": [
         "mod approvals",
         "mod config",
+        "mod phone",
         "mod policy",
         "mod quiet_hours",
         "mod rbac",
@@ -9591,6 +9757,19 @@
         "mod taint",
         "mod valve",
         "mod verdict"
+      ],
+      "doc_url": "/docs/dev/04-crates/valve"
+    },
+    {
+      "path": "crates/valve/src/phone.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-valve",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 5033,
+      "symbols": [
+        "fn local_forms",
+        "fn is_number_of"
       ],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9653,7 +9832,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16110,
+      "size_bytes": 16260,
       "symbols": [
         "const PERMISSION_AGENT_CONVERSE",
         "enum RoleTier",
@@ -9671,6 +9850,8 @@
         "fn evaluate_with_optional_owner",
         "fn evaluate_with_default_base",
         "fn is_permitted",
+        "const CAP_OWNER_TELL",
+        "fn is_for_everyone",
         "fn matches_pattern",
         "fn agent_converse_permitted"
       ],
@@ -9700,7 +9881,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 2662,
+      "size_bytes": 2666,
       "symbols": [
         "const ROOM_PRESENCE_TTL_S",
         "const PHYSICAL_PRESENCE_TTL_S",
@@ -9716,16 +9897,9 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 4719,
+      "size_bytes": 228,
       "symbols": [
-        "const VERIFY_BEFORE_ABSTAIN_TAG",
-        "const VERIFY_BEFORE_ABSTAIN_RULE",
-        "enum ProvenanceFrame",
-        "fn as_tag",
-        "fn is_authoritative_for_policy",
-        "fn classify_segment_provenance",
-        "fn has_authoritative_valve_block",
-        "fn render_valve_self_guide_framing"
+        "const VERIFY_BEFORE_ABSTAIN_TAG"
       ],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9735,14 +9909,17 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 7166,
+      "size_bytes": 8875,
       "symbols": [
         "struct AttestedPlacePresence",
-        "struct AttestedPhysicalPresence",
         "struct WakeDispatchHint",
         "struct MemoryWriteRequest",
         "struct SpeaksElsewhere",
+        "struct Share",
+        "fn covers",
+        "const EVERYBODY",
         "struct ValveSnapshot",
+        "fn shown_to",
         "fn new",
         "fn is_owner",
         "fn register_capability",
@@ -9776,8 +9953,17 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 62177,
+      "size_bytes": 73225,
       "symbols": [
+        "const NEVER_ANSWERED",
+        "const ONLY_RECORDED",
+        "const OWNER_IS_TALKING",
+        "struct AppMarks",
+        "fn of",
+        "fn is_owner_talking",
+        "fn chat_id_in",
+        "fn names_chat",
+        "fn is_named",
         "const AGENT_NOT_PERMITTED",
         "struct Valve",
         "fn new",
@@ -9801,11 +9987,11 @@
         "fn approval_manager",
         "fn approval_manager_mut",
         "fn take_pending_digest_holds",
-        "fn proactive_cap_tracker",
         "fn set_mode",
         "fn set_config",
         "fn audit_log",
-        "fn memory_write"
+        "fn memory_write",
+        "fn owner_shows"
       ],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9831,22 +10017,22 @@
       "doc_url": "/docs/dev/04-crates/valve"
     },
     {
+      "path": "crates/valve/tests/it/answer_everyone.rs",
+      "group": "core-runtime",
+      "crate_or_domain": "monoharness-valve",
+      "category": "rust-test",
+      "ext": "rs",
+      "size_bytes": 21557,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/valve"
+    },
+    {
       "path": "crates/valve/tests/it/concierge_gating.rs",
       "group": "core-runtime",
       "crate_or_domain": "monoharness-valve",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 25243,
-      "symbols": [],
-      "doc_url": "/docs/dev/04-crates/valve"
-    },
-    {
-      "path": "crates/valve/tests/it/guest_access.rs",
-      "group": "core-runtime",
-      "crate_or_domain": "monoharness-valve",
-      "category": "rust-test",
-      "ext": "rs",
-      "size_bytes": 13132,
+      "size_bytes": 26238,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9856,7 +10042,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 78,
+      "size_bytes": 81,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9866,7 +10052,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 29109,
+      "size_bytes": 29126,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9886,7 +10072,7 @@
       "crate_or_domain": "monoharness-valve",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 49281,
+      "size_bytes": 55113,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/valve"
     },
@@ -9907,6 +10093,16 @@
       "category": "manifest",
       "ext": "toml",
       "size_bytes": 1006,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/web"
+    },
+    {
+      "path": "crates/web/src/app_chat.rs",
+      "group": "lab-and-conformance",
+      "crate_or_domain": "monoharness-web",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 5210,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -9947,7 +10143,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 17450,
+      "size_bytes": 17407,
       "symbols": [
         "const WEB_DIR_ENV",
         "const PLACEHOLDER_MARKER",
@@ -9970,10 +10166,8 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 39171,
+      "size_bytes": 40250,
       "symbols": [
-        "const SESSION_COOKIE",
-        "const SETUP_COOKIE",
         "const CSRF_HEADER",
         "const SESSION_TTL_SECS",
         "const SESSION_TTL_MS",
@@ -9988,6 +10182,7 @@
         "fn try_revoke_session",
         "fn csrf_for_session",
         "fn has_session",
+        "fn session_in",
         "fn cookie_value_for",
         "fn setup_cookie_value",
         "fn proves_boot_link",
@@ -10004,7 +10199,6 @@
         "fn hex_encode",
         "fn ct_eq",
         "fn is_loopback_host",
-        "fn session_cookie",
         "fn is_own_origin",
         "const PBKDF2_ITERATIONS",
         "const PASSWORD_SALT_BYTES",
@@ -10021,6 +10215,22 @@
         "fn rate_limited",
         "fn register",
         "fn verify"
+      ],
+      "doc_url": "/docs/dev/04-crates/web"
+    },
+    {
+      "path": "crates/web/src/chat_log.rs",
+      "group": "lab-and-conformance",
+      "crate_or_domain": "monoharness-web",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 17752,
+      "symbols": [
+        "fn of_archive",
+        "fn unread",
+        "fn has_promise_alert",
+        "fn drop_soul",
+        "fn chats"
       ],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10066,7 +10276,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6887,
+      "size_bytes": 6856,
       "symbols": [
         "mod artifacts",
         "mod assets",
@@ -10091,7 +10301,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 37308,
+      "size_bytes": 36858,
       "symbols": [
         "fn load_hidden_keys",
         "fn ui_visibility_get_handler",
@@ -10119,7 +10329,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 34106,
+      "size_bytes": 34390,
       "symbols": [
         "fn err_json",
         "fn err_code_json",
@@ -10138,7 +10348,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15000,
+      "size_bytes": 15750,
       "symbols": [
         "fn approvals_list_handler",
         "fn approval_resolve_handler",
@@ -10152,7 +10362,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 12157,
+      "size_bytes": 12097,
       "symbols": [
         "fn attachment_post_handler",
         "fn attachment_get_handler"
@@ -10165,7 +10375,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13222,
+      "size_bytes": 14015,
       "symbols": [
         "fn require_api_auth",
         "fn auth_state_handler",
@@ -10183,7 +10393,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 57443,
+      "size_bytes": 56693,
       "symbols": [
         "fn turn_metrics_export_handler",
         "fn active_turns_handler",
@@ -10202,7 +10412,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 8597,
+      "size_bytes": 8603,
       "symbols": [
         "fn config_schema_handler",
         "fn config_get_handler",
@@ -10224,7 +10434,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 16986,
+      "size_bytes": 17500,
       "symbols": [
         "fn events_stream_handler"
       ],
@@ -10236,8 +10446,9 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 29707,
+      "size_bytes": 29583,
       "symbols": [
+        "struct PageQuery",
         "fn messages_handler",
         "fn proposal_action_handler",
         "fn message_kept_delete_handler",
@@ -10254,7 +10465,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 20614,
+      "size_bytes": 20035,
       "symbols": [
         "fn usage_handler",
         "fn people_handler",
@@ -10296,7 +10507,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 18270,
+      "size_bytes": 15521,
       "symbols": [
         "fn plugins_list_handler",
         "fn marketplace_handler",
@@ -10336,11 +10547,12 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 22544,
+      "size_bytes": 27070,
       "symbols": [
         "fn questions_list_handler",
         "fn interactions_list_handler",
         "fn interactions_submit_handler",
+        "fn interactions_again_handler",
         "fn interactions_cancel_handler",
         "fn question_reply_handler",
         "fn question_dismiss_handler"
@@ -10353,7 +10565,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 49041,
+      "size_bytes": 47396,
       "symbols": [
         "fn conversations_handler",
         "fn channels_create_handler",
@@ -10367,6 +10579,7 @@
         "fn session_fork_handler",
         "fn session_import_handler",
         "fn session_patch_handler",
+        "fn session_welcome_handler",
         "struct SessionDeleteQuery",
         "fn session_delete_handler"
       ],
@@ -10409,7 +10622,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 9517,
+      "size_bytes": 9566,
       "symbols": [
         "fn souls_list_handler",
         "fn souls_create_handler",
@@ -10424,7 +10637,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 6046,
+      "size_bytes": 5987,
       "symbols": [
         "fn status_handler",
         "fn setup_status_handler",
@@ -10453,7 +10666,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 65836,
+      "size_bytes": 69271,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10473,7 +10686,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 18359,
+      "size_bytes": 18712,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10501,7 +10714,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 71731,
+      "size_bytes": 76397,
       "symbols": [
         "fn sse_event",
         "fn sse_envelope",
@@ -10532,7 +10745,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 17232,
+      "size_bytes": 17578,
       "symbols": [
         "const ENVELOPE_VERSION",
         "const TURN_LOG_CAPACITY",
@@ -10577,7 +10790,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 86864,
+      "size_bytes": 92005,
       "symbols": [
         "const TOMBSTONE_TTL",
         "const ACTIVITY_HEARTBEAT_MS",
@@ -10628,7 +10841,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 23335,
+      "size_bytes": 27440,
       "symbols": [
         "const WEB_BODY_ID",
         "const WEB_PLACE_ID",
@@ -10642,22 +10855,18 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 15885,
+      "size_bytes": 15543,
       "symbols": [
         "enum WorkingTaskStatus",
         "struct WorkingTask",
         "struct BgTaskSummary",
         "struct QuestionOption",
         "struct TurnQuestionItem",
-        "enum QuestionOutcome",
         "const QUESTION_CONDITION_PREFIX",
         "struct BookQuestionRecord",
         "fn encode_question_condition",
         "fn decode_question_condition",
         "struct ResolvedQuestionRecord",
-        "struct PendingQuestionRegistry",
-        "fn new",
-        "fn wake",
         "struct WorkingContext",
         "fn upsert_bg_task",
         "fn spill_tool_output",
@@ -10783,7 +10992,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "txt",
-      "size_bytes": 10277,
+      "size_bytes": 10294,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10793,7 +11002,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 74847,
+      "size_bytes": 76333,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10803,7 +11012,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 30255,
+      "size_bytes": 30257,
       "symbols": [
         "const MODELS_REPLY",
         "fn serve_fake",
@@ -10839,7 +11048,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 81265,
+      "size_bytes": 85366,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10869,7 +11078,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 22392,
+      "size_bytes": 22393,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10909,7 +11118,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 10900,
+      "size_bytes": 19771,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10919,7 +11128,7 @@
       "crate_or_domain": "monoharness-web",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 123830,
+      "size_bytes": 126795,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/web"
     },
@@ -10929,7 +11138,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "manifest",
       "ext": "toml",
-      "size_bytes": 661,
+      "size_bytes": 798,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -10939,7 +11148,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "config-data",
       "ext": "toml",
-      "size_bytes": 9860,
+      "size_bytes": 10143,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -10949,7 +11158,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "config-data",
       "ext": "json",
-      "size_bytes": 14326,
+      "size_bytes": 14539,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11079,13 +11288,14 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 78695,
+      "size_bytes": 79968,
       "symbols": [
         "const ARTIFACTS_DIR_NAME",
         "const MAX_ARTIFACT_ID_LEN",
         "struct ArtifactBundleFile",
         "struct ArtifactVersion",
         "struct Artifact",
+        "fn as_file",
         "fn current_version",
         "fn next_version",
         "fn normalize_versions",
@@ -11100,7 +11310,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 24877,
+      "size_bytes": 25262,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11110,7 +11320,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 61123,
+      "size_bytes": 61290,
       "symbols": [
         "const DEFAULT_HISTORY_MAX_BYTES",
         "const MAX_SNAPSHOT_FILES",
@@ -11148,7 +11358,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 20831,
+      "size_bytes": 20988,
       "symbols": [
         "const ENV_PLUGIN_CONFIG",
         "const ENV_PLUGIN_STATE_DIR",
@@ -11176,6 +11386,16 @@
       "doc_url": "/docs/dev/04-crates/workspace"
     },
     {
+      "path": "crates/workspace/src/confine.rs",
+      "group": "lab-and-conformance",
+      "crate_or_domain": "monoharness-workspace",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 3457,
+      "symbols": [],
+      "doc_url": "/docs/dev/04-crates/workspace"
+    },
+    {
       "path": "crates/workspace/src/display.rs",
       "group": "lab-and-conformance",
       "crate_or_domain": "monoharness-workspace",
@@ -11186,12 +11406,24 @@
       "doc_url": "/docs/dev/04-crates/workspace"
     },
     {
+      "path": "crates/workspace/src/document_text.rs",
+      "group": "lab-and-conformance",
+      "crate_or_domain": "monoharness-workspace",
+      "category": "rust-source",
+      "ext": "rs",
+      "size_bytes": 8532,
+      "symbols": [
+        "fn text_of"
+      ],
+      "doc_url": "/docs/dev/04-crates/workspace"
+    },
+    {
       "path": "crates/workspace/src/folders.rs",
       "group": "lab-and-conformance",
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 13286,
+      "size_bytes": 13297,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11201,7 +11433,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 146887,
+      "size_bytes": 153471,
       "symbols": [
         "mod artifacts",
         "mod changes",
@@ -11255,7 +11487,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 22424,
+      "size_bytes": 22431,
       "symbols": [
         "const DEFAULT_BODY_ID",
         "const DEFAULT_PLACE_ID",
@@ -11308,7 +11540,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 35101,
+      "size_bytes": 36270,
       "symbols": [
         "const PDF_RAG_INDEX_FILENAME",
         "struct IndexedChunk",
@@ -11343,7 +11575,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 18831,
+      "size_bytes": 18640,
       "symbols": [
         "enum SandboxError",
         "fn reason_code",
@@ -11359,7 +11591,6 @@
         "fn has_binary_control_bytes",
         "fn validate_utf8_text",
         "const TRANSIENT_CACHE_DIRS",
-        "fn recursive_dir_bytes",
         "fn recursive_dir_bytes_excluding",
         "fn check_write_limits",
         "fn write_atomic"
@@ -11372,7 +11603,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 22232,
+      "size_bytes": 22228,
       "symbols": [
         "fn run_stdio"
       ],
@@ -11384,7 +11615,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-source",
       "ext": "rs",
-      "size_bytes": 25963,
+      "size_bytes": 25975,
       "symbols": [
         "struct PluginVisualMetadata",
         "fn sha256_hex",
@@ -11410,8 +11641,7 @@
         "fn dispatch_line_at",
         "fn check_idempotency",
         "fn record_idempotency",
-        "fn run_guarded",
-        "fn state_file_path"
+        "fn run_guarded"
       ],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11431,7 +11661,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 14044,
+      "size_bytes": 15673,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11451,7 +11681,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 12438,
+      "size_bytes": 12444,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11461,7 +11691,7 @@
       "crate_or_domain": "monoharness-workspace",
       "category": "rust-test",
       "ext": "rs",
-      "size_bytes": 86346,
+      "size_bytes": 89374,
       "symbols": [],
       "doc_url": "/docs/dev/04-crates/workspace"
     },
@@ -11611,7 +11841,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "json",
-      "size_bytes": 796,
+      "size_bytes": 1428,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11621,7 +11851,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 10621,
+      "size_bytes": 10503,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11671,7 +11901,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 13724,
+      "size_bytes": 14835,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11701,7 +11931,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 27580,
+      "size_bytes": 27382,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11711,7 +11941,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 19332,
+      "size_bytes": 19200,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11721,7 +11951,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 7717,
+      "size_bytes": 7911,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11731,7 +11961,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 14574,
+      "size_bytes": 15804,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11751,7 +11981,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 4563,
+      "size_bytes": 4494,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11761,7 +11991,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 2618,
+      "size_bytes": 2870,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11771,7 +12001,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 4874,
+      "size_bytes": 5213,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11781,7 +12011,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 11611,
+      "size_bytes": 15371,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11791,7 +12021,7 @@
       "crate_or_domain": "docs",
       "category": "design-doc",
       "ext": "md",
-      "size_bytes": 16596,
+      "size_bytes": 16643,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },
@@ -11801,7 +12031,7 @@
       "crate_or_domain": "examples",
       "category": "example",
       "ext": "lock",
-      "size_bytes": 5114,
+      "size_bytes": 5129,
       "symbols": [],
       "doc_url": "/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks"
     },
@@ -11821,7 +12051,7 @@
       "crate_or_domain": "examples",
       "category": "example",
       "ext": "rs",
-      "size_bytes": 11665,
+      "size_bytes": 11860,
       "symbols": [],
       "doc_url": "/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks"
     },
@@ -11841,7 +12071,7 @@
       "crate_or_domain": "fuzz",
       "category": "fuzz-target",
       "ext": "lock",
-      "size_bytes": 76582,
+      "size_bytes": 90150,
       "symbols": [],
       "doc_url": "/docs/dev/08-research-and-benchmarks/lab-datasets-and-benchmarks"
     },
@@ -13571,7 +13801,7 @@
       "crate_or_domain": "openspec:change/loop-hot-path",
       "category": "openspec-change",
       "ext": "md",
-      "size_bytes": 1568,
+      "size_bytes": 2282,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19141,7 +19371,7 @@
       "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 1906,
+      "size_bytes": 3089,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19151,7 +19381,7 @@
       "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 12948,
+      "size_bytes": 13023,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19171,7 +19401,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5236,
+      "size_bytes": 5126,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19191,7 +19421,7 @@
       "crate_or_domain": "openspec:cli-and-webui",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5244,
+      "size_bytes": 5192,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19211,7 +19441,7 @@
       "crate_or_domain": "openspec:cli-and-webui",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 3328,
+      "size_bytes": 3622,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19251,7 +19481,7 @@
       "crate_or_domain": "openspec:core-loop-and-memory",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 29698,
+      "size_bytes": 28807,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19268,7 +19498,7 @@
     {
       "path": "openspec/specs/eval-gates/spec.md",
       "group": "openspec-and-docs",
-      "crate_or_domain": "openspec:specs",
+      "crate_or_domain": "openspec:protocol-and-waist2",
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 4675,
@@ -19278,7 +19508,7 @@
     {
       "path": "openspec/specs/extension-api/spec.md",
       "group": "openspec-and-docs",
-      "crate_or_domain": "openspec:specs",
+      "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 7231,
@@ -19301,7 +19531,7 @@
       "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 17597,
+      "size_bytes": 17584,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19321,7 +19551,7 @@
       "crate_or_domain": "openspec:valve-rbac-and-approvals",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 3366,
+      "size_bytes": 8488,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19331,14 +19561,14 @@
       "crate_or_domain": "openspec:valve-rbac-and-approvals",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 3225,
+      "size_bytes": 3677,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
     {
       "path": "openspec/specs/harness-architecture/spec.md",
       "group": "openspec-and-docs",
-      "crate_or_domain": "openspec:specs",
+      "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 11431,
@@ -19351,7 +19581,7 @@
       "crate_or_domain": "openspec:valve-rbac-and-approvals",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 7319,
+      "size_bytes": 8940,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19361,7 +19591,7 @@
       "crate_or_domain": "openspec:specs",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 4791,
+      "size_bytes": 5103,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19371,7 +19601,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 9263,
+      "size_bytes": 11646,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19391,7 +19621,7 @@
       "crate_or_domain": "openspec:providers-and-embedders",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 8353,
+      "size_bytes": 7456,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19421,7 +19651,7 @@
       "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5597,
+      "size_bytes": 6373,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19431,7 +19661,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 5199,
+      "size_bytes": 5306,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19441,7 +19671,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 6155,
+      "size_bytes": 5735,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19471,7 +19701,7 @@
       "crate_or_domain": "openspec:providers-and-embedders",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 2639,
+      "size_bytes": 2062,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19521,7 +19751,7 @@
       "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 13790,
+      "size_bytes": 13328,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19541,7 +19771,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 11591,
+      "size_bytes": 11844,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19551,7 +19781,7 @@
       "crate_or_domain": "openspec:plugins-and-messaging",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 8404,
+      "size_bytes": 8676,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19571,7 +19801,7 @@
       "crate_or_domain": "openspec:valve-rbac-and-approvals",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 11766,
+      "size_bytes": 13328,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19581,7 +19811,7 @@
       "crate_or_domain": "openspec:protocol-and-waist2",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 6252,
+      "size_bytes": 6254,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
@@ -19591,14 +19821,14 @@
       "crate_or_domain": "openspec:cli-and-webui",
       "category": "openspec-spec",
       "ext": "md",
-      "size_bytes": 40996,
+      "size_bytes": 43070,
       "symbols": [],
       "doc_url": "/docs/dev/07-openspec"
     },
     {
       "path": "openspec/specs/workspace-pruning/spec.md",
       "group": "openspec-and-docs",
-      "crate_or_domain": "openspec:specs",
+      "crate_or_domain": "openspec:gateway-runtime-and-config",
       "category": "openspec-spec",
       "ext": "md",
       "size_bytes": 3735,
@@ -19621,7 +19851,7 @@
       "crate_or_domain": "repo-root",
       "category": "root-doc",
       "ext": "md",
-      "size_bytes": 22510,
+      "size_bytes": 20082,
       "symbols": [],
       "doc_url": "/docs/dev/01-architecture"
     },

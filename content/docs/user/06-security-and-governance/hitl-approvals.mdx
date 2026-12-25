@@ -2,7 +2,7 @@
 title: "HITL Approvals & Risk Tiers"
 description: "How MonoHarness classifies R0-R3 risk tiers, binds approvals to canonical H_act digests and BLAKE3 MACs, enforces anti-fatigue caps, and resolves holds in the Web UI or CLI."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Turn.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "81c2c632e097997f227c0392fb388caeae8f6f98f321372bf7acd624d7ddfe1a"
+content_hash: "31e2fbf803dc22c0de12490e1b8b9e2ae666cad687d31c858b067d669f9bf151"
 ---
 
 When the agent wants to run an irreversible, identity-changing, financial, or tainted action, MonoHarness does not rely on the agent asking politely in text. The Policy Valve classifies the action deterministically from capability flags and snapshot facts, pauses execution as a `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), and waits for out-of-band cryptographic owner approval.
@@ -31,16 +31,16 @@ The tier follows what a capability declares, never its name. A capability withou
 
 ### Messages to Another Conversation
 
-When the owner asks for a message to another conversation ("tell the family group dinner is at 7") and someone there is not part of the current conversation, or MonoHarness does not know who reads that place, one approval card shows the place and the text. The message is sent after approval. The same request from anyone else is refused.
+When the owner asks for a message to another conversation ("tell the family group dinner is at 7") and someone there is not part of the current conversation, or MonoHarness does not know who reads that place, one approval card shows the place and the text. The message is sent after approval. The main assistant can also write in the chats of an app that another assistant holds, after the owner allows that card. The same request from anyone else is refused.
 
 ### Mandatory Owner Approval for Concierge Mutations
 
 Even for a `Trusted` owner with RBAC `Allow`, mutations attempted through `*_manage` capabilities and sensitive configuration changes deterministically trigger a `PendingApproval` hold with a plain-language diff summary:
 
 - **Shared `*_manage` read rule:** Read actions (`list`, `status`, `discover`, `inspect`) on any `*_manage` capability proceed without mandatory owner approval; missing/unknown actions and all mutations still hold, and non-owners remain hard-refused.
-- `system.rbac_manage`, `system.people_manage`, and `system.plugin_manage` mutations.
+- `system.rbac_manage`, `system.people_manage`, and `system.plugin_manage` mutations. (Removing a person's rights with an empty `may` and empty `sees` via `people.allow` applies at once without a button.)
 - `system.plugin_config` for `set` (modifying `plugins/<id>.toml`).
-- `system.config_set` whenever any key is security-sensitive (fail-closed: anything outside the safe allowlist of `soul.{name,language,timezone,seed}`—note that `soul.core_config` is security-sensitive—`model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.max_output_tokens`, `model.output_limit_param`, `model.output_limits.*`, `model.usage_paths.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, and `embed.*` tuning fields).
+- `system.config_set` whenever any key is security-sensitive (fail-closed: anything outside the safe allowlist of `soul.{name,language,timezone,seed}`—note that `soul.core_config` is security-sensitive—`model.alias`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.max_output_tokens`, `model.output_limit_param`, `model.output_limits.*`, `model.prices.*`, `model.purposes.*.alias`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, and `embed.*` tuning fields).
 
 ## Canonical `H_act` & TOCTOU / Loopjacking Defense
 

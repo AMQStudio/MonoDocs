@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,17 +21,14 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "956d7228feb8fa6dcc99b6cd564d58ed1fed2894e81576a4798fd02d2fdb46f1"
+content_hash: "ffeab0e03ee604feb3bcd99d9609f5167f29db99d17085d8f3e649c2ff1ea762"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
 
 ## Deterministic Allow/Ask/Deny Policy Table (`policy`)
 
-`PolicyBundle` encodes all 9 deterministic rules (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool and risk tier (`R0..R3`). Absolute Line 1 is enforced directly in Rust before any table lookup. `cedar-policy` and `cedar-policy-symcc` (`cvc5`) have been removed.
-
-- It proves (`ProofStatus::Unsat`, `counterexamples: 0`) that neither `Action::"SelfModify"` nor `Action::"InvokeCapability"` (`resource.identity_changing == true`) can ever be permitted for any principal other than `Actor::"owner"`.
-- No external SMT solver is required at startup; inspector JSON omits `symcc_proof`.
+`PolicyBundle` encodes all 9 deterministic rules (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool and risk tier (`R0..R3`). Absolute Line 1 is enforced directly in Rust before any table lookup so neither `Action::"SelfModify"` nor `Action::"InvokeCapability"` (`identity_changing: true`) can ever be permitted for any principal other than `Actor::"owner"`. `cedar-policy` and `cedar-policy-symcc` (`cvc5`) have been removed, and no external SMT solver is required at startup (inspector JSON omits `symcc_proof`).
 
 ## Four Doors (`valve.rs`)
 
@@ -60,9 +57,9 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 
 ## Who Is Answered & Group Scopes
 
-By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer` (takes precedence), and `always_answer` (people or groups answered while `answer_everyone` is `false`; in a group named there, a small classify request weighs which messages get an answer without needing a call).
+By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer` (takes precedence), and `always_answer` (people or groups answered while `answer_everyone` is `false`; a group entry is kept with its id such as `Board (wa:group:…)`, and a name shared by two groups is refused). In a group named in `always_answer`, a small classify request weighs which messages get an answer without needing a call, waits 30 seconds in doubt, asks less often when busy (soon for messages with a question mark, twice a minute at most for the rest together), remembers "not you" in `group_lessons.json`, and re-weighs messages passed over in the last ten minutes when a group is opened, its rules change, or its app moves to another assistant.
 
-A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. Rights given to one person are not shown in a group because others read along.
+A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. `may` names subjects, not answers; an empty `may` (with empty `sees`) removes rights at once without a confirmation button, also in a group that may ask the assistant. Rights given to one person are not shown in a group because others read along.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 
@@ -72,9 +69,9 @@ A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*
 - Proactive classification comes strictly from `TurnCause` (`person`, `automated_peer`, `requested`, `proactive`, `digest`), never from urgency cutoffs or wordlists. Held items are stored as `digest:` commitments in Core.
 - Deferred non-urgent proactive acts batch into three local digest slots (`DIGEST_HOURS_LOCAL = [8, 13, 19]`).
 
-## All 15 `ValveReasonTag` Variants (`reason_tags.rs`)
+## All 14 `ValveReasonTag` Variants (`reason_tags.rs`)
 
-`ValveReasonTag::ALL` defines **15** canonical tags (`[Self; 15]`), each mapped exhaustively at compile time by `valve_guide_entry` into `[SELF_GUIDE]` metadata (`ValveSelfSnapshot`) with zero leaked Cedar internals:
+`ValveReasonTag::ALL` defines **14** canonical tags (`[Self; 14]`), each mapped exhaustively at compile time by `valve_guide_entry` into `[SELF_GUIDE]` metadata (`ValveSelfSnapshot`) with zero leaked policy internals:
 
 | Variant | Wire String (`as_str()`) | Meaning |
 | :--- | :--- | :--- |
@@ -88,7 +85,7 @@ A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*
 | `UnknownAudience` | `unknown_audience` | Missing or undeclared audience metadata |
 | `BudgetExhausted` | `budget_exhausted` | Token or runtime budget exhausted |
 | `ChainBrake` | `chain_brake` | Runaway causal chain wake brake |
-| `CedarDenied` | `cedar_denied` | Denied by Cedar policy evaluation |
+| `CedarDenied` | `cedar_denied` | Denied by deterministic policy-table evaluation |
 | `TaintedProcedureWrite` | `tainted_procedure_write` | Tainted context attempted to write a procedural skill |
 | `DailyCapReached` | `daily_cap_reached` | Recipient daily proactive cap (`8/day`) reached |
 | `PeerLoopBrake` | `peer_loop_brake` | Automated peer-to-peer hop/turn cap reached (`DEFAULT_MAX_A2A_HOPS`, `DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`) |

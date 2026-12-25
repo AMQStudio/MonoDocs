@@ -1,38 +1,52 @@
 ---
 title: "monoharness-workspace"
-description: "Plugin workspace bawaan: file, perintah, hasil kerja, dan PDF, dengan pengurungan per giliran."
+description: "Plugin workspace bawaan: file, dokumen kiriman sebagai blob, perintah terbatas, hasil kerja, dan PDF, dengan pengurungan per giliran."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
-last_verified: "2026-12-24"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/workspace/Cargo.toml
   - crates/workspace/src/lib.rs
+  - crates/workspace/src/document_text.rs
   - crates/workspace/src/changes.rs
   - crates/workspace/src/folders.rs
   - crates/workspace/src/sandbox.rs
-content_hash: "a01d8397c007319cbaed4eeb2bac4092586a0145fe38d44f8be8c92bcdf884da"
+content_hash: "03e9c198ab9ebbe02e9b3aa85caf9f08572f71f9645220d2eb8b1650c679cd64"
 ---
 
-`monoharness-workspace` (`crates/workspace`) memberi asisten file dan perintah. Plugin ini ikut di dalam binary dan berjalan sebagai proses sendiri lewat Waist-2, sama seperti plugin lain. Kernel, gateway, dan Web UI tidak mengenal namanya.
+`monoharness-workspace` (`crates/workspace`) memberi asisten file, pembacaan dokumen, dan perintah. Plugin ini ikut di dalam binary dan berjalan sebagai proses sendiri lewat Waist-2 (melalui subperintah tersembunyi `__builtin-workspace`), sama seperti plugin lain. Kernel, gateway, dan Web UI tidak mengenal namanya.
 
 ## Alat
 
 | Keluarga | Alat |
 |---|---|
-| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run` |
+| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run`, `run_online` |
 | `artifact.*` | `write`, `get`, `list`, `version` |
 | `pdf.*` | `index`, `search`, `read_page`, `list`, `delete` |
 
 Alat sehari-hari dikirim ke model dengan skema lengkap. Sisanya didaftar menurut nama dan dijelaskan saat dibutuhkan.
 
+## Membaca File Kiriman Orang
+
+`workspace.read` menerima `path` di dalam workspace maupun `blob_ref` lampiran, dan mengekstrak teks langsung tanpa program tambahan (`crates/workspace/src/document_text.rs`):
+
+- Teks UTF-8 biasa
+- PDF (termasuk berkas yang font-nya menomori huruf sendiri; PDF yang hanya berisi gambar halaman mengembalikan pesan agar meminta foto atau ringkasannya)
+- Word (paragraf dan sel tabel XML `.docx`)
+- Spreadsheet (Excel dan OpenDocument lewat `calamine`, dengan format tanggal asli)
+- PowerPoint (slide `.pptx` sesuai urutan)
+
+Hanya gambar yang dikirim langsung ke model; lampiran non-gambar dirujuk lewat `blob_ref` agar penyedia yang menolak PDF tidak menggagalkan giliran.
+
 ## Batas
 
 - Setiap orang punya folder sendiri. Path di luar folder itu dan tautan yang keluar darinya ditolak.
 - Seseorang bisa memilih salah satu foldernya sendiri untuk sebuah percakapan. Hanya orang itu yang bekerja di sana.
-- Perintah berjalan di sandbox dengan batas waktu dan batas keluaran.
+- `workspace.run` berjalan terbatas bila sistem mendukungnya (Linux dengan `bwrap`): hanya menulis di foldernya sendiri, tanpa jaringan, dan tanpa akses ke kredensial maupun data MonoHarness (`environment_mode = "sandbox"` secara default). `workspace.run_online` memiliki akses jaringan dan `.git`. Mengatur `environment_mode = "local"` menghapus pembatasan.
+- Perintah memiliki batas waktu dan batas keluaran.
 - Ukuran file dibatasi, dan kuota bisa diatur per peran.
 
 ## Mengurungkan
 
-Sebelum sebuah file berubah, plugin menyimpan isi lamanya dengan id giliran. Kartu file yang berubah membaca perbedaannya dari sana dan bisa mengembalikan file itu. File yang berubah lagi sesudahnya dibiarkan dan dilaporkan. Yang dilakukan perintah di luar folder tidak bisa diurungkan.
+Sebelum sebuah file berubah, plugin menyimpan isi lamanya dengan id giliran (bawaan 500 MiB per asisten, yang terlama dihapus lebih dulu). Kartu file yang berubah membaca perbedaannya dari sana dan bisa mengembalikan file itu. File yang berubah lagi sesudahnya dibiarkan dan dilaporkan. Yang dilakukan perintah di luar folder tidak bisa diurungkan.

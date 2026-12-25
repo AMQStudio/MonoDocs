@@ -2,7 +2,7 @@
 title: "OpenRPC Spec & Gateway Admin Socket"
 description: "Reference for the normative Waist-2 OpenRPC 1.4.1 / Draft 2020-12 JSON Schemas and the peer-authenticated Gateway Admin Unix Socket (gateway.sock)."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "891b6e2088c04dfa3569f37efc8be80213be57f77c17559af7246839481059b4"
+content_hash: "c84d86b6bb62979cd74419896807539e431ab0a5364242c3160e4e27a7282fb3"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
@@ -30,7 +30,7 @@ MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
 
 ### Core Event & Capability Protocol Additions
 
-- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 18`):** Event-sourced working-memory update variant serialized with `#[derive(Serialize, Deserialize)]` and MessagePack (`rmp-serde::to_vec_named`) under `EventKind::LearningChange` and persisted inside `CoreState` snapshots. See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly).
+- **`EventDetail::WorkingMemoryUpdated` (`MGEV` v3, `SNAPSHOT_VERSION = 19`):** Per-place event-sourced working-memory update variant serialized with `#[derive(Serialize, Deserialize)]` and MessagePack (`rmp-serde::to_vec_named`) under `EventKind::LearningChange` and persisted inside `CoreState` snapshots. See [Event-Sourced Log & Store](/docs/dev/03-memory-architecture/event-sourced-log-and-store) and [Chronological Context Assembly](/docs/dev/03-memory-architecture/chronological-context-assembly).
 - **Automatic Core-Injected Recall:** The model-callable `memory.recall` tool has been removed; Core performs hybrid recall automatically and appends `[RECALLED]` after `[TRIGGER]`. See [Vector & Hybrid Recall](/docs/dev/03-memory-architecture/vector-and-hybrid-recall).
 
 ---
@@ -66,9 +66,7 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 #### Providers, Secrets, Plugins, Marketplace, & Interactions
 | Method | Params Highlights | Behavior |
 |---|---|---|
-| `providers.list` | `{}` | Lists built-in provider catalog & presence |
-| `models.discover` | `{ provider, refresh? }` | Queries live/cached models for a provider |
-| `providers.test` | `{ provider, api_key? }` | Tests provider reachability/auth |
+| `providers.list` | `{}` | Lists registry providers from `models.toml` & key presence |
 | `secrets.set` | `{ provider, api_key }` or `{ env\|key, value? }` | Write-only update to `secrets.toml` (`0600`); **never echoes values** |
 | `plugins.list` | `{ soul_id? }` | Lists configured plugins & runtime `PluginState` (per-soul supervisor plugins for extra souls) |
 | `plugins.{start,stop,restart}` | `{ id, soul_id? }` | Lifecycle control via `PluginSupervisor` (or `soul_supervisor` when `soul_id` is set) |
@@ -87,16 +85,16 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 
 #### Multi-Soul, Delegations, & Shared User Memory (`admin.rs`, `souls.rs`, `owner.rs`)
 - **Souls & Grants:** `souls.list`, `souls.get`, `souls.create`, `souls.update`, `souls.delete`, `souls.grant`, `souls.grant_revoke`, `souls.grant_list`, `souls.approval_bind`.
-- **`souls.update` Nested RFC 7396 Patch Schema (`config_patch`):** Validated by `allowlist_patch` in `crates/gateway/src/souls.rs` (`null` deletes keys; secret-like keys are redacted). Supports top-level scalar overrides (`display_name`, `language`, `timezone`, `model`, `provider`, `seed`) and nested sections:
-  - `soul`: `{ name?, language?, timezone?, seed? }`
-  - `model`: `{ provider?, model?, provider_options?: { base_url?, dialect? }, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, usage_paths?, prices?, purposes?: { reason?, classify?, consolidate? } }`
-  - `providers`: `{ enabled?: string[], custom?: { <id>: { base_url?, dialect?, keyless? } } }`
-  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+- **`souls.update` Nested RFC 7396 Patch Schema (`config_patch`):** Validated by `allowlist_patch` in `crates/gateway/src/souls.rs` (`null` deletes keys; secret-like keys are redacted). Supports top-level scalar overrides (`display_name`, `language`, `timezone`, `model` alias, `seed`) and nested sections:
+  - `soul`: `{ name?, language?, timezone?, seed?, instructions? }`
+  - `model`: `{ alias?, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, prices?, purposes?: { reason?, classify?, consolidate? } }`
+  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, always_answer?, never_answer?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
   - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
   - `plugins`: `string[]` (plugin IDs) or `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
   - `user_memory`: `{ read?: string[], write?: bool }`
   - `places`: `string[]`
   - `plugin_secrets`: `string[]`
+  For the default assistant (`Mono`), `souls.update` writes model, approval mode, character, timezone, and language directly to the app's own `[model]`, `[valve]`, and `[soul]` tables.
 - **Delegations:** `delegations.submit`, `delegations.get`, `delegations.list`, `delegations.cancel`.
 - **User Memory:** `user_memory.record`, `user_memory.list`.
 

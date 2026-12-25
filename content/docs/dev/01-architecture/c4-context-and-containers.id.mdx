@@ -2,7 +2,7 @@
 title: "C4 Konteks, Kontainer, dan Komponen"
 description: "Tampilan arsitektur C4 Level 1 (Konteks Sistem), Level 2 (Kontainer), dan Level 3 (Komponen) pada MonoHarness."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/web/src/server.rs
-content_hash: "41bcd8ca9f78fd0ee05b5389cd86e62b93a4a7323706020b6c6d138f3ae4734d"
+content_hash: "98fdcc741f2dd8b1423cca13ce66044dbac614a4af89b064d44eef8b72012993"
 ---
 
 Halaman ini memetakan MonoHarness melintasi C4 Level 1–3 menggunakan crate workspace, batas transport, dan dependensi eksternal yang terverifikasi.
@@ -26,7 +26,7 @@ flowchart LR
     Owner["Pemilik Manusia (Web UI, CLI, Penyetuju OOB)"]
     Participants["Partisipan Eksternal (Telegram, WhatsApp, Anggota Grup)"]
     LLM["Penyedia LLM (26+ Dialek via OpenAI/Anthropic/Gemini)"]
-    Embed["Sidecar Embedder (EmbeddingGemma 2 256d)"]
+    Embed["EmbeddingGemma 2 dalam proses (CPU, ONNX Runtime; atau sidecar opsional)"]
     MonoHarness["Proses MonoHarness (Core + Valve + Gateway)"]
     ExternalBodies["Body dan Plugin Waist-2 Eksternal (Proses Anak / UDS)"]
 
@@ -50,7 +50,7 @@ flowchart TD
 
     subgraph Runtime ["Proses Gateway MonoHarness"]
         Gateway["Runtime Gateway (crates/gateway)"]
-        Valve["Katup Kebijakan Cedar (crates/valve)"]
+        Valve["Katup Kebijakan (crates/valve)"]
         Reason["Mesin Penalaran (crates/reason)"]
         Core["Core Kognitif Sans-IO (crates/core)"]
         Store["Segmented Store (crates/store: SQLite WAL + Shard + Vektor)"]
@@ -77,8 +77,8 @@ flowchart TD
 - **`monoharness-gateway`:** Memiliki `DataDirLock`, `IngressQueue` 3-kelas terbatas, loop pemilik Core tunggal / dispatcher multi-soul, soket Unix `AdminServer`, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, dan `BodyRouter`.
 - **`monoharness-valve`:** Evaluator kebijakan deterministik berbasis tabel `PolicyBundle` allow/ask/deny polos dengan Garis Mutlak 1 ditegakkan langsung di Rust sebelum pencarian tabel.
 - **`monoharness-core`:** Mesin status deterministik murni (`Core<S: Store>`). Mengonsumsi `Input` dan mengeluarkan `Effect::Model` atau `Effect::Dispatch`.
-- **`monoharness-store`:** `SegmentedStore` persisten yang menggabungkan `hot.db` (mode WAL, `PRAGMA secure_delete = ON`), shard temporal tersegel baca-saja, indeks FTS5, `VectorIndex` terpartisi (`usearch` HNSW `Bf16`/`I8` utama, fallback `hnsw_rs` atau `BruteForceFlat`), serta snapshot `postcard` + `blake3`.
-- **`monoharness-reason`:** Adapter dialek model nir-status (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), parser skema ketat, renderer Spotlighting `ContextPlan`, klien `EmbeddingGemma 2`, dan redaksi rahasia. (`InfoGapClassifier` dipindahkan ke workspace mandiri `monoharness-lab`.)
+- **`monoharness-store`:** `SegmentedStore` persisten yang menggabungkan `hot.db` (mode WAL, `PRAGMA secure_delete = ON`), shard temporal tersegel baca-saja, indeks FTS5, indeks vektor terpartisi `BruteForceFlatIndex`, serta snapshot MessagePack + `blake3` (`SNAPSHOT_VERSION = 19`).
+- **`monoharness-reason`:** Adapter dialek model nir-status (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), parser skema ketat, renderer Spotlighting `ContextPlan`, `LocalGemma` dalam proses (`EmbeddingGemma 2` lewat ONNX Runtime) beserta klien embedder sidecar/jarak jauh opsional, dan redaksi rahasia. (`InfoGapClassifier` dipindahkan ke workspace mandiri `monoharness-lab`.)
 
 ## Level 3: Komponen Gateway & Core
 

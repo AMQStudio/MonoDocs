@@ -2,7 +2,7 @@
 title: "Tumpukan Hourglass & Ringkasan Sistem"
 description: "Bagaimana MonoHarness memisahkan translasi, perutean, mediasi kebijakan, dan kognisi sans-IO dalam tumpukan empat lapis Hourglass serta Lab."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "c0eda106836748afa700e36c521527c86f5aea0cb2c51efd6b3aaa9d28a869eb"
+content_hash: "54af2715a22fb12e1ef2b4abfc9a0b5d0a6051fadb8fddb52ed25cebcd9f6682"
 ---
 
 MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
@@ -57,7 +57,7 @@ Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ket
 |---|---|---|---|
 | **Kontrak Waist-1 & Waist-2** | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Enam fakta domain, `Waist2Method`, `ThoughtAct`, OpenRPC & JSON Schema |
 | **Core Kognitif** | `monoharness-core` | `#![forbid(unsafe_code)]` | `Core<S>` berbasis event, antrean 3-kelas, gate, memori, replay, buku |
-| **Port Penyimpanan** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shard, FTS5, `usearch`/`hnsw_rs`, `hard_forget`) |
+| **Port Penyimpanan** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shard, FTS5, `BruteForceFlatIndex`, `hard_forget`) |
 | **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Tabel kebijakan allow/ask/deny polos, 4 pintu, persetujuan `H_act`, taint 2 tingkat, jam tenang |
 | **Penalaran & Embedding** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ dialek penyedia, renderer Spotlighting `ContextPlan`, `EmbeddingGemma 2`, Tool RAG |
 | **Runtime Gateway** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Dispatcher pemilik tunggal, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |

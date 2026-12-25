@@ -2,7 +2,7 @@
 title: "Marketplace & Lifecycle"
 description: "Configure an optional plugin_catalog_url, install plugins from GitHub releases or local binaries, and manage supervision and Landlock sandboxing."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "4ea11e85e1376aec539fc282efd03124599c13490c8f66b753ef3b40ee89027c"
+content_hash: "f08f2d4382178de7ffb91d1f433fcbcdd62ee3c432e5f911865a456cbf15adc6"
 ---
 
 MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
@@ -75,7 +75,7 @@ mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
 mono plugin install --repo acme/mono-custom-tool --allow-unverified
 ```
 
-Concierge `system.plugin_manage` never auto-registers uninstalled plugins. Calling `enable`, `start`, or `setup` for an uninstalled plugin returns `NOT_INSTALLED` with an install hint (and the catalog `repo` when present).
+Concierge `system.plugin_manage` never auto-registers uninstalled plugins. Calling `enable`, `start`, or `setup` for an uninstalled plugin returns `NOT_INSTALLED` with an install hint (and the catalog `repo` when present). When `plugin_catalog_url` is configured, MonoHarness loads the catalog in the background at startup so assistants know which apps exist (with their summaries) and can propose installing a missing app from the chat instead of working around it with commands. The install card states that no account is connected by installing the app, and installing from a release keeps its manifest, skills, and pages (not only its binary).
 
 ### Local Binaries, Sockets & Lifecycle
 

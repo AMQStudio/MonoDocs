@@ -2,7 +2,7 @@
 title: "Ringkasan Arsitektur Memori"
 description: "Arsitektur menyeluruh memori tanpa-sesi berbasis event-sourcing di MonoHarness: penyimpanan bersegmen, recall hibrida, penyusunan konteks kronologis, konsolidasi tidur asinkron, inferensi aktif, dan penghapusan keras yang menjaga privasi."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,14 +12,14 @@ source_files:
   - crates/core/src/ports.rs
   - crates/core/src/config.rs
   - crates/store/src/lib.rs
-content_hash: "9780d76264bab2659e33bb816910f1298524e6d8827735fcb58267f1754f749e"
+content_hash: "7174d61bd324ffb76c147ed09766fe3087606664b1e9f7d7ac9af159b25498fe"
 ---
 
 MonoHarness tidak mengorganisasi memori agen di sekitar sesi obrolan sekali pakai atau transkrip prompt yang terus membengkak. Sebaliknya, runtime ini menerapkan **satu substrat memori berkelanjutan berbasis event-sourcing** yang dipisahkan secara tegas di seluruh Hourglass Stack:
 
 - **`monoharness-protocol`**: Mendefinisikan enam fakta domain generik (`ActorId`, `PlaceId`, `Audience`, `EventId`, `CapabilityId`, `Receipt`), `Taint`, `VisibleScope`, `DeclassToken`, dan `ExpectKind`.
 - **`monoharness-core`** (`#![forbid(unsafe_code)]`): Memelihara proyeksi deterministik tanpa-IO (`CoreState`, `MemoryEntry`, `EpisodeBook`, `SkillBook`, `BeliefBook`, `ExpectationBook`, `PerceptionLedger`) dan menyusun deskriptor `ContextPlan` beranggaran hanya dari ID opaq, stempel waktu, serta fitur numerik—tanpa pernah membaca byte payload mentah.
-- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Menyimpan log peristiwa append-only dalam `hot.db` mode WAL, menyegel rentang lama ke shard temporal read-only, memelihara indeks teks penuh FTS5 dan backend `VectorIndex` terpartisi (`usearch`, `hnsw_rs`, `BruteForceFlat`), menulis snapshot `postcard` ber-checksum `blake3`, serta mengeksekusi penghapusan atomik `hard_forget`.
+- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Menyimpan log peristiwa append-only dalam `hot.db` mode WAL, menyegel rentang lama ke shard temporal read-only, memelihara indeks teks penuh FTS5 dan indeks vektor terpartisi `BruteForceFlatIndex`, menulis snapshot MessagePack ber-checksum `blake3` (`SNAPSHOT_VERSION = 19`), serta mengeksekusi penghapusan atomik `hard_forget`.
 - **`monoharness-reason`**: Meng-encode input multimodal melalui `EmbeddingGemma 2` (`256d`), merender prompt `ContextPlan` dengan Spotlighting ke format wire penyedia model, dan mem-parse laporan penalaran terkalibrasi (keyakinan `0..20`, motivasi `1..5`).
 
 ## Alur Memori Ujung-ke-Ujung

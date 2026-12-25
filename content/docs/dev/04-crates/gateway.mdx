@@ -2,7 +2,7 @@
 title: "monoharness-gateway"
 description: "Single-owner async Tokio runtime: IngressQueue, unified Soul struct, SoulRegistry, UserMemoryStore, AdminServer socket, IdentityResolver, AttachmentStore, LiveModel, PluginSupervisor, and Marketplace."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "44957881af40ae8c71cd34ef80ff209fb9a43afc88e22b9c49380c022be15da1"
+content_hash: "f714d1db093488d20a5c9799dc5d9d42be2a63ec6e224ec3d1e722a61184f676"
 ---
 
 `monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a single audited `#[allow(unsafe_code)]` in `supervisor.rs` for Landlock `pre_exec` setup.
@@ -48,7 +48,7 @@ content_hash: "44957881af40ae8c71cd34ef80ff209fb9a43afc88e22b9c49380c022be15da1"
 ## Identity, Attachments & Pre-Queue (`identity.rs`, `attachments.rs`, `prequeue.rs`)
 
 - **`IdentityResolver`**: Maps `(body_id, account_id)` deterministically via configured `[[person]]`, bilateral links (`actor_linked` / `actor_unlinked`), or length-prefixed `BLAKE3` canonical ids (`HEURISTIC_MERGE_ENABLED = false`).
-- **`AttachmentStore`**: Enforces `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), stages out-of-band `blob/put` / `blob/get` transfers (`STAGING_TTL_MS = 60_000`), and encrypts persisted blobs at rest with `XChaCha20Poly1305` plus `hard_forget` cascade deletion.
+- **`AttachmentStore`**: Enforces `MAX_INLINE_ATTACHMENT_BYTES` (256 KiB), stages out-of-band `blob/put` / `blob/get` transfers (`STAGING_TTL_MS = 600_000`), and encrypts persisted blobs at rest with `XChaCha20Poly1305` plus `hard_forget` cascade deletion.
 
 ## `LiveModel`, Compaction & Side Calls (`provider.rs`, `provider/compaction.rs`)
 

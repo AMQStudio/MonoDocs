@@ -2,7 +2,7 @@
 title: "Event-Sourced Log and Segmented Store"
 description: "Canonical 30-variant EventKind schema, monotonic LogSeq ordering, SegmentedStore hot.db WAL, read-only temporal shards, and serde/MessagePack MGEV v3 / MGSN v18 state codecs."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "8a632f85a0ac8fe8dab1d858f7fe8f6b7c96e4603f963d983420b441f5b3e868"
+content_hash: "4a7157e3654a2feebe4ecac572f4a06584d74aa5ea100a6f1868ad340b405fb4"
 ---
 
 Every state transition in MonoHarness is derived from an immutable, append-only event log. The log schema and binary framing live in `crates/core/src/event/`, while durable persistence is implemented by `SegmentedStore` in `crates/store/src/`.
@@ -78,7 +78,7 @@ flowchart LR
     HotDB --> FTSHot["hot_fts (FTS5 unicode61, secure-delete = 1)"]
     HotDB --> VecTbl["event_vectors & event_attachments"]
     HotDB -->|seal_through_seq| Shards["shards/*.db (Read-Only Temporal Shards + shard_fts)"]
-    Core -->|VectorIndex| VecIdx["usearch (Bf16/I8) / hnsw_rs / BruteForceFlat"]
+    Core -->|VectorIndex| VecIdx["BruteForceFlatIndex"]
     Core -->|snapshot| Snap["snapshots/*.snap (MGSN + MGSP + postcard + blake3)"]
 ```
 

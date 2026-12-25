@@ -2,7 +2,7 @@
 title: "Referensi monoharness.toml"
 description: "Referensi lengkap urutan pencarian path, bagian konfigurasi, nilai bawaan, rentang valid, dan perilaku muat ulang di monoharness.toml."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "247a6b8ed98c150ab0838722c0613700711b9f8b55d161cde3f294f1d2e76031"
+content_hash: "5e9bb8dcf28ffc14f4d8a1517a40ce9b9f16c059209bd8b00e68b6b2edb27a0e"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -39,6 +39,7 @@ Menetapkan `data_dir = "/path/kustom"` di tingkat atas `monoharness.toml` akan m
 |---|---|---|---|---|
 | `version` | integer | `1` | — | Versi skema wajib (hanya `1` yang didukung) |
 | `data_dir` | path | dir data XDG | Restart | Direktori penyimpan `hot.db`, shard, snapshot, soket, dan log |
+| `plugin_catalog_url` | string | `""` | Live | URL opsional ke katalog plugin JSON statis `schema_version: 2` (`https://` saja kecuali loopback `http://`; timeout 10 detik, batas 1 MiB, di-cache di `plugin-catalog-cache.json`) |
 
 ## `[soul]` — Identitas Jiwa & Bahasa Pemberitahuan
 
@@ -66,16 +67,19 @@ Seluruh kunci `[runtime]` memerlukan restart gateway (`[Restart required]`).
 | `runtime.burst_debounce_ms` | `2500` | `0..=10000` | — | Debounce geser pra-bangun untuk pesan beruntun (`0` mematikan) |
 | `runtime.burst_max_wait_ms` | `8000` | `0..=30000` | `>= burst_debounce_ms` (jika `> 0`) | Batas tunggu total maksimum saat menggabungkan pesan cepat (ms) |
 
-## `[model]` & `[providers]` — Penyedia, Rute & Anggaran
+## `[model]` & `[registry]` — Alias, Rute & Anggaran
 
-Seluruh pengaturan `[model]` dan `[providers]` dimuat ulang secara `[Live]`.
+Penyedia dan alias model kekal disimpan di `models.toml` (lihat [Katalog Penyedia & Registri Model](/id/docs/user/05-models-and-providers/providers-catalog)). Kunci lama (`model.provider`, `model.model`, `model.provider_options`, `model.fallback`, `model.purposes.<purpose>.provider|model`, `providers.enabled`, dan `providers.custom.*`) sudah dihapus dan ditolak saat dimuat.
 
 | Kunci | Tipe / Rentang | Default | Keterangan |
 |---|---|---|---|
-| `model.provider` | string | `"openai_compatible"` *(default lama)* | ID penyedia katalog, nama penyedia kustom, `"scripted"`, atau default lama `"openai_compatible"` (masih diterima oleh parser) |
-| `model.model` | string | `"gpt-4o-mini"` | Pengidentifikasi model utama untuk giliran penalaran |
-| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas anggaran token per hari UTC yang ditegakkan Valve |
-| `model.provider_options.base_url` | string | kosong | Penimpa base URL untuk penyedia aktif |
+| `registry.path` | path | kosong | Path ke `models.toml` (relatif terhadap `monoharness.toml`; sensitif keamanan, Perlu restart) |
+| `registry.fallback.failure_threshold` | integer | default | Jumlah kegagalan beruntun sebelum pindah ke rute berikutnya pada alias yang sama |
+| `registry.fallback.cooldown_secs` | integer | default | Jeda sebelum mencoba lagi rute yang gagal |
+| `registry.fallback.backoff_base_ms` | integer | default | Jeda dasar antarpercobaan ulang (termasuk backoff 429 dan 5xx) |
+| `registry.fallback.max_retries` | integer | default | Batas maksimum percobaan ulang saat penyedia membalas 429/5xx tanpa cadangan (`0` mematikan percobaan ulang) |
+| `model.alias` | string | kosong | Alias model aktif yang dideklarasikan di `models.toml` (untuk asisten utama dan rute bawaan) |
+| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas anggaran token harian yang ditegakkan Valve (reset tengah malam di zona waktu pemilik) |
 | `model.temperature` | `0.0..=2.0` | kosong | Penimpa temperatur sampling |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, atau `"max"` |
 | `model.max_output_tokens` | `1..=1000000` | kosong | Batas keras token keluaran untuk semua tujuan |
@@ -84,30 +88,24 @@ Seluruh pengaturan `[model]` dan `[providers]` dimuat ulang secara `[Live]`.
 | `model.output_limits.consolidate` | `1..=1000000` | default profil | Batas token keluaran untuk panggilan `consolidate` |
 | `model.output_limit_param` | string | `"max_tokens"` | Nama field JSON (`"max_tokens"` atau `"max_completion_tokens"`) |
 | `model.extra_headers.<name>` | string | `{}` | Header HTTP tambahan (tidak boleh menimpa `Authorization`, `Content-Type`, `Content-Length`, atau `Host`) |
-| `model.usage_paths.{input_tokens,output_tokens,cached_tokens,reasoning_tokens,total_tokens,cost}` | string | default penyedia | Path JSON untuk membaca metrik token & biaya dari respons penyedia |
-| `model.prices."<provider>/<model>".{input_per_mtok,output_per_mtok}` | float `>= 0` | kosong | Harga kustom USD per juta token untuk tampilan biaya |
-| `model.purposes.<purpose>.{provider,model}` | string | kosong | Penimpa per tujuan (`reason`, `classify`, `consolidate`) |
-| `providers.enabled` | `string[]` | `[]` | Penyedia lokal tanpa kunci yang diaktifkan (mis. Ollama, LM Studio) |
-| `providers.custom.<name>.base_url` | string | wajib | URL API dasar penyedia kustom (`1..=64` karakter `[A-Za-z0-9_-]`) |
-| `providers.custom.<name>.dialect` | enum | `"openai_chat"` | `"openai_chat"`, `"messages_api"`, atau `"generate_content_api"` |
-| `providers.custom.<name>.keyless` | bool | `false` | Apakah penyedia kustom tidak membutuhkan kunci API |
-
-> **Registri model:** Penyedia dan alias model kekal dikonfigurasi di `models.toml` (lihat [Katalog Penyedia & Registri Model](/id/docs/user/05-models-and-providers/providers-catalog)). Modul migrasi otomatis `migrate.rs` lama telah dihapus.
+| `model.prices."<alias>".{input_per_mtok,output_per_mtok}` | float `>= 0` | kosong | Harga kustom USD per juta token untuk tampilan biaya (mengutamakan ini dibanding harga di `models.toml`) |
+| `model.purposes.<purpose>.alias` | string | kosong | Penimpa alias per tujuan (`reason`, `classify`, `consolidate`) |
 
 ## `[valve]`, `[roles]`, `[places]`, `[permission_bases]`
 
 Seluruh bagian `[valve]` dan RBAC dimuat ulang secara `[Live]`. Lihat [Dua Garis Mutlak](/id/docs/user/06-security-and-governance/two-absolute-lines) dan [RBAC & Peran](/id/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
-- `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; entri grup disimpan bersama id-nya, seperti `Board (wa:group:…)`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`). Catatan: `[roles.<name>.settings]` sudah dihapus dan ditolak saat dimuat (`ConfigError::RemovedKey`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.
+- `[mcp_servers.<id>]`: `enabled`, `transport`, `command`, `url`, `args`, `env`, `headers`. Catatan: `mcp_servers.<id>.assistant_scope` sudah dihapus.
 
 ## `[[person]]` & `[identity]`
 
 Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links) untuk detailnya.
 
-- `[[person]]`: `actor_id` (Live; `"everybody"` cocok untuk semua pengirim), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `may` (Live), `sees` (larik Live `{ tool, with }`), `accounts` (larik Live `{ body_id, account_id }`; `body_id = "*"` adalah nomor telepon di aplikasi mana pun, `body_id = "group"` adalah id grup yang hanya berlaku di grup itu), atau `body_id` + `account_id` (Live). Hak milik satu orang tidak ditampilkan di grup.
+- `[[person]]`: `actor_id` (Live; `"everybody"` cocok untuk semua pengirim), `name` (Live), `owner` (Live, default `false`), `roles` (Live), `may` (Live; hanya topik, `may` kosong dengan `sees` kosong langsung mencabut hak), `sees` (larik Live `{ tool, with, of? }`), `accounts` (larik Live `{ body_id, account_id }`; `body_id = "*"` adalah nomor telepon di aplikasi mana pun, `body_id = "group"` adalah id grup yang hanya berlaku di grup itu), atau `body_id` + `account_id` (Live). Hak milik satu orang tidak ditampilkan di grup.
 - `[identity]` (Perlu restart): `link_challenge_ttl_s` (`1..=86400`, default `600`), `link_max_attempts` (`1..=20`, default `3`), `heuristic_merge_enabled` (terkunci permanen `false`), `owner_escalation_guard` (terkunci permanen `true`), `retroactive_merge` (default `false`).
 
 ## `[embed]` — Embedding Pra-Antrean
@@ -116,11 +114,11 @@ Seluruh pengaturan `[embed]` memerlukan restart (`[Restart required]`).
 
 | Kunci | Default | Keterangan |
 |---|---|---|
-| `embed.backend` | `"none"` | `"none"`, `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, atau `"openai_compatible"` |
-| `embed.model_ver` | versi EmbeddingGemma 2 | Tag versi model yang disimpan bersama vektor |
-| `embed.dim_d` | dimensi EmbeddingGemma 2 | Dimensi vektor (`1..=8192`) |
+| `embed.backend` | `"embeddinggemma2"` | `"embeddinggemma2"` (CPU bawaan lewat ONNX Runtime, unduhan ~220 MB, memori ~350 MB), `"hash"` (cadangan luring; vektornya tidak dipakai ulang oleh EmbeddingGemma 2), `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, atau `"openai_compatible"` |
+| `embed.model_ver` | `"egemma2-256"` | Tag versi model yang disimpan bersama vektor |
+| `embed.dim_d` | `256` | Dimensi vektor (`1..=8192`) |
 | `embed.timeout_ms` | `2000` | Batas waktu embedding pra-antrean (`1..=600000` ms) |
-| `embed.model_path` | kosong | Direktori lokal berisi bobot model embedding |
+| `embed.model_path` | kosong | Direktori lokal berisi berkas model embedding (bawaan `~/.cache/monoharness/embeddinggemma-2` untuk `embeddinggemma2`) |
 | `embed.endpoint_url` | kosong | URL HTTP untuk sidecar atau endpoint embedding jarak jauh |
 | `embed.program` | kosong | Path biner untuk sidecar `embeddinggemma2_stdio` |
 | `embed.args` | `[]` | Argumen CLI untuk embedder stdio |

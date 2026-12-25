@@ -1,9 +1,9 @@
 ---
 title: "Vector Indexing and Hybrid Recall"
-description: "Petrov 2006 bounded base-level activation sigmoid(B), Memory v4 RRF fusion over cosine + language-agnostic BM25 IDF, [YYYY-MM-DD] actor: text indexing, EmbeddingGemma 2 256d partitioning, usearch/hnsw_rs traversal filtering, 1h thread-blending guard, and memory.recall."
+description: "Petrov 2006 bounded base-level activation sigmoid(B), Memory v4 RRF fusion over cosine + language-agnostic BM25 IDF, [YYYY-MM-DD] actor: text indexing, in-process EmbeddingGemma 2 256d partitioning, BruteForceFlatIndex traversal filtering, 1h thread-blending guard, and automatic recall."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/core/src/activation.rs
@@ -14,8 +14,10 @@ source_files:
   - crates/store/src/vectors.rs
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/local.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "5a77cf2e46bc63c87cc5744c5a7192392d366a5bcd557f6c900d4b2251fde8b0"
+  - crates/gateway/src/gemma_files.rs
+content_hash: "b05c64b5db3ea744cce01adb7c1ec33061281b7d54d586cd784e00627d93b9b1"
 ---
 
 MonoHarness combines ACT-R base-level memory activation, partitioned `256d` semantic embeddings, FTS5 lexical search, and dual-process familiarity/recollection verification—while enforcing strict privacy filtering before any score is computed.
@@ -44,7 +46,8 @@ Every vector stored or queried carries an `EmbeddingTag { embed_model_ver, dim_d
 - `EMBEDDING_GEMMA_2_VER = "egemma2-256"`
 - `EMBEDDING_GEMMA_2_DIM = 256` (`256d` Matryoshka Representation Learning)
 - `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192` (`8K` context)
-- Transports (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, or `RemoteOpenAi` (plus `HashEmbedder` and `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, and `EmbeddingGemma300mEmbedder` were removed).
+- Default backend (`embed.backend = "embeddinggemma2"`): `LocalGemma` (`crates/reason/src/embed/local.rs`) runs in-process on the CPU through ONNX Runtime without Python (text modality only; pictures and sound are found by surrounding words). `crates/gateway/src/gemma_files.rs` fetches the model, tokenizer, and ONNX Runtime (about 220 MB, checksum-verified) once in the background into `~/.cache/monoharness/embeddinggemma-2` (or `$XDG_CACHE_HOME/monoharness/embeddinggemma-2`); until ready, search uses words alone. It needs about 350 MB of memory.
+- Alternative transports (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, or `RemoteOpenAi` (plus `HashEmbedder` and `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, and `EmbeddingGemma300mEmbedder` were removed). Vectors from `HashEmbedder` are not used by `EmbeddingGemma 2`.
 
 `TaskPrefix` (`crates/reason/src/embed/mod.rs`) enforces mandatory instruction prefixes so vectors from incompatible regimes never mix:
 
@@ -89,7 +92,8 @@ total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importan
 4. **Automatic Core-Injected Memory Recall:**
    - The model-callable `memory.recall` tool is removed. Core runs hybrid recall automatically on head turn start, thread task start, and new thread messages (not on tool-receipt continuation steps) and appends `[RECALLED]` at the end of rendered working context (after `[TRIGGER]`) with minimum relevance filtering and active-context `EventId` deduplication.
    - For short triggers (`<= 64` bytes), `blend_short_trigger_thread_embeddings` blends decayed recent visible thread embeddings **only** within a 1-hour (`3_600_000 ms`) session gap.
-   - `core:memory.recall:v1` is pinned inside `[STATIC_CORE_CAPABILITIES]` (`places: []` to preserve `static_prefix_digest` cache parity across places) so the model can issue targeted follow-up searches before refusing.
+   - `RecallQuery` carries `verbatim` so verbatim memories come only from the same group, or from private chats when replying in a private chat; other groups contribute only summaries.
+   - When the owner asks about earlier conversations, the assistant can search its own past chats with `memory.search` (and chats of connected apps with `chats.read` and `words`).
    - In `crates/lab/`, benchmark answer-format boilerplate (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) is separated from raw query text prior to embedding and FTS5 querying while remaining attached to the `ModelPurpose::Reason` prompt.
 5. **Wake-Context Bonuses (`wake_context_term`):** Applied only when `RecallQuery.wake_place` is set and `ContextMatchTag` is not `Remote`/`FamiliarOnly`:
    - `ContextMatchTag::Exact` (same place, overlapping people, within `24.0` hours): `+0.15` (`WAKE_CONTEXT_EXACT_BONUS`).

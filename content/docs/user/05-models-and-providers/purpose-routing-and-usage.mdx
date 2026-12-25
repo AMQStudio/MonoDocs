@@ -2,7 +2,7 @@
 title: "Purpose Routing & Usage"
 description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "3d02192c1c361baee6423234bcba4f2510cb290e181ffd006f0f85e51d886ad2"
+content_hash: "828b4261662350ac6c49d60dea72933a596d4d99686df6a07d0a649440cd40bf"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -27,27 +27,25 @@ MonoHarness breaks model invocations into three distinct purposes so you can rou
 | `classify` | Dialogue-act and topic-gap classification | `ClassificationVerdictStrict` |
 | `consolidate` | Memory consolidation and episodic synthesis | `ThoughtBatchStrict` + dedicated `[ANCHOR]` contract / `CONSOLIDATE_PROMPT_SCHEMA` |
 
-By default, all three purposes use the primary `[model]` provider and model. Unlike `reason`, `ModelPurpose::Consolidate` injects a dedicated `[ANCHOR]` output contract and `CONSOLIDATE_PROMPT_SCHEMA` (omitting `motivation` and `confidence_0_20`) so consolidation preserves both conversational episodes/preferences and technical/coding artifacts alongside `WorkingMemoryState`.
+By default, all three purposes use the primary `[model].alias` from `models.toml`. Unlike `reason`, `ModelPurpose::Consolidate` injects a dedicated `[ANCHOR]` output contract and `CONSOLIDATE_PROMPT_SCHEMA` (omitting `motivation` and `confidence_0_20`) so consolidation preserves both conversational episodes/preferences and technical/coding artifacts alongside `WorkingMemoryState`.
 
 ## Per-Purpose Model Routing (`[model.purposes.<purpose>]`)
 
-Override any purpose (`reason`, `classify`, or `consolidate`) in `monoharness.toml`. Each block requires `model` and accepts an optional catalog `provider` (defaulting to the main `[model].provider` when omitted):
+Override any purpose (`reason`, `classify`, or `consolidate`) in `monoharness.toml` using an alias defined in `models.toml` (see [Providers Catalog & Model Registry](/docs/user/05-models-and-providers/providers-catalog)):
 
 ```toml
 [model]
-provider = "anthropic"
-model = "claude-sonnet-4-20250514"
+alias = "primary"
 daily_token_budget = 500_000
 
 [model.purposes.classify]
-provider = "groq"
-model = "llama-3.1-8b-instant"
+alias = "fast"
 
 [model.purposes.consolidate]
-model = "claude-3-5-haiku-20241022" # inherits main provider ("anthropic")
+alias = "compact"
 ```
 
-Changes to `[model.purposes.*]` are live-reloaded by Gateway without restarting the daemon. In multi-soul deployments, individual souls can also pin per-soul `model` / `provider` overrides via `souls.create` / `souls.update`.
+Changes to `[model.purposes.*]` are live-reloaded by Gateway without restarting the daemon. In multi-soul deployments, individual assistants can pin their own `model.alias` via `souls.create` / `souls.update`.
 
 ## Per-Purpose Output Token Limits (`[model.output_limits]`)
 
@@ -64,32 +62,22 @@ If `[model].max_output_tokens` is also set, it acts as a global cap. When no exp
 
 ## Daily Token Budget & Valve Guard
 
-Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per **UTC day** (extra assistants can override this with a per-assistant `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once the daily limit is reached, and the counter resets cleanly at UTC midnight.
+Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per day (resets at midnight in the owner's timezone; extra assistants can override this with a per-assistant `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once the daily limit is reached.
 
-## Custom Usage Field Paths (`[model.usage_paths]`)
+## Token Usage Reporting
 
-If an OpenAI-compatible proxy reports usage fields under custom JSON keys, configure dot-paths under `[model.usage_paths]`:
-
-```toml
-[model.usage_paths]
-input_tokens = "prompt_tokens"
-output_tokens = "completion_tokens"
-cached_tokens = "prompt_tokens_details.cached_tokens"
-reasoning_tokens = "completion_tokens_details.reasoning_tokens"
-total_tokens = "total_tokens"
-cost = "cost" # set to "" to disable response cost reading
-```
+Token usage is read directly by the provider client (`prompt_tokens_details.cached_tokens` and `completion_tokens_details.reasoning_tokens`, `null` when absent). Legacy custom `[model.usage_paths]` overrides are no longer applied. `input_tokens` includes cached tokens across every provider dialect.
 
 ## Pricing & Cost Estimation (`[model.prices]`)
 
-Enter USD per million tokens for each `"<provider>/<model>"` pair you use so `/usage` can compute exact daily spend:
+Enter USD per million tokens keyed by alias (optional; prices declared in `models.toml` are used otherwise, and `[model.prices]` takes priority):
 
 ```toml
-[model.prices."anthropic/claude-sonnet-4-20250514"]
+[model.prices."primary"]
 input_per_mtok = 3.0
 output_per_mtok = 15.0
 
-[model.prices."groq/llama-3.1-8b-instant"]
+[model.prices."fast"]
 input_per_mtok = 0.05
 output_per_mtok = 0.08
 ```

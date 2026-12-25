@@ -2,7 +2,7 @@
 title: "Memory Architecture Overview"
 description: "End-to-end architecture of MonoHarness sessionless, event-sourced memory: storage, hybrid recall, chronological context assembly, async sleep consolidation, active inference, and privacy-preserving hard forgetting."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,14 +12,14 @@ source_files:
   - crates/core/src/ports.rs
   - crates/core/src/config.rs
   - crates/store/src/lib.rs
-content_hash: "ccc6e16781b1f49c052eee28e26f72cc7426a7c44c8a0c9fa4d24bdb2bdfadcd"
+content_hash: "d2c07a4db1c0837167c619baf1654d868ad42248220084403b2322601d180e9c"
 ---
 
 MonoHarness does not organize agent memory around disposable chat sessions or append-only prompt transcripts. Instead, it implements **one continuous, event-sourced memory substrate** split cleanly across the Hourglass Stack:
 
 - **`monoharness-protocol`**: Defines the six generic domain facts (`ActorId`, `PlaceId`, `Audience`, `EventId`, `CapabilityId`, `Receipt`), `Taint`, `VisibleScope`, `DeclassToken`, and `ExpectKind`.
 - **`monoharness-core`** (`#![forbid(unsafe_code)]`): Maintains deterministic, sans-IO projections (`CoreState`, `MemoryEntry`, `EpisodeBook`, `SkillBook`, `BeliefBook`, `ExpectationBook`, `PerceptionLedger`) and builds budgeted `ContextPlan` descriptors using only opaque IDs, timestamps, and numeric features—never reading raw payload bytes.
-- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Persists the append-only event log in WAL-mode `hot.db`, seals older ranges into read-only temporal shards, maintains FTS5 full-text indexes and partitioned `VectorIndex` backends (`usearch`, `hnsw_rs`, `BruteForceFlat`), writes `blake3`-checksummed `postcard` state snapshots, and executes atomic `hard_forget` erasure.
+- **`monoharness-store`** (`#![forbid(unsafe_code)]`): Persists the append-only event log in WAL-mode `hot.db`, seals older ranges into read-only temporal shards, maintains FTS5 full-text indexes and partitioned `BruteForceFlatIndex` vector storage, writes `blake3`-checksummed MessagePack state snapshots (`SNAPSHOT_VERSION = 19`), and executes atomic `hard_forget` erasure.
 - **`monoharness-reason`**: Encodes multimodal inputs via `EmbeddingGemma 2` (`256d`), renders Spotlighted `ContextPlan` prompts into provider wire payloads, and parses calibrated reasoning reports (`0..20` confidence, `1..5` motivation).
 
 ## End-to-End Memory Flow

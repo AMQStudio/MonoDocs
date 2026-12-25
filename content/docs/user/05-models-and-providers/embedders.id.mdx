@@ -1,41 +1,58 @@
 ---
 title: "Embedder"
-description: "Konfigurasi embedding vektor pra-antrean, sidecar lokal EmbeddingGemma 2, endpoint kompatibel OpenAI, dan isolasi partisi."
+description: "Konfigurasi embedding vektor pra-antrean, EmbeddingGemma 2 lokal bawaan, sidecar opsional, endpoint kompatibel OpenAI, dan isolasi partisi."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/gateway/src/config/embed.rs
   - crates/gateway/src/config/mod.rs
+  - crates/gateway/src/gemma_files.rs
   - crates/gateway/src/prequeue.rs
   - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/local.rs
   - crates/reason/src/embed/embeddinggemma2.rs
   - crates/reason/src/embed/openai.rs
   - crates/reason/src/embed/hash.rs
-content_hash: "5b508b9ef2cffabc20a0a006e690b25e16d9c9acb26c0557c2234417133fc09d"
+content_hash: "c38b30f526a62d1e1c1bedecfa9fe637e66d63e87df9e80c7acbee9e58d4f767"
 ---
 
-MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` pada `monoharness.toml` untuk pencarian memori semantik (memadukan embedding multibahasa EmbeddingGemma 2 berjendela konteks `8K` / `8192` token dalam recall hybrid BM25 + vektor) serta pengindeksan kapabilitas hybrid BM25 + vektor `256d` (**Tool RAG**).
+MonoHarness menggunakan embedding vektor pra-antrean di bawah bagian `[embed]` pada `monoharness.toml` untuk pencarian memori semantik (memadukan embedding multibahasa EmbeddingGemma 2 dalam recall hybrid BM25 + vektor) serta pengindeksan kapabilitas hybrid BM25 + vektor `256d` (**Tool RAG**).
+
+Secara default (`embed.backend = "embeddinggemma2"`), **EmbeddingGemma 2** berjalan di dalam proses MonoHarness pada CPU melalui ONNX Runtime, tanpa Python. Berkasnya (model teks, tokenizer, dan ONNX Runtime, total sekitar **220 MB**, diverifikasi checksum) diunduh satu kali di latar belakang setelah aplikasi mulai berjalan dan disimpan di `~/.cache/monoharness/embeddinggemma-2` (atau `$XDG_CACHE_HOME/monoharness/embeddinggemma-2`; `%LOCALAPPDATA%\monoharness\embeddinggemma-2` di Windows). Sampai unduhan selesai dan model dimuat, pencarian bekerja lewat kata saja. Model ini membutuhkan sekitar **350 MB** memori. Gambar dan suara ditemukan lewat kata di sekitarnya.
+
+Atur `embed.backend = "hash"` untuk mematikan EmbeddingGemma 2 dan memakai cadangan luring BLAKE3. Vektor yang dibuat oleh embedder hash tidak digunakan oleh EmbeddingGemma 2.
 
 ## Backend `[embed]` yang Didukung
 
 | Backend (`embed.backend`) | Transpor | Modalitas | Catatan |
 |---|---|---|---|
-| `none` *(bawaan)* | Nonaktif | — | Menonaktifkan embedding vektor pra-antrean |
-| `hash` | BLAKE3 dalam proses | `text`, `image`, `audio_voice` | Cadangan luring deterministik (`hash-blake3-v1`, bawaan `256d`); tanpa bobot model atau server |
+| `embeddinggemma2` *(bawaan)* | CPU dalam proses (ONNX Runtime) | `text` | Tanpa Python; mengunduh sekitar 220 MB satu kali dan membutuhkan sekitar 350 MB memori. Mencoba ulang tiap 30 menit bila gagal; mencari lewat kata sampai siap |
+| `hash` | BLAKE3 dalam proses | `text`, `image`, `audio_voice` | Cadangan luring deterministik (`hash-blake3-v1`, bawaan `256d`); tanpa unduhan atau server. Vektornya tidak dipakai ulang oleh EmbeddingGemma 2 |
 | `embeddinggemma2_http` | Sidecar HTTP lokal/eksternal | `text`, `image`, `audio_voice` | Memerlukan `endpoint_url` (atau `MONOHARNESS_EMBED_ENDPOINT`); memvalidasi `model_path` bila diisi |
 | `embeddinggemma2_stdio` | Sidecar JSON-lines stdio lokal | `text`, `image`, `audio_voice` | Memerlukan `program` (serta `args`) dan `model_path` lokal yang ada |
 | `embeddinggemma2_remote` | API jarak jauh kompatibel OpenAI | `text` *(runtime)* | `OpenAiEmbedder` menolak input non-teks saat runtime; memerlukan `endpoint_url`, `remote_model` opsional, dan `embed_api_key` |
 | `openai_compatible` | HTTP `/v1/embeddings` jarak jauh | `text` | Endpoint embedding standar kompatibel OpenAI |
 
 <Callout type="info">
-Bobot model tidak pernah dibundel di dalam biner MonoHarness. Jika memakai `embeddinggemma2_stdio`, Anda wajib menyertakan `model_path` lokal yang valid.
+Bobot model tidak pernah dibundel di dalam biner MonoHarness. Untuk backend bawaan `embeddinggemma2`, MonoHarness mengunduhnya secara otomatis ke `~/.cache/monoharness/embeddinggemma-2` (atau `embed.model_path` bila diatur). Jika memakai `embeddinggemma2_stdio`, Anda wajib menyertakan `model_path` lokal yang valid.
 </Callout>
 
 ## Contoh Konfigurasi (`monoharness.toml` & `secrets.toml`)
 
-<Tabs items={["Sidecar HTTP Lokal", "Sidecar Stdio Lokal", "Kompatibel OpenAI Jarak Jauh", "Hash Deterministik"]}>
+<Tabs items={["EmbeddingGemma 2 Bawaan", "Sidecar HTTP Lokal", "Sidecar Stdio Lokal", "Kompatibel OpenAI Jarak Jauh", "Hash Deterministik"]}>
+  <Tab value="EmbeddingGemma 2 Bawaan">
+    ```toml
+    # monoharness.toml (ini nilai bawaan; [embed] boleh dikosongkan)
+    [embed]
+    backend = "embeddinggemma2"
+    model_ver = "egemma2-256"
+    dim_d = 256
+    # Folder kustom opsional (bawaan: ~/.cache/monoharness/embeddinggemma-2)
+    # model_path = "/path/to/embeddinggemma-2"
+    ```
+  </Tab>
   <Tab value="Sidecar HTTP Lokal">
     ```toml
     # monoharness.toml
@@ -91,10 +108,11 @@ Bobot model tidak pernah dibundel di dalam biner MonoHarness. Jika memakai `embe
 
 ### Batas & Nilai Bawaan Bidang `[embed]`
 
-- `backend`: `"none"` (bawaan), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, atau `"openai_compatible"`.
+- `backend`: `"embeddinggemma2"` (bawaan), `"hash"`, `"embeddinggemma2_http"`, `"embeddinggemma2_stdio"`, `"embeddinggemma2_remote"`, atau `"openai_compatible"`.
 - `model_ver`: Tag versi tidak kosong yang dicatat pada setiap vektor tersimpan (bawaan `"egemma2-256"`).
 - `dim_d`: Dimensi vektor output antara `1..=8192` (bawaan `256`).
 - `timeout_ms`: Batas waktu permintaan antara `1..=600_000` md (bawaan `2_000`).
+- `model_path`: Folder opsional untuk berkas model lokal; biarkan kosong untuk memakai folder cache bawaan.
 
 ## Prefiks Tugas & Isolasi Partisi Ketat
 

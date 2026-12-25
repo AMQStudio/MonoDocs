@@ -2,7 +2,7 @@
 title: "C4 Context, Containers, and Components"
 description: "C4 Level 1 (System Context), Level 2 (Containers), and Level 3 (Components) architectural views of MonoHarness."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/admin.rs
   - crates/core/src/lib.rs
   - crates/web/src/server.rs
-content_hash: "b66faaa0e13afa683a0e3db9bcc3439a07c784213a51608541edf0cac450e16a"
+content_hash: "4d0287c98af3f640fffe77289e6f0841c13aad0bf62eb985d8ae423a685064a2"
 ---
 
 This page maps MonoHarness across C4 Levels 1–3 using verified workspace crates, transport boundaries, and external dependencies.
@@ -26,7 +26,7 @@ flowchart LR
     Owner["Human Owner (Web UI, CLI, OOB Approver)"]
     Participants["External Participants (Telegram, WhatsApp, Group Members)"]
     LLM["LLM Providers (26+ Dialects via OpenAI/Anthropic/Gemini)"]
-    Embed["Embedder Sidecar (EmbeddingGemma 2 256d)"]
+    Embed["In-process EmbeddingGemma 2 (CPU, ONNX Runtime; or optional sidecar)"]
     MonoHarness["MonoHarness Process (Core + Valve + Gateway)"]
     ExternalBodies["External Waist-2 Bodies and Plugins (Child Processes / UDS)"]
 
@@ -50,7 +50,7 @@ flowchart TD
 
     subgraph Runtime ["MonoHarness Gateway Process"]
         Gateway["Gateway Runtime (crates/gateway)"]
-        Valve["Cedar Policy Valve (crates/valve)"]
+        Valve["Policy Valve (crates/valve)"]
         Reason["Reason Engine (crates/reason)"]
         Core["Sans-IO Cognitive Core (crates/core)"]
         Store["Segmented Store (crates/store: SQLite WAL + Shards + Vectors)"]
@@ -77,8 +77,8 @@ flowchart TD
 - **`monoharness-gateway`:** Owns the `DataDirLock`, bounded 3-class `IngressQueue`, single Core-owner / multi-soul dispatcher loop, `AdminServer` Unix socket, `SoulRegistry`, `UserMemoryStore`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `PluginSupervisor`, and `BodyRouter`.
 - **`monoharness-valve`:** Deterministic policy evaluator backed by a plain allow/ask/deny `PolicyBundle` table with Absolute Line 1 enforced directly in Rust before lookup.
 - **`monoharness-core`:** Pure deterministic state machine (`Core<S: Store>`). Consumes `Input` and emits `Effect::Model` or `Effect::Dispatch`.
-- **`monoharness-store`:** Durable `SegmentedStore` combining `hot.db` (WAL mode, `PRAGMA secure_delete = ON`), read-only sealed temporal shards, FTS5 indexes, partitioned `VectorIndex` (`usearch` HNSW `Bf16`/`I8` primary, `hnsw_rs` or `BruteForceFlat` fallback), and `postcard` + `blake3` snapshots.
-- **`monoharness-reason`:** Stateless model dialect adapters (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), strict schema parser, `ContextPlan` Spotlighting renderer, `EmbeddingGemma 2` client, and secret redaction. (`InfoGapClassifier` moved to the standalone `monoharness-lab` workspace.)
+- **`monoharness-store`:** Durable `SegmentedStore` combining `hot.db` (WAL mode, `PRAGMA secure_delete = ON`), read-only sealed temporal shards, FTS5 indexes, partitioned `BruteForceFlatIndex` vector index, and MessagePack + `blake3` snapshots (`SNAPSHOT_VERSION = 19`).
+- **`monoharness-reason`:** Stateless model dialect adapters (OpenAI Chat Completions, Anthropic Messages, Google GenerateContent), strict schema parser, `ContextPlan` Spotlighting renderer, in-process `LocalGemma` (`EmbeddingGemma 2` via ONNX Runtime) plus optional sidecar/remote embedder clients, and secret redaction. (`InfoGapClassifier` moved to the standalone `monoharness-lab` workspace.)
 
 ## Level 3: Gateway & Core Components
 

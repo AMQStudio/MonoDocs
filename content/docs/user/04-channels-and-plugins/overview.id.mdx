@@ -2,7 +2,7 @@
 title: "Ringkasan Kanal & Plugin"
 description: "Cara MonoHarness menghubungkan plugin Waist-2 dan server MCP terpisah."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "392e135dcfe61cf4097f826494be30b858e9068493f8855e4c1b9fda1af889f5"
+content_hash: "94a0e50a184030800fb836e3d8126b6af101857322c59bbd91f7d37665417d03"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -70,16 +70,20 @@ Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
 Asisten menjawab kamu dan orang yang kamu tambahkan. Tulisan orang lain disimpan sehingga bisa kamu tanyakan, tetapi tidak dijawab. Sampaikan dengan kata-katamu sendiri siapa yang perlu dijawab; asisten menunjukkan perubahannya sebelum berlaku.
 
 - **Semua orang**, untuk toko atau organisasi (`answer_everyone`). Di grup ia tetap hanya menjawab bila dipanggil atau dibalas.
-- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut, orang tidak perlu memanggilnya: permintaan kecil ke model menimbang isi pesan, menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
+- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut, orang tidak perlu memanggilnya: permintaan kecil ke model menimbang isi pesan memakai instruksi asisten dan pesan terakhir, menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
+  - Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
+  - Bila ragu, asisten menunggu 30 detik agar orang di grup bisa menjawab sendiri lalu menimbang lagi. Jika model terlalu lama atau gagal menimbang, asisten membaca pesan itu langsung alih-alih melewatkannya dalam diam (dan tetap boleh memilih diam).
+  - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
+  - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
 - **Tidak pernah** orang atau grup tertentu (`never_answer`), apa pun setelan lainnya.
 
-Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Sebut grup dengan nama lengkapnya. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
+Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 
-Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
+Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Mengisi `may` kosong (dengan `sees` kosong) langsung mencabut hak seseorang tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
 
-Aplikasi yang sudah ditautkan ke satu asisten tetap tertaut saat asisten itu diubah. Menyalakan aplikasi untuk asisten lain saja berarti menautkan akun tersendiri. Untuk memindahkan sambungan beserta setelan, kunci, dan obrolan lamanya ke asisten lain, pakai `plugin.move`.
+Aplikasi yang sudah ditautkan ke satu asisten berbicara dengan asisten itu dan tetap tertaut saat asistennya diubah. Asisten utama bisa membaca obrolan-obrolan tersebut dan juga bisa menulis di dalamnya (`chat.speak` dengan `places`) setelah kamu menyetujui kartu yang menampilkan tujuan dan teksnya. Menyalakan aplikasi untuk asisten lain saja berarti menautkan akun tersendiri. Untuk memindahkan sambungan beserta setelan, kunci, dan obrolan lamanya ke asisten lain, pakai `plugin.move`.
 
-WhatsApp juga bisa disambungkan hanya untuk membaca: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
+WhatsApp melaporkan semua grup begitu ditautkan, sehingga kamu bisa menyebut satu grup sebelum ada yang menulis di sana. WhatsApp juga bisa diatur hanya-baca sebelum ditautkan: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
 
 ## Panduan Terkait
 

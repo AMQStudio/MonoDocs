@@ -55,7 +55,7 @@ function walk(dir) {
     }
 
     const stat = fs.statSync(full);
-    if (stat.size > 4 * 1024 * 1024) continue;
+    if (!stat.isFile() || stat.size > 4 * 1024 * 1024) continue;
 
     const ext = path.extname(entry.name).toLowerCase();
     if ([".svg", ".png", ".jpg", ".jpeg", ".woff2", ".ico"].includes(ext)) continue;

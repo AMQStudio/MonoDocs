@@ -2,7 +2,7 @@
 title: "Architecture Invariants"
 description: "All 12 enforceable Architecture Invariants from ARCHITECTURE.md mapped to their exact Rust modules, tests, and Cedar/Core guards."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/valve/src/lib.rs
   - crates/gateway/src/runtime/mod.rs
   - crates/gateway/src/supervisor.rs
-content_hash: "a9f7bd02e23311fb45c22bbb77ab0c4029cb5c5db2c9c4cc6054deed9642c98e"
+content_hash: "f27601e22864bb5f2b0c76a597f0bbd36a526c0cb865de74f3c2d7d7ce172fa2"
 ---
 
 Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) are the hard lines the design holds on to. Only the repository owner changes `ARCHITECTURE.md`; everything else may be redesigned only if all 12 invariants continue to hold.
@@ -34,7 +34,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 | **6** | Core | No emotions, moods, simulated feelings, or word lists | `crates/protocol/src/message.rs` (`FModal`), `crates/reason/src/info_gap_clf.rs` |
 | **7** | Gateway | Generic as Core; knows no platform and translates nothing | `crates/gateway/src/identity.rs`, `crates/gateway/src/waist2.rs` |
 | **8** | Gateway | Gateway never learns; persistent state kept as events, not process memory | `crates/gateway/src/runtime.rs`, `crates/gateway/src/souls.rs` (`souls.jsonl`) |
-| **9** | Valve | Runs first and last in every door inside process; hooks only narrow | `crates/valve/src/hooks.rs` (`reconcile_first_and_last`), `crates/valve/src/valve.rs` |
+| **9** | Valve | Runs first and last in every door inside process; hooks only narrow | `crates/valve/src/valve.rs`, `hook/decide` (`guardrails.before_action`) |
 | **10** | Valve | Valve decides from facts deterministically, never through the model | `crates/valve/src/policy.rs`, `crates/valve/src/approvals.rs` |
 | **11** | Plugins | Adapters never think; broken plugin never stops the soul | `crates/gateway/src/plugins.rs`, `crates/gateway/src/supervisor.rs` |
 | **12** | Runtime & Boundaries | One queue and one consumer; record first then act; dependencies point one way | `crates/gateway/src/runtime.rs` (`IngressQueue`), `crates/core/src/turn/inbound.rs`, `Cargo.toml` |
@@ -89,7 +89,7 @@ Statements marked **Architecture invariant** in [`ARCHITECTURE.md`](https://gith
 ### 9. Valve First-and-Last In-Process Rule
 > *The valve runs first and last in every door and always runs inside the process. Other rules may only narrow what it allows, never widen it.*
 
-- **Code Path:** `crates/valve/src/hooks.rs` (`reconcile_first_and_last`) enforces monotonic strictness ordering `Allow -> Strip -> Hold -> Refuse`. If any `SecondaryDoorHook` attempts to widen a decision, Valve overrides it back to the stricter verdict and records `ValveReasonTag::HookWideningOverridden`.
+- **Code Path:** `crates/valve/src/valve.rs` evaluates every door inside the process. Plugins declaring `guardrails.before_action` are called over Waist-2 `hook/decide` only after the action door allows an action; hooks can deny (`plugin_hook_denied`) and never widen a decision. (`SecondaryDoorHook` and `HookWideningOverridden` were removed.)
 
 ### 10. Deterministic Fact-Based Valve
 > *The valve decides from facts, deterministically, never through the model.*

@@ -2,7 +2,7 @@
 title: "Channels & Plugins Overview"
 description: "How MonoHarness connects Waist-2 plugins and separate MCP servers."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "f12b4fbaf4e50970ed071c2dacdf1ebf6c98fc3dae92f39ddcdeaf6d23e13b76"
+content_hash: "55e6eb8f6733801fff09b20646f5cacff896a6c069683515d0ced056595d8e6e"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -70,16 +70,20 @@ All messaging adapters follow the same Gateway invariants:
 An assistant answers you and the people you added. What others write is kept, so you can ask about it, but gets no answer. Tell the assistant in your own words whom it should answer; it shows you the change before it counts.
 
 - **Everybody**, for a shop or an organisation (`answer_everyone`). In groups it still answers only when somebody calls it or replies to it.
-- **Nobody except** some people or groups (`always_answer`, shown as **May get answers**). In a group you name, people need not call it: a small model request weighs what was said, answers questions its instructions cover, and stays out of news, thanks and what people ask each other.
+- **Nobody except** some people or groups (`always_answer`, shown as **May get answers**). In a group you name, people need not call it: a small model request weighs what was said using the assistant's instructions and recent messages, answers questions its instructions cover, and stays out of news, thanks, and what people ask each other.
+  - In a busy group (more than four checks in three minutes), the model is asked less often: soon for messages with a question mark (with pauses growing up to 15 seconds), and twice a minute at most for the rest together.
+  - In doubt, the assistant waits 30 seconds for people to answer themselves and looks again. If the model takes too long or fails to weigh a message, the assistant reads it directly instead of skipping it in silence (and may still stay quiet).
+  - Messages written by you, calling somebody else, or marked `listen_only` by the app are not weighed. When somebody says "not you", the assistant remembers that for the group in `group_lessons.json` inside the data folder (delete the file to forget it).
+  - When a group is opened, its rules change, or its app moves to another assistant, messages passed over in the last ten minutes are weighed again.
 - **Never** some people or groups (`never_answer`), whatever else is set.
 
-Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. Name a group by its full name. When you write in a chat yourself, the assistant stays out of it for an hour. When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
+Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. A group named in `valve.always_answer` is kept with its id (such as `Board (wa:group:…)`), so only that group counts; a name shared by two groups is refused. The assistant also reads the name of the group it answers in, not only its id. When you write in a chat yourself, the assistant stays out of it for an hour. When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
 
-You can also allow a whole group something with `people.allow` and `group`. That permission is bound to the group's id, applies only in that group, and gives nothing to another group with the same name. Rights given to one person are shown only in a private chat, not in a group where others read along.
+You can also allow a whole group something with `people.allow` and `group`. That permission is bound to the group's id, applies only in that group, and gives nothing to another group with the same name. Setting an empty `may` (with empty `sees`) removes a person's rights at once, without a confirmation button, including inside a group that may ask the assistant. Rights given to one person are shown only in a private chat, not in a group where others read along.
 
-An app linked to an assistant stays linked when the assistant is changed. Switching an app on for another assistant alone means linking an account of its own. To hand a linked connection over with its settings, keys, and old chats, use `plugin.move`.
+An app linked to an assistant speaks to that assistant and stays linked when the assistant is changed. The main assistant can read those chats and can also write in them (`chat.speak` with `places`) after you approve the card showing the place and text. Switching an app on for another assistant alone means linking an account of its own. To hand a linked connection over with its settings, keys, and old chats, use `plugin.move`.
 
-WhatsApp can also be connected so that it only reads: then nothing is ever sent from your number, not even that a message was read.
+WhatsApp tells of all groups once linked, so you can name a group before anyone writes there. It can also be set to read-only before linking: then nothing is ever sent from your number, not even a read receipt.
 
 ## Related Guides
 

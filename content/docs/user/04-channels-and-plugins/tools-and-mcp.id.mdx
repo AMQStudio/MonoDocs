@@ -2,13 +2,13 @@
 title: "Alat & Server MCP"
 description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*], plugin kapabilitas di atas Waist-2, dan cara Mono melihat alatnya."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
   - docs/extension-api.md
   - crates/reason/src/disclosure.rs
-content_hash: "688b742bbc8200843231caf6dc8069300ba9a5934700205186c1b3c9abf543e2"
+content_hash: "8e1828557cb4414dd435455ff696e466a321a3b8e566afde55f2236ccd1b0622"
 ---
 
 MonoHarness memisahkan secara tegas antara **server MCP** dan **plugin Waist-2**:
@@ -49,7 +49,11 @@ enabled = true
 Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal.
 
 - **`web-search`** (`AMQStudio/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
-- **`workspace`** (bawaan): file, perintah, dan PDF. Pilih folder di tab **File** pada panel samping; hanya orang yang memilihnya yang bekerja di sana. Perubahan bisa diurungkan per giliran.
+  - **SearXNG mandiri opsional (tanpa kunci API):** atur `[searxng]` di `web-search.toml` dengan `mode = "off" | "external" | "sidecar"` (default `"off"`). Pada mode `"sidecar"`, plugin menulis `settings.yml` (mengaktifkan output JSON dan mematikan batas laju loopback) di bawah `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, menjalankan kontainer Podman atau Docker yang terikat hanya ke `127.0.0.1:<port>` saat panggilan `web.search` pertama, lalu menghentikan dan menghapusnya saat shutdown. Pengaturan `searxng_url` atau `SEARXNG_URL` eksplisit tetap berfungsi tanpa menjalankan kontainer.
+  - **Tanpa Podman atau Docker:** jika kedua runtime tidak terpasang atau kontainer gagal siap, langkah `searxng` mencatat alasan (`sidecar_runtime_unavailable` atau `sidecar_start_failed`) lalu beralih ke penyedia berikutnya yang dikonfigurasi (`tavily`, `brave`, `duckduckgo`). `web.fetch` tetap menolak alamat loopback dan privat (termasuk `http://127.0.0.1:<port>/`) dengan `ERR_SSRF_BLOCKED`.
+- **`workspace`** (bawaan): file, perintah, dan membaca dokumen kiriman orang. Pilih folder di tab **File** pada panel samping; hanya orang yang memilihnya yang bekerja di sana. Perubahan bisa diurungkan per giliran.
+  - **File kiriman orang:** hanya gambar yang dikirim ke model. Teks biasa, PDF, Word, Excel atau OpenDocument, dan PowerPoint dirujuk lewat `blob_ref` dan dibaca dalam satu langkah dengan `workspace.read` (tanpa program tambahan). PDF yang font-nya menomori huruf sendiri tetap terbaca benar. PDF yang hanya berisi gambar halaman mengembalikan pesan agar meminta foto atau ringkasannya, dan gambar yang ditolak model diganti dengan kata supaya obrolan tetap berjalan.
+  - **Perintah terbatas:** `workspace.run` berjalan terbatas bila sistem mendukungnya (Linux dengan `bwrap`), hanya menulis di dalam foldernya, tanpa jaringan serta tanpa akses ke data atau kredensial MonoHarness (`environment_mode = "sandbox"` secara default). `workspace.run_online` memiliki akses jaringan dan `.git`.
 
 ### Tindakan Paralel, Jenis, dan Rahasia
 

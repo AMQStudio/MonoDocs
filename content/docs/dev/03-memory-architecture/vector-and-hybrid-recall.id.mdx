@@ -1,9 +1,9 @@
 ---
 title: "Indeks Vektor dan Recall Hibrida"
-description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d, BruteForceFlatIndex, dan penarikan memori otomatis yang diinjeksi Core."
+description: "Aktivasi dasar terbatas sigmoid(B) Petrov 2006, fusi RRF Memory v4 atas kosinus + BM25 IDF agnostik-bahasa, pengindeksan [YYYY-MM-DD] actor: text, partisi EmbeddingGemma 2 256d dalam proses, BruteForceFlatIndex, dan penarikan memori otomatis yang diinjeksi Core."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/core/src/activation.rs
@@ -14,8 +14,10 @@ source_files:
   - crates/store/src/vectors.rs
   - crates/store/src/text.rs
   - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/local.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-content_hash: "dcd8e24cdde612e788844a2ff2bafdb1d5f172dd1e21f259e4c91ff9b58c43b0"
+  - crates/gateway/src/gemma_files.rs
+content_hash: "25a1f3727e25f635cee528ae93766675f0ac81bbf6826d2cb91b2494e39099b1"
 ---
 
 MonoHarness menggabungkan aktivasi dasar memori ACT-R, embedding semantik `256d` terpartisi, pencarian leksikal FTS5, dan verifikasi familiarity/recollection proses ganda—sembari menegakkan penyaringan privasi ketat sebelum skor apa pun dihitung.
@@ -44,7 +46,8 @@ Setiap vektor yang disimpan atau dikueri membawa `EmbeddingTag { embed_model_ver
 - `EMBEDDING_GEMMA_2_VER = "egemma2-256"`
 - `EMBEDDING_GEMMA_2_DIM = 256` (`256d` Matryoshka Representation Learning)
 - `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192` (konteks `8K`)
-- Transport (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, atau `RemoteOpenAi` (serta `HashEmbedder` dan `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, dan `EmbeddingGemma300mEmbedder` telah dihapus).
+- Backend bawaan (`embed.backend = "embeddinggemma2"`): `LocalGemma` (`crates/reason/src/embed/local.rs`) berjalan di dalam proses pada CPU melalui ONNX Runtime tanpa Python (khusus teks; gambar dan suara ditemukan lewat kata di sekitarnya). `crates/gateway/src/gemma_files.rs` mengunduh model, tokenizer, dan ONNX Runtime (sekitar 220 MB, diverifikasi checksum) satu kali di latar belakang ke `~/.cache/monoharness/embeddinggemma-2` (atau `$XDG_CACHE_HOME/monoharness/embeddinggemma-2`); sampai siap, pencarian memakai kata saja. Model ini membutuhkan sekitar 350 MB memori.
+- Transport alternatif (`EmbeddingGemma2Backend`): `SidecarHttp`, `SidecarStdio`, atau `RemoteOpenAi` (serta `HashEmbedder` dan `openai_compatible`; `NoneEmbedder`, `ScriptedEmbedder`, dan `EmbeddingGemma300mEmbedder` telah dihapus). Vektor dari `HashEmbedder` tidak dipakai oleh `EmbeddingGemma 2`.
 
 `TaskPrefix` (`crates/reason/src/embed/mod.rs`) mewajibkan awalan instruksi agar vektor dari rezim yang tidak kompatibel tidak pernah tercampur:
 
@@ -89,7 +92,8 @@ total_score = 0.08 * sigmoid(B) + 0.50 * cos + 0.35 * rrf_norm + 0.12 * importan
 4. **Penarikan Memori Otomatis yang Diinjeksi Core:**
    - Tool `memory.recall` yang dipanggil model telah dihapus. Core menjalankan penarikan hibrida secara otomatis pada awal giliran head, awal tugas thread, dan pesan baru ke thread (bukan pada langkah lanjutan receipt tool), lalu menambahkan `[RECALLED]` di akhir konteks kerja (setelah `[TRIGGER]`) dengan filter relevansi minimum dan deduplikasi `EventId` aktif.
    - Untuk pemicu pendek (`<= 64` byte), `blend_short_trigger_thread_embeddings` hanya membaurkan embedding utas terlihat terbaru yang terpeluruh bila giliran sebelumnya berada dalam jeda sesi 1 jam (`3_600_000 ms`).
-   - `core:memory.recall:v1` disematkan di dalam `[STATIC_CORE_CAPABILITIES]` (`places: []` agar `static_prefix_digest` tetap identik lintas tempat) sehingga model dapat menjalankan pencarian lanjutan terarah sebelum menolak.
+   - `RecallQuery` membawa `verbatim` sehingga memori kata-demi-kata hanya berasal dari grup yang sama, atau dari obrolan pribadi saat membalas di obrolan pribadi; grup lain hanya menyumbang ringkasan.
+   - Saat pemilik menanyakan percakapan sebelumnya, asisten dapat mencari obrolannya sendiri dengan `memory.search` (dan obrolan aplikasi terhubung dengan `chats.read` serta `words`).
    - Di `crates/lab/`, boilerplate format jawaban tolok ukur (`LOCOMO_ANSWER_FORMAT_V1`, `LONGMEMEVAL_ANSWER_FORMAT_V1`) dipisahkan dari teks kueri mentah sebelum embedding dan kueri FTS5 sementara tetap dipertahankan pada prompt `ModelPurpose::Reason`.
 5. **Bonus Konteks Wake (`wake_context_term`):** Diterapkan hanya bila `RecallQuery.wake_place` terisi dan `ContextMatchTag` bukan `Remote`/`FamiliarOnly`:
    - `ContextMatchTag::Exact` (tempat sama, partisipan tumpang-tindih, dalam `24.0` jam): `+0.15` (`WAKE_CONTEXT_EXACT_BONUS`).

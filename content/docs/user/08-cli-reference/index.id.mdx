@@ -2,7 +2,7 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "9d4d3f008d152b7ea4b0265263042eaaef5a8e5bb0d512b82041ddd8f027e90f"
+content_hash: "b55c2095cef18056c7067fe9764b3e9796fde0835b9f60963117836074b06ffe"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -56,17 +56,17 @@ mono [--config <PATH>] [--json] [PERINTAH]
 Meluncurkan **WebUI** lokal bawaan (server Axum HTTP/SSE + SPA Vite/React tertanam) dan membukanya otomatis di browser. `crates/tui` lama telah diarsipkan ke luar repositori.
 
 ```bash
-mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--with-plugins] [--dev-proxy <URL>]
+mono web [--port <PORT>] [--no-open] [--data-dir <PATH>] [--dev-proxy <URL>]
 ```
 
 | Flag | Default | Keterangan |
 |---|---|---|
-| `--port <PORT>` | `3847` (fallback port acak) | Port loopback pada `127.0.0.1` (`0` memilih port bebas otomatis) |
+| `--port <PORT>` | `0` (acak, atau port pilihan) | Port loopback pada `127.0.0.1` (`0` memilih port bebas otomatis; port sibuk jatuh ke port acak) |
 | `--no-open` | `false` | Mencetak URL localhost tanpa membuka tab browser otomatis |
 | `--data-dir <PATH>` | Dari konfigurasi / XDG | Menimpa direktori data/penyimpanan untuk sesi ini |
-| `--with-plugins` | `false` | Menyalakan plugin aktif yang terkonfigurasi otomatis saat WebUI dibuka |
 | `--dev-proxy <URL>` | — | Memproksi aset frontend ke dev server Vite alih-alih `web/dist` tertanam |
 
+- Plugin yang aktif ikut berjalan otomatis bersama aplikasi.
 - Menolak `--json` dengan kode keluar `1`.
 - Tetap menyala bersih meski belum ada API key penyedia sehingga pengguna baru dapat langsung membuat akun pemilik dan menghubungkan model di browser.
 
@@ -229,7 +229,7 @@ mono plugin <list | catalog | install | enable | disable | remove> ...
 | Subperintah | Argumen & Flag | Keterangan |
 |---|---|---|
 | `list` | — | Menampilkan daftar plugin di `monoharness.toml` dan biner bawaan yang terdeteksi |
-| `catalog` | `[--locale <LOCALE>] [<ID>]` | Menampilkan katalog plugin resmi baca-saja (tanpa unduhan atau pemasangan) |
+| `catalog` | `[--locale <LOCALE>] [<ID>]` | Menampilkan entri dari `plugin_catalog_url` opsional (tanpa unduhan atau pemasangan) |
 | `install` | `[<NAMES>...] [--command <PATH>] [--kind <adapter\|capability>] [--arg <ARG>]... [--dep <ID>]... [--opt-dep <ID>]... [--socket <PATH>] [--version <TAG>] [--repo <OWNER/REPO>] [--id <ID>] [--bin <BIN>] [--allow-unverified]` | Memasang plugin dari GitHub Releases prabangun (`--repo` atau `github:owner/repo` / `https://github.com/owner/repo`, verifikasi `SHA256SUMS.txt` fail-closed) atau biner/soket lokal. Pembangunan plugin dari source tidak didukung. `--allow-unverified` hanya mengizinkan berkas checksum yang hilang pada rilis pihak ketiga (ketidakcocokan checksum selalu ditolak); asal instalasi dicatat sebagai `github` atau `local` |
 | `enable` | `<ID>` | Mengatur `enabled = true` pada `[plugins.<id>]` |
 | `disable` | `<ID>` | Mengatur `enabled = false` pada `[plugins.<id>]` |
@@ -334,8 +334,8 @@ mono souls <list | get | create | update | delete | grant | revoke | grants> ...
 |---|---|---|
 | `list` | — | Menampilkan daftar soul terdaftar (`default` pertama) |
 | `get` | `<SOUL_ID>` | Menampilkan catatan, konfigurasi teredaksi, dan epoch satu soul |
-| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Membuat soul terisolasi baru |
-| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <MODEL>] [--provider <PROV>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Memperbarui nama tampilan atau konfigurasi teredaksi soul (diperiksa epoch) |
+| `create` | `[--soul-id <ID>] [--display-name <NAME>] [--model <ALIAS>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Membuat soul terisolasi baru (`--model` menyematkan alias dari `models.toml`) |
+| `update` | `<SOUL_ID> [--expected-epoch <U64>] [--display-name <NAME>] [--model <ALIAS>] [--language <en\|id>] [--timezone <IANA>] [--config-json <JSON>] [--idempotency-key <KEY>] [--grant-id <ID>] [--approval-id <ID>]` | Memperbarui nama tampilan atau konfigurasi teredaksi soul (diperiksa epoch) |
 | `delete` | `<SOUL_ID> [--expected-epoch <U64>] [--grant-id <ID>] [--approval-id <ID>]` | Menandai hapus (*tombstone*) soul non-default |
 | `grant` | `--bot-soul-id <ID> --ops <OPS>... [--max-creates <U32>] [--rate-per-hour <U32>] [--expires-hours <U64>]` | Menerbitkan grant kapabilitas berbatas untuk soul bot |
 | `revoke` | `<GRANT_ID>` | Mencabut grant aktif berdasarkan `grant_id` |
@@ -379,9 +379,10 @@ mono user-memory <list | record | forget> ...
 Validasi registri model (`models.toml`) terhadap `models.lock` dan konfigurasi penyedia.
 
 ```sh
-mono registry check
+mono registry check <PATH> [--write-lock]
 ```
 
-| Subperintah | Deskripsi |
+| Subperintah / Flag | Deskripsi |
 | --- | --- |
-| `check` | Memverifikasi sintaks `models.toml`, alias, rute, dan penjaga identitas `models.lock` |
+| `check <PATH>` | Memverifikasi sintaks `models.toml`, alias, rute, dan penjaga identitas `models.lock` di sebelahnya |
+| `--write-lock` | Menambahkan alias yang belum ada di `models.lock` tanpa menulis ulang sidik jari lama |

@@ -2,7 +2,7 @@
 title: "The Hourglass Stack & System Overview"
 description: "How MonoHarness separates translation, routing, policy mediation, and sans-IO cognition across its four-layer Hourglass Stack plus the Lab."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "e19a179d142ad34b7ad4dd1aad703606fabf7f647e1600fa539607768ed9f991"
+content_hash: "535ecb56dfa1542e1ea3678a1f32f07acf7e55fa09a3fd476988941100928b0c"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -57,7 +57,7 @@ Two narrow waists (**Waist-1** and **Waist-2**) constrain coupling so dependenci
 |---|---|---|---|
 | **Waist-1 & Waist-2 Contract** | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Six domain facts, `Waist2Method`, `ThoughtAct`, OpenRPC & JSON Schemas |
 | **Cognitive Core** | `monoharness-core` | `#![forbid(unsafe_code)]` | Event-sourced `Core<S>`, 3-class queue, gate, memory, replay, books |
-| **Storage Port** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shards, FTS5, `usearch`/`hnsw_rs`, `hard_forget`) |
+| **Storage Port** | `monoharness-store` | `#![forbid(unsafe_code)]` | `SegmentedStore` (`hot.db` WAL, shards, FTS5, `BruteForceFlatIndex`, `hard_forget`) |
 | **Guardrails (Valve)** | `monoharness-valve` | `#![forbid(unsafe_code)]` | Plain allow/ask/deny policy table, 4 doors, `H_act` approvals, 2-level taint, quiet hours |
 | **Reasoning & Embeddings** | `monoharness-reason` | `#![forbid(unsafe_code)]` | 26+ provider dialects, `ContextPlan` Spotlighting renderer, `EmbeddingGemma 2`, Tool RAG |
 | **Gateway Runtime** | `monoharness-gateway` | `#![deny(unsafe_code)]` | Single-owner dispatcher, `SoulRegistry`, `AdminServer`, `IdentityResolver`, `PluginSupervisor` |

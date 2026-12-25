@@ -1,9 +1,9 @@
 ---
 title: "monoharness-reason"
-description: "Stateless LLM dialects, model registry, per-family reasoning shaping, Spotlighting ContextPlan renderer, strict R|null parsing, EmbeddingGemma 2/Hash embedders, Tool RAG, and secrets isolation."
+description: "Stateless LLM dialects, model registry, per-family reasoning shaping, Spotlighting ContextPlan renderer, strict R|null parsing, in-process EmbeddingGemma 2 / sidecar / Hash embedders, fixed tool disclosure, and secrets isolation."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/reason/Cargo.toml
@@ -19,12 +19,13 @@ source_files:
   - crates/reason/src/render.rs
   - crates/reason/src/parse.rs
   - crates/reason/src/embed/mod.rs
+  - crates/reason/src/embed/local.rs
   - crates/reason/src/embed/embeddinggemma2.rs
-  - crates/reason/src/tools.rs
+  - crates/reason/src/disclosure.rs
   - crates/reason/src/secrets.rs
   - crates/reason/src/attachments.rs
   - docs/model-registry.md
-content_hash: "3c3f5f24b03e751564a13490e89f009d822c9f330e9913ccbb5563424c52e9f4"
+content_hash: "f2fc82a5973f573fdae0c20b143a4f3fc9e35022af3b9978332b184b13b0b377"
 ---
 
 `monoharness-reason` (`#![forbid(unsafe_code)]`) bridges `Core`'s `ContextPlan` and `Gateway`'s stateless model/embedding endpoints. It depends only on `monoharness-protocol`, `monoharness-core`, `reqwest`, `serde`, `serde_json`, `toml`, `base64`, `blake3`, and `jiff`.
@@ -57,7 +58,7 @@ For OpenAI-compatible providers, `/models` discovery results are cached in memor
 
 ## `ContextPlan` Renderer & Spotlighting (`render.rs`)
 
-`render_context_plan` / `build_model_request_from_plan` converts `ContextPlan` into a `ModelRequest` with deterministic token estimation (`estimate_prompt_tokens`, `ceil(bytes / 4)`), absolute UTC (`format_absolute_utc`) and optional IANA local timestamps (`format_local_datetime`), Slot-0 `IdentityAnchor`, and bounded `[SELF_GUIDE]` synthesis (`SELF_GUIDE_MAX_TOKENS = 250`).
+`render_context_plan` / `build_model_request_from_plan` converts `ContextPlan` into a `ModelRequest` with deterministic token estimation (`estimate_prompt_tokens`, `ceil(bytes / 4)`), absolute UTC (`format_absolute_utc`) and single-clock assistant-timezone formatting (`format_when`), Slot-0 `IdentityAnchor`, and bounded `[SELF_GUIDE]` synthesis (`SELF_GUIDE_MAX_TOKENS = 250`).
 
 Spotlighting (`spotlight_delimiters`, `escape_spotlight_payload`) encloses segments by `TrustSegmentKind` (`[SYSTEM]`, `[ANCHOR]`, `[TRUSTED]`, `[UNTRUSTED_QUOTED]`) and neutralizes forged control tags inside payloads while quoting untrusted lines with `> `.
 
@@ -73,14 +74,15 @@ Spotlighting (`spotlight_delimiters`, `escape_spotlight_payload`) encloses segme
 Every vector returned by `Embedder` carries an `EmbeddingTag` (`embed_model_ver`, `dim_d`, `prompt_regime_id`). Cross-partition cosine comparison is rejected (`EmbedError::PartitionMismatch`). Four `TaskPrefix` regimes enforce mandatory prompt prefixes: `Clf` (`t_clf`), `Sts` (`t_sts`), `Query` (`t_q`), and `Document` (`t_d`).
 
 Implementations:
+- **`LocalGemma`** (`embed/local.rs`, default `embed.backend = "embeddinggemma2"`): runs `EmbeddingGemma 2` (`256d` MRL, text modality) in-process on the CPU via ONNX Runtime without Python. Files (about 220 MB, checksum-verified) are fetched once in the background into `~/.cache/monoharness/embeddinggemma-2` and need about 350 MB of memory; until ready, search goes by words.
 - **`EmbeddingGemma2Embedder`** (`EMBEDDING_GEMMA_2_DIM = 256`, `EMBEDDING_GEMMA_2_CTX_TOKENS = 8192`, `EMBEDDING_GEMMA_2_VER`), supporting `SidecarHttp`, `SidecarStdio` (`LocalEmbedSidecar`), and `RemoteOpenAi` backends (alongside `hash` and `openai_compatible`).
 - **`OpenAiEmbedder`**: Generic OpenAI `/embeddings` client.
-- **`HashEmbedder`**: Deterministic offline FNV/feature-hash embedder.
+- **`HashEmbedder`**: Deterministic offline BLAKE3 embedder (its vectors are not used by `EmbeddingGemma 2`).
 - *Note:* `NoneEmbedder`, `ScriptedEmbedder`, and `EmbeddingGemma300mEmbedder` have been removed.
 
-## Tool RAG, Attachments & Secrets (`tools`, `attachments`, `secrets`)
+## Tool Disclosure, Attachments & Secrets (`disclosure`, `attachments`, `secrets`)
 
 - **`InfoGapClassifier`** moved out of `monoharness-reason` into the standalone `monoharness-lab` workspace because only Lab calls it.
-- **`select_tools` (`tools.rs`)**: Progressive `Tool RAG` ranking over `CapabilityCatalogItem` and `ProcedureCatalogItem` (`MAX_STATIC_CORE_CAPS = 4`, `DEFAULT_K_CAP = 8`, `DEFAULT_K_PROC = 3`) filtered by `VisibleScope ∩ ActiveCaps` and `capability_schema_hash`.
-- **`attachments.rs`**: `AttachmentBlobStore` and `resolve_authorized_attachment` construct `ResolvedAttachment` solely after `VisibleScope` checks pass.
+- **Fixed Tool Listing (`disclosure.rs`)**: Tools are no longer ranked per message. Every message in a conversation gets the same tool list (up to `24` direct schemas, with remaining and `on_demand` tools listed as one-line summaries in `[ON_DEMAND_CAPABILITIES]` and invoked through `tool.describe` / `tool.call`).
+- **`attachments.rs`**: `AttachmentBlobStore` and `resolve_authorized_attachment` construct `ResolvedAttachment` solely after `VisibleScope` checks pass. Non-image files are referenced by `blob_ref` instead of being sent raw to the model.
 - **`secrets.rs`**: `SecretString` redacts `Debug`/`Display` as `[REDACTED]`, `redact_secrets` scrubs credentials from strings/errors, and `validate_no_secrets_in_json` / `validate_no_secrets_in_str` reject keys embedded in scenario, soul, or prior files (`SecretError::SecretInConfigFile`).

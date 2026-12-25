@@ -2,7 +2,7 @@
 title: "Persetujuan HITL & Tingkat Risiko"
 description: "Bagaimana MonoHarness mengklasifikasikan tingkat risiko R0-R3, mengikat persetujuan pada hash H_act dan BLAKE3-MAC, menegakkan batas kelelahan, serta menyelesaikan penahanan lewat Web UI atau CLI."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Turn.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "ef6d4437a0c4fffd8f06dd4b08704ebf1c8fd713e883448a5e47abec0bea7219"
+content_hash: "63ae1a0059a131748f8a04618d1eb4645127e4976ea5de445d950fca75693fd5"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
@@ -31,16 +31,16 @@ Tingkat risiko mengikuti apa yang dideklarasikan kapabilitas, bukan namanya. Kap
 
 ### Pesan ke Percakapan Lain
 
-Saat pemilik meminta pesan ke percakapan lain ("beri tahu grup keluarga makan malam jam 7") dan ada orang di sana yang bukan bagian dari percakapan saat ini, atau MonoHarness tidak tahu siapa yang membaca tempat itu, muncul satu kartu persetujuan yang menampilkan tempat dan isi pesan. Pesan dikirim setelah disetujui. Permintaan yang sama dari orang lain ditolak.
+Saat pemilik meminta pesan ke percakapan lain ("beri tahu grup keluarga makan malam jam 7") dan ada orang di sana yang bukan bagian dari percakapan saat ini, atau MonoHarness tidak tahu siapa yang membaca tempat itu, muncul satu kartu persetujuan yang menampilkan tempat dan isi pesan. Pesan dikirim setelah disetujui. Asisten utama juga bisa menulis di obrolan aplikasi yang dipegang asisten lain setelah pemilik menyetujui kartu tersebut. Permintaan yang sama dari orang lain ditolak.
 
 ### Persetujuan Wajib Pemilik untuk Mutasi Concierge
 
 Bahkan bagi pemilik `Trusted` dengan `Allow` di RBAC, mutasi melalui kapabilitas `*_manage` dan perubahan konfigurasi sensitif secara deterministik memicu penahanan `PendingApproval` lengkap dengan ringkasan perubahan yang mudah dibaca:
 
 - **Aturan baca bersama untuk `*_manage`:** Aksi baca (`list`, `status`, `discover`, `inspect`) pada kapabilitas `*_manage` mana pun berjalan tanpa penahanan persetujuan wajib; aksi yang hilang/tidak dikenal dan semua mutasi tetap ditahan, serta selain pemilik tetap ditolak keras.
-- Mutasi `system.rbac_manage`, `system.people_manage`, dan `system.plugin_manage`.
+- Mutasi `system.rbac_manage`, `system.people_manage`, dan `system.plugin_manage`. (Mencabut hak seseorang lewat `people.allow` dengan `may` kosong dan `sees` kosong langsung berlaku tanpa tombol.)
 - `system.plugin_config` untuk `set` (mengubah `plugins/<id>.toml`).
-- `system.config_set` kapan pun ada kunci sensitif (gagal tertutup: segala sesuatu di luar daftar aman `soul.{name,language,timezone,seed}`—dengan catatan bahwa `soul.core_config` bersifat sensitif terhadap keamanan—`model.model`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.max_output_tokens`, `model.output_limit_param`, `model.output_limits.*`, `model.usage_paths.*`, `model.prices.*`, `model.purposes.*.model`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, dan parameter tuning `embed.*`).
+- `system.config_set` kapan pun ada kunci sensitif (gagal tertutup: segala sesuatu di luar daftar aman `soul.{name,language,timezone,seed}`—dengan catatan bahwa `soul.core_config` bersifat sensitif terhadap keamanan—`model.alias`, `model.temperature`, `model.reasoning_effort`, `model.daily_token_budget`, `model.max_output_tokens`, `model.output_limit_param`, `model.output_limits.*`, `model.prices.*`, `model.purposes.*.alias`, `model.extra_headers.*`, `valve.quiet_hours`, `runtime.*`, dan parameter tuning `embed.*`).
 
 ## Pengikatan `H_act` & Pertahanan TOCTOU / Loopjacking
 

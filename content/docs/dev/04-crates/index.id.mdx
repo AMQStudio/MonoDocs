@@ -2,7 +2,7 @@
 title: "Ringkasan Crate Workspace"
 description: "DAG dependensi workspace, pengaturan Rust edisi 2024, kebijakan lint unsafe_code, serta pemisahan crate runtime dan evaluasi di MonoHarness."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -19,7 +19,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "a8d055940426e6da4cb7b6410658c96e2e72a7192f997edf8d4dcf32d6db157c"
+content_hash: "92b63051af7fd81b390cb6f51e630615b6df8c6c256b13fc7a16ec43a86fc701"
 ---
 
 MonoHarness disusun sebagai satu Cargo workspace beranggotakan 10 crate menggunakan **Rust Edition 2024** (`resolver = "3"`, lisensi Apache-2.0, versi paket `0.1.0`) yang didefinisikan pada `Cargo.toml`. Dua subproyek terpisah—`fuzz` dan `examples/cleanroom-body`—dikeluarkan secara eksplisit lewat `[workspace].exclude` agar target fuzz dan contoh cleanroom SDK memiliki lockfile sendiri tanpa menimbulkan graf dependensi `monoharness-protocol` ganda.
@@ -89,7 +89,7 @@ Berkas root `Cargo.toml` menetapkan `[workspace.lints.rust] unsafe_code = "deny"
 | :--- | :--- | :--- | :--- |
 | `crates/protocol` | `monoharness-protocol` | `#![forbid(unsafe_code)]` | Kontrak data murni dan generator OpenRPC/JSON Schema |
 | `crates/core` | `monoharness-core` | `#![forbid(unsafe_code)]` | Mesin status deterministik Sans-IO |
-| `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Bergantung pada `rusqlite`, `usearch`, `hnsw_rs`, `blake3`, `postcard` |
+| `crates/store` | `monoharness-store` | `#![forbid(unsafe_code)]` | Bergantung pada `rusqlite`, `blake3`, `rmp-serde` |
 | `crates/valve` | `monoharness-valve` | `#![forbid(unsafe_code)]` | Tabel kebijakan allow/ask/deny deterministik & Guardrails |
 | `crates/reason` | `monoharness-reason` | `#![forbid(unsafe_code)]` | Render murni, parsing JSON ketat, klien HTTP model/embed |
 | `crates/gateway` | `monoharness-gateway` | `#![deny(unsafe_code)]` | Satu lokasi teraudit `#[allow(unsafe_code)]` di `supervisor.rs` untuk `Command::pre_exec` sandbox Landlock |

@@ -2,7 +2,7 @@
 title: "People & Cross-Body Identity Links"
 description: "How MonoHarness resolves cross-adapter identities deterministically via [[person]], bilateral dual-nonce challenges, and strict anti-escalation guards."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "6348850b8a05ef4bd0acd5e6925062cc93f6ee0c0354b70c7c68a5ce63b73b02"
+content_hash: "6c1e1e5de71ad2ba13fa3ca97857d38490fce1e3c00cd28034dfa77638b7f5f4"
 ---
 
 When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.
@@ -77,6 +77,9 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 - `body_id = "*"` is a phone number in any app: one person.
 - `body_id = "group"` is a group, by its id: it counts for everybody who writes in that group and nowhere else. It is bound to the group's id, so another group with the same name gets nothing.
 - `actor_id = "everybody"` counts for all who write.
+- `may` names subjects in the owner's words, not answers; keep names, dates, and sums in the assistant's instructions or a file so they do not grow old.
+- An empty `may` (with empty `sees`) takes back what a person could ask **at once**, without a confirmation button, including inside a group that may ask the assistant. Passing `null` forgets the person.
+- When an assistant's instructions change, `harness.change` reports which rights still hold (`still_holds`).
 - A person or group with `may` and `sees` gets talk, a word to the owner (`owner.tell`), and only the tools and files named in `sees`—nothing else, whatever their role says.
 - `of` in `sees` is the assistant that keeps the file, whichever assistant answers there. Without it, the one that answers looks in its own files.
 - What one person may see is shown to them in a private chat only. In a group others read along, so there only what the group or everybody may see counts.

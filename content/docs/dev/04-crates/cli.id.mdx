@@ -1,9 +1,9 @@
 ---
 title: "monoharness-cli"
-description: "Parser Cli clap dan seluruh 17 varian Commands, mode global --config/--json, daemon serve, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, serta export-learning."
+description: "Parser Cli clap dan seluruh varian Commands, mode global --config/--json, Web UI, daemon serve, registry, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, serta export-learning."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/cli/Cargo.toml
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
-content_hash: "06ce06b7a75ed2e228ba4a34ec67eb6c91498d8d77d1185a49cffa9091c926cd"
+content_hash: "ae57a223bce8810eaf33f74b0435c84b121b4caf77db4546b51584e0a960b8bd"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) membangun biner `monoharness` (`src/main.rs`) menggunakan `clap` (`4.6`, derive API) dan menyalurkan seluruh perintah operasional melalui `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
@@ -31,25 +31,26 @@ content_hash: "06ce06b7a75ed2e228ba4a34ec67eb6c91498d8d77d1185a49cffa9091c926cd"
 `Cli` menyediakan dua flag global yang diwarisi seluruh subperintah:
 
 - `--config <PATH>`: Menimpa jalur berkas `monoharness.toml`.
-- `--json`: Mengeluarkan JSON terstruktur ke `stdout` (tidak didukung pada mode interaktif `tui`, yang mengembalikan galat bila `--json` atau `stdin`/`stdout` non-TTY terdeteksi).
+- `--json`: Mengeluarkan JSON terstruktur ke `stdout` (tidak didukung pada mode `web`, yang mengembalikan galat bila `--json` disetel).
 
-Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung menyalakan Web UI.
+Menjalankan `monoharness` tanpa subperintah di TTY interaktif langsung menyalakan Web UI (`web`).
 
-## Seluruh 17 Varian `Commands`
+## Varian `Commands`
 
 | Subperintah | Struct / Argumen | Modul | Fungsi |
 | :--- | :--- | :--- | :--- |
-| `tui` | `TuiArgs` (`--data-dir`, `--lab`, `--with-plugins`) | `monoharness_tui::run_tui` | Meluncurkan antarmuka terminal interaktif (bawaan pada TTY) |
+| `web` | `WebArgs` (`--port`, `--no-open`, `--data-dir`, `--dev-proxy`) | `monoharness_web` | Meluncurkan Web UI lokal bawaan (plugin aktif otomatis ikut berjalan) |
 | `serve` | `ServeArgs` (`--data-dir`, `--plugin`/`--body`, `--allow-empty`, `--exit-after-ms`) | `commands/serve.rs` | Menjalankan daemon Gateway jangka panjang dengan `AdminServer` + `PluginSupervisor` |
 | `log` | `LogArgs` (`--place`, `--source`, `--kind`, `--since`, `--until`, `--explain <id>`) | `commands/inspect.rs` | Mengueri log event atau menjelaskan satu keputusan gate |
 | `replay` | `ReplayArgs` (`--seed`, `--mode pinned\|unpinned`, `--log-json`) | `commands/inspect.rs` | Replay luring Trace-Pinned dengan nol panggilan model |
 | `approvals` | `ApprovalsArgs` (`list`, `grant <action_id>`, `deny <action_id>`) | `commands/approvals.rs` | Memeriksa aksi `Held` tertunda lengkap dengan `H_act` kanonik atau menyelesaikannya |
 | `link` | `LinkArgs` (`list`, `resolve`, `initiate`, `verify`, `unlink`) | `commands/link.rs` | Mengelola tautan identitas lintas-badan `κ(b, a)` & tantangan bilateral |
 | `conformance` | `ConformanceArgs` (`body`, `core` dengan `--target`, `--target-arg`, `--level must\|should\|may`, `--json-report`) | `commands/inspect.rs` | Menjalankan rangkaian TCK kotak hitam Waist-1/Waist-2 melalui `monoharness-conformance` |
-| `inspector` | `InspectorArgs` (`--traceparent`) | `commands/inspect.rs` | Memeriksa jejak `traceparent` dan aturan/toggle Valve Cedar yang aktif |
+| `inspector` | `InspectorArgs` (`--traceparent`) | `commands/inspect.rs` | Memeriksa jejak `traceparent` dan aturan/toggle kebijakan Guardrails yang aktif |
 | `export-learning` | `ExportLearningArgs` (`--out`, `--data-dir`, `--log-json`, `--place`, `--include-private`) | `commands/export_learning.rs` | Memutar ulang status secara luring dan mengekspor tabel pembelajaran ke Markdown |
-| `plugin` | `PluginArgs` (`list`, `catalog`, `install`, `enable`, `disable`, `remove`) | `commands/plugin.rs` | Mengelola entri `[plugins.<id>]` dan memeriksa `OfficialCatalog` |
+| `plugin` | `PluginArgs` (`list`, `catalog`, `install`, `enable`, `disable`, `remove`) | `commands/plugin.rs` | Mengelola entri `[plugins.<id>]` dan memeriksa `plugin_catalog_url` opsional |
 | `pair` | `PairArgs` (`<plugin>`, `--phone`, `--db`, argumen tambahan) | `commands/plugin.rs` | Menjalankan alur pairing interaktif (mis. `monoharness pair whatsapp`) |
+| `registry` | `RegistryArgs` (`check <path> [--write-lock]`) | `commands/registry.rs` | Memvalidasi alias dan rute `models.toml` terhadap `models.lock` |
 | `secret` | `SecretArgs` (`list`, `set`, `unset`) | `commands/secret.rs` | Mengelola kunci `secrets.toml` (`--value`, `--from-env`, `--stdin`, `--env`) tanpa pernah mencetak nilainya |
 | `update` | `UpdateArgs` (`--check`, `--version`, `--from-source`) | `commands/update.rs` | Memeriksa atau memasang rilis MonoHarness terbaru |
 | `service` | `ServiceArgs` (`install`, `uninstall`, `status`, `print`, `--platform`, `--dry-run`, `--name`) | `commands/service.rs` | Mengelola definisi layanan OS latar belakang (`systemd`, `openrc`, `windows`) |

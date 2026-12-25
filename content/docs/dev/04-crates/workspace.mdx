@@ -1,38 +1,52 @@
 ---
 title: "monoharness-workspace"
-description: "The built-in workspace plugin: files, commands, deliverables and PDFs, with undo per turn."
+description: "The built-in workspace plugin: files, documents sent as blobs, confined commands, deliverables, and PDFs, with undo per turn."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
-last_verified: "2026-12-24"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/workspace/Cargo.toml
   - crates/workspace/src/lib.rs
+  - crates/workspace/src/document_text.rs
   - crates/workspace/src/changes.rs
   - crates/workspace/src/folders.rs
   - crates/workspace/src/sandbox.rs
-content_hash: "137b77dcfa60f09093e09f01c070ef9ccdf26df79aa60cd9292220cb8384066b"
+content_hash: "a97b5167119049acc3ad0365ee9479277eafdb92c9e0a04acd7cfc516e4a106a"
 ---
 
-`monoharness-workspace` (`crates/workspace`) gives assistants files and commands. It ships inside the binary and runs as its own process over Waist-2, like any other plugin. The kernel, the gateway and the Web UI do not know its name.
+`monoharness-workspace` (`crates/workspace`) gives assistants files, document reading, and commands. It ships inside the binary and runs as its own process over Waist-2 (via the hidden `__builtin-workspace` subcommand), like any other plugin. The kernel, the gateway, and the Web UI do not know its name.
 
 ## Tools
 
 | Family | Tools |
 |---|---|
-| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run` |
+| `workspace.*` | `read`, `write`, `edit`, `grep`, `glob`, `list_dir`, `run`, `run_online` |
 | `artifact.*` | `write`, `get`, `list`, `version` |
 | `pdf.*` | `index`, `search`, `read_page`, `list`, `delete` |
 
 Everyday tools are sent to the model with their full schema. The rest are listed by name and described when needed.
 
+## Reading Files People Send
+
+`workspace.read` accepts either a workspace `path` or an attachment `blob_ref`, and extracts text directly without an external program (`crates/workspace/src/document_text.rs`):
+
+- Plain UTF-8 text
+- PDF (including files whose fonts number letters themselves; PDFs containing only pictures of pages return a message asking for a photo or summary)
+- Word (`.docx` XML paragraphs and table cells)
+- Spreadsheets (Excel and OpenDocument via `calamine`, with real date formatting)
+- PowerPoint (`.pptx` slides in slide order)
+
+Only pictures are sent directly to the model; non-image attachments are referenced by `blob_ref` so providers that reject PDFs never fail the turn.
+
 ## Limits
 
 - Each person has a folder of their own. Paths outside it and links that lead out of it are refused.
 - A person can choose one of their own folders for a conversation. Only that person works there.
-- Commands run in a sandbox with limits on time and output.
+- `workspace.run` runs confined where supported (Linux with `bwrap`): writes stay inside its folder, with no network and no access to credentials or MonoHarness data (`environment_mode = "sandbox"` by default). `workspace.run_online` has network and `.git` access. Setting `environment_mode = "local"` removes confinement.
+- Commands have limits on time and output.
 - File sizes are limited, and quotas can be set per role.
 
 ## Undo
 
-Before a file changes, the plugin keeps its old content under the id of the turn. The changed-files card reads the differences from there and can put the files back. A file that changed again afterwards is left alone and reported. What a command does outside the folder cannot be undone.
+Before a file changes, the plugin keeps its old content under the id of the turn (default 500 MiB per assistant, oldest evicted first). The changed-files card reads the differences from there and can put the files back. A file that changed again afterwards is left alone and reported. What a command does outside the folder cannot be undone.

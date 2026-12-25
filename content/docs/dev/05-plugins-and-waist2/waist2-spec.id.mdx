@@ -2,7 +2,7 @@
 title: "Protokol Waist-2 (monoharness.body.v1)"
 description: "Kontrak JSON-RPC 2.0 NDJSON stateless antara Gateway dan Body eksternal: negosiasi SemVer, metode, kepemilikan place dinamis, pemulihan SIGKILL, blob 256 KiB, kode error, dan receipt Opsi A."
 version: "0.1.0"
-verified_commit: "ecf3ff9ab727dc4d13bbf612350727630a17320d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "ff62e4563457a52ac98b2b8513f14777fab88f5c456e3fb62f4cfb20f13b64b1"
+content_hash: "d0e5cd7e38a0ed12b44df786cf28e8f658419db5274b66c87e5fa0dc08fae392"
 ---
 
 **Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.
@@ -56,7 +56,7 @@ compatible(msg, gw) := (M_msg == M_gw) && (m_msg <= m_gw)
 | `action/execute` | Gateway ke Body | Mengirim aksi terotorisasi (`action_id`, `capability_id`, `places`, `audience` tak-kosong, `payload`, `timeout_ms` opsional, `h_act`) |
 | `action/cancel` | Gateway ke Body | Menghentikan aksi yang sedang berjalan; mengembalikan `{ cancelled, receipt }` (`canceled_by_core` atau `preempted_external`) |
 | `action/receipt` | Body ke Gateway | Mengirim `Receipt` asinkron (`done`/`held`/dll.) untuk aksi yang diterima; dicatat paling banyak sekali |
-| `approval/resolve` | Gateway ke Body / Kontrol OOB ke Gateway | Menyelesaikan aksi `Held` satu kali (`{ action_id, h_act, state_epoch, approved, resolver, resolved_at_ms }`); mengembalikan `{ applied }`. Panggilan masuk ke Gateway menolak body chat in-band dan hanya menerima body kontrol out-of-band teratestasi (`register_out_of_band_control_body`) |
+| `approval/resolve` | Gateway ke Body / Kontrol OOB ke Gateway | Menyelesaikan aksi `Held` satu kali (`{ action_id, h_act, state_epoch, approved, resolver, resolved_at_ms, reason? }`); mengembalikan `{ applied }`. Panggilan masuk ke Gateway menolak body chat in-band dan hanya menerima body kontrol out-of-band teratestasi (`register_out_of_band_control_body`) |
 | `question/answer` | Dua arah | Bertukar jawaban pertanyaan klarifikasi |
 | `state/query` | Gateway ke Body | Probe pemulihan crash yang mengembalikan `{ action_id, status }` dengan `status` berupa `in_flight`, `terminal { receipt }`, atau `unknown` |
 | `blob/put` | Dua arah | Menitipkan byte lampiran out-of-band di atas batas inline `256 KiB` dengan verifikasi `byte_len` dan SHA-256; mengembalikan `{ blob_ref, sha256, expires_at_ms }` |
@@ -97,7 +97,7 @@ Adapter statis mendeklarasikan ruang tetap di `body/discover.places`, sedangkan 
 
 - **Cache idempotensi:** Body menyimpan respons `(method, headers.idempotency_key)` di disk pada `MONOHARNESS_BODY_STATE_DIR` (atau `MONOHARNESS_PLUGIN_STATE_DIR`) sehingga pengulangan `action/execute` mengembalikan hasil identik tanpa mengeksekusi ulang efek samping.
 - **Batas pemulihan 5 detik (`B-MUST-03`):** Setelah crash `SIGKILL`, Gateway menghidupkan ulang body, menjalankan `body/discover`, dan mengirim `state/query` dalam batas `5000 ms`, lalu menerima `in_flight`, `terminal { receipt }`, atau `unknown`.
-- **Jaminan penyelesaian tunggal:** `ActionSettlementTracker` milik Gateway (`crates/gateway/src/waist2.rs`) menyelesaikan setiap `ActionId` paling banyak satu kali (`receipt_cardinality == 1`). Saat crash atau timeout, Gateway mencatat `ReceiptOutcome::Unknown` sekali dan menolak receipt terlambat yang bertentangan.
+- **Jaminan penyelesaian tunggal:** `ActionSettlementTracker::is_pending` milik Gateway (`crates/gateway/src/waist2.rs`, menggantikan `is_settled`) menyelesaikan setiap `ActionId` paling banyak satu kali (`receipt_cardinality == 1`) tanpa menyimpan seluruh receipt selesai di memori. Saat giliran dihentikan, aksi yang belum selesai berakhir sebagai `canceled_by_core` dan menerima `action/cancel` (tanpa menahan tombol Hentikan). Saat crash atau timeout, Gateway mencatat `ReceiptOutcome::Unknown` sekali dan menolak receipt terlambat yang bertentangan.
 
 ### Restart di Tengah Giliran
 
@@ -108,13 +108,13 @@ Saat seluruh proses berhenti (crash, dimatikan, atau pembaruan) ketika sebuah gi
 - **Tidak ada putaran tanpa akhir:** Giliran yang terputus dua kali tanpa kemajuan di antaranya berakhir gagal dengan alasan `restart_loop`.
 - **Batasan:** Job latar belakang yang dijalankan sendiri oleh body ikut berhenti. Pada percakapan yang pesannya tidak membawa id giliran (kanal pesan), aksi yang terputus diselesaikan dan dijawab, tetapi panggilan model yang terputus tidak diulang.
 
-## 5. Strip Media Inline (`256 KiB`) & `blob/put` / `blob/get` (`TTL 60 dtk`)
+## 5. Strip Media Inline (`256 KiB`) & `blob/put` / `blob/get` (`TTL 10 mnt`)
 
 `MAX_INLINE_ATTACHMENT_BYTES` di `crates/protocol/src/waist2.rs` (dan `crates/protocol/src/facts.rs`) membatasi payload pesan inline hingga **`256 KiB` (`262_144` byte)**.
 
-Payload di atas `256 KiB` dilepas sebelum memasuki `Core` dan dipindahkan out-of-band melalui `blob/put` dan `blob/get` (`crates/gateway/src/attachments.rs`):
+Payload di atas `256 KiB` dilepas sebelum memasuki `Core` dan dipindahkan out-of-band melalui `blob/put` dan `blob/get` (`crates/gateway/src/attachments.rs`; `blob/put` menerima `filename` dan `mime_type` di `headers.meta`):
 
-- **TTL staging:** `STAGING_TTL_MS = 60_000` (`60 detik`) sebelum blob bertahap yang belum direferensikan kedaluwarsa.
+- **TTL staging:** `STAGING_TTL_MS = 600_000` (`10 menit`) sebelum blob bertahap yang belum direferensikan kedaluwarsa.
 - **Kustodi terenkripsi:** Gateway mengenkripsi blob lampiran yang disimpan dengan kunci `XChaCha20Poly1305` terikat cakupan (`AEAD_FILE_MAGIC = b"MAGA1"`), mengindeks metadata di `attachments.db`, dan menghapusnya secara sinkron saat `hard_forget`.
 - **Verifikasi digest:** Kedua ujung memverifikasi `byte_len` dan digest heksadesimal SHA-256 huruf kecil sebelum menyimpan atau mereferensikan handle blob; ketidakcocokan langsung gagal dengan `-32005 ERR_HASH_MISMATCH`.
 
@@ -172,8 +172,8 @@ Manifes tanpa `[contributes]` tetap valid dan berjalan tanpa kontribusi UI.
 
 Panel UI plugin berjalan di dalam iframe ter-sandbox (`sandbox="allow-scripts"`, tanpa `allow-same-origin`). Host memverifikasi `event.source` dan `event.origin === "null"` pada setiap pesan masuk:
 
-- **Host ke plugin:** `mono:theme`, `mono:context` (memuat `part` untuk perender `message_parts`), `mono:event`, `mono:invoke_result`
-- **Plugin ke host:** `mono:invoke`, `mono:open_panel`, `mono:insert_ref`, `mono:preview`, `mono:download` (`{ type, handle, name? }`, di mana host mengunduh `/api/plugins/{id}/blob/{handle}` dari origin terautentikasinya sendiri karena iframe ter-sandbox tidak memiliki sesi)
+- **Host ke plugin:** `mono:theme` (token: `canvas`, `sidebar`, `surface`, `surface2`, `hover`, `fg`, `fg2`, `mutedfg`, `border`, `borderstrong`, `control`, `accent`, `accentfg`, `ok`, `warn`, `err`, `diffadd`, `diffremove`), `mono:context` (memuat `context` dan `part` untuk perender `message_parts`), `mono:event`, `mono:invoke_result`
+- **Plugin ke host:** `mono:invoke`, `mono:open_panel`, `mono:set_context`, `mono:insert_ref`, `mono:preview` (memakai `handle` blob milik plugin sendiri, bukan `streamUrl`), `mono:resize`, `mono:download` (`{ type, handle, name? }`, di mana host mengunduh `/api/plugins/{id}/blob/{handle}` dari origin terautentikasinya sendiri karena iframe ter-sandbox tidak memiliki sesi)
 
 ### Rute HTTP Generik
 

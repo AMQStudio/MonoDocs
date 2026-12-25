@@ -1,9 +1,9 @@
 ---
 title: "monoharness-cli"
-description: "Clap Cli parser and all 17 Commands variants, global --config/--json mode, daemon serve, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, and export-learning."
+description: "Clap Cli parser and all Commands variants, global --config/--json mode, web UI, daemon serve, registry, service/souls/delegations/user-memory, replay/log/inspector/conformance/plugin/pair/secret/update, and export-learning."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
-last_verified: "2026-12-21"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
+last_verified: "2026-12-25"
 status: "stable"
 source_files:
   - crates/cli/Cargo.toml
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/service.rs
   - crates/cli/src/commands/souls.rs
   - crates/cli/src/commands/update.rs
-content_hash: "7c729067a87186215ac5aad9481c3faba65fe7dbf35dbe2b459bcfbbd62a2a97"
+content_hash: "4d0ee10bc4d707be2de70540886dd27355fb17726b6af3d717b1b02d2bb7ba96"
 ---
 
 `monoharness-cli` (`#![forbid(unsafe_code)]`) builds the `monoharness` binary (`src/main.rs`) using `clap` (`4.6`, derive API) and dispatches all operational commands through `execute_cli(cli, out, err) -> CliOutcome` (`crates/cli/src/lib.rs`).
@@ -31,25 +31,26 @@ content_hash: "7c729067a87186215ac5aad9481c3faba65fe7dbf35dbe2b459bcfbbd62a2a97"
 `Cli` exposes two global flags inherited across all subcommands:
 
 - `--config <PATH>`: Overrides the path to `monoharness.toml`.
-- `--json`: Emits strictly machine-readable JSON on `stdout` (unsupported in interactive `tui` mode, which returns an error if `--json` or non-TTY `stdin`/`stdout` is detected).
+- `--json`: Emits strictly machine-readable JSON on `stdout` (unsupported in `web` mode, which returns an error if `--json` is set).
 
-Invoking `monoharness` with no subcommand in an interactive TTY starts the Web UI.
+Invoking `monoharness` with no subcommand in an interactive TTY starts the Web UI (`web`).
 
-## All 17 `Commands` Variants
+## `Commands` Variants
 
 | Subcommand | Struct / Args | Backing Module | Purpose |
 | :--- | :--- | :--- | :--- |
-| `tui` | `TuiArgs` (`--data-dir`, `--lab`, `--with-plugins`) | `monoharness_tui::run_tui` | Launch interactive terminal UI (default on TTY) |
+| `web` | `WebArgs` (`--port`, `--no-open`, `--data-dir`, `--dev-proxy`) | `monoharness_web` | Launch the built-in localhost Web UI (enabled plugins start with it automatically) |
 | `serve` | `ServeArgs` (`--data-dir`, `--plugin`/`--body`, `--allow-empty`, `--exit-after-ms`) | `commands/serve.rs` | Run long-lived Gateway daemon with `AdminServer` + `PluginSupervisor` |
 | `log` | `LogArgs` (`--place`, `--source`, `--kind`, `--since`, `--until`, `--explain <id>`) | `commands/inspect.rs` | Query event log or explain a single gate decision |
 | `replay` | `ReplayArgs` (`--seed`, `--mode pinned\|unpinned`, `--log-json`) | `commands/inspect.rs` | Offline Trace-Pinned replay with zero model calls |
 | `approvals` | `ApprovalsArgs` (`list`, `grant <action_id>`, `deny <action_id>`) | `commands/approvals.rs` | Inspect pending `Held` actions with canonical `H_act` or resolve them |
 | `link` | `LinkArgs` (`list`, `resolve`, `initiate`, `verify`, `unlink`) | `commands/link.rs` | Manage canonical `κ(b, a)` cross-body identity links & bilateral challenges |
 | `conformance` | `ConformanceArgs` (`body`, `core` with `--target`, `--target-arg`, `--level must\|should\|may`, `--json-report`) | `commands/inspect.rs` | Run black-box Waist-1/Waist-2 TCK suites via `monoharness-conformance` |
-| `inspector` | `InspectorArgs` (`--traceparent`) | `commands/inspect.rs` | Inspect `traceparent` traces and active Cedar Valve rules/toggles |
+| `inspector` | `InspectorArgs` (`--traceparent`) | `commands/inspect.rs` | Inspect `traceparent` traces and active Guardrails policy rules/toggles |
 | `export-learning` | `ExportLearningArgs` (`--out`, `--data-dir`, `--log-json`, `--place`, `--include-private`) | `commands/export_learning.rs` | Deterministically replay offline and export learned tables as Markdown |
-| `plugin` | `PluginArgs` (`list`, `catalog`, `install`, `enable`, `disable`, `remove`) | `commands/plugin.rs` | Manage `[plugins.<id>]` entries and inspect `OfficialCatalog` |
+| `plugin` | `PluginArgs` (`list`, `catalog`, `install`, `enable`, `disable`, `remove`) | `commands/plugin.rs` | Manage `[plugins.<id>]` entries and inspect optional `plugin_catalog_url` |
 | `pair` | `PairArgs` (`<plugin>`, `--phone`, `--db`, trailing args) | `commands/plugin.rs` | Run interactive pairing flow (e.g. `monoharness pair whatsapp`) |
+| `registry` | `RegistryArgs` (`check <path> [--write-lock]`) | `commands/registry.rs` | Validate `models.toml` aliases and routes against `models.lock` |
 | `secret` | `SecretArgs` (`list`, `set`, `unset`) | `commands/secret.rs` | Manage `secrets.toml` keys (`--value`, `--from-env`, `--stdin`, `--env`) without printing secret values |
 | `update` | `UpdateArgs` (`--check`, `--version`, `--from-source`) | `commands/update.rs` | Check for or install the latest MonoHarness release |
 | `service` | `ServiceArgs` (`install`, `uninstall`, `status`, `print`, `--platform`, `--dry-run`, `--name`) | `commands/service.rs` | Manage background OS service definitions (`systemd`, `openrc`, `windows`) |

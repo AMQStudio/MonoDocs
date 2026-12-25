@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Tabel kebijakan deterministik allow/ask/deny PolicyBundle dengan Garis Mutlak 1 di Rust, empat pintu, RiskTier R0..R3, persetujuan H_act, taint dua tingkat, jam tenang DST, dan ValveReasonTag."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,17 +21,14 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "e6c009635e3982a9a9c02500bd88ff4e20bfddd2bc56f387088618c5fc2e4c76"
+content_hash: "c828cc86ddf1ed223c95f43f0e952be9b10493f0452f7c3cf9fadab75814d363"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
 
 ## Tabel Kebijakan Deterministik Allow/Ask/Deny (`policy`)
 
-`PolicyBundle` menyimpan 9 aturan deterministik (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool dan tingkat risiko (`R0..R3`). Garis Mutlak 1 ditegakkan langsung di kode Rust sebelum pencarian tabel. `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) telah dihapus.
-
-- Pembuktian ini menjamin (`ProofStatus::Unsat`, `counterexamples: 0`) bahwa `Action::"SelfModify"` maupun `Action::"InvokeCapability"` (`resource.identity_changing == true`) tidak pernah diizinkan untuk prinsipal mana pun selain `Actor::"owner"`.
-- Tidak ada solver SMT eksternal yang diperlukan saat startup; JSON inspector menghilangkan `symcc_proof`.
+`PolicyBundle` menyimpan 9 aturan deterministik (`DEFAULT_POLICY_RULES`, `PolicyEffect`, `Decision`) per tool dan tingkat risiko (`R0..R3`). Garis Mutlak 1 ditegakkan langsung di kode Rust sebelum pencarian tabel sehingga `Action::"SelfModify"` maupun `Action::"InvokeCapability"` (`identity_changing: true`) tidak pernah diizinkan untuk prinsipal mana pun selain `Actor::"owner"`. `cedar-policy` dan `cedar-policy-symcc` (`cvc5`) telah dihapus, dan tidak ada solver SMT eksternal yang diperlukan saat startup (JSON inspector menghilangkan `symcc_proof`).
 
 ## Empat Pintu (`valve.rs`)
 
@@ -60,9 +57,9 @@ Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `
 
 ## Siapa yang Dijawab & Cakupan Grup
 
-Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`; pesan dari orang lain disimpan tanpa jawaban dan tanpa balasan penolakan. `[valve]` menambahkan `answer_everyone` (default `false`), `never_answer` (selalu menang lebih dulu), dan `always_answer` (orang atau grup yang tetap dijawab saat `answer_everyone` bernilai `false`; di grup yang disebut di sana, permintaan classify kecil menimbang pesan mana yang dijawab tanpa harus dipanggil).
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`; pesan dari orang lain disimpan tanpa jawaban dan tanpa balasan penolakan. `[valve]` menambahkan `answer_everyone` (default `false`), `never_answer` (selalu menang lebih dulu), dan `always_answer` (orang atau grup yang tetap dijawab saat `answer_everyone` bernilai `false`; entri grup disimpan bersama id-nya seperti `Board (wa:group:…)`, dan nama yang dipakai dua grup sekaligus ditolak). Di grup yang disebut di `always_answer`, permintaan classify kecil menimbang pesan mana yang dijawab tanpa harus dipanggil, menunggu 30 detik saat ragu, lebih jarang bertanya saat ramai (segera untuk pesan bertanda tanya, paling banyak dua kali semenit untuk sisanya bersama-sama), mengingat "bukan kamu" di `group_lessons.json`, dan menimbang ulang pesan yang terlewat dalam sepuluh menit terakhir saat grup dibuka, aturannya berubah, atau aplikasinya pindah ke asisten lain.
 
-Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "*"` cocok dengan nomor telepon di aplikasi mana pun, `body_id = "group"` cocok dengan id grup (terikat ke grup itu sendiri, bukan namanya, hanya berlaku di grup itu), dan `actor_id = "everybody"` cocok dengan semua pengirim. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
+Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "*"` cocok dengan nomor telepon di aplikasi mana pun, `body_id = "group"` cocok dengan id grup (terikat ke grup itu sendiri, bukan namanya, hanya berlaku di grup itu), dan `actor_id = "everybody"` cocok dengan semua pengirim. `may` menyebutkan topik, bukan jawaban; `may` kosong (dengan `sees` kosong) langsung mencabut hak tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 
@@ -72,9 +69,9 @@ Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "
 - Klasifikasi proaktif berasal murni dari `TurnCause` (`person`, `automated_peer`, `requested`, `proactive`, `digest`), bukan dari ambang urgensi atau daftar kata. Item yang ditahan disimpan sebagai komitmen `digest:` di Core.
 - Aksi proaktif non-darurat yang ditunda dikelompokkan ke tiga slot digest lokal (`DIGEST_HOURS_LOCAL = [8, 13, 19]`).
 
-## Seluruh 15 Varian `ValveReasonTag` (`reason_tags.rs`)
+## Seluruh 14 Varian `ValveReasonTag` (`reason_tags.rs`)
 
-`ValveReasonTag::ALL` mendefinisikan **15** tag kanonik (`[Self; 15]`), masing-masing dipetakan secara menyeluruh pada waktu kompilasi oleh `valve_guide_entry` ke metadata `[SELF_GUIDE]` (`ValveSelfSnapshot`) tanpa membocorkan internal Cedar:
+`ValveReasonTag::ALL` mendefinisikan **14** tag kanonik (`[Self; 14]`), masing-masing dipetakan secara menyeluruh pada waktu kompilasi oleh `valve_guide_entry` ke metadata `[SELF_GUIDE]` (`ValveSelfSnapshot`) tanpa membocorkan internal kebijakan:
 
 | Varian | String Kabel (`as_str()`) | Arti |
 | :--- | :--- | :--- |
@@ -88,7 +85,7 @@ Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "
 | `UnknownAudience` | `unknown_audience` | Metadata audiens tidak ada atau tidak dideklarasikan |
 | `BudgetExhausted` | `budget_exhausted` | Anggaran token atau runtime habis |
 | `ChainBrake` | `chain_brake` | Rem pemutus rantai kebangkitan beruntun |
-| `CedarDenied` | `cedar_denied` | Ditolak oleh evaluasi kebijakan Cedar |
+| `CedarDenied` | `cedar_denied` | Ditolak oleh evaluasi tabel kebijakan deterministik |
 | `TaintedProcedureWrite` | `tainted_procedure_write` | Konteks bertaint mencoba menulis skill prosedural |
 | `DailyCapReached` | `daily_cap_reached` | Batas proaktif harian penerima (`8/hari`) tercapai |
 | `PeerLoopBrake` | `peer_loop_brake` | Batas hop/giliran antar-peer otomatis tercapai (`DEFAULT_MAX_A2A_HOPS`, `DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`) |

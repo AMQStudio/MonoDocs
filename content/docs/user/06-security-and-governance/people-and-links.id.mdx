@@ -2,7 +2,7 @@
 title: "Orang & Tautan Identitas Lintas Body"
 description: "Bagaimana MonoHarness menyelesaikan identitas lintas adapter secara deterministik melalui [[person]], tantangan bilateral dua nonce, dan penjaga anti-eskalasi."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "4e80195aefdfc5768fbd1e194a5b1c1abd13417f76bc4155e457345364b26cff"
+content_hash: "95ee97b0dcc73ddd276c859ebe797e9f5157118e823fa139f712ec2e7c4ee28e"
 ---
 
 Saat kamu berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
@@ -77,6 +77,9 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 - `body_id = "*"` adalah nomor telepon di aplikasi mana pun: satu orang.
 - `body_id = "group"` adalah sebuah grup berdasarkan id-nya: berlaku untuk siapa saja yang menulis di grup itu dan tidak di tempat lain. Izin ini terikat ke id grup, jadi grup lain dengan nama sama tidak mendapat apa-apa.
 - `actor_id = "everybody"` berlaku untuk semua yang menulis.
+- `may` menyebutkan topik dengan kata-kata pemilik, bukan jawabannya; simpan nama, tanggal, dan nominal di instruksi asisten atau sebuah file agar tidak basi.
+- Mengisi `may` kosong (dengan `sees` kosong) langsung mencabut hak seseorang **seketika**, tanpa tombol konfirmasi, termasuk di dalam grup yang boleh bertanya ke asisten. Mengisi `null` melupakan orang tersebut.
+- Saat instruksi asisten berubah, `harness.change` menampilkan hak mana yang masih berlaku (`still_holds`).
 - Orang atau grup dengan `may` dan `sees` hanya mendapat obrolan, pesan ke pemilik (`owner.tell`), serta alat dan file yang tertulis di `sees`—tidak ada yang lain, apa pun perannya.
 - `of` di dalam `sees` adalah asisten yang menyimpan file itu, siapa pun asisten yang menjawab di sana. Tanpa itu, asisten yang menjawab mencari di file miliknya sendiri.
 - Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi. Di grup, orang lain ikut membaca, jadi yang berlaku hanya izin milik grup atau semua orang.

@@ -2,7 +2,7 @@
 title: "Log Event-Sourced dan Segmented Store"
 description: "Skema kanonik 30 varian EventKind, pengurutan LogSeq monotonik, SegmentedStore hot.db WAL, shard temporal read-only, dan codec state serde/MessagePack MGEV v3 / MGSN v18."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -16,7 +16,7 @@ source_files:
   - crates/store/src/log.rs
   - crates/store/src/shards.rs
   - crates/store/src/snapshots.rs
-content_hash: "57962eb244cd91508681678de7b485e9d6f99b2579a63f777f10e2c1e0199855"
+content_hash: "80843f6e1c6bfd6558fb5fbadc0a4f4c413c041cab4faae1821899547d101cc7"
 ---
 
 Setiap transisi state di MonoHarness diturunkan dari log peristiwa append-only yang immutable. Skema log dan pembingkaian biner berada di `crates/core/src/event/`, sedangkan persistensi tahan-lama diimplementasikan oleh `SegmentedStore` di `crates/store/src/`.
@@ -78,7 +78,7 @@ flowchart LR
     HotDB --> FTSHot["hot_fts (FTS5 unicode61, secure-delete = 1)"]
     HotDB --> VecTbl["event_vectors & event_attachments"]
     HotDB -->|seal_through_seq| Shards["shards/*.db (Shard Temporal Read-Only + shard_fts)"]
-    Core -->|VectorIndex| VecIdx["usearch (Bf16/I8) / hnsw_rs / BruteForceFlat"]
+    Core -->|VectorIndex| VecIdx["BruteForceFlatIndex"]
     Core -->|snapshot| Snap["snapshots/*.snap (MGSN + MGSP + postcard + blake3)"]
 ```
 

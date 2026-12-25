@@ -2,7 +2,7 @@
 title: "Routing Tujuan & Penggunaan"
 description: "Arahkan panggilan reason, classify, dan consolidate ke model berbeda, tegakkan anggaran token harian, dan pantau biaya di /usage."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "0ea11332b508a2ff06db1845b4c52aa44cf2044723b999adcfc9de7af2a3c727"
+content_hash: "6b2dec603328ecb2a5f3ade95e9480ed805c6bfdaba46909d1c714a61b0073d4"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -27,27 +27,25 @@ MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda
 | `classify` | Klasifikasi tindak tutur dan jeda topik | `ClassificationVerdictStrict` |
 | `consolidate` | Konsolidasi memori dan sintesis episodik | `ThoughtBatchStrict` + kontrak `[ANCHOR]` khusus / `CONSOLIDATE_PROMPT_SCHEMA` |
 
-Secara bawaan, ketiganya memakai penyedia dan model utama di `[model]`. Berbeda dari `reason`, `ModelPurpose::Consolidate` menyuntikkan kontrak keluaran `[ANCHOR]` khusus dan `CONSOLIDATE_PROMPT_SCHEMA` (tanpa `motivation` dan `confidence_0_20`) sehingga konsolidasi mempertahankan episode percakapan/preferensi sekaligus artefak teknis/coding bersama `WorkingMemoryState`.
+Secara bawaan, ketiganya memakai `[model].alias` utama dari `models.toml`. Berbeda dari `reason`, `ModelPurpose::Consolidate` menyuntikkan kontrak keluaran `[ANCHOR]` khusus dan `CONSOLIDATE_PROMPT_SCHEMA` (tanpa `motivation` dan `confidence_0_20`) sehingga konsolidasi mempertahankan episode percakapan/preferensi sekaligus artefak teknis/coding bersama `WorkingMemoryState`.
 
 ## Routing Model per Tujuan (`[model.purposes.<purpose>]`)
 
-Timpa tujuan mana pun (`reason`, `classify`, atau `consolidate`) di `monoharness.toml`. Setiap blok wajib mencantumkan `model` dan dapat menyertakan `provider` katalog (bila kosong, mewarisi `[model].provider` utama):
+Timpa tujuan mana pun (`reason`, `classify`, atau `consolidate`) di `monoharness.toml` memakai alias yang terdaftar di `models.toml` (lihat [Katalog Penyedia & Registri Model](/id/docs/user/05-models-and-providers/providers-catalog)):
 
 ```toml
 [model]
-provider = "anthropic"
-model = "claude-sonnet-4-20250514"
+alias = "primary"
 daily_token_budget = 500_000
 
 [model.purposes.classify]
-provider = "groq"
-model = "llama-3.1-8b-instant"
+alias = "fast"
 
 [model.purposes.consolidate]
-model = "claude-3-5-haiku-20241022" # mewarisi penyedia utama ("anthropic")
+alias = "compact"
 ```
 
-Perubahan pada `[model.purposes.*]` dimuat ulang secara langsung oleh Gateway tanpa perlu memulai ulang daemon. Pada deployment multi-soul, masing-masing soul juga dapat menyematkan penimpaan `model` / `provider` per-soul melalui `souls.create` / `souls.update`.
+Perubahan pada `[model.purposes.*]` dimuat ulang secara langsung oleh Gateway tanpa perlu memulai ulang daemon. Pada deployment multi-soul, masing-masing asisten dapat menyematkan `model.alias` sendiri melalui `souls.create` / `souls.update`.
 
 ## Batas Token Output per Tujuan (`[model.output_limits]`)
 
@@ -64,32 +62,22 @@ Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai bat
 
 ## Anggaran Token Harian & Penjaga Valve
 
-Atur `[model].daily_token_budget` (`Option<u64>`, kosong/`null` berarti tanpa batas) untuk membatasi total token per **hari UTC** (asisten tambahan dapat menimpanya dengan `daily_token_budget` per asisten melalui `souls.create` / `souls.update`). Saat `[valve].budget_guard = true` (bawaan) dan batas diatur, Valve menghentikan panggilan model tambahan ketika batas harian tercapai, dan penghitung otomatis reset pada tengah malam UTC.
+Atur `[model].daily_token_budget` (`Option<u64>`, kosong/`null` berarti tanpa batas) untuk membatasi total token per hari (reset tengah malam di zona waktu pemilik; asisten tambahan dapat menimpanya dengan `daily_token_budget` per asisten melalui `souls.create` / `souls.update`). Saat `[valve].budget_guard = true` (bawaan) dan batas diatur, Valve menghentikan panggilan model tambahan ketika batas harian tercapai.
 
-## Jalur Bidang Penggunaan Kustom (`[model.usage_paths]`)
+## Pelaporan Pemakaian Token
 
-Jika proxy kompatibel OpenAI mengembalikan data penggunaan token di kunci JSON berbeda, atur jalur titik (*dot-path*) di `[model.usage_paths]`:
-
-```toml
-[model.usage_paths]
-input_tokens = "prompt_tokens"
-output_tokens = "completion_tokens"
-cached_tokens = "prompt_tokens_details.cached_tokens"
-reasoning_tokens = "completion_tokens_details.reasoning_tokens"
-total_tokens = "total_tokens"
-cost = "cost" # isi "" untuk menonaktifkan pembacaan biaya dari respons
-```
+Pemakaian token dibaca langsung oleh klien penyedia (`prompt_tokens_details.cached_tokens` dan `completion_tokens_details.reasoning_tokens`, `null` bila tidak dikirim). Penimpaan lama `[model.usage_paths]` tidak lagi diterapkan. `input_tokens` selalu mencakup token ter-cache di semua dialek penyedia.
 
 ## Tarif & Estimasi Biaya (`[model.prices]`)
 
-Masukkan tarif USD per sejuta token untuk setiap pasangan `"<provider>/<model>"` yang digunakan agar `/usage` dapat menghitung pengeluaran harian:
+Masukkan tarif USD per sejuta token berdasarkan alias (opsional; tarif di `models.toml` dipakai jika tidak diisi, dan `[model.prices]` lebih diutamakan):
 
 ```toml
-[model.prices."anthropic/claude-sonnet-4-20250514"]
+[model.prices."primary"]
 input_per_mtok = 3.0
 output_per_mtok = 15.0
 
-[model.prices."groq/llama-3.1-8b-instant"]
+[model.prices."fast"]
 input_per_mtok = 0.05
 output_per_mtok = 0.08
 ```

@@ -2,7 +2,7 @@
 title: "Dua Garis Mutlak & Guardrails"
 description: "Bagaimana MonoHarness menegakkan modifikasi diri khusus pemilik, isolasi audiens, mediasi Empat Pintu, dua tingkat kepercayaan, dan tabel kebijakan allow/ask/deny."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -10,7 +10,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "63d0a958880fdbe53a901703701b9b96d42e3e942bf707c939f722c2562a3ea7"
+content_hash: "d42da448d31ee22f982c9eb6cb486eec1ad91bd8f2e1227f33a5a30d7b4ff6e0"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.

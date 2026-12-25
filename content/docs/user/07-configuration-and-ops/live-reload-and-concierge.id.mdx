@@ -2,7 +2,7 @@
 title: "Muat Ulang Langsung & System Concierge"
 description: "Bagaimana MonoHarness menerapkan pembaruan konfigurasi yang menjaga format dengan cadangan .bak, membedakan setelan [Live] vs [Restart required], dan menyediakan konfigurasi aman via builtin-concierge."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "fde667503017a0c1f4e83914c7a1d1861c63a39bafd39643be3ce24b514bf7c7"
+content_hash: "a3051fb4872486b4103fae972687908ae08f59d047c896525f97df896ff1ca51"
 ---
 
 MonoHarness memungkinkan kamu mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik lewat **Pengaturan**, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
@@ -29,10 +29,10 @@ Setiap kali MonoHarness menulis ke `monoharness.toml` (`config.apply` dari **Pen
 Setiap kunci di `config.schema` memiliki `ApplyMode` (`[Live]` atau `[Restart required]`). Setelah setiap `config.apply` atau `config.reload`, gateway mengembalikan `ReloadReport` yang mencatat subsistem mana yang dimuat ulang (`valve`, `provider`, `plugins`) dan kunci apa saja yang masuk ke `restart_required`:
 
 - **Dimuat ulang secara `[Live]`:**
-  - `[soul]`: `soul.name`, `soul.language`, `soul.timezone`.
-  - `[model]` & `[providers]`: `model.provider`, `model.model`, `model.daily_token_budget`, `model.temperature`, `model.reasoning_effort`, `model.max_output_tokens`, `model.output_limits.*`, `model.output_limit_param`, `model.extra_headers.*`, `model.usage_paths.*`, `model.prices.*`, `model.purposes.*`, `model.provider_options.base_url`, `providers.enabled`, `providers.custom.*`, dan `providers.<id>.api_key` (di `secrets.toml`).
-  - `[valve]`, `[roles]`, `[places]`, `[permission_bases]`, `[[person]]`: mode Valve, seluruh 8 toggle aturan, `answer_everyone`, `always_answer`, `never_answer`, `max_chain_wakes`, aturan RBAC, dan pemetaan orang (`may`, `sees`, termasuk `body_id = "group"`).
-  - `[plugins.<id>]`: hanya plugin yang konfigurasi efektifnya berubah yang dimuat ulang atau di-restart oleh `PluginSupervisor`.
+  - `[soul]`: `soul.name`, `soul.language`, `soul.timezone`, `soul.character` (langsung berlaku dan bisa diurungkan).
+  - `[model]` & `[registry]`: `model.alias`, `model.daily_token_budget`, `model.temperature`, `model.reasoning_effort`, `model.max_output_tokens`, `model.output_limits.*`, `model.output_limit_param`, `model.extra_headers.*`, `model.prices.*`, `model.purposes.*.alias`, `registry.fallback.*`, dan `providers.<id>.api_key` (di `secrets.toml`).
+  - `[valve]`, `[roles]`, `[places]`, `[permission_bases]`, `[[person]]`: mode Valve, seluruh 8 toggle aturan, `answer_everyone`, `always_answer` (grup disimpan bersama id-nya), `never_answer`, `max_chain_wakes`, aturan RBAC, dan pemetaan orang (`may`, `sees`, termasuk `body_id = "group"`; `may` kosong dengan `sees` kosong langsung mencabut hak tanpa tombol).
+  - `plugin_catalog_url` dan `[plugins.<id>]`: hanya plugin yang konfigurasi efektifnya berubah yang dimuat ulang atau di-restart oleh `PluginSupervisor`.
 - **`[Restart required]`:**
   - `data_dir`, `soul.seed`, `soul.core_config`
   - Seluruh kunci batas waktu, isyarat, dan batching di `[runtime]` (`runtime.*`)

@@ -2,7 +2,7 @@
 title: "Arsitektur Multi-Soul"
 description: "Bagaimana MonoHarness menjalankan beberapa soul terisolasi dalam satu proses penyewa lengkap dengan pin model per-soul, isolasi config/RBAC/Valve/plugin, penghapusan hard_forget R-37 di semua soul dan UserMemoryStore, paritas Admin Socket/TUI, dan CLI."
 version: "0.1.0"
-verified_commit: "8f553c1d98f503a92b8ee5644086cfb700702b2d"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "3f064b7045a73e72723d8abec8e172ad3ce3619f0480c1e39624a97979c62747"
+content_hash: "f3864c9d9483bf707b33b8aecae7c7ce9dbd1275bb0826562324157804768d30"
 ---
 
 MonoHarness mendukung eksekusi **beberapa asisten (soul) terisolasi di dalam satu proses Gateway penyewa tunggal**. Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `struct Soul` pemiliknya (`Core<SegmentedStore>`, `doors`, `language`, `budget`, dan `epoch`). Asisten bawaan hanyalah entri dengan kunci `DEFAULT_SOUL_ID` (`"soul"`).
@@ -36,7 +36,7 @@ MonoHarness mendukung eksekusi **beberapa asisten (soul) terisolasi di dalam sat
 | **Paritas Admin Socket & `InProcessClient`** | **Terimplementasi** | `admin.rs` & `owner.rs` mendukung `soul_id` terdaftar pada `commands.run`, `interactions.submit`, `secrets.set`, `plugins.*`, `capabilities.list`, `events.*`, `turn.cancel`, `usage.get`, RPC tata kelola, `body.attach`, dan langganan (`logs/cues/preview/plugins/activity.subscribe`) |
 | **Setelan per asisten** | **Terimplementasi** | JSON merge patch dengan redaksi `is_secret_key` di `souls.rs`, `apply_soul_config_overlay`, dan profil di Web UI |
 | **CLI `souls`, `delegations` & `user-memory`** | **Terimplementasi** | `mono souls`, `mono delegations`, `mono user-memory` (`crates/cli/src/commands/souls.rs`) dengan `--json` dan paritas soket/offline |
-| **Indeks Kepemilikan & Disambiguasi Persetujuan** | **Terimplementasi** | `(action_id, h_act) -> soul_id` di `runtime.rs`, penandaan origin-soul di `ActionSettlementTracker` (`waist2.rs`), perutean `approval/resolve` out-of-band |
+| **Keunikan Action ID & Disambiguasi Persetujuan** | **Terimplementasi** | `act-{soul}-{n}` untuk soul baru (`act-{n}` untuk default), `(action_id, h_act) -> soul_id` di `runtime.rs`, `ActionSettlementTracker::is_pending` di `waist2.rs` (receipt selesai tidak lagi disimpan di memori), perutean `approval/resolve` out-of-band |
 | **Pengikatan Place Statis & Penjaga Spoof** | **Terimplementasi** | `SoulRegistry::place_bindings`, `place_bound_soul`, `spoofed_addressee` (`runtime.rs`) |
 | **Instans Plugin Stdio Per-Soul & Shutdown Bersih** | **Terimplementasi** | `PluginSupervisor::new_for_soul_with_router` (`{plugin}@{soul}`, `souls/{id}/plugins/`, filter env `plugin_secrets`, Landlock opt-in `sandbox = true`); penghentian bersih `soul_supervisors` saat shutdown |
 | **Memori Pengguna Bersama & Autentikasi Delegasi Bot** | **Terimplementasi** | `UserMemoryStore` (`crates/gateway/src/user_memory.rs`), `{data_dir}/user_memory/`, injeksi wake `[SHARED USER MEMORY]`, `delegations_submit_as` (`MAX_DELEGATION_DEPTH = 3`) |
@@ -93,7 +93,7 @@ flowchart TD
     - `-32014 ERR_DEFAULT_UNDELETABLE`
     - `-32015 ERR_GRANT_STALE`
     - `-32020 ERR_TASK_NOT_FOUND`
-- **Patch Allowlist Ketat, Patch Bertingkat & Redaksi:** `allowlist_patch` dan RFC 7396 `merge_json_patch` menerima baik kunci registri datar (`display_name`, `language` di `{"en","id"}`, `timezone`, `model`, `provider`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) maupun patch konfigurasi setelan bertingkat bertingkat (`soul`, `model`, `providers`, `valve`, `rbac`, `plugins`), sementara `is_secret_key` meredaksi kredensial tanpa membuang field numerik anggaran token non-rahasia (`daily_token_budget`, `max_output_tokens`).
+- **Patch Allowlist Ketat, Patch Bertingkat & Redaksi:** `allowlist_patch` dan RFC 7396 `merge_json_patch` menerima baik kunci registri datar (`display_name`, `language` di `{"en","id"}`, `timezone`, alias `model`, `seed`, `plugins`, `user_memory`, `places`, `plugin_secrets`) maupun patch konfigurasi setelan bertingkat (`soul`, `model`, `valve`, `rbac`, `plugins`), sementara `is_secret_key` meredaksi kredensial tanpa membuang field numerik anggaran token non-rahasia (`daily_token_budget`, `max_output_tokens`). Untuk asisten utama (`Mono`), model, mode persetujuan, karakter, zona waktu, dan bahasa berada di `[model]`, `[valve]`, dan `[soul]`.
 - **Konkurensi Epoch Optimistik & Revalidasi:** Setiap `souls.update` dan `souls.delete` memeriksa `expected_epoch` lalu menaikkan `epoch`. Sebelum setiap pengiriman, `revalidate_soul_bundle` (`crates/gateway/src/runtime.rs`) memverifikasi bahwa soul masih ada, bukan `"tombstoned"`, dan cocok dengan `epoch` bundel langsung. Ketidakcocokan akan mengusir bundel, menghentikan `PluginSupervisor`-nya, dan menolak giliran secara fail-closed.
 
 ---
@@ -104,7 +104,7 @@ Saat `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) mewujudkan asisten n
 - **Penyimpanan:** Membuka `SegmentedStore` terisolasi di `<data_dir>/souls/<soul_id>/` (`hot.db`, `shards/`, `snapshots/`) serta membuka `Core` baru dengan `core.set_soul_actor_id(ActorId::new(target))`.
 - **Valve Kebijakan:** Menjalankan `Valve::with_default_policies` khusus di thread blocking dengan `snapshot.known_actors` terisi untuk asisten tersebut, me-replay log event pribadinya ke pengendali `doors`, dan menjalankan jalur persetujuan serta dispatch yang sama persis dengan asisten bawaan.
 - **Anggaran Token & Atribusi Pemakaian:** `ctx.soul_budgets` melacak `DailyBudgetTracker` per-soul. `PersistedModelUsage` asinkron membawa `soul_id` kembali ke dispatcher sehingga pemakaian token dicatat ketat ke log soul asal (tidak pernah salah atribusi ke Mono).
-- **Indeks Kepemilikan (`(action_id, h_act) -> soul_id`):** Karena setiap instans `Core` independen memulai `next_action_seq` dari `1`, dua soul sama-sama dapat menerbitkan `act-1`. `ActionSettlementTracker` menandai setiap aksi in-flight dengan `soul_id` asalnya, sementara dispatcher mengindeks `(action_id, h_act) -> soul_id` saat pengiriman dan penyimpanan persetujuan tertahan. Kepemilikan yang ambigu atau hilang ditolak fail-closed (dibuang/ditolak dan dicatat), tidak pernah jatuh kembali ke Mono.
+- **Action ID & Indeks Kepemilikan (`(action_id, h_act) -> soul_id`):** Action ID unik lintas soul: soul bawaan menerbitkan `act-{n}`, dan soul buatan menerbitkan `act-{soul}-{n}`. `ActionSettlementTracker::is_pending` hanya melacak aksi tertunda (menggantikan `is_settled`; receipt yang sudah selesai tidak disimpan di memori). Gateway melupakan kepemilikan aksi setelah selesai, dan kepemilikan yang ambigu atau hilang ditolak fail-closed, tidak pernah jatuh kembali ke Mono.
 
 ---
 

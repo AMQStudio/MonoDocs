@@ -2,7 +2,7 @@
 title: "Waist-1 & Cedar Policy Valve"
 description: "Deep reference on Waist-1 domain facts, the plain deterministic allow/ask/deny PolicyBundle table, Four Doors mediation, RiskTiers R0..R3, two-trust-level taint, and H_act approval binding."
 version: "0.1.0"
-verified_commit: "6f4e53bda7444815489f520b939ff7be37ec589e"
+verified_commit: "ac23fdd85d2694bd3803a33f117f427b3109d88e"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/valve/src/taint.rs
   - crates/valve/src/quiet_hours.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "79b1700a6220b4e62ddbbb87842eef11f353cb53122da870674fc0ecbd8881f4"
+content_hash: "c8e5fa47f0e5b6e201988cb72da51667218df9e9b1c524d689795bda6d20f7d8"
 ---
 
 While Waist-2 governs external body processes, **Waist-1** and **`monoharness-valve`** govern every boundary crossing into and out of `Core`. The Valve wraps `Core`'s decision loop deterministically over a single immutable `ValveSnapshot` `(log_seq, t_now)`.
@@ -78,4 +78,4 @@ Defined in `crates/valve/src/approvals.rs`:
 
 - **Three-Door Taint Quarantine (`taint` in `monoharness-valve`):** `Taint` obeys two-level lattice ordering `Untrusted < Trusted` (binary codes `0` and `1`) via `combine_taint` (`min`). Under `tau_turn < Trusted`, `R0` replies remain allowed, while `>= R2`, `procedure` writes, or owner `identity_changing` actions require explicit `ApprovalGrant(H_act)`.
 - **DST-Safe Quiet Hours (`crates/valve/src/quiet_hours.rs`):** Evaluates the assistant's IANA timezone via `jiff::tz::TimeZone` across `[22:00, 07:00)`. Proactive messages (determined strictly from `TurnCause`) batch into `DIGEST_HOURS_LOCAL = [8, 13, 19]` as durable `digest:` commitments in Core.
-- **15 Canonical `ValveReasonTag` Variants (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `HookWideningOverridden`, `TaintedProcedureWrite`, `DailyCapReached`, and `PeerLoopBrake`. All 15 map exhaustively to non-leaky `ValveGuideEntry` cues inside `[SELF_GUIDE]`.
+- **14 Canonical `ValveReasonTag` Variants (`crates/valve/src/reason_tags.rs`):** `PendingApproval`, `QuietHoursDigest`, `StaleOrMismatchedApproval`, `OversightBudgetExhausted`, `TaintBlocked`, `NonOwnerIdentityChange`, `Line2ScopeStripped`, `UnknownAudience`, `BudgetExhausted`, `ChainBrake`, `CedarDenied`, `TaintedProcedureWrite`, `DailyCapReached`, and `PeerLoopBrake`. All 14 map exhaustively to non-leaky `ValveGuideEntry` cues inside `[SELF_GUIDE]`.
