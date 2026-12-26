@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "f08f2d4382178de7ffb91d1f433fcbcdd62ee3c432e5f911865a456cbf15adc6"
+content_hash: "34c3d7a2a905663b1164b8045a9acd68c3138a16297758ba8322b5d412d714f0"
 ---
 
 MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
@@ -69,7 +69,7 @@ Install plugins into `[plugins.<id>]` in `monoharness.toml` (edits create a `.ba
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
 # Pin a specific release tag
-mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
+mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0-rc.3
 
 # Opt-in when a third-party release lacks SHA256SUMS.txt (checksum mismatches still fail closed)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified

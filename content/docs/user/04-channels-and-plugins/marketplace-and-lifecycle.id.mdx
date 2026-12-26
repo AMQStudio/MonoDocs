@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "fd1bc04ccf668c323d37cc0f783bc86f8c38de0f8e13cda2ea0f2787b3a4aab9"
+content_hash: "70e5fc04d9a60f8c5166f6526961209e4f32f293c55c1890b12f51f30d705563"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
@@ -69,7 +69,7 @@ Pasang plugin ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomat
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
 # Pilih tag rilis tertentu
-mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0
+mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0-rc.3
 
 # Opt-in jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum tetap gagal)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified

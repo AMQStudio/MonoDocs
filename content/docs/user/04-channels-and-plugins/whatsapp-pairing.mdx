@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "21b9ccad221debd1805a8c01e752d99a260cedcec3e14f6485c0f3ada21761c0"
+content_hash: "815f3f8507f5c9642103aa83cef5ec94cfeb32ab50f99c664a99291a39b3e2f5"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -35,10 +35,10 @@ content_hash: "21b9ccad221debd1805a8c01e752d99a260cedcec3e14f6485c0f3ada21761c0"
 Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or in **Settings → Apps**:
 
 ```sh
-mono plugin install whatsapp
+mono plugin install --repo AMQStudio/mono-whatsapp
 ```
 
-*(Optional: pass `--version <tag>` to pin a release.)*
+*(Optional: pass `--version <tag>` to pin a release. `mono plugin install whatsapp` works once `plugin_catalog_url` names a catalog.)*
 
 Default configuration written to `monoharness.toml`:
 

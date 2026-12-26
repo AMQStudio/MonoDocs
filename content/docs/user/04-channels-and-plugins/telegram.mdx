@@ -9,7 +9,7 @@ source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "520ab9cde6d1461e9794b7a0758e94de198169c2f1bd6086dc0696259c5b61fc"
+content_hash: "838a746faa7c9ee6d2b8953e0c0f517e17f77d754a3fd4c23be672908243e228"
 ---
 
 `mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
@@ -34,10 +34,10 @@ content_hash: "520ab9cde6d1461e9794b7a0758e94de198169c2f1bd6086dc0696259c5b61fc"
 Install `telegram` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.telegram]` to `monoharness.toml`) or in **Settings → Apps**:
 
 ```sh
-mono plugin install telegram
+mono plugin install --repo AMQStudio/mono-telegram
 ```
 
-*(Optional: pass `--version <tag>` to pin a release.)*
+*(Optional: pass `--version <tag>` to pin a release. `mono plugin install telegram` works once `plugin_catalog_url` names a catalog.)*
 
 Default configuration written to `monoharness.toml`:
 
