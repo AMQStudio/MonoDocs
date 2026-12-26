@@ -2,7 +2,7 @@
 title: "Katalog Penyedia & Registri Model"
 description: "Konfigurasi 27 preset penyedia tertanam, endpoint kustom, alias model kekal di models.toml, dan toggle per model di Pengaturan -> Penyedia."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/web/src/routes/config.rs
   - crates/gateway/src/owner.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "ab5fd881372bd934578600380316f04ae9e971a8127ddd75576df6cd5a16ca89"
+content_hash: "f633b0b94a8881abc3aa71f0ab970abf364025ca3ef14782e0cb6a2578e7c36e"
 ---
 
 MonoHarness mendaftarkan setiap penyedia dan alias model kekal di satu berkas TOML (`models.toml`). Gateway menyematkan **27 preset penyedia** sebagai data (23 penyedia cloud termasuk `palepale`, ditambah 4 runtime lokal tanpa kunci) pada tiga dialek kabel: `openai_chat`, `messages_api`, dan `generate_content_api`. Seluruh panggilan jarak jauh berjalan nir-status (`store: false`).

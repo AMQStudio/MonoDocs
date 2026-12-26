@@ -2,7 +2,7 @@
 title: "Web UI"
 description: "Assistants as contacts, channels with several assistants, cards for changes, and the side panel with tasks, files and the profile."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "5d410a0fb591018f2d16645ce8f78f9264519bc1e3326f7507b72145b46a15cb"
+content_hash: "a495173bffd21c7cc2898c57760dc23632df7713c3a73660af0621fd9d6ae684"
 ---
 
 The Web UI (`mono` or `mono web`) works like a messenger. The app is called MonoHarness; Mono is the assistant that is there from the start.
@@ -23,6 +23,15 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 - **Between assistants** shows what assistants asked each other. You can read it and not write in it.
 - **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. You read them here and write in them in the app itself, or ask the assistant to. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
+
+## On a Phone
+
+The list of chats is the first screen, with the tabs **Chats**, **Scheduled**, **Apps** and **Settings** at the bottom.
+
+- **Open a chat** by pressing it. Swipe from the left edge, or use the back button, to return to the list.
+- **Hold a chat** for its menu, such as pinning it.
+- **The menu at the top right of a chat** holds tasks, files, the profile and what plugins add.
+- **Add to Home Screen** in the browser menu gives MonoHarness its own icon and opens it without the browser bar. On Android the address must use HTTPS for that.
 
 ## Writing
 

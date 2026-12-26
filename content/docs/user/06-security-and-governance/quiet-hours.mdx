@@ -2,7 +2,7 @@
 title: "Quiet Hours, Proactive Digests & Chain Brakes"
 description: "How Mono decides what is proactive from the turn's cause, holds items in Core's commitment book for DST-safe local digests, enforces daily caps, and breaks runaway wake loops."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "aa30f3fb44570642a75e1f3f839c804d8be0ad0945475fa43e61aefe36c58c7d"
+content_hash: "4132a2a09bb6bb594e6075e8507efa6abfe41e733927b6f427cbd2bf9d264e90"
 ---
 
 Mono reaches out on its own only when it respects your schedule and attention budget. Quiet hours, daily proactive caps, and digest batching are enforced deterministically by Guardrails and Core's commitment book.
@@ -21,14 +21,17 @@ Mono reaches out on its own only when it respects your schedule and attention bu
 MonoHarness decides whether a message is proactive strictly from the turn's **cause** (`TurnCause`, recorded on `turn.started`)—never from keywords or word lists:
 
 - **Never held or counted:** replies to a person's message (`person`), user-requested reminders and single-shot promises (`requested`), approval requests, failures of requested jobs, and scheduled digest deliveries themselves (`digest`).
-- **Subject to quiet hours and daily cap:** monitors, automated peer turns (`automated_peer`), and anything nobody directly asked for (`proactive`).
+- **Waits for the end of quiet hours, then starts once:** a watched chat, and a schedule that runs all the time (`*/15 * * * *`). It covers everything since the last time and uses no model while it waits. A schedule with an hour that somebody chose keeps its time.
+- **Subject to quiet hours and daily cap:** automated peer turns (`automated_peer`), and anything nobody directly asked for (`proactive`).
 
 ## Assistant-Local DST-Safe Quiet Hours
 
 Instead of fixed UTC offsets that break across Daylight Saving Time changes, MonoHarness evaluates local wall-clock time using `jiff::tz::TimeZone` against the assistant's configured IANA timezone (`soul.timezone`, for example `"UTC"` or `"Asia/Jakarta"`).
 
 - **Toggle:** `valve.quiet_hours` in `monoharness.toml` (default `false`; live reloadable in **Settings → Advanced**).
-- **Default window:** `[22:00, 07:00)` local time (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`, wrapping midnight).
+- **Default window:** `[22:00, 07:00)` local time (wrapping midnight). `quiet_hours_start` and `quiet_hours_end` set another one, to the minute (`"22:30"`).
+- **Digests:** a delivery slot inside the window is left out; if every slot falls inside it, the digest comes when the window ends.
+- **Daily cap:** counted for each person who gets the message. In a group, one person who has had enough holds it back.
 
 ## Daily Cap & 3x/Day Digest Batching
 
@@ -36,7 +39,7 @@ Instead of fixed UTC offsets that break across Daylight Saving Time changes, Mon
 |---|---|---|
 | `valve.proactive_cap` | `true` | Enables the daily proactive notification cap |
 | `proactive_daily_cap` | `8` / day | Maximum proactive notifications per recipient per local calendar day; excess items hold as `daily_cap_reached` |
-| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Local wall-clock digest delivery slots in the assistant's timezone |
+| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Local wall-clock digest delivery slots in the assistant's timezone, except those in quiet hours |
 
 When a proactive message is held by quiet hours or the daily cap, Core stores it as a durable `digest:<reason>` commitment inside its commitment book:
 

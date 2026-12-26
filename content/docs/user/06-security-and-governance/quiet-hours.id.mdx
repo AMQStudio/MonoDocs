@@ -2,7 +2,7 @@
 title: "Jam Tenang, Ringkasan Proaktif & Rem Rantai"
 description: "Cara Mono menentukan pesan proaktif dari penyebab giliran, menahan item di buku komitmen Core untuk ringkasan lokal aman-DST, membatasi kuota harian, dan menghentikan loop otomatis."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "d82f4880af2d0e5f90befd1512ccc635c881028926417b3b5eefa5f73df9737c"
+content_hash: "c12f14002b5a81600772e1c8372abbf8eb0686751975c2b72f5c0a0f8b838e4b"
 ---
 
 Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal dan anggaran perhatianmu. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik oleh Guardrails dan buku komitmen Core.
@@ -21,14 +21,17 @@ Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal da
 MonoHarness menentukan apakah sebuah pesan bersifat proaktif murni dari **penyebab giliran** (`TurnCause`, tercatat pada `turn.started`)—tidak pernah dari kata kunci atau daftar kata:
 
 - **Tidak pernah ditahan atau dihitung:** balasan atas pesan manusia (`person`), pengingat dan janji sekali-jalan yang kamu minta (`requested`), permintaan persetujuan, kegagalan tugas yang diminta, serta pengiriman ringkasan terjadwal itu sendiri (`digest`).
-- **Tunduk pada jam tenang dan batas harian:** monitor, giliran rekan otomatis (`automated_peer`), dan hal lain yang tidak diminta langsung (`proactive`).
+- **Menunggu jam tenang berakhir, lalu mulai sekali:** obrolan yang dipantau, dan jadwal yang berjalan terus-menerus (`*/15 * * * *`). Isinya mencakup semua sejak terakhir kali, dan model tidak dipakai selama menunggu. Jadwal pada jam yang dipilih orang tetap tepat waktu.
+- **Tunduk pada jam tenang dan batas harian:** giliran rekan otomatis (`automated_peer`), dan hal lain yang tidak diminta langsung (`proactive`).
 
 ## Jam Tenang Lokal Asisten yang Aman DST
 
 Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, MonoHarness menghitung waktu lokal menggunakan `jiff::tz::TimeZone` berdasarkan zona waktu IANA asisten (`soul.timezone`, misalnya `"UTC"` atau `"Asia/Jakarta"`).
 
 - **Toggle:** `valve.quiet_hours` di `monoharness.toml` (default `false`; bisa dimuat ulang langsung di **Pengaturan → Lanjutan**).
-- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (`QUIET_START_HOUR = 22`, `QUIET_END_HOUR = 7`, melintasi tengah malam).
+- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `quiet_hours_start` dan `quiet_hours_end` (`"22:30"`).
+- **Ringkasan:** slot pengiriman di dalam jendela dilewati; bila semua slot ada di dalamnya, ringkasan datang saat jendela berakhir.
+- **Batas harian:** dihitung untuk tiap orang yang menerima pesan. Di grup, satu orang yang sudah cukup menahannya.
 
 ## Batas Harian & Ringkasan 3x/Hari
 
@@ -36,7 +39,7 @@ Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, Mo
 |---|---|---|
 | `valve.proactive_cap` | `true` | Mengaktifkan batas harian notifikasi proaktif |
 | `proactive_daily_cap` | `8` / hari | Maksimum notifikasi proaktif per penerima per hari kalender lokal; kelebihan ditahan sebagai `daily_cap_reached` |
-| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Slot pengiriman ringkasan lokal dalam zona waktu asisten |
+| `DIGEST_HOURS_LOCAL` | `08:00`, `13:00`, `19:00` | Slot pengiriman ringkasan lokal dalam zona waktu asisten, kecuali yang ada di jam tenang |
 
 Saat pesan proaktif ditahan oleh jam tenang atau batas harian, Core menyimpannya sebagai komitmen persisten `digest:<reason>` di buku komitmennya:
 

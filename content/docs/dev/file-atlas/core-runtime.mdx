@@ -2,20 +2,20 @@
 title: "Core Runtime Crates"
 description: "File atlas for protocol, core, store, valve, and reason crates."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "73f0c72f318d068f886723ba9b3352ae6188a2bbd8c72c0046bb51e37f7652f3"
+content_hash: "69f52059ab7e43538f335420c3e065f176603ec3980bdc6a71cfbd7caeafa073"
 ---
 
 Covers the foundational Mind & Policy layers: `crates/protocol`, `crates/core`, `crates/store`, `crates/valve`, and `crates/reason`.
 
 <Callout type="info">
-Total eligible tracked files in this group: **256** (commit `cf0423c`).
+Total eligible tracked files in this group: **256** (commit `5748931`).
 </Callout>
 
 ## Directory Tree
@@ -347,7 +347,7 @@ Total eligible tracked files in this group: **256** (commit `cf0423c`).
 | `crates/core/src/context.rs` | `monoharness-core` | rust-source | `struct IdentityAnchor`, `fn from_owner_signed`, `enum PrincipleSeverity`, `struct PrincipleDescriptor`, `enum TrustSegmentKind`, `fn classify_trust_segment` (+51) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/event/mod.rs` | `monoharness-core` | rust-source | `const EVENT_FORMAT_VERSION`, `fn new_root`, `fn derived_from`, `fn format`, `fn attached_embeddings`, `fn vector_released_event_ids` (+5) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/event/types.rs` | `monoharness-core` | rust-source | `enum DomainTransitionKind`, `fn code`, `fn from_code`, `struct DomainTransitionRecord`, `struct CredenceRebaseRecord`, `struct LogSeq` (+16) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
-| `crates/core/src/expectations/mod.rs` | `monoharness-core` | rust-source | `const DEFAULT_WAKE_GATE_LO`, `const DIGEST_CONDITION_PREFIX`, `struct EffectPredictionSpec`, `struct ResponsePredictionSpec`, `struct MonitorState`, `struct ExpectationRecord` (+32) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
+| `crates/core/src/expectations/mod.rs` | `monoharness-core` | rust-source | `const DEFAULT_WAKE_GATE_LO`, `const DIGEST_CONDITION_PREFIX`, `struct EffectPredictionSpec`, `struct ResponsePredictionSpec`, `struct MonitorState`, `struct ExpectationRecord` (+33) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/gate/backlog.rs` | `monoharness-core` | rust-source | `const MAX_CHUNKS_PER_WAKE`, `struct BacklogEventInput`, `struct PlaceBacklogChunk`, `struct BacklogScheduleResult`, `fn is_backlog_event`, `fn chunk_place_backlog` (+1) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/gate/decide.rs` | `monoharness-core` | rust-source | `enum DecisionReason`, `fn code`, `fn from_code`, `struct CommitmentInputs`, `fn any`, `struct DecisionTrace` (+5) | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
 | `crates/core/src/gate/mod.rs` | `monoharness-core` | rust-source | `mod backlog`, `mod decide`, `mod types` | [/docs/dev/04-crates/core](/docs/dev/04-crates/core) |
@@ -575,7 +575,7 @@ Total eligible tracked files in this group: **256** (commit `cf0423c`).
 | `crates/valve/src/lib.rs` | `monoharness-valve` | rust-source | `mod approvals`, `mod config`, `mod phone`, `mod policy`, `mod quiet_hours`, `mod rbac` (+7) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
 | `crates/valve/src/phone.rs` | `monoharness-valve` | rust-source | `fn local_forms`, `fn is_number_of` | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
 | `crates/valve/src/policy.rs` | `monoharness-valve` | rust-source | `enum Decision`, `enum PolicyEffect`, `struct PolicyRule`, `const DEFAULT_POLICY_RULES`, `enum PolicyError`, `struct MemoryWritePolicyAttrs` (+8) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
-| `crates/valve/src/quiet_hours.rs` | `monoharness-valve` | rust-source | `const QUIET_START_HOUR`, `const QUIET_END_HOUR`, `const PROACTIVE_DAILY_CAP`, `const DIGEST_HOURS_LOCAL`, `enum QuietHoursError`, `struct LocalDateKey` (+11) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
+| `crates/valve/src/quiet_hours.rs` | `monoharness-valve` | rust-source | `struct QuietWindow`, `fn contains`, `const PROACTIVE_DAILY_CAP`, `const DIGEST_HOURS_LOCAL`, `enum QuietHoursError`, `struct LocalDateKey` (+10) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
 | `crates/valve/src/rbac.rs` | `monoharness-valve` | rust-source | `const PERMISSION_AGENT_CONVERSE`, `enum RoleTier`, `fn as_str`, `fn parse_str`, `enum ApprovalMode`, `struct RoleDefinition` (+14) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
 | `crates/valve/src/reason_tags.rs` | `monoharness-valve` | rust-source | `enum ValveReasonTag`, `const ALL`, `fn as_str`, `struct ValveGuideEntry`, `fn valve_guide_entry`, `fn valve_guide_table` (+1) | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |
 | `crates/valve/src/roles.rs` | `monoharness-valve` | rust-source | `const ROOM_PRESENCE_TTL_S`, `const PHYSICAL_PRESENCE_TTL_S`, `const PHYSICAL_ROOM_RADIUS_M`, `struct AttestedRoles`, `fn compile_attested_roles` | [/docs/dev/04-crates/valve](/docs/dev/04-crates/valve) |

@@ -2,7 +2,7 @@
 title: "Providers Catalog & Model Registry"
 description: "Configure the 27 embedded provider presets, custom endpoints, immutable model aliases in models.toml, and per-model toggles in Settings -> Providers."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -15,7 +15,7 @@ source_files:
   - crates/web/src/routes/config.rs
   - crates/gateway/src/owner.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "2910833be47771bad9691fd11eda8a94f672ab0c5bfcb22300f614fa263b65b8"
+content_hash: "8a2160c54aae3b926e58dc4303d9fd895f9e2a5992c5647759df96fe81cbf3b7"
 ---
 
 MonoHarness registers every provider and immutable model alias in a single TOML file (`models.toml`). The gateway embeds **27 provider presets** as data (23 cloud providers including `palepale`, plus 4 keyless local runtimes) spanning three wire dialects: `openai_chat`, `messages_api`, and `generate_content_api`. Every remote call runs statelessly (`store: false`).

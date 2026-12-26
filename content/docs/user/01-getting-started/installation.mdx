@@ -2,7 +2,7 @@
 title: "Installation"
 description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, build from source with the WebUI, and complete first-run setup."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "9ae43725df49d36bad20bd18d80da619e9c1f3e1023c9cb327e4dc197cd3a67d"
+content_hash: "3e8580623700532b54f3cf15d93a94d56f4e43aaf813138ff11cc7a6bf909ee6"
 ---
 
 MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
@@ -39,7 +39,7 @@ What `install.sh` does:
 4. Installs `monoharness` into `~/.local/bin` and symlinks `mono` alongside it.
 
 Installer flags can be passed via `bash -s --`:
-- `--version <tag>`: install a specific release tag (for example `v0.1.0`). A pre-release, such as `v0.1.0-rc.2`, is only installed when you name it; `mono update` passes over pre-releases too.
+- `--version <tag>`: install a specific release tag (for example `v0.1.0`). A pre-release, such as `v0.1.0-rc.3`, is only installed when you name it; `mono update` passes over pre-releases too.
 - `--from-source`: build directly from GitHub `main` using Cargo. The installer builds the WebUI SPA before running `cargo build --release` when Node.js is available.
 - `--dir <path>`: override the target binary directory (default: `~/.local/bin`, or `MONO_INSTALL_DIR`).
 

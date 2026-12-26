@@ -2,7 +2,7 @@
 title: "Instalasi"
 description: "Pasang MonoHarness di Linux, macOS, WSL2, atau Windows, bangun dari source bersama WebUI, dan selesaikan penyiapan awal."
 version: "0.1.0"
-verified_commit: "cf0423c3a9b054dfce6be9005c215fc9a0fb06bb"
+verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "4f409edc5f9f4b05fbfdab0bee28c8c505af344f83f85c0bc4a9e19a5d1cb7c7"
+content_hash: "2f9a1a8c5fb0368a6f046abec5b505035f8fc2c048b338cf8e41c5c130775b5b"
 ---
 
 MonoHarness hadir sebagai satu biner native Rust (`monoharness`) dengan alias perintah singkat (`mono`). Seluruh perintah CLI bekerja identik baik saat Anda mengetik `mono` maupun `monoharness`.
@@ -39,7 +39,7 @@ Yang dilakukan oleh `install.sh`:
 4. Memasang `monoharness` ke `~/.local/bin` dan membuat symlink `mono` di direktori yang sama.
 
 Opsi pemasang dapat diteruskan melalui `bash -s --`:
-- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`). Prarilis, misalnya `v0.1.0-rc.2`, hanya terpasang kalau kamu menyebutnya; `mono update` juga melewati prarilis.
+- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`). Prarilis, misalnya `v0.1.0-rc.3`, hanya terpasang kalau kamu menyebutnya; `mono update` juga melewati prarilis.
 - `--from-source`: membangun langsung dari branch `main` GitHub memakai Cargo. Pemasang membangun SPA WebUI sebelum `cargo build --release` bila Node.js tersedia.
 - `--dir <path>`: mengubah direktori tujuan biner (default: `~/.local/bin`, atau `MONO_INSTALL_DIR`).
 
