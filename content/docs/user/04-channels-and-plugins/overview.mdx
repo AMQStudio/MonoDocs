@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "77063191b6c26d180cc65429b6db66465da001a4394db942358446729d2a22cc"
+content_hash: "846b075103bacf3b52698b4258911666b8481bb887d0c5fd8f2728c03c8b6b19"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -72,7 +72,9 @@ An assistant answers you and the people you added. What others write is kept, so
 - **Everybody**, for a shop or an organisation (`answer_everyone`). In groups it still answers only when somebody calls it or replies to it.
 - **Nobody except** some people or groups (`always_answer`, shown as **May get answers**). In a group you name, people need not call it: a small model request weighs what was said using the assistant's instructions and recent messages, answers questions its instructions cover, and stays out of news, thanks, and what people ask each other.
   - In a busy group (more than four checks in three minutes), the model is asked less often: soon for messages with a question mark (with pauses growing up to 15 seconds), and twice a minute at most for the rest together.
-  - In doubt, the assistant waits 30 seconds for people to answer themselves and looks again. If the model takes too long or fails to weigh a message, the assistant reads it directly instead of skipping it in silence (and may still stay quiet).
+  - In doubt, the assistant waits 30 seconds for people to answer themselves and looks again.
+  - While the model takes too long or fails, the assistant stays silent there and answers only when it is called. It keeps the messages and asks the model again for ten minutes, with growing pauses. After that it gives them up and tells you once in your chat.
+  - A reply to one of the assistant's own messages is weighed too, because people also quote it to laugh about it or to show it to others. A reply to a question that the assistant asked always counts as a call.
   - Messages written by you, calling somebody else, or marked `listen_only` by the app are not weighed. When somebody says "not you", the assistant remembers that for the group in `group_lessons.json` inside the data folder (delete the file to forget it).
   - When a group is opened, its rules change, or its app moves to another assistant, messages passed over in the last ten minutes are weighed again.
 - **Never** some people or groups (`never_answer`), whatever else is set.

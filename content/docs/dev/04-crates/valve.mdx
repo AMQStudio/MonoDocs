@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "ffeab0e03ee604feb3bcd99d9609f5167f29db99d17085d8f3e649c2ff1ea762"
+content_hash: "e9d492de59f7283f6114038623e607515f12ddbc4203ba519f7dc7368a310477"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -57,7 +57,7 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 
 ## Who Is Answered & Group Scopes
 
-By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer` (takes precedence), and `always_answer` (people or groups answered while `answer_everyone` is `false`; a group entry is kept with its id such as `Board (wa:group:…)`, and a name shared by two groups is refused). In a group named in `always_answer`, a small classify request weighs which messages get an answer without needing a call, waits 30 seconds in doubt, asks less often when busy (soon for messages with a question mark, twice a minute at most for the rest together), remembers "not you" in `group_lessons.json`, and re-weighs messages passed over in the last ten minutes when a group is opened, its rules change, or its app moves to another assistant.
+By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer` (takes precedence), and `always_answer` (people or groups answered while `answer_everyone` is `false`; a group entry is kept with its id such as `Board (wa:group:…)`, and a name shared by two groups is refused). In a group named in `always_answer`, a small classify request weighs which messages get an answer without needing a call, waits 30 seconds in doubt, asks less often when busy (soon for messages with a question mark, twice a minute at most for the rest together), remembers "not you" in `group_lessons.json`, weighs a quote of the assistant too unless it answers a question of the assistant, answers nothing that could not be weighed (it is weighed again for ten minutes, then the owner is told once), and re-weighs messages passed over in the last ten minutes when a group is opened, its rules change, or its app moves to another assistant.
 
 A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. `may` names subjects, not answers; an empty `may` (with empty `sees`) removes rights at once without a confirmation button, also in a group that may ask the assistant. Rights given to one person are not shown in a group because others read along.
 

@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "c828cc86ddf1ed223c95f43f0e952be9b10493f0452f7c3cf9fadab75814d363"
+content_hash: "7781381cd1d57aa5de51e729d810c84d6f1ebc07a5f5f97b5ea852be270bc866"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
@@ -57,7 +57,7 @@ Menggunakan `Taint::join_min` (`Untrusted < Trusted`, kode biner `0` dan `1`), `
 
 ## Siapa yang Dijawab & Cakupan Grup
 
-Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`; pesan dari orang lain disimpan tanpa jawaban dan tanpa balasan penolakan. `[valve]` menambahkan `answer_everyone` (default `false`), `never_answer` (selalu menang lebih dulu), dan `always_answer` (orang atau grup yang tetap dijawab saat `answer_everyone` bernilai `false`; entri grup disimpan bersama id-nya seperti `Board (wa:group:…)`, dan nama yang dipakai dua grup sekaligus ditolak). Di grup yang disebut di `always_answer`, permintaan classify kecil menimbang pesan mana yang dijawab tanpa harus dipanggil, menunggu 30 detik saat ragu, lebih jarang bertanya saat ramai (segera untuk pesan bertanda tanya, paling banyak dua kali semenit untuk sisanya bersama-sama), mengingat "bukan kamu" di `group_lessons.json`, dan menimbang ulang pesan yang terlewat dalam sepuluh menit terakhir saat grup dibuka, aturannya berubah, atau aplikasinya pindah ke asisten lain.
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`; pesan dari orang lain disimpan tanpa jawaban dan tanpa balasan penolakan. `[valve]` menambahkan `answer_everyone` (default `false`), `never_answer` (selalu menang lebih dulu), dan `always_answer` (orang atau grup yang tetap dijawab saat `answer_everyone` bernilai `false`; entri grup disimpan bersama id-nya seperti `Board (wa:group:…)`, dan nama yang dipakai dua grup sekaligus ditolak). Di grup yang disebut di `always_answer`, permintaan classify kecil menimbang pesan mana yang dijawab tanpa harus dipanggil, menunggu 30 detik saat ragu, lebih jarang bertanya saat ramai (segera untuk pesan bertanda tanya, paling banyak dua kali semenit untuk sisanya bersama-sama), mengingat "bukan kamu" di `group_lessons.json`, ikut menimbang kutipan pesan asisten kecuali yang menjawab pertanyaan asisten, tidak menjawab pesan yang gagal ditimbang (ditimbang ulang selama sepuluh menit, lalu pemilik diberi tahu satu kali), dan menimbang ulang pesan yang terlewat dalam sepuluh menit terakhir saat grup dibuka, aturannya berubah, atau aplikasinya pindah ke asisten lain.
 
 Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "*"` cocok dengan nomor telepon di aplikasi mana pun, `body_id = "group"` cocok dengan id grup (terikat ke grup itu sendiri, bukan namanya, hanya berlaku di grup itu), dan `actor_id = "everybody"` cocok dengan semua pengirim. `may` menyebutkan topik, bukan jawaban; `may` kosong (dengan `sees` kosong) langsung mencabut hak tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
 
