@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "c12f14002b5a81600772e1c8372abbf8eb0686751975c2b72f5c0a0f8b838e4b"
+content_hash: "b6b53acb30e963601d18fe8af428e7485ba91d89fc72518a2ae450d6e893c078"
 ---
 
 Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal dan anggaran perhatianmu. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik oleh Guardrails dan buku komitmen Core.
@@ -32,6 +32,7 @@ Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, Mo
 - **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `quiet_hours_start` dan `quiet_hours_end` (`"22:30"`).
 - **Ringkasan:** slot pengiriman di dalam jendela dilewati; bila semua slot ada di dalamnya, ringkasan datang saat jendela berakhir.
 - **Batas harian:** dihitung untuk tiap orang yang menerima pesan. Di grup, satu orang yang sudah cukup menahannya.
+- **Channel internal (`host`):** pertanyaan terbuka tanpa panggilan tetap diam dengan alasan `quiet_hours` selama jendela berlangsung; jawaban terbuka yang darurat dan memiliki balasan konkret langsung lolos.
 
 ## Batas Harian & Ringkasan 3x/Hari
 

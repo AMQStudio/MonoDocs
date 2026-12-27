@@ -13,7 +13,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
   - docs/model-registry.md
-content_hash: "f7d0114411004b54085016e3456e9fd49eb7337f6fa77bc93a14640ec4648b2b"
+content_hash: "351313c45a0c432a31ca32515ae96b4a03ea75cd988ffbebe1119f54261e9ea2"
 ---
 
 Model dan tingkat berpikirnya dipilih di aplikasi, atau di `monoharness.toml`.
@@ -48,6 +48,8 @@ X-Title = "MonoHarness"
 X-Session-Tag = "{conversation_id}" # diganti saat panggilan dengan conversation_id stabil
 X-Org-Id = "env:MY_ORG_ID"          # dibaca dari lingkungan proses saat inisialisasi penyedia
 ```
+
+MonoHarness juga menyertakan header bawaan non-PII `x-mono-purpose: group-weigh;v=2` khusus pada permintaan klasifikasi penimbang grup (baik untuk grup aplikasi terbuka maupun channel internal pada tingkat `host`) di seluruh penyedia kompatibel OpenAI, Messages, dan GenerateContent. Giliran biasa, permintaan pengarah asisten, dan pengecekan progres percakapan tidak menyertakannya. Relay atau proxy yang tidak mengenali versinya meneruskan permintaan ke model apa adanya.
 
 ### Fallback Multi-Penyedia & Circuit Breaker (`[model.fallback]`)
 

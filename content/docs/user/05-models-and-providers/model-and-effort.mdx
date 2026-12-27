@@ -13,7 +13,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - crates/gateway/src/config/model.rs
   - docs/model-registry.md
-content_hash: "8098be17d9e0ff84aadd3f9d5e6d86dfad7d8ed6d603514207f5271347c6720c"
+content_hash: "61640916158d352eb978c1c351074906284dfcd5efc13dfc57941db07dc7521e"
 ---
 
 You choose the model and its thinking level in the app, or in `monoharness.toml`.
@@ -48,6 +48,8 @@ X-Title = "MonoHarness"
 X-Session-Tag = "{conversation_id}" # replaced at call time with the stable conversation_id
 X-Org-Id = "env:MY_ORG_ID"          # read from process environment at provider init
 ```
+
+MonoHarness also attaches the built-in non-PII header `x-mono-purpose: group-weigh;v=2` strictly on group-weigh classify requests (for both connected open groups and internal channels set to `host`) across OpenAI-compatible, Messages, and GenerateContent providers. Ordinary turns, director requests, and exchange-progress checks omit it. Relays or proxies that do not recognize the version forward the request to the model unchanged.
 
 ### Multi-Provider Fallback & Circuit Breaker (`[model.fallback]`)
 

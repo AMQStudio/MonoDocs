@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "4132a2a09bb6bb594e6075e8507efa6abfe41e733927b6f427cbd2bf9d264e90"
+content_hash: "33a8d369780a9807627af51ee2adb410f4da8da59e1b5350124918a955169030"
 ---
 
 Mono reaches out on its own only when it respects your schedule and attention budget. Quiet hours, daily proactive caps, and digest batching are enforced deterministically by Guardrails and Core's commitment book.
@@ -32,6 +32,7 @@ Instead of fixed UTC offsets that break across Daylight Saving Time changes, Mon
 - **Default window:** `[22:00, 07:00)` local time (wrapping midnight). `quiet_hours_start` and `quiet_hours_end` set another one, to the minute (`"22:30"`).
 - **Digests:** a delivery slot inside the window is left out; if every slot falls inside it, the digest comes when the window ends.
 - **Daily cap:** counted for each person who gets the message. In a group, one person who has had enough holds it back.
+- **Internal channels (`host`):** unaddressed open questions stay silent with quiet reason `quiet_hours` during the window; urgent open answers with a concrete reply pass through immediately.
 
 ## Daily Cap & 3x/Day Digest Batching
 
