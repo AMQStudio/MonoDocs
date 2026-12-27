@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "4f836b0800e608a8bc90179e647c541e8a778ba7afb3d765cad2dca7a0ca71b9"
+content_hash: "de9a53cb26bc0c9d2560e067c62d6fa1506493beab62716a24ea2fd8879f12e6"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -90,6 +90,8 @@ Di grup di bawah `always_answer` (atau grup yang diberi izin lewat `people.allow
 - Balasan ke pesan asisten sendiri juga dibaca dengan cara ini, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
 - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
 - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
+- Channel internal dengan tingkat `host` memakai penimbang yang sama (dan diam dengan alasan `weigh_unavailable` jika model gagal, kehabisan waktu, atau mengembalikan jawaban yang tidak terbaca). Saat jam tenang, hanya jawaban terbuka darurat yang memiliki balasan konkret yang lolos; yang non-darurat menunggu dengan alasan `quiet_hours`. Pengecekan jeda tidak mengirim reaksi emoji.
+- Permintaan HTTP untuk menimbang grup membawa header non-PII `x-mono-purpose: group-weigh;v=2` pada penyedia kompatibel OpenAI, Messages, dan GenerateContent agar proxy atau relay dapat mengenali panggilan penimbang tanpa membaca isi prompt. Giliran biasa, panggilan pengarah asisten, dan pengecekan progres percakapan tidak mengirim header ini.
 
 Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 

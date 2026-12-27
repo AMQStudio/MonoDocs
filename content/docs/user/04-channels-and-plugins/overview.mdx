@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "4e412a933805092987f5760da944429d1a5cfa62bfe14a25e2c3fe2e9a23ff24"
+content_hash: "70377f3230a52b566fecd15d801c8c2a42bf9887df904fd63d7ef43086d35cfa"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -90,6 +90,8 @@ In groups under `always_answer` (or groups allowed something through `people.all
 - A reply to one of the assistant's own messages is read the same way, because people also quote it to laugh about it or to show it to others. A reply to a question that the assistant asked always counts as a call.
 - Messages written by you, calling somebody else, or marked `listen_only` by the app are not weighed. When somebody says "not you", the assistant remembers that for the group in `group_lessons.json` inside the data folder (delete the file to forget it).
 - When a group is opened, its rules change, or its app moves to another assistant, messages passed over in the last ten minutes are weighed again.
+- Internal channels set to `host` share this same weigher (and stay silent with quiet reason `weigh_unavailable` if the model fails, times out, or returns unreadable output). During quiet hours, only urgent open answers with a concrete reply pass through; non-urgent ones wait with quiet reason `quiet_hours`. Pause checks do not emit emoji reactions.
+- Outgoing HTTP group-weigh requests carry the non-PII header `x-mono-purpose: group-weigh;v=2` across OpenAI-compatible, Messages, and GenerateContent providers so proxies and relays can identify weigh calls without parsing prompt text. Ordinary turns, assistant-director calls, and exchange-progress checks omit this header.
 
 Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. A group named in `valve.always_answer` or `valve.guest_in` is kept with its id (such as `Board (wa:group:…)`), so only that group counts; a name shared by two groups is refused. The assistant also reads the name of the group it answers in, not only its id. When you write in a chat yourself, the assistant stays out of it for an hour. When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
 

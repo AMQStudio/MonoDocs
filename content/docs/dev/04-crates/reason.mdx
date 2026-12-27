@@ -25,7 +25,7 @@ source_files:
   - crates/reason/src/secrets.rs
   - crates/reason/src/attachments.rs
   - docs/model-registry.md
-content_hash: "f2fc82a5973f573fdae0c20b143a4f3fc9e35022af3b9978332b184b13b0b377"
+content_hash: "7c7f40f5cb7b773b752efa60933564b9617d240eee5d088d1d7a058919d67e73"
 ---
 
 `monoharness-reason` (`#![forbid(unsafe_code)]`) bridges `Core`'s `ContextPlan` and `Gateway`'s stateless model/embedding endpoints. It depends only on `monoharness-protocol`, `monoharness-core`, `reqwest`, `serde`, `serde_json`, `toml`, `base64`, `blake3`, and `jiff`.
@@ -45,6 +45,8 @@ All providers and immutable model aliases live in one TOML file (`models.toml`) 
 `ScriptedModelProvider` supports deterministic offline tests and preflight runs. Provider presets (`27` entries including cloud providers, keyless local servers, and `palepale`) live as embedded data in the Gateway crate (`crates/gateway/src/provider_presets.toml`) rather than in `monoharness-reason`.
 
 HTTP `400`/`422` rejections are never answered by silently rewriting payloads or dropping `tools` / `reasoning_effort`; calls fail as `invalid_request` naming the provider, rejected field, and registry flag to adjust.
+
+All three HTTP provider dialects (OpenAI-compatible, `MessagesModelProvider`, and `GenerateContentModelProvider`) forward validated per-request `extra_headers`. `build_group_request` attaches the non-PII header `x-mono-purpose: group-weigh;v=2` (`GROUP_WEIGH_HEADER` / `GROUP_WEIGH_HEADER_VALUE`) exclusively on group-weigh classify requests (open groups and internal channels at `ChannelLevel::Host`); ordinary turns, director requests, and exchange-progress requests omit it, and proxies that do not recognize the version forward the request unchanged.
 
 ## Discovery & Output Limits (`model/discovery.rs`)
 

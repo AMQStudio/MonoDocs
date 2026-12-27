@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "a495173bffd21c7cc2898c57760dc23632df7713c3a73660af0621fd9d6ae684"
+content_hash: "c75b62f99d234c1a8d554a69b08048300764012341c9884314dff5c30c2f4c84"
 ---
 
 The Web UI (`mono` or `mono web`) works like a messenger. The app is called MonoHarness; Mono is the assistant that is there from the start.
@@ -19,7 +19,7 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 ## Assistants, Channels and Search
 
 - **Assistants** are contacts. Each has one private chat that goes on; there is no "new chat". Older messages are summarised for the model by themselves, and you can still read and search them.
-- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a small model decides who should answer.
+- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a small model decides who should answer. Each channel has a speaking level: **Only when called** (`called`, default) or **As host** (`host`). In `host` mode, unaddressed messages use the same group weigher as connected app groups—staying silent when the model fails or times out (`weigh_unavailable`), pausing non-urgent open answers during quiet hours (`quiet_hours`) while letting urgent ones with a concrete reply pass through, and never emitting emoji reactions from pause checks. (In channel storage and actions, only `called` and `host` are accepted; `important` and `active` are not valid values.)
 - **Between assistants** shows what assistants asked each other. You can read it and not write in it.
 - **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. You read them here and write in them in the app itself, or ask the assistant to. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
