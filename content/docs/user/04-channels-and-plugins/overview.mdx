@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "a42004c921d3b13bc66ee6776eea0e0bffacc084d71770d7e56bc0a5315251e4"
+content_hash: "4e412a933805092987f5760da944429d1a5cfa62bfe14a25e2c3fe2e9a23ff24"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -36,8 +36,9 @@ Legacy `[[bodies]]` entries in `monoharness.toml` remain supported and are treat
 
 MonoHarness installs plugins only from:
 
-1. a prebuilt **GitHub release** (`owner/repo`, verified against `SHA256SUMS.txt`), or
-2. a **local binary path** (or Unix socket).
+1. a prebuilt **GitHub release** (`owner/repo`, verified against `SHA256SUMS.txt`),
+2. a **local binary path** (or Unix socket), or
+3. a **script plugin written by an assistant** in chat (a single `plugin.js` file run in its own QuickJS process; see [Marketplace & Lifecycle](/docs/user/04-channels-and-plugins/marketplace-and-lifecycle#plugins-written-by-an-assistant)).
 
 Building plugins from source is not supported, and no official plugin catalog is embedded in the binary. Operators can optionally point `plugin_catalog_url` in `monoharness.toml` at a hosted `schema_version: 2` JSON catalog.
 
@@ -99,6 +100,8 @@ An app linked to an assistant speaks to that assistant and stays linked when the
 Old chats and contacts belong to the assistant that has the app; no other assistant finds them. Two assistants can have the same app with an account each, even in the same group. While the account of one is not connected, it never speaks through the account of the other.
 
 When the AI provider is away, the assistant says once that its answer comes later. It tries again after 1, 4, 10 and 30 minutes, also after a restart, and never answers twice.
+
+An assistant that serves other people keeps shared records (`records.keep` and `records.read`): orders, appointments, promises, and everything passed on with `owner.tell`. It knows them across every chat and after a restart. For something only one person can have at a time (a doctor, a room, a table), overlapping times are refused with `TAKEN`. When a slot name is not yet in use while other names exist (ignoring case, punctuation, spacing, and leading zeros in numbers), `records.keep` refuses with `UNKNOWN_THING` and lists existing names so two spellings do not split one slot; passing every current name in `other_than` confirms a genuinely new one. Customers see only their own records in the chat they write in, plus taken times and existing slot names (never who or what). You see all records with person, phone, and chat, and can update or cancel them by asking.
 
 WhatsApp tells of all groups once linked, so you can name a group before anyone writes there. It can also be set to read-only before linking: then nothing is ever sent from your number, not even a read receipt.
 

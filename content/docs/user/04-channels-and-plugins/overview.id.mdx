@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "f72990d5dcb96d3e484dcd3ebe6990362eb484e60d39b74cc7fdfbb74ee82644"
+content_hash: "4f836b0800e608a8bc90179e647c541e8a778ba7afb3d765cad2dca7a0ca71b9"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -36,8 +36,9 @@ Entri lama `[[bodies]]` di `monoharness.toml` tetap didukung dan otomatis diperl
 
 MonoHarness hanya memasang plugin dari:
 
-1. **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt`), atau
-2. **path biner lokal** (atau soket Unix).
+1. **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt`),
+2. **path biner lokal** (atau soket Unix), atau
+3. **plugin skrip yang ditulis asisten** lewat chat (satu berkas `plugin.js` yang berjalan di proses QuickJS terpisah; lihat [Marketplace & Siklus Hidup](/id/docs/user/04-channels-and-plugins/marketplace-and-lifecycle#plugin-yang-ditulis-asisten)).
 
 Pembangunan plugin dari source tidak didukung, dan tidak ada katalog plugin resmi yang tertanam di biner. Operator dapat mengarahkan `plugin_catalog_url` di `monoharness.toml` ke katalog JSON `schema_version: 2` yang di-host sendiri.
 
@@ -99,6 +100,8 @@ Aplikasi yang sudah ditautkan ke satu asisten berbicara dengan asisten itu dan t
 Obrolan lama dan kontak adalah milik asisten yang punya aplikasinya; asisten lain tidak menemukannya. Dua asisten bisa punya aplikasi yang sama dengan akun masing-masing, bahkan di satu grup. Selama akun yang satu tidak tersambung, ia tidak pernah berbicara lewat akun yang lain.
 
 Saat penyedia AI sedang tidak bisa dihubungi, asisten bilang sekali bahwa jawabannya menyusul. Ia mencoba lagi setelah 1, 4, 10, dan 30 menit, juga setelah aplikasi dinyalakan ulang, dan tidak pernah menjawab dua kali.
+
+Asisten yang melayani orang lain menyimpan catatan bersama (`records.keep` dan `records.read`): pesanan, janji temu, janji yang diberikan, dan semua hal yang diteruskan lewat `owner.tell`. Catatan ini tetap diketahui di semua chat dan setelah restart. Untuk sesuatu yang hanya bisa dipakai satu orang pada satu waktu (dokter, ruangan, meja), jadwal yang bertumpuk ditolak dengan `TAKEN`. Bila nama slot belum dipakai sementara nama lain sudah ada (tanpa membedakan huruf besar-kecil, tanda baca, spasi, dan nol di depan angka), `records.keep` menolak dengan `UNKNOWN_THING` dan mencantumkan nama yang ada agar dua ejaan tidak memecah satu slot; mengisi seluruh nama saat ini ke `other_than` mengonfirmasi bahwa itu memang slot baru. Pelanggan hanya melihat catatan miliknya sendiri di chat tempat ia menulis, ditambah waktu yang sudah terisi dan daftar nama slot yang ada (tidak pernah siapa atau untuk apa). Kamu melihat semua catatan beserta nama, nomor, dan chat-nya, lalu dapat mengubah atau membatalkannya cukup dengan bertanya.
 
 WhatsApp melaporkan semua grup begitu ditautkan, sehingga kamu bisa menyebut satu grup sebelum ada yang menulis di sana. WhatsApp juga bisa diatur hanya-baca sebelum ditautkan: tidak ada apa pun yang terkirim dari nomormu, bahkan tanda sudah dibaca.
 

@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "73967c4693ba2bd4cec6924196196762c48d8390ef552ed094a8349a925f1c86"
+content_hash: "2abd52773189ed95129ed0eae4616a1effb7d045195b337d33124944ce11656b"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas berada di repositori mandiri dan dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal; kernel tidak menyematkan preset plugin.
@@ -111,14 +111,14 @@ Kedua adapter lolos `monoharness-conformance body --level should` (`10/10`, `cap
 
 `crates/gateway/src/config/plugins.rs` mem-parse tabel `[plugins.<id>]` (sambil tetap menerima entri `[[bodies]]` lama sebagai alias `kind = "adapter"`) dengan `kind = "adapter" | "capability"`, `enabled`, `display_name`, `transport` (`stdio` atau `unix_socket`, disimpulkan otomatis bila hanya `command` atau `socket_path` yang diisi), `dependencies`, `optional_dependencies`, dan `sandbox`.
 
-Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), empat variabel environment standar beserta secret `[env]` disuntikkan:
+Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), empat variabel environment standar beserta hanya secret `[env]` yang dideklarasikan plugin tersebut disuntikkan (`crates/gateway/src/plugin_keys.rs`):
 
 - `MONOHARNESS_PLUGIN_CONFIG`: `<config_dir>/plugins/<id>.toml` — konfigurasi mandiri milik plugin (mis. `plugins/telegram.toml` dan `plugins/whatsapp.toml` dibuat otomatis saat startup pertama)
 - `MONOHARNESS_PLUGIN_STATE_DIR`: `<data_dir>/plugins/<id>`
 - `MONOHARNESS_BODY_STATE_DIR`: `<data_dir>/plugins/<id>` (alias kompatibel-mundur untuk `body-kit`)
 - `MONOHARNESS_RBAC_ENABLED`: `"1"` atau `"0"`
 
-Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`.
+Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`. Plugin hanya menerima kunci `[env]` bila ia mendeklarasikannya di `config_schema` (`type = "secret"`), di argumen berakhiran `-env` (mis. `--token-env NAME`), atau di `status --json` (`needs: ["secret:NAME"]` atau langkah setup dengan `secret_env`). Kunci milik plugin lain atau yang memakai prefiks `{OTHER_ID}__{KEY}` milik plugin lain tidak pernah diberikan lewat `status --json`.
 
 > **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install --repo AMQStudio/mono-telegram` atau `mono plugin install --repo AMQStudio/mono-whatsapp` (atau `mono plugin install <id>` kalau `plugin_catalog_url` menunjuk ke katalog), selain jalur build manual repositori saudara (`command = "/path/to/..."`).
 

@@ -14,10 +14,10 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "d07bbac8b7f3a5f8979559bb088142e5acc8b4a02b7c7bec310065c2c73196b6"
+content_hash: "2ca5aedefefda6e4a43adeab577002b001ba52f8f3e45ffba85b72ce1bfd00dc"
 ---
 
-MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
+MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Plugin eksternal dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**; kamu juga dapat meminta asisten di chat menulis plugin JavaScript tersandbox (lihat [Plugin yang Ditulis Asisten](#plugin-yang-ditulis-asisten)). Pembangunan plugin eksternal dari source tidak didukung.
 
 ## Katalog Plugin Opsional (`plugin_catalog_url`)
 
@@ -97,6 +97,16 @@ mono plugin remove my-tool
 
 Di WebUI, halaman **Aplikasi** menampilkan entri katalog saat `plugin_catalog_url` diatur dan selalu mengizinkan instalasi langsung dari `owner/repo`. **MCP Servers** berada di tab terpisah.
 
+## Plugin yang Ditulis Asisten
+
+Minta asisten di chat untuk membuat alat atau sambungan layanan yang belum ada, dan ia dapat menulisnya sebagai satu berkas JavaScript (`plugin.js`) memakai skill bawaan `plugin-creator` (skill milik plugin bawaan langsung tersedia tanpa perlu dipasang dulu).
+
+- **Draf belum berjalan (`system.plugin_write`):** menyimpan dan memeriksa draf (hingga `256 KiB`) yang belum dijalankan di mana pun. Hanya giliran yang dimulai oleh pesan pemilik yang boleh menulis draf—bukan jadwal, tamu, atau asisten lain. Plugin buatan pihak lain tidak dapat ditulis ulang (`NOT_YOURS`).
+- **Kartu persetujuan sebelum berjalan (`plugin.publish`):** `harness.change` menampilkan kartu berisi apa saja yang boleh dilakukan plugin—diturunkan langsung dari `plugin.js`—beserta kolom untuk kunci yang diperlukan sehingga kunci tidak pernah melewati model. Hanya draf persis yang ditampilkan di kartu yang diterbitkan; bila draf berubah sesudahnya, diperlukan kartu baru.
+- **Riwayat versi & pemulihan (`plugin.restore`):** setiap versi terbitan disimpan di `<data_dir>/plugins/<id>/versions/v<N>`. Kamu dapat meminta perubahan lewat chat atau memulihkan versi sebelumnya (dapat diurungkan).
+- **Runner QuickJS terisolasi (`crates/script`):** setiap panggilan berjalan di konteks QuickJS baru dalam prosesnya sendiri, tanpa akses ke berkas, program eksternal, atau plugin lain. Permintaan hanya boleh menuju host yang dideklarasikan di `hosts` (host persis atau `*.domain`) melalui `https://` (atau `http://` hanya pada `127.0.0.1` dan `*.localhost`), menolak userinfo di URL, tidak mengikuti redirect, dan hanya mengizinkan metode selain `GET` pada alat bertipe `kind = "write"`. Batas per panggilan: timeout `25 s`, memori `64 MB`, batas respons `2 MB`, dan penyimpanan persisten `1 MB` (`mono.get` / `mono.set`).
+- **Rahasia & login kode OAuth:** skrip menerima tanda sementara dari `mono.secret("NAME")` yang hanya diganti nilai asli saat dikirim ke host yang disetujui; nilai rahasia yang dikembalikan layanan (`6+` karakter) disensor menjadi `***`. Layanan yang mendukung OAuth 2.0 device flow (`login`) menampilkan kartu kedua berisi halaman login dan kode; token disimpan dengan mode `0600` di folder state plugin dan diperbarui otomatis.
+
 ## Supervisi, Urutan Boot & Kesiapan
 
 Saat `mono` atau `mono serve` berjalan, **Plugin Supervisor** mengelola seluruh plugin yang aktif:
@@ -106,6 +116,10 @@ Saat `mono` atau `mono serve` berjalan, **Plugin Supervisor** mengelola seluruh 
 3. **Kunci berkas penasihat**: Setiap plugin memegang `<data_dir>/plugins/<id>.lock`. Jika proses Gateway lain sudah menjalankan plugin tersebut, statusnya dilaporkan sebagai `running_elsewhere`.
 4. **Backoff saat gagal & log stderr**: Proses yang berhenti mendadak atau putus RPC dimulai ulang dengan jeda `1 s`, `5 s`, lalu `30 s`, dan berhenti setelah **kegagalan ke-4 dalam 10 menit** (status `failed`). Sebanyak `20` baris terakhir `stderr` disimpan di memori dan dicatat sebagai `plugin:<id>`.
 5. **Penghentian aman**: Saat keluar atau dinonaktifkan, Gateway mengirim `body/shutdown` dengan masa tenggang `2 s`.
+
+<Callout type="warn">
+**Perubahan yang memutus kompatibilitas — kunci per plugin:** plugin hanya menerima kunci `[env]` dari `secrets.toml` yang dideklarasikannya sendiri (setelan rahasia, argumen `--*-env`, atau `status --json`). Lihat [secrets.toml & Isolasi Rahasia](/id/docs/user/07-configuration-and-ops/secrets-toml#isolasi-kunci-per-plugin).
+</Callout>
 
 ## Sandbox Landlock (`sandbox = true`)
 

@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "363b6fb3e937cf3dd89f3109a74d030419db255a3efebe22ff54d15658a52f1f"
+content_hash: "645eb4b1bb2cf8d82f933b5db4efe9dc4fe257a45660dfe5ba1dc69580ba6b86"
 ---
 
 MonoHarness lets you change most everyday settings without restarting the gateway—whether you edit settings in **Settings**, ask the agent in chat through the built-in System Concierge, or reload `monoharness.toml` and `secrets.toml` from disk.
@@ -56,6 +56,9 @@ MonoHarness runs an in-process Waist-2 body (`builtin-concierge` at place `syste
 | `system.config_set` | `identity_changing` | Applies non-secret patches to `monoharness.toml` (`SECRET_WRITE_FORBIDDEN` for secrets); security-sensitive keys hold for mandatory Owner Approval |
 | `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`, `start`, `register`/`install`, and `unregister`/`remove` require Owner Approval, unlike `stop`/`restart`/`disable`) |
 | `system.plugin_config` | `identity_changing` | `inspect` or `set` `plugins/<id>.toml` (`set` requires Owner Approval; secret keys refused) |
+| `system.plugin_write` | `identity_changing` | Writes and checks a `plugin.js` draft (owner-message turns only; runs nowhere until published via `harness.change` `plugin.publish`; `plugin.restore` rolls back versions) |
+| `records.keep` | Guest-available (turn-scoped) | Keeps orders, appointments, promises, and `owner.tell` entries (60/day per non-owner). Enforces exclusive `thing` + `from`/`until` slots (`TAKEN`) and canonical slot names (`UNKNOWN_THING` + `other_than`). Owner can edit/cancel any record |
+| `records.read` | Guest-available (turn-scoped) | Reads kept records: non-owners see only their chat's records plus taken times and existing slot names (no PII); owner sees all records across assistants with person, phone, and chat |
 | `system.interaction_request` | `identity_changing` | Opens an interactive card (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) on the owner's surface |
 | `system.rbac_manage` | `identity_changing` | Manages roles, fallback role, actor roles, place rules, and permission bases (always requires Owner Approval) |
 | `system.people_manage` | `identity_changing` | Manages `[[person]]` entries, accounts, and bilateral links while preserving the single-owner invariant (always requires Owner Approval) |
