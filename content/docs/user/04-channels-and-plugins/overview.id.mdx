@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "7a1bc1636339f920dd650d91cbeffcbf403ae11285584526d0fe411a05bd821b"
+content_hash: "f72990d5dcb96d3e484dcd3ebe6990362eb484e60d39b74cc7fdfbb74ee82644"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -70,16 +70,27 @@ Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
 Asisten menjawab kamu dan orang yang kamu tambahkan. Tulisan orang lain disimpan sehingga bisa kamu tanyakan, tetapi tidak dijawab. Sampaikan dengan kata-katamu sendiri siapa yang perlu dijawab; asisten menunjukkan perubahannya sebelum berlaku.
 
 - **Semua orang**, untuk toko atau organisasi (`answer_everyone`). Di grup ia tetap hanya menjawab bila dipanggil atau dibalas.
-- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut, orang tidak perlu memanggilnya: permintaan kecil ke model menimbang isi pesan memakai instruksi asisten dan pesan terakhir, menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
-  - Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
-  - Bila ragu, asisten menunggu 30 detik agar orang di grup bisa menjawab sendiri lalu menimbang lagi.
-  - Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesannya disimpan, lalu ditimbang ulang selama sepuluh menit dengan jeda yang makin panjang. Setelah itu pesannya tidak dijawab lagi, dan asisten memberi tahu kamu satu kali di chat-mu.
-  - Balasan ke pesan asisten sendiri juga ditimbang, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
-  - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
-  - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
+- **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut di sini, asisten melayani grup sebagai **tuan rumah** (*host*): pertanyaan atau permintaan tentang isi instruksinya adalah urusannya, termasuk saat ia hanya bisa bilang belum tahu dan akan bertanya. Orang tidak perlu memanggilnya.
+- **Sebagai tamu** di grup milik orang lain (`guest_in`, tampil sebagai **Ikut sebagai tamu**), misalnya grup kelas atau teman. Katakan dengan bahasamu sendiri, contohnya *"ikut di grup ini, jawab kalau kamu tahu"*. Ia hanya menjawab apa yang diketahuinya, setelah 30 detik tidak ada orang lain yang menjawab, dan diam bila ragu. Bila kata-katamu bisa berarti keduanya, ia memilih `guest_in` dan menjelaskan perannya di sana dalam satu kalimat. Jika satu grup ada di kedua daftar, grup itu dihitung sebagai tamu.
 - **Tidak pernah** orang atau grup tertentu (`never_answer`), apa pun setelan lainnya.
 
-Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
+Di grup di bawah `always_answer` (atau grup yang diberi izin lewat `people.allow`) dan `guest_in`, permintaan kecil ke model membaca pesan yang tidak memanggil asisten dan menjawab satu pertanyaan: siapa yang masih menunggu kalau asisten diam, dan menunggu siapa?
+
+| Apa yang masih menggantung | Apa yang dilakukan asisten |
+|---|---|
+| Tidak ada: kabar, jawaban, ucapan terima kasih, candaan, sapaan, atau obrolan ringan | Ia diam kecuali ada yang memanggilnya. |
+| Sesuatu untuk asisten, lewat namanya, lanjutan ucapannya, atau karena ia melayani grup itu | Ia langsung menjawab, termasuk saat ia hanya bisa bilang tidak tahu. |
+| Sesuatu yang siapa pun bisa jawab, dan ia tahu jawabannya | Ia menunggu 30 detik, menimbang lagi, lalu menjawab bila belum ada yang menjawab. |
+| Sesuatu untuk orang tertentu, atau ia tidak tahu jawabannya | Ia diam. |
+| Seseorang bisa celaka dalam hitungan menit, dan ia tahu apa yang harus dilakukan | Ia langsung menjawab, siapa pun yang ditanya. |
+
+- Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
+- Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesannya disimpan, lalu ditimbang ulang selama sepuluh menit dengan jeda yang makin panjang. Setelah itu pesannya tidak dijawab lagi, dan asisten memberi tahu kamu satu kali di chat-mu.
+- Balasan ke pesan asisten sendiri juga dibaca dengan cara ini, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
+- Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
+- Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
+
+Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 
 Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Mengisi `may` kosong (dengan `sees` kosong) langsung mencabut hak seseorang tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
 

@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "a25674fa179b2ed00b58503d0f62b14e72b67a537940dd908d516674f07a1295"
+content_hash: "ae351c69ea8e9a37922349c1ce2e36f91cda5223af0f1ca2b378d57e4d155b33"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -95,7 +95,7 @@ Penyedia dan alias model kekal disimpan di `models.toml` (lihat [Katalog Penyedi
 
 Seluruh bagian `[valve]` dan RBAC dimuat ulang secara `[Live]`. Lihat [Dua Garis Mutlak](/id/docs/user/06-security-and-governance/two-absolute-lines) dan [RBAC & Peran](/id/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; entri grup disimpan bersama id-nya, seperti `Board (wa:group:…)`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; entri grup disimpan bersama id-nya, seperti `Board (wa:group:…)`), `guest_in` (`[]`; grup tempat asisten ikut sebagai tamu, disimpan bersama id-nya; menang atas `always_answer`), `never_answer` (`[]`; selalu menang lebih dulu), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
 - `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`). Catatan: `[roles.<name>.settings]` sudah dihapus dan ditolak saat dimuat (`ConfigError::RemovedKey`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.

@@ -10,7 +10,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "499744a58e399b27f3812a9f013a1eedb2b27c5252187fc2f938ddb7f4585b7d"
+content_hash: "b5ea3bb6e76e2c613eb682a9bc5deb2a04e1398f869558239b75f24e7779956a"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.
@@ -67,8 +67,9 @@ Periksa atau atur aturan di `monoharness.toml` di bawah `[valve]`, di **Pengatur
 |---|---|---|
 | `valve.mode` | `"enforcing"` | `"enforcing"` (penegakan penuh), `"partial"` (melonggarkan penahanan non-kritis), atau `"off"` (khusus pengembangan) |
 | `valve.answer_everyone` | `false` | Menjawab semua orang yang menulis; mati secara bawaan sehingga hanya pemilik dan orang terdaftar yang dijawab |
-| `valve.always_answer` | `[]` | Orang dan grup yang tetap dijawab saat `answer_everyone` bernilai `false`; grup di sini dijawab tanpa harus dipanggil |
-| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya |
+| `valve.always_answer` | `[]` | Orang dan grup yang tetap dijawab saat `answer_everyone` bernilai `false`; asisten melayani grup di sini sebagai tuan rumah (*host*) tanpa harus dipanggil |
+| `valve.guest_in` | `[]` | Grup milik orang lain tempat asisten ikut sebagai tamu (menjawab yang diketahuinya setelah 30 detik jika tidak ada orang lain yang menjawab); menang atas `always_answer` |
+| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya (`never_answer > guest_in > always_answer`) |
 | `valve.line2_scope` | `true` | Menegakkan batas `VisibleScope` Garis Mutlak 2 |
 | `valve.taint_blocking` | `true` | Menegakkan karantina taint asal-usul tiga pintu (`Untrusted` / `Trusted`) |
 | `valve.pending_approval` | `true` | Menahan aksi berisiko tinggi `R2` untuk persetujuan pemilik |
