@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "5c4221cbe3c79b87f7ca5027513a891aa8d7b401ccb9d608d3bfc87fbe0a0be1"
+content_hash: "e11c0da717ce1dd2bcbf4f6694c7efb7bcc518b09dbffce6f14d3c7daa4a74d1"
 ---
 
 MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
@@ -102,13 +102,14 @@ Saat memeriksa apakah `(actor, place, capability)` diizinkan:
 
 ## Siapa yang Dijawab (`[valve]`)
 
-Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`. Pesan dari orang lain disimpan dan tidak dijawab; tidak ada balasan penolakan. Tiga setelan `[valve]` mengatur ini:
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`. Pesan dari orang lain disimpan dan tidak dijawab; tidak ada balasan penolakan. Empat setelan `[valve]` mengatur ini:
 
 | Setelan | Default | Arti |
 |---|---|---|
 | `valve.answer_everyone` | `false` | Menjawab semua orang yang menulis (untuk toko atau organisasi) dengan peran `roles.fallback`. |
-| `valve.always_answer` | `[]` | Menyebut orang atau grup yang tetap dijawab walau `answer_everyone` bernilai `false`. Grup di daftar ini hanya berlaku di grup itu, dan orang tidak perlu memanggil asisten: permintaan kecil ke model menimbang pesan mana yang dijawab. |
-| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya. Ini selalu menang lebih dulu. |
+| `valve.always_answer` | `[]` | Menyebut orang atau grup yang tetap dijawab walau `answer_everyone` bernilai `false`. Di grup yang disebut, asisten melayani sebagai tuan rumah (*host*) tanpa harus dipanggil: permintaan kecil ke model menanyakan siapa yang masih menunggu dan menunggu siapa. |
+| `valve.guest_in` | `[]` | Grup milik orang lain tempat asisten ikut sebagai tamu tanpa dipanggil, misalnya kelas atau teman. Ia hanya menjawab apa yang diketahuinya setelah 30 detik tidak ada orang lain yang menjawab. Bila satu grup ada di kedua daftar, `guest_in` yang menang. |
+| `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya. Ini selalu menang lebih dulu (`never_answer > guest_in > always_answer`). |
 
 Setiap entri bisa berupa nomor telepon (cocok bagaimanapun ditulis, seperti `0812…`, `62812…`, `+62 812…`), nama pengirim, atau nama lengkap grup. Nomor telepon lebih aman daripada nama.
 
@@ -116,7 +117,7 @@ Yang boleh dilihat satu orang atau satu grup bisa diatur lewat `people.allow` (`
 
 - **Pemilik:** Selalu diizinkan membangunkan asisten.
 - **Orang terdaftar/teratestasi (`[[person]]`):** Diizinkan kecuali ditolak oleh aturan RBAC, tidak bergantung pada `valve.answer_everyone`.
-- **Pengirim tak terdaftar:** Hanya dijawab saat `valve.answer_everyone = true` atau cocok dengan `valve.always_answer`, dan tidak pernah bila cocok dengan `valve.never_answer`. Tanpa peran tambahan, mereka hanya mendapat `chat.*` dan `owner.tell`.
+- **Pengirim tak terdaftar:** Hanya dijawab saat `valve.answer_everyone = true` atau cocok dengan `valve.always_answer` atau `valve.guest_in`, dan tidak pernah bila cocok dengan `valve.never_answer`. Tanpa peran tambahan, mereka hanya mendapat `chat.*` dan `owner.tell`.
 
 ## Mengelola RBAC
 

@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "d378b6a93ba3caee79067a883d9a8a8c4c884853794f53a8a20612a6067339a3"
+content_hash: "92577a7da30df6eca3a708b675edaa8e16e7d85dab4a77090c4988339686f3c7"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -95,7 +95,7 @@ Providers and immutable model aliases live in `models.toml` (see [Providers Cata
 
 All `[valve]` and RBAC sections reload `[Live]`. See [Two Absolute Lines](/docs/user/06-security-and-governance/two-absolute-lines) and [RBAC & Roles](/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; group entries are kept with their id, such as `Board (wa:group:…)`), `never_answer` (`[]`), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; group entries are kept with their id, such as `Board (wa:group:…)`), `guest_in` (`[]`; groups where the assistant joins as a guest, kept with their id; wins over `always_answer`), `never_answer` (`[]`; always comes first), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
 - `[roles]`: `fallback = "<role>"` and `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`). Note: `[roles.<name>.settings]` is removed and refused at load time (`ConfigError::RemovedKey`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.

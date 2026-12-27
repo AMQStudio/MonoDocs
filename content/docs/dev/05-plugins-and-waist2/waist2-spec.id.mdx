@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "d0e5cd7e38a0ed12b44df786cf28e8f658419db5274b66c87e5fa0dc08fae392"
+content_hash: "56fc9fe7e6491e17b6b92affee9deca7c524a0bd5a4ceb5a8ba0ac76414fddde"
 ---
 
 **Waist-2** (`monoharness.body.v1`) adalah satu-satunya batas RPC antara **Gateway** (`monoharness-gateway`) dan **Body** serta plugin kapabilitas eksternal (yang berada di repositori saudara `../mono-*` atau crate mandiri seperti `examples/cleanroom-body/`). Kontrak normatifnya diterbitkan sebagai spesifikasi OpenRPC (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) beserta JSON Schema Draft 2020-12 di `crates/protocol/jsonschema/`, sedangkan seluruh struct wire dan kode error berada di `crates/protocol/src/waist2.rs` dan `crates/protocol/src/facts.rs`.
@@ -103,7 +103,7 @@ Adapter statis mendeklarasikan ruang tetap di `body/discover.places`, sedangkan 
 
 Saat seluruh proses berhenti (crash, dimatikan, atau pembaruan) ketika sebuah giliran masih berjalan, giliran itu berlanjut sendiri pada start berikutnya, di percakapan yang sama:
 
-- **Aksi terbuka diselesaikan, tidak pernah diulang:** Gateway mengirim satu `state/query` per aksi terbuka ke body tersambung yang menyediakan kapabilitasnya dan memberi waktu 5 detik untuk hasilnya. Jawaban `terminal` menjadi receipt. Setelah `in_flight`, body masih boleh mengirim `action/receipt` miliknya sendiri. Jika tidak ada yang tahu sampai batas waktu, receipt menjadi `unknown` dengan alasan `interrupted_by_restart`, lalu model memutuskan langkah berikutnya.
+- **Aksi terbuka diselesaikan, tidak pernah diulang:** Gateway mengirim satu `state/query` per aksi terbuka ke body tersambung yang menyediakan kapabilitasnya dan memberi waktu 5 detik untuk hasilnya. Jawaban `terminal` menjadi receipt. Setelah `in_flight`, body masih boleh mengirim `action/receipt` miliknya sendiri. Untuk pesan ke obrolan aplikasi yang terhubung, hanya aplikasi itu yang ditanya; ia mencatat setiap aksi di `MONOHARNESS_PLUGIN_STATE_DIR` sebelum memulainya, sehingga `unknown` berarti tidak ada yang terkirim (receipt menjadi `failed`, dan jawaban yang ditunggu akan diberikan lagi). Selain itu, jika tidak ada yang tahu sampai batas waktu, receipt menjadi `unknown` dengan alasan `interrupted_by_restart`, lalu model memutuskan langkah berikutnya.
 - **Yang menunggu tetap menunggu:** Giliran yang menunggu persetujuan atau jawaban pengguna tidak dibangunkan. Pesan yang sudah tercatat tetapi belum ditangani akan ditangani sekarang.
 - **Tidak ada putaran tanpa akhir:** Giliran yang terputus dua kali tanpa kemajuan di antaranya berakhir gagal dengan alasan `restart_loop`.
 - **Batasan:** Job latar belakang yang dijalankan sendiri oleh body ikut berhenti. Pada percakapan yang pesannya tidak membawa id giliran (kanal pesan), aksi yang terputus diselesaikan dan dijawab, tetapi panggilan model yang terputus tidak diulang.

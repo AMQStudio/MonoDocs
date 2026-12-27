@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "13ec9d8a34eac5ae73052a05196a254038875b45284336bb8024f060b064d54c"
+content_hash: "1b4f7b09636e393d85fb0e74f73b485e9e654fc0b46834db02150f98dffe3b04"
 ---
 
 MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
@@ -102,13 +102,14 @@ When checking whether `(actor, place, capability)` is permitted:
 
 ## Who Is Answered (`[valve]`)
 
-By default an assistant answers the owner and people registered in `[[person]]`. Messages from everybody else are kept and get no answer; no refusal notice is sent. Three `[valve]` settings control this:
+By default an assistant answers the owner and people registered in `[[person]]`. Messages from everybody else are kept and get no answer; no refusal notice is sent. Four `[valve]` settings control this:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `valve.answer_everyone` | `false` | Answers everybody who writes (for a shop or an organisation) with the `roles.fallback` role. |
-| `valve.always_answer` | `[]` | Names people or groups to answer even when `answer_everyone` is `false`. A group named here counts for that group only, and people do not have to call the assistant: a small model call weighs which messages get an answer. |
-| `valve.never_answer` | `[]` | People and groups that are never answered, whatever else is set. Comes first. |
+| `valve.always_answer` | `[]` | Names people or groups to answer even when `answer_everyone` is `false`. In a named group, the assistant serves as a host without having to be called: a small model call asks who is left waiting and for whom. |
+| `valve.guest_in` | `[]` | Groups of other people where the assistant joins in as a guest without being called, such as a class or friends. It answers only what it knows after 30 seconds in which nobody else did. If a group is in both lists, `guest_in` wins. |
+| `valve.never_answer` | `[]` | People and groups that are never answered, whatever else is set. Comes first (`never_answer > guest_in > always_answer`). |
 
 An entry is a phone number (matched however it is written, such as `0812…`, `62812…`, `+62 812…`), a sender name, or the full name of a group. A phone number is safer than a name.
 
@@ -116,7 +117,7 @@ What a person or a group may see can be set with `people.allow` (`may` and `sees
 
 - **Owner:** Always permitted to wake the agent.
 - **Registered/attested person (`[[person]]`):** Permitted unless denied by an RBAC rule, independent of `valve.answer_everyone`.
-- **Unregistered sender:** Answered only when `valve.answer_everyone = true` or when matched by `valve.always_answer`, and never when matched by `valve.never_answer`. Without a role granting more, they receive only `chat.*` and `owner.tell`.
+- **Unregistered sender:** Answered only when `valve.answer_everyone = true` or when matched by `valve.always_answer` or `valve.guest_in`, and never when matched by `valve.never_answer`. Without a role granting more, they receive only `chat.*` and `owner.tell`.
 
 ## Managing RBAC
 

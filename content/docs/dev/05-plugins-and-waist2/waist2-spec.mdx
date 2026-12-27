@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/attachments.rs
   - crates/gateway/src/cues.rs
-content_hash: "fe317b70a295c36eb7711087aaabb3eb200c8c5139620172d0434869ecb90929"
+content_hash: "c4631347fafc1db3c0e372a845f64f29285c5b86d8bb329df343e17406b17d48"
 ---
 
 **Waist-2** (`monoharness.body.v1`) is the sole RPC boundary separating **Gateway** (`monoharness-gateway`) from out-of-process **Bodies** and capability plugins (which live in sibling `../mono-*` repositories or standalone crates such as `examples/cleanroom-body/`). Its normative contract is published as an OpenRPC specification (`crates/protocol/openrpc/monoharness.body.v1.openrpc.json`) with Draft 2020-12 JSON Schemas in `crates/protocol/jsonschema/`, and all wire types live in `crates/protocol/src/waist2.rs` and `crates/protocol/src/facts.rs`.
@@ -103,7 +103,7 @@ Static adapters declare fixed places in `body/discover.places`, whereas dynamic 
 
 When the whole process stops (crash, kill or update) while a turn is running, the turn goes on by itself at the next start, in the same conversation:
 
-- **Open actions are settled, never repeated:** Gateway sends one `state/query` per open action to the connected bodies that offer its capability and allows 5 seconds for a result. A `terminal` answer becomes the receipt. After `in_flight` the body may still send its own `action/receipt`. If nobody can tell in time, the receipt is `unknown` with reason `interrupted_by_restart`, and the model decides what to do next.
+- **Open actions are settled, never repeated:** Gateway sends one `state/query` per open action to the connected bodies that offer its capability and allows 5 seconds for a result. A `terminal` answer becomes the receipt. After `in_flight` the body may still send its own `action/receipt`. For words to a chat of a connected app, only that app is asked; it records each action in `MONOHARNESS_PLUGIN_STATE_DIR` before beginning it, so `unknown` means nothing was sent (the receipt becomes `failed`, and an answer somebody waits for is given again). Otherwise, if nobody can tell in time, the receipt is `unknown` with reason `interrupted_by_restart`, and the model decides what to do next.
 - **What waits keeps waiting:** Turns that wait for an approval or for the user's answer do not wake. A message that was recorded but not handled yet is handled now.
 - **No endless loop:** A turn interrupted twice with no progress in between ends as failed with reason `restart_loop`.
 - **Limits:** Background jobs that a body runs itself stop with it. In conversations whose messages carry no turn id (messaging channels), interrupted actions are settled and answered, but an interrupted model call is not repeated.
