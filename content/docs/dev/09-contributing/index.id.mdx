@@ -17,7 +17,7 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "4092076ed37c309a9f11acb17bb7edc272fdf6bba586101545a5b3ebb000752c"
+content_hash: "19df55665d415f0880e63fd2722117d66617427ff3469ef287a1c92744b2d0f1"
 ---
 
 MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
@@ -79,7 +79,7 @@ Tiga target `libFuzzer` di `fuzz/fuzz_targets/` terus-menerus menguji parsing pr
 
 - **Fokus perbaikan bug:** Fitur baru tanpa permintaan, perombakan UI, refaktor luas, atau pintasan Valve akan langsung ditutup kecuali disetujui lebih dulu lewat Issue, Discussion, atau perubahan OpenSpec.
 - **Satu masalah per PR:** Batasi setiap PR pada satu bug lengkap dengan tes, dokumentasi, serta keluaran persis `cargo test` / `cargo clippy` (`"Tests pass" saja bukan bukti`). Perubahan Web UI wajib menyertakan tangkapan layar sebelum/sesudah di deskripsi PR (jangan di-commit).
-- **Batas & siklus PR:** Maksimal **3 PR terbuka** per kontributor; konflik merge yang dibiarkan **7 hari** berlabel `needs-rebase` akan ditutup.
+- **Siklus PR:** Konflik merge yang dibiarkan **7 hari** berlabel `needs-rebase` akan ditutup.
 - **Hak Kode vs Merek:** Kode sumber berlisensi `Apache-2.0`, yang tidak mencakup merek dagang dan aset merek (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Fork publik wajib menghapus aset merek milik pemilik dan tidak mengesankan afiliasi resmi.
 
 ## 6. Sinkronisasi Docs-as-Code Inkremental (`MonoDocs`)
