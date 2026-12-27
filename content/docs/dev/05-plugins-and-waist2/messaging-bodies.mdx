@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "98bfe630a4668dfd3e3f90f8a850154783037b3ea378a517e54b86eb84a37f8c"
+content_hash: "45709ee4dff812129590e2f7eba2f7b2321e6eebdbc14d7a25813c5e369bcab0"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). Messaging and capability plugins live in standalone repositories and are installed from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths; the kernel does not embed plugin presets.
@@ -111,14 +111,14 @@ Both adapters pass `monoharness-conformance body --level should` (`10/10`, `capa
 
 `crates/gateway/src/config/plugins.rs` parses `[plugins.<id>]` tables (while accepting legacy `[[bodies]]` entries as `kind = "adapter"` aliases) with `kind = "adapter" | "capability"`, `enabled`, `display_name`, `transport` (`stdio` or `unix_socket`, inferred automatically when only `command` or `socket_path` is set), `dependencies`, `optional_dependencies`, and `sandbox`.
 
-When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), it injects four standard environment variables plus `[env]` secrets:
+When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env`), it injects four standard environment variables plus only the `[env]` secrets that the plugin declares itself (`crates/gateway/src/plugin_keys.rs`):
 
 - `MONOHARNESS_PLUGIN_CONFIG`: `<config_dir>/plugins/<id>.toml` — self-managed plugin settings (e.g., `plugins/telegram.toml` and `plugins/whatsapp.toml` auto-created on first run)
 - `MONOHARNESS_PLUGIN_STATE_DIR`: `<data_dir>/plugins/<id>`
 - `MONOHARNESS_BODY_STATE_DIR`: `<data_dir>/plugins/<id>` (backward-compatible `body-kit` alias)
 - `MONOHARNESS_RBAC_ENABLED`: `"1"` or `"0"`
 
-Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`.
+Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`. A plugin receives an `[env]` key only if it names it in `config_schema` (`type = "secret"`), in an argument ending in `-env` (such as `--token-env NAME`), or in `status --json` (`needs: ["secret:NAME"]` or a setup step with `secret_env`). Keys owned by another plugin or carrying another plugin's `{OTHER_ID}__{KEY}` prefix are never handed over via `status --json`.
 
 > **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install --repo AMQStudio/mono-telegram` or `mono plugin install --repo AMQStudio/mono-whatsapp` (or `mono plugin install <id>` once `plugin_catalog_url` names a catalog), alongside manual sibling-repository build paths (`command = "/path/to/..."`).
 

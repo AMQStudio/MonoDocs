@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "1b4f7b09636e393d85fb0e74f73b485e9e654fc0b46834db02150f98dffe3b04"
+content_hash: "5e98a66e431dc1ad01150154462ad58c0e2b4963ac5ad6f88a290266d7791d1f"
 ---
 
 MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
@@ -117,7 +117,7 @@ What a person or a group may see can be set with `people.allow` (`may` and `sees
 
 - **Owner:** Always permitted to wake the agent.
 - **Registered/attested person (`[[person]]`):** Permitted unless denied by an RBAC rule, independent of `valve.answer_everyone`.
-- **Unregistered sender:** Answered only when `valve.answer_everyone = true` or when matched by `valve.always_answer` or `valve.guest_in`, and never when matched by `valve.never_answer`. Without a role granting more, they receive only `chat.*` and `owner.tell`.
+- **Unregistered sender:** Answered only when `valve.answer_everyone = true` or when matched by `valve.always_answer` or `valve.guest_in`, and never when matched by `valve.never_answer`. Without a role granting more, they receive only `chat.*`, `owner.tell`, `records.keep`, and `records.read` (strictly scoped to their own chat's records plus taken times and existing slot names without personal details).
 
 ## Managing RBAC
 

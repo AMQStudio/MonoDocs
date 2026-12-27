@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/config_schema.rs
   - crates/gateway/src/concierge.rs
   - crates/valve/src/approvals.rs
-content_hash: "43651c49479e7e295acf241318959aa8f3ddc4023949f61c02b226df5c5314df"
+content_hash: "9e70dd81b46da63249f72a98550e2375382c84a294fb704966d9dbac85eec9ad"
 ---
 
 MonoHarness memungkinkan kamu mengubah sebagian besar pengaturan harian tanpa me-restart gateway—baik lewat **Pengaturan**, meminta agen di chat lewat System Concierge bawaan, maupun memuat ulang `monoharness.toml` dan `secrets.toml` dari disk.
@@ -56,6 +56,9 @@ MonoHarness menjalankan body Waist-2 dalam proses (`builtin-concierge` pada temp
 | `system.config_set` | `identity_changing` | Menerapkan patch non-rahasia ke `monoharness.toml` (`SECRET_WRITE_FORBIDDEN` untuk rahasia); kunci sensitif ditahan untuk Persetujuan Pemilik wajib |
 | `system.plugin_manage` | `identity_changing` | `discover`, `list`, `status`, `register`/`install`, `unregister`/`remove`, `setup`/`pair`, `enable`, `disable`, `start`, `stop`, `restart` (`enable`, `start`, `register`/`install`, dan `unregister`/`remove` wajib Persetujuan Pemilik, berbeda dari `stop`/`restart`/`disable`) |
 | `system.plugin_config` | `identity_changing` | `inspect` atau `set` berkas `plugins/<id>.toml` (`set` wajib Persetujuan Pemilik; kunci rahasia ditolak) |
+| `system.plugin_write` | `identity_changing` | Menulis dan memeriksa draf `plugin.js` (hanya giliran pesan pemilik; belum berjalan hingga diterbitkan lewat `harness.change` `plugin.publish`; `plugin.restore` memulihkan versi lama) |
+| `records.keep` | Tersedia untuk tamu (terikat giliran) | Menyimpan pesanan, janji temu, janji, dan catatan `owner.tell` (60/hari per non-pemilik). Menegakkan slot eksklusif `thing` + `from`/`until` (`TAKEN`) dan nama slot kanonik (`UNKNOWN_THING` + `other_than`). Pemilik dapat mengubah/membatalkan catatan mana pun |
+| `records.read` | Tersedia untuk tamu (terikat giliran) | Membaca catatan tersimpan: non-pemilik hanya melihat catatan chat mereka sendiri ditambah waktu terisi dan daftar nama slot (tanpa data pribadi); pemilik melihat seluruh catatan lintas asisten beserta nama, nomor, dan chat |
 | `system.interaction_request` | `identity_changing` | Menampilkan kartu interaktif (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) di antarmuka pemilik |
 | `system.rbac_manage` | `identity_changing` | Mengelola peran, peran fallback, peran aktor, aturan tempat, dan basis izin (selalu wajib Persetujuan Pemilik) |
 | `system.people_manage` | `identity_changing` | Mengelola entri `[[person]]`, akun, dan tautan bilateral dengan menjaga invarian pemilik tunggal (selalu wajib Persetujuan Pemilik) |

@@ -14,10 +14,10 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "8898d86933ac5efc22cd52ad6d3019acc002db6410658d31782eb564f6960879"
+content_hash: "b0a8df2ab7e8cf6127c4f48da5e1617833ac2a4ce9059915163079f9cb09286e"
 ---
 
-MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
+MonoHarness does not embed a list of plugins or a default catalog URL in its binary. External plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**; you can also ask an assistant in chat to write a sandboxed JavaScript plugin (see [Plugins Written by an Assistant](#plugins-written-by-an-assistant)). Building external plugins from source is not supported.
 
 ## Optional Plugin Catalog (`plugin_catalog_url`)
 
@@ -97,6 +97,16 @@ mono plugin remove my-tool
 
 In the WebUI, the **Apps** page displays catalog entries when `plugin_catalog_url` is configured and always allows installing directly from `owner/repo`. **MCP Servers** live in a separate tab.
 
+## Plugins Written by an Assistant
+
+Ask an assistant in chat for a tool or service connection that does not exist yet, and it can write one as a single JavaScript file (`plugin.js`) guided by the built-in `plugin-creator` skill (skills bundled with built-in plugins are offered automatically without installing them first).
+
+- **Drafts do nothing (`system.plugin_write`):** saves and checks a draft (up to `256 KiB`) that runs nowhere. Only a turn started by a message from the owner may write a draft—never a schedule, guest, or another assistant. Plugins written by someone else cannot be rewritten (`NOT_YOURS`).
+- **Approval card before anything runs (`plugin.publish`):** `harness.change` shows a card describing what the plugin may do—derived directly from `plugin.js`—along with a field for any needed key so keys never pass through the model. Only the exact draft shown on the card is published; if the draft changes afterward, a new card is required.
+- **Version history & restore (`plugin.restore`):** every published version is stored under `<data_dir>/plugins/<id>/versions/v<N>`. You can ask to change the plugin in chat or restore an earlier version (undoable).
+- **Isolated QuickJS runner (`crates/script`):** each call runs in a fresh QuickJS context in its own process, with no access to files, external programs, or other plugins. Requests only reach hosts declared in `hosts` (exact host or `*.domain`) over `https://` (or `http://` only on `127.0.0.1` and `*.localhost`), reject URL userinfo, do not follow redirects, and allow methods other than `GET` only for `kind = "write"` tools. Limits per call: `25 s` timeout, `64 MB` memory, `2 MB` response body cap, and `1 MB` persistent storage (`mono.get` / `mono.set`).
+- **Secrets & OAuth device flow:** scripts receive placeholder marks from `mono.secret("NAME")` that are substituted only when sending to an approved host; returned secret values (`6+` characters) are redacted to `***`. Services supporting OAuth 2.0 device flow (`login`) show a second card with the sign-in page and code; the token is saved with mode `0600` in the plugin's state folder and renewed automatically.
+
 ## Supervision, Boot Order & Readiness
 
 When `mono` or `mono serve` runs, the **Plugin Supervisor** manages every enabled plugin:
@@ -106,6 +116,10 @@ When `mono` or `mono serve` runs, the **Plugin Supervisor** manages every enable
 3. **Advisory file locks**: Each plugin holds `<data_dir>/plugins/<id>.lock`. If another Gateway process already runs that plugin, its state reports `running_elsewhere`.
 4. **Crash backoff & stderr logs**: Unexpected exits or RPC disconnects restart at `1 s`, `5 s`, and `30 s`, stopping after the **4th failure within 10 minutes** (`failed` state). The last `20` lines of `stderr` are retained in memory and logged under `plugin:<id>`.
 5. **Graceful shutdown**: On exit or disable, Gateway sends `body/shutdown` with a `2 s` grace period.
+
+<Callout type="warn">
+**Breaking change — per-plugin keys:** plugins only receive `[env]` keys from `secrets.toml` that they declare themselves (secret setting, `--*-env` argument, or `status --json`). See [secrets.toml & Secret Isolation](/docs/user/07-configuration-and-ops/secrets-toml#per-plugin-key-isolation).
+</Callout>
 
 ## Landlock Sandboxing (`sandbox = true`)
 

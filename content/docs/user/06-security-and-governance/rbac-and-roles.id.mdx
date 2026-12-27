@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "e11c0da717ce1dd2bcbf4f6694c7efb7bcc518b09dbffce6f14d3c7daa4a74d1"
+content_hash: "2d83d5cd66f03626d5d5c982097db7face6d686bdbcf6649d1cc85a41ebb6854"
 ---
 
 MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
@@ -117,7 +117,7 @@ Yang boleh dilihat satu orang atau satu grup bisa diatur lewat `people.allow` (`
 
 - **Pemilik:** Selalu diizinkan membangunkan asisten.
 - **Orang terdaftar/teratestasi (`[[person]]`):** Diizinkan kecuali ditolak oleh aturan RBAC, tidak bergantung pada `valve.answer_everyone`.
-- **Pengirim tak terdaftar:** Hanya dijawab saat `valve.answer_everyone = true` atau cocok dengan `valve.always_answer` atau `valve.guest_in`, dan tidak pernah bila cocok dengan `valve.never_answer`. Tanpa peran tambahan, mereka hanya mendapat `chat.*` dan `owner.tell`.
+- **Pengirim tak terdaftar:** Hanya dijawab saat `valve.answer_everyone = true` atau cocok dengan `valve.always_answer` atau `valve.guest_in`, dan tidak pernah bila cocok dengan `valve.never_answer`. Tanpa peran tambahan, mereka hanya mendapat `chat.*`, `owner.tell`, `records.keep`, dan `records.read` (terbatas ketat pada catatan di chat mereka sendiri ditambah waktu yang sudah terisi dan nama slot yang ada tanpa data pribadi).
 
 ## Mengelola RBAC
 
