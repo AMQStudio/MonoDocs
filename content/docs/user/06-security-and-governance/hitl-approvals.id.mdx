@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Turn.tsx
   - crates/cli/src/commands/approvals.rs
   - crates/gateway/src/secrets.rs
-content_hash: "63ae1a0059a131748f8a04618d1eb4645127e4976ea5de445d950fca75693fd5"
+content_hash: "f351a0999131402b2d56184b1eecb08c2d606ac0440e586ec94d0046cfaaac74"
 ---
 
 Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identitas, melibatkan finansial/kredensial, atau berasal dari input tak tepercaya, MonoHarness tidak bergantung pada agen yang bertanya lewat teks biasa. Policy Valve mengklasifikasikan aksi secara deterministik dari flag kapabilitas dan fakta cuplikan, menahan eksekusi sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`), lalu menunggu persetujuan kriptografis pemilik di luar jalur (*out-of-band*).
@@ -26,6 +26,8 @@ Saat agen hendak menjalankan aksi yang tidak dapat dibatalkan, mengubah identita
 | `R1` | Kapabilitas lain: `kind` bernilai `write`, `exec`, `network`, atau tidak dideklarasikan | Diizinkan |
 | `R2` | `identity_changing` (pemilik), `irreversible`, `handles_credentials_or_money`, atau kapabilitas `R1` yang dipanggil dalam giliran `Untrusted`, kecuali kapabilitas itu `undoable` dan gilirannya milik pemilik | Ditahan sebagai `PendingApproval` (`MAX_RETRY_ON_HELD = 0`) |
 | `R3` | `identity_changing` oleh selain pemilik, pesan ke orang di luar percakapan yang diminta selain pemilik, atau `H_act` rusak/kedaluwarsa | Ditolak keras (`Refuse`) |
+
+Dengan **Setujui untukku**, pilihan awal pemasangan baru, langkah yang diminta pemilik berjalan tanpa penahanan ini kecuali langkah itu selalu butuh keputusan atau datang setelah kata-kata tak tepercaya. Setiap langkah `R2` ditahan dengan **Ketat** (`valve.pending_approval = true`). Lihat [Mode Valve](/id/docs/user/06-security-and-governance/two-absolute-lines).
 
 Tingkat risiko mengikuti apa yang dideklarasikan kapabilitas, bukan namanya. Kapabilitas tanpa `kind` dianggap mengubah keadaan.
 

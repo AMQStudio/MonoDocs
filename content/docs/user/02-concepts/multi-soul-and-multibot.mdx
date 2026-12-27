@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/runtime/mod.rs
   - crates/core/src/turn/workers.rs
   - web/src/kit/settings/Settings.tsx
-content_hash: "744259f082ac1d25a2e6d9531d4c139b2f3fee7fe2a8b383a33c44895d86c8c2"
+content_hash: "97a5931100e1d1d350773b83c1091c0fc8dca88df4bdc304fb6cb9cefec25945"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside a single Gateway process**. Each assistant has its own private store (`souls/<soul_id>/`), event log, working memory per place, commitments, beliefs, plugin switches, and optional daily token budget—while sharing one host process and one verified user-identity layer.
@@ -33,9 +33,9 @@ MonoHarness supports running **multiple isolated assistants (souls) inside a sin
 mono souls list
 mono souls get <soul_id>
 
-# Create or update an assistant with an explicit provider/model pin
-mono souls create --display-name "Researcher" --provider openai --model gpt-5.2
-mono souls update <soul_id> --provider anthropic --model claude-sonnet-4-6
+# Create or update an assistant with its own model (an alias from models.toml)
+mono souls create --display-name "Researcher" --model <alias>
+mono souls update <soul_id> --model <alias>
 
 # Manage owner grants and cross-assistant delegations
 mono souls grant --bot-soul-id <soul_id> --ops souls.create,delegations.submit

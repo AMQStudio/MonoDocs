@@ -10,7 +10,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/taint.rs
   - crates/valve/src/reason_tags.rs
-content_hash: "d42da448d31ee22f982c9eb6cb486eec1ad91bd8f2e1227f33a5a30d7b4ff6e0"
+content_hash: "499744a58e399b27f3812a9f013a1eedb2b27c5252187fc2f938ddb7f4585b7d"
 ---
 
 Karena MonoHarness menghubungkan satu agen persisten lintas terminal, DM pribadi, ruang grup, dan alat eksternal, keamanan tidak boleh bergantung pada instruksi di dalam system prompt. Setiap persepsi masuk, memori yang dipanggil, pemanggilan alat, dan penulisan memori melewati **Guardrails** (`monoharness-valve`) yang deterministik sebelum mencapai model atau body eksternal.
@@ -76,6 +76,8 @@ Periksa atau atur aturan di `monoharness.toml` di bawah `[valve]`, di **Pengatur
 | `valve.chain_brake` | `false` | Menegakkan rem rantai pemicu otomatis `valve.max_chain_wakes` (default `8`) |
 | `valve.quiet_hours` | `false` | Menunda notifikasi proaktif non-darurat selama [Jam Tenang](/id/docs/user/06-security-and-governance/quiet-hours) |
 | `valve.proactive_cap` | `true` | Membatasi notifikasi proaktif tak diminta maksimal 8/hari per penerima |
+
+Pemasangan baru dimulai dengan **Setujui untukku** di **Pengaturan → Izin**: `monoharness.toml`-nya berisi `mode = "partial"` dan `pending_approval = false`. Pemilik lalu ditanya hanya untuk langkah yang selalu butuh keputusan dan untuk langkah berisiko setelah membaca web, berkas, atau pesan orang. Default di atas berlaku untuk berkas yang tidak memuat kunci ini; itulah yang dipasang oleh **Ketat**.
 
 ## Memeriksa Kebijakan Aktif
 

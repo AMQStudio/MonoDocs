@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "5e9bb8dcf28ffc14f4d8a1517a40ce9b9f16c059209bd8b00e68b6b2edb27a0e"
+content_hash: "a25674fa179b2ed00b58503d0f62b14e72b67a537940dd908d516674f07a1295"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -61,8 +61,8 @@ Seluruh kunci `[runtime]` memerlukan restart gateway (`[Restart required]`).
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Batas waktu eksekusi aksi (ms) |
 | `runtime.model_timeout_ms` | `0` | `0` atau ms positif | — | Batas waktu permintaan HTTP model (`0` = tanpa batas; hanya Stop yang membatalkan panggilan panjang) |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Maksimum percobaan ulang HTTP sementara per panggilan model (`0` mematikan) |
-| `runtime.working_cue_ms` | `2000` | `1..=60000` | — | Jeda sebelum mengirim isyarat sedang bekerja (ms) |
-| `runtime.progress_note_ms` | `12000` | `1..=600000` | `>= working_cue_ms` | Jeda sebelum mengirim catatan progres (ms) |
+| `runtime.working_cue_ms` | `1000` | `1..=60000` | — | Jeda sebelum mengirim isyarat sedang bekerja (ms) |
+| `runtime.progress_note_ms` | `10000` | `1..=600000` | `>= working_cue_ms` | Jeda sebelum mengirim catatan progres (ms) |
 | `runtime.body_shutdown_grace_ms` | `5000` | `1..=60000` | — | Masa tenggang saat mematikan body plugin (ms) |
 | `runtime.burst_debounce_ms` | `2500` | `0..=10000` | — | Debounce geser pra-bangun untuk pesan beruntun (`0` mematikan) |
 | `runtime.burst_max_wait_ms` | `8000` | `0..=30000` | `>= burst_debounce_ms` (jika `> 0`) | Batas tunggu total maksimum saat menggabungkan pesan cepat (ms) |
