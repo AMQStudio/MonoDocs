@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "f58fb3f467fa496e6701cced0253d7255629d9df29068fa342658e25d89e3be4"
+content_hash: "73967c4693ba2bd4cec6924196196762c48d8390ef552ed094a8349a925f1c86"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas berada di repositori mandiri dan dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal; kernel tidak menyematkan preset plugin.
@@ -120,7 +120,7 @@ Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_
 
 Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`.
 
-> **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install <id>` (misalnya `mono plugin install telegram` atau `mono plugin install whatsapp`) selain jalur build manual repositori saudara (`command = "/path/to/..."`).
+> **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install --repo AMQStudio/mono-telegram` atau `mono plugin install --repo AMQStudio/mono-whatsapp` (atau `mono plugin install <id>` kalau `plugin_catalog_url` menunjuk ke katalog), selain jalur build manual repositori saudara (`command = "/path/to/..."`).
 
 ```toml
 version = 1
