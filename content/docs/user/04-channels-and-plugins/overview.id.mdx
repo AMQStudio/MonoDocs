@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "601fde845f6eeb51e825379fc9d860f2c9349295cca48eb77cd32d60eaf15fca"
+content_hash: "7a1bc1636339f920dd650d91cbeffcbf403ae11285584526d0fe411a05bd821b"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -72,7 +72,9 @@ Asisten menjawab kamu dan orang yang kamu tambahkan. Tulisan orang lain disimpan
 - **Semua orang**, untuk toko atau organisasi (`answer_everyone`). Di grup ia tetap hanya menjawab bila dipanggil atau dibalas.
 - **Tidak seorang pun, kecuali** orang atau grup tertentu (`always_answer`, tampil sebagai **Boleh dijawab**). Di grup yang kamu sebut, orang tidak perlu memanggilnya: permintaan kecil ke model menimbang isi pesan memakai instruksi asisten dan pesan terakhir, menjawab pertanyaan yang tercakup instruksinya, dan tidak ikut campur dalam kabar, ucapan terima kasih, atau pertanyaan antaranggota.
   - Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
-  - Bila ragu, asisten menunggu 30 detik agar orang di grup bisa menjawab sendiri lalu menimbang lagi. Jika model terlalu lama atau gagal menimbang, asisten membaca pesan itu langsung alih-alih melewatkannya dalam diam (dan tetap boleh memilih diam).
+  - Bila ragu, asisten menunggu 30 detik agar orang di grup bisa menjawab sendiri lalu menimbang lagi.
+  - Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesannya disimpan, lalu ditimbang ulang selama sepuluh menit dengan jeda yang makin panjang. Setelah itu pesannya tidak dijawab lagi, dan asisten memberi tahu kamu satu kali di chat-mu.
+  - Balasan ke pesan asisten sendiri juga ditimbang, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
   - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
   - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
 - **Tidak pernah** orang atau grup tertentu (`never_answer`), apa pun setelan lainnya.
