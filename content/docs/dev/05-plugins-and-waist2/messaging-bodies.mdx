@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "163f9facfc99cf42c09e7aaa516f9401486b02f7b819b07cb5992a72513bbf12"
+content_hash: "98bfe630a4668dfd3e3f90f8a850154783037b3ea378a517e54b86eb84a37f8c"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). Messaging and capability plugins live in standalone repositories and are installed from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths; the kernel does not embed plugin presets.
@@ -120,7 +120,7 @@ When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env
 
 Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`.
 
-> **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install <id>` (for example, `mono plugin install telegram` or `mono plugin install whatsapp`) alongside manual sibling-repository build paths (`command = "/path/to/..."`).
+> **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install --repo AMQStudio/mono-telegram` or `mono plugin install --repo AMQStudio/mono-whatsapp` (or `mono plugin install <id>` once `plugin_catalog_url` names a catalog), alongside manual sibling-repository build paths (`command = "/path/to/..."`).
 
 ```toml
 version = 1

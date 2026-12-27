@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "3e8580623700532b54f3cf15d93a94d56f4e43aaf813138ff11cc7a6bf909ee6"
+content_hash: "597cfb5b3d06c1b2774e50b6b74448b96b7ba0e0a746130c9fb00d5168fce992"
 ---
 
 MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
@@ -24,6 +24,12 @@ Run the official installer script:
 
 ```bash
 curl -fsSL https://mono.amqs.net/install.sh | bash
+```
+
+Until `v0.1.0` is released there are only pre-releases, and the installer takes one only when you name it. Without a name it builds from source, which needs Rust:
+
+```bash
+curl -fsSL https://mono.amqs.net/install.sh | bash -s -- --version v0.1.0-rc.3
 ```
 
 Or use the direct GitHub mirror (identical script):
@@ -53,6 +59,12 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ```powershell
 irm https://mono.amqs.net/install.ps1 | iex
+```
+
+Until `v0.1.0` is released, name the pre-release so the installer downloads the prebuilt binary instead of building from source:
+
+```powershell
+$env:MONO_VERSION = "v0.1.0-rc.3"; irm https://mono.amqs.net/install.ps1 | iex
 ```
 
 Direct GitHub mirror:
