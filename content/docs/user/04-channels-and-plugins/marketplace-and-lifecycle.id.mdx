@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "70e5fc04d9a60f8c5166f6526961209e4f32f293c55c1890b12f51f30d705563"
+content_hash: "d07bbac8b7f3a5f8979559bb088142e5acc8b4a02b7c7bec310065c2c73196b6"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Semua plugin dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**. Pembangunan plugin dari source tidak didukung.
@@ -84,7 +84,7 @@ Concierge `system.plugin_manage` tidak pernah mendaftarkan plugin yang belum ter
 mono plugin list
 
 # Daftarkan plugin stdio lokal
-mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg=--strict
 
 # Daftarkan plugin yang terhubung melalui soket domain Unix
 mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock

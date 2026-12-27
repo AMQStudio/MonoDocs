@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "34c3d7a2a905663b1164b8045a9acd68c3138a16297758ba8322b5d412d714f0"
+content_hash: "8898d86933ac5efc22cd52ad6d3019acc002db6410658d31782eb564f6960879"
 ---
 
 MonoHarness does not embed a list of plugins or a default catalog URL in its binary. All plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**. Building plugins from source is not supported.
@@ -84,7 +84,7 @@ Concierge `system.plugin_manage` never auto-registers uninstalled plugins. Calli
 mono plugin list
 
 # Register a local stdio plugin
-mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg --strict
+mono plugin install my-tool --kind capability --command /usr/local/bin/my-tool --arg=--strict
 
 # Register a plugin connected over a Unix domain socket
 mono plugin install my-socket-body --kind adapter --socket /run/monoharness/my-body.sock

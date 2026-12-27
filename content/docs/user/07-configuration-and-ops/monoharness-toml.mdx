@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "133d8d786e037b8b25a9c4a526724de2328b6de8078071955e062639c0656643"
+content_hash: "d378b6a93ba3caee79067a883d9a8a8c4c884853794f53a8a20612a6067339a3"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -61,8 +61,8 @@ All `[runtime]` keys require a gateway restart to take effect (`[Restart require
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Action execution timeout (ms) |
 | `runtime.model_timeout_ms` | `0` | `0` or positive ms | — | Model HTTP request timeout (`0` = no limit; only Stop cancels long calls) |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Max transient HTTP retries per model call (`0` disables) |
-| `runtime.working_cue_ms` | `2000` | `1..=60000` | — | Delay before emitting an honest working cue (ms) |
-| `runtime.progress_note_ms` | `12000` | `1..=600000` | `>= working_cue_ms` | Delay before emitting a progress note (ms) |
+| `runtime.working_cue_ms` | `1000` | `1..=60000` | — | Delay before emitting an honest working cue (ms) |
+| `runtime.progress_note_ms` | `10000` | `1..=600000` | `>= working_cue_ms` | Delay before emitting a progress note (ms) |
 | `runtime.body_shutdown_grace_ms` | `5000` | `1..=60000` | — | Grace period when shutting down plugin bodies (ms) |
 | `runtime.burst_debounce_ms` | `2500` | `0..=10000` | — | Sliding pre-wake debounce for stacked external messages (`0` disables) |
 | `runtime.burst_max_wait_ms` | `8000` | `0..=30000` | `>= burst_debounce_ms` (if `> 0`) | Max total wait cap when batching rapid messages (ms) |
