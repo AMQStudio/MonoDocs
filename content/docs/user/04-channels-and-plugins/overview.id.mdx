@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "de9a53cb26bc0c9d2560e067c62d6fa1506493beab62716a24ea2fd8879f12e6"
+content_hash: "5b667ba15736161f1efdd66e8ab4f8953fb767b667abe1d73f2564cbb71e975f"
 ---
 
 MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
@@ -93,7 +93,11 @@ Di grup di bawah `always_answer` (atau grup yang diberi izin lewat `people.allow
 - Channel internal dengan tingkat `host` memakai penimbang yang sama (dan diam dengan alasan `weigh_unavailable` jika model gagal, kehabisan waktu, atau mengembalikan jawaban yang tidak terbaca). Saat jam tenang, hanya jawaban terbuka darurat yang memiliki balasan konkret yang lolos; yang non-darurat menunggu dengan alasan `quiet_hours`. Pengecekan jeda tidak mengirim reaksi emoji.
 - Permintaan HTTP untuk menimbang grup membawa header non-PII `x-mono-purpose: group-weigh;v=2` pada penyedia kompatibel OpenAI, Messages, dan GenerateContent agar proxy atau relay dapat mengenali panggilan penimbang tanpa membaca isi prompt. Giliran biasa, panggilan pengarah asisten, dan pengecekan progres percakapan tidak mengirim header ini.
 
-Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja. Kalau kamu sendiri menulis di sebuah obrolan, asisten tidak ikut selama satu jam. Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
+Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja.
+
+Kalau kamu sendiri menulis di sebuah obrolan, asisten membatalkan jawaban yang sedang berjalan dan tidak ikut campur selama **15 menit** secara bawaan (dapat diatur langsung lewat `valve.owner_takeover_minutes`, rentang `1..=1440`, atau lewat concierge). Balasan implisit tetap meloloskan pesan yang memanggil nama asisten. Dari Web UI, kamu juga bisa menekan **Ambil alih** untuk menahan semua balasan (termasuk panggilan nama), mengirim balasan langsung sebagai pemilik lewat aplikasi terhubung melalui Waist-2 (sekaligus mengatur ulang timer), lalu menekan **Kembalikan ke Mono** untuk mengembalikan kendali seketika. Saat pengambilalihan berakhir karena dikembalikan atau habis waktu dan masih ada pesan yang belum terjawab, asisten membaca seluruh pesan selama masa pengambilalihan (termasuk balasanmu) dan hanya menjawab yang masih menggantung tanpa mengulang jawabanmu.
+
+Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 
 Kamu juga bisa memberi izin untuk satu grup penuh lewat `people.allow` dengan `group`. Izin itu terikat ke id grup, hanya berlaku di grup itu, dan tidak memberi apa-apa ke grup lain dengan nama sama. Mengisi `may` kosong (dengan `sees` kosong) langsung mencabut hak seseorang tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak yang diberikan ke satu orang hanya ditampilkan di obrolan pribadi, bukan di grup karena orang lain ikut membaca.
 

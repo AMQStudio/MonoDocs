@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "65e4eb60ae8dcefbdad860bd31f62a316dd4cda6e159e001d3e4414d67e3ff76"
+content_hash: "4e94a30e7a4d75b9ad2fd8875e95d7950062cbd3dee150de5767c8acbae5ea44"
 ---
 
 Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya MonoHarness; Mono adalah asisten yang ada sejak awal.
@@ -21,7 +21,7 @@ Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya
 - **Asisten** adalah kontak. Masing-masing punya satu obrolan pribadi yang terus berlanjut; tidak ada "obrolan baru". Pesan lama diringkas sendiri untuk model, dan tetap bisa kamu baca dan cari.
 - **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: model kecil menentukan siapa yang menjawab. Setiap channel punya tingkat bicara: **Hanya kalau dipanggil** (`called`, bawaan) atau **Sebagai tuan rumah** (`host`). Pada mode `host`, pesan tanpa panggilan memakai penimbang grup yang sama dengan grup aplikasi tersambung—diam saat model gagal atau kehabisan waktu (`weigh_unavailable`), menahan jawaban terbuka non-darurat saat jam tenang (`quiet_hours`) sambil meloloskan yang darurat bila ada jawaban konkret, dan tidak mengirim reaksi emoji dari pengecekan jeda. (Di penyimpanan dan aksi channel, hanya `called` dan `host` yang diterima; `important` dan `active` bukan nilai yang valid.)
 - **Antarasisten** menampilkan yang saling ditanyakan asisten. Bagian ini hanya bisa dibaca.
-- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Di sini kamu hanya membacanya; untuk menulis, pakai aplikasinya sendiri atau minta asistennya. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
+- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Tekan **Ambil alih** untuk menahan asisten (bawaan 15 menit, dapat diubah langsung lewat `valve.owner_takeover_minutes`) dan membalas langsung dari Web UI melalui Waist-2; setiap balasan mengatur ulang timer, dan **Kembalikan ke Mono** mengembalikan kendali seketika dengan pembacaan *catch-up* atas pesan yang belum terjawab. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
 - **Cari** (`Ctrl+K`) menemukan asisten, channel, setelan, dan isi percakapan.
 
 ## Di HP

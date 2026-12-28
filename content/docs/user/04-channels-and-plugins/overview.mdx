@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "70377f3230a52b566fecd15d801c8c2a42bf9887df904fd63d7ef43086d35cfa"
+content_hash: "7a08bd09c3baf13617c1a292c24e8d16e6fb692b690085f5d5f64c8e771f553e"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -93,7 +93,11 @@ In groups under `always_answer` (or groups allowed something through `people.all
 - Internal channels set to `host` share this same weigher (and stay silent with quiet reason `weigh_unavailable` if the model fails, times out, or returns unreadable output). During quiet hours, only urgent open answers with a concrete reply pass through; non-urgent ones wait with quiet reason `quiet_hours`. Pause checks do not emit emoji reactions.
 - Outgoing HTTP group-weigh requests carry the non-PII header `x-mono-purpose: group-weigh;v=2` across OpenAI-compatible, Messages, and GenerateContent providers so proxies and relays can identify weigh calls without parsing prompt text. Ordinary turns, assistant-director calls, and exchange-progress checks omit this header.
 
-Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. A group named in `valve.always_answer` or `valve.guest_in` is kept with its id (such as `Board (wa:group:…)`), so only that group counts; a name shared by two groups is refused. The assistant also reads the name of the group it answers in, not only its id. When you write in a chat yourself, the assistant stays out of it for an hour. When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
+Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. A group named in `valve.always_answer` or `valve.guest_in` is kept with its id (such as `Board (wa:group:…)`), so only that group counts; a name shared by two groups is refused. The assistant also reads the name of the group it answers in, not only its id.
+
+When you write in a chat yourself, the assistant drops any answer in progress and stays out of that chat for **15 minutes** by default (configurable live via `valve.owner_takeover_minutes`, range `1..=1440`, or by asking the concierge). Implicit replies still let messages that call the assistant by name through. From the Web UI you can also click **Take over** to pause all replies (including mentions), send an owner reply directly through the connected app over Waist-2 (resetting the timer), and click **Return to Mono** to hand control back immediately. When takeover ends by return or expiry and unanswered messages arrived during the window, the assistant reads the messages (including your replies) and answers only what is still open without repeating you.
+
+When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
 
 You can also allow a whole group something with `people.allow` and `group`. That permission is bound to the group's id, applies only in that group, and gives nothing to another group with the same name. Setting an empty `may` (with empty `sees`) removes a person's rights at once, without a confirmation button, including inside a group that may ask the assistant. Rights given to one person are shown only in a private chat, not in a group where others read along.
 

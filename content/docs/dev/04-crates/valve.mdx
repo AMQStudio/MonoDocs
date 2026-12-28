@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "fcd76d63a275a516b32095b4da97f664f74a953521637b57a3e45d1482265174"
+content_hash: "8aa873ee169c92de93c1d0fb1bfbd795c7d2d2450b20027d1306b7d1f855390b"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -74,6 +74,10 @@ The gateway asks less often when a group is busy (soon for messages with a quest
 Internal channels (`web:ch-*`) use `ChannelLevel::Called` (`"called"`, default) or `ChannelLevel::Host` (`"host"`, breaking change from `"important"` / `"active"`). At `host`, unaddressed messages share the same `build_group_request` / `parse_group_output` weigher through `GatewayOwner::weigh_group` (with the assistant's instructions and channel member descriptions, and no `group_lessons.json` entries). It fails closed on missing route, provider error, 45-second timeout, or unreadable output (silent, quiet reason `weigh_unavailable`), records `nothing_open` when nothing is open, and uses `GroupVerdict::is_urgent` (`open && urgent &&` non-empty `say`) so quiet hours suppress non-urgent answers (`quiet_hours`) while letting urgent ones pass. Pause checks do not emit emoji reactions. Every `build_group_request` call attaches the non-PII HTTP header `x-mono-purpose: group-weigh;v=2` (`GROUP_WEIGH_HEADER` / `GROUP_WEIGH_HEADER_VALUE`) across all provider dialects.
 
 A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. `may` names subjects, not answers; an empty `may` (with empty `sees`) removes rights at once without a confirmation button, also in a group that may ask the assistant. Rights given to one person are not shown in a group because others read along.
+
+## Owner Takeover (`valve.owner_takeover_minutes`)
+
+When the owner writes in a connected-app chat (`from_me: true` and `!history`) or takes over explicitly, `Valve` stores a per-place `PlaceTakeover { started_at, expires_at, duration_minutes, source: Explicit | OwnerReply }` for `owner_takeover_minutes` (default `15`, clamped `1..=1440`, live reloadable via config and concierge). Implicit `OwnerReply` takeovers still let direct mentions through; `Explicit` takeovers hold all inbound messages with `OWNER_IS_TALKING` (`"owner_is_talking"`) until cleared or expired. Transitions persist as `DoorVerdict` events under `TAKEOVER_RULE` (`"valve.takeover"`) and replay deterministically alongside `from_me` percepts. When takeover ends by explicit return or expiry and unanswered inbound messages arrived during the window, Gateway submits a `Taint::Untrusted`, original-audience catch-up turn carrying the owner replies and customer messages (hidden from `chats.read` and user-facing transcripts via `catchup: true`).
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 

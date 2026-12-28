@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "5e98a66e431dc1ad01150154462ad58c0e2b4963ac5ad6f88a290266d7791d1f"
+content_hash: "93c82d9fae34ca3b78ffc288c8ba3805d10e9d3ff995a434f2be1b185cf02918"
 ---
 
 MonoHarness includes a config-driven **Role-Based Access Control (RBAC)** layer evaluated deterministically inside the Policy Valve.
@@ -102,7 +102,7 @@ When checking whether `(actor, place, capability)` is permitted:
 
 ## Who Is Answered (`[valve]`)
 
-By default an assistant answers the owner and people registered in `[[person]]`. Messages from everybody else are kept and get no answer; no refusal notice is sent. Four `[valve]` settings control this:
+By default an assistant answers the owner and people registered in `[[person]]`. Messages from everybody else are kept and get no answer; no refusal notice is sent. Five `[valve]` settings control this:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -110,6 +110,7 @@ By default an assistant answers the owner and people registered in `[[person]]`.
 | `valve.always_answer` | `[]` | Names people or groups to answer even when `answer_everyone` is `false`. In a named group, the assistant serves as a host without having to be called: a small model call asks who is left waiting and for whom. |
 | `valve.guest_in` | `[]` | Groups of other people where the assistant joins in as a guest without being called, such as a class or friends. It answers only what it knows after 30 seconds in which nobody else did. If a group is in both lists, `guest_in` wins. |
 | `valve.never_answer` | `[]` | People and groups that are never answered, whatever else is set. Comes first (`never_answer > guest_in > always_answer`). |
+| `valve.owner_takeover_minutes` | `15` | Minutes (`1..=1440`, live) the assistant steps back when the owner replies or explicitly takes over a connected-app chat. |
 
 An entry is a phone number (matched however it is written, such as `0812…`, `62812…`, `+62 812…`), a sender name, or the full name of a group. A phone number is safer than a name.
 

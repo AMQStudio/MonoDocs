@@ -10,7 +10,7 @@ source_files:
   - crates/gateway/src/config/valve.rs
   - crates/gateway/src/config/people.rs
   - crates/gateway/src/concierge.rs
-content_hash: "2d83d5cd66f03626d5d5c982097db7face6d686bdbcf6649d1cc85a41ebb6854"
+content_hash: "98c4017a5f91bd0fa4f6c7d4f467fb9ddf79ae9f4c65f6e2fcf91c959619ab4f"
 ---
 
 MonoHarness menyertakan lapisan **Kontrol Akses Berbasis Peran (RBAC)** berbasis konfigurasi yang dievaluasi secara deterministik di dalam Policy Valve.
@@ -102,7 +102,7 @@ Saat memeriksa apakah `(actor, place, capability)` diizinkan:
 
 ## Siapa yang Dijawab (`[valve]`)
 
-Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`. Pesan dari orang lain disimpan dan tidak dijawab; tidak ada balasan penolakan. Empat setelan `[valve]` mengatur ini:
+Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[person]]`. Pesan dari orang lain disimpan dan tidak dijawab; tidak ada balasan penolakan. Lima setelan `[valve]` mengatur ini:
 
 | Setelan | Default | Arti |
 |---|---|---|
@@ -110,6 +110,7 @@ Secara bawaan asisten hanya menjawab pemilik dan orang yang terdaftar di `[[pers
 | `valve.always_answer` | `[]` | Menyebut orang atau grup yang tetap dijawab walau `answer_everyone` bernilai `false`. Di grup yang disebut, asisten melayani sebagai tuan rumah (*host*) tanpa harus dipanggil: permintaan kecil ke model menanyakan siapa yang masih menunggu dan menunggu siapa. |
 | `valve.guest_in` | `[]` | Grup milik orang lain tempat asisten ikut sebagai tamu tanpa dipanggil, misalnya kelas atau teman. Ia hanya menjawab apa yang diketahuinya setelah 30 detik tidak ada orang lain yang menjawab. Bila satu grup ada di kedua daftar, `guest_in` yang menang. |
 | `valve.never_answer` | `[]` | Orang dan grup yang tidak pernah dijawab, apa pun setelan lainnya. Ini selalu menang lebih dulu (`never_answer > guest_in > always_answer`). |
+| `valve.owner_takeover_minutes` | `15` | Lama (menit, `1..=1440`, langsung berlaku) asisten menahan diri saat pemilik membalas atau mengambil alih chat aplikasi terhubung. |
 
 Setiap entri bisa berupa nomor telepon (cocok bagaimanapun ditulis, seperti `0812…`, `62812…`, `+62 812…`), nama pengirim, atau nama lengkap grup. Nomor telepon lebih aman daripada nama.
 
