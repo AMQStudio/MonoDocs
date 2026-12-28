@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "0570f5af63030cb1fb409fd2c8175d345a8132e140e5f167564e350ea7162c68"
+content_hash: "46a517be617af9c3375da4b79fcca1c1a833f57c3644f6e10f58b58b7757ea73"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
@@ -74,6 +74,10 @@ Gateway lebih jarang bertanya saat grup ramai (segera untuk pesan bertanda tanya
 Channel internal (`web:ch-*`) memakai `ChannelLevel::Called` (`"called"`, bawaan) atau `ChannelLevel::Host` (`"host"`, perubahan memutus kompatibilitas dari `"important"` / `"active"`). Pada `host`, pesan tanpa panggilan memakai penimbang `build_group_request` / `parse_group_output` yang sama melalui `GatewayOwner::weigh_group` (memakai instruksi asisten dan deskripsi anggota channel, tanpa entri `group_lessons.json`). Penimbang gagal tertutup saat rute tidak ada, penyedia galat, batas waktu 45 detik terlampaui, atau keluaran tidak terbaca (diam, alasan `weigh_unavailable`), mencatat `nothing_open` bila tidak ada yang menggantung, dan memakai `GroupVerdict::is_urgent` (`open && urgent &&` `say` tidak kosong) agar jam tenang menahan jawaban non-darurat (`quiet_hours`) sambil meloloskan yang darurat. Pengecekan jeda tidak mengirim reaksi emoji. Setiap panggilan `build_group_request` menyertakan header HTTP non-PII `x-mono-purpose: group-weigh;v=2` (`GROUP_WEIGH_HEADER` / `GROUP_WEIGH_HEADER_VALUE`) di seluruh dialek penyedia.
 
 Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "*"` cocok dengan nomor telepon di aplikasi mana pun, `body_id = "group"` cocok dengan id grup (terikat ke grup itu sendiri, bukan namanya, hanya berlaku di grup itu), dan `actor_id = "everybody"` cocok dengan semua pengirim. `may` menyebutkan topik, bukan jawaban; `may` kosong (dengan `sees` kosong) langsung mencabut hak tanpa tombol konfirmasi, termasuk di grup yang boleh bertanya ke asisten. Hak milik satu orang tidak ditampilkan di grup karena orang lain ikut membaca.
+
+## Pengambilalihan Pemilik (`valve.owner_takeover_minutes`)
+
+Saat pemilik menulis di obrolan aplikasi terhubung (`from_me: true` dan `!history`) atau mengambil alih secara eksplisit, `Valve` menyimpan `PlaceTakeover { started_at, expires_at, duration_minutes, source: Explicit | OwnerReply }` per tempat selama `owner_takeover_minutes` (bawaan `15`, dibatasi `1..=1440`, muat ulang langsung via konfigurasi dan concierge). Pengambilalihan implisit `OwnerReply` tetap meloloskan panggilan nama langsung; pengambilalihan `Explicit` menahan seluruh pesan masuk dengan alasan `OWNER_IS_TALKING` (`"owner_is_talking"`) sampai dikembalikan atau kedaluwarsa. Transisi disimpan sebagai event `DoorVerdict` dengan aturan `TAKEOVER_RULE` (`"valve.takeover"`) dan diputar ulang secara deterministik bersama persept `from_me`. Saat pengambilalihan berakhir karena pengembalian eksplisit atau kedaluwarsa dan terdapat pesan masuk yang belum terjawab selama jendela tersebut, Gateway mengirimkan giliran *catch-up* dengan `Taint::Untrusted` dan audiens asli yang memuat balasan pemilik serta pesan pelanggan (disembunyikan dari `chats.read` dan transkrip pengguna lewat penanda `catchup: true`).
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 

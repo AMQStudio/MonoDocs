@@ -13,7 +13,7 @@ source_files:
   - crates/gateway/src/governance/mod.rs
   - crates/gateway/src/owner.rs
   - crates/gateway/src/souls.rs
-content_hash: "c84d86b6bb62979cd74419896807539e431ab0a5364242c3160e4e27a7282fb3"
+content_hash: "70921cfc4a1ae41048ecf689a1880f6696e9d5ae090b19f853cd60f43705d914"
 ---
 
 MonoHarness exposes two distinct JSON-RPC 2.0 NDJSON surfaces:
@@ -88,7 +88,7 @@ Implemented in `crates/gateway/src/admin.rs` (`AdminServer` & `AdminClient`):
 - **`souls.update` Nested RFC 7396 Patch Schema (`config_patch`):** Validated by `allowlist_patch` in `crates/gateway/src/souls.rs` (`null` deletes keys; secret-like keys are redacted). Supports top-level scalar overrides (`display_name`, `language`, `timezone`, `model` alias, `seed`) and nested sections:
   - `soul`: `{ name?, language?, timezone?, seed?, instructions? }`
   - `model`: `{ alias?, daily_token_budget?, max_output_tokens?, temperature?, reasoning_effort?, output_limit_param?, output_limits?: { classify?, reason?, consolidate? }, extra_headers?, prices?, purposes?: { reason?, classify?, consolidate? } }`
-  - `valve`: `{ mode?, max_chain_wakes?, answer_everyone?, always_answer?, never_answer?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
+  - `valve`: `{ mode?, max_chain_wakes?, owner_takeover_minutes?, answer_everyone?, always_answer?, never_answer?, cedar_abac?, line2_scope?, taint_blocking?, pending_approval?, budget_guard?, chain_brake?, quiet_hours?, quiet_hours_start?, quiet_hours_end?, proactive_cap?, proactive_max_per_hour? }`
   - `rbac`: `{ fallback_role?, roles?, actor_roles?, places?, permission_bases? }`
   - `plugins`: `string[]` (plugin IDs) or `{ <id>: { enabled?, sandbox?, kind?, display_name?, transport?, command?, socket_path?, args?, dependencies?, optional_dependencies?, env_allowlist?, permissions?, settings? } }`
   - `user_memory`: `{ read?: string[], write?: bool }`

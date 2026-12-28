@@ -22,7 +22,7 @@ source_files:
   - web/src/kit/PluginWebviewHost.tsx
   - web/src/kit/index.ts
   - web/DESIGN.md
-content_hash: "fddc54397fab9a4a426ac8c66b3651245bf789f55ad7525fac6e0b3bcd492f51"
+content_hash: "8203b28f8c6a0b1d465a1216987e4d1493dd065ff564925a08020add8a30f186"
 ---
 
 `monoharness-web` (`crates/web`) hosts the single-binary **Mono Web UI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users need no Node.js runtime.
@@ -30,7 +30,7 @@ content_hash: "fddc54397fab9a4a426ac8c66b3651245bf789f55ad7525fac6e0b3bcd492f51"
 ## Key Server Modules
 
 - **`auth.rs`**: First-visit owner registration (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterations, 10/min rate limit), `HttpOnly; SameSite=Strict` session cookies, loopback `Host`/`Origin` enforcement, and per-session `X-Mono-CSRF` protection.
-- **`routes.rs` & `sse.rs`**: REST + SSE API covering assistants (`/api/souls`), sessions (`/api/sessions`, including `GET /api/sessions/{place}/messages`, `POST /api/sessions/{place}/cancel`, `GET /api/sessions/{place}/contexts`), side-task places (`task:*` hidden from the session list, readable and stoppable via the session routes), schedules (`GET /api/schedules` returning only `schedules`, `PATCH` and `DELETE /api/schedules/{id}`), people abilities (`GET`/`PATCH /api/people/{actor}/abilities`), plugin pairing stream (`POST /api/plugins/{id}/pair`), context updates (`GET`/`PUT /api/plugins/{id}/context`), and operator routes (`/api/usage`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/config` with `values`).
+- **`routes.rs` & `sse.rs`**: REST + SSE API covering assistants (`/api/souls`), sessions (`/api/sessions`, including `GET /api/sessions/{place}/messages`, `POST /api/sessions/{place}/cancel`, `GET /api/sessions/{place}/contexts`, and connected-app owner takeover endpoints `GET/POST /api/sessions/{place}/takeover`, `POST /api/sessions/{place}/return`, and `POST /api/sessions/{place}/owner-reply` routed generically over Waist-2 `chat.speak` with `/chat` and `/regenerate` staying `409 read_only`; live `takeover` snapshots project on `/api/conversations` and `GET /api/sessions/{place}`, `valve.owner_takeover_minutes` projects on `GET /api/config`, and `/api/events/stream` emits `takeover.changed`), side-task places (`task:*` hidden from the session list, readable and stoppable via the session routes), schedules (`GET /api/schedules` returning only `schedules`, `PATCH` and `DELETE /api/schedules/{id}`), people abilities (`GET`/`PATCH /api/people/{actor}/abilities`), plugin pairing stream (`POST /api/plugins/{id}/pair`), context updates (`GET`/`PUT /api/plugins/{id}/context`), and operator routes (`/api/usage`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/config` with `values`).
 - **`routes/turn_driver.rs`**: Drives live turn streaming from Core state with **no wall-clock timeout** while Core reports a turn as open (`Wake::Ended` or `Wake::SeqChanged(false)` ends the stream; model retry notices stay visible).
 - **`routes/config.rs`**: Model registry and provider endpoints (`/api/providers/presets`, `/api/providers` with `enabled`, `last_call`, and `address`, `/api/providers/{id}`, `/api/providers/{id}/models`).
 - **`plugin_ui.rs`**: Sandboxed VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
