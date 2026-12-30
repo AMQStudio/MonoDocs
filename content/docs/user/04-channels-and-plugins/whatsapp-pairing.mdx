@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "815f3f8507f5c9642103aa83cef5ec94cfeb32ab50f99c664a99291a39b3e2f5"
+content_hash: "1c7f2adf9d66c544311e9542253e8e119f5c3cbf1c7a05c57067ba6764e56e56"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -91,19 +91,17 @@ You can pair once in the Web UI or with the CLI. Session credentials are saved t
 | `124` | Pairing timed out before phone confirmation |
 | `130` | Pairing cancelled |
 
-## 3. Bind Your Owner Account
+## 3. Tell Mono This Account Is Yours
 
-Map your WhatsApp account JID (`wa:user:<jid>`) to `actor_id = "owner"` in `monoharness.toml`:
+Until you link your WhatsApp account to yourself, messages from it are treated as a guest's.
 
-```toml
-[[person]]
-actor_id = "owner"
-owner = true
-roles = ["owner"]
-accounts = [
-  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
-]
-```
+1. Write a message from that WhatsApp account to the connected number.
+2. Open the Mono app (your chat with the main assistant) and tell Mono in your own words that the account is yours, or give the phone number with its country code (such as `+62...`).
+3. A card appears naming the account and the app. Press **Allow once**.
+
+It works at once. Whoever holds that account can do everything you can, so only do this with your own account. You cannot do this from WhatsApp, Telegram, or a group. To undo it, ask Mono the same way in the app.
+
+A WhatsApp number that has never written before is counted as yours in all connected apps. For other people or manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Self-Managed `plugins/whatsapp.toml`
 

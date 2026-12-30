@@ -10,7 +10,7 @@ source_files:
   - docs/messaging-bodies.md
   - docs/valve.md
   - crates/gateway/src/identity.rs
-content_hash: "2387ba9e39cd1c7e9ed1fb3252363fcd09ce714d62941d836cdfba8fac01915c"
+content_hash: "439e6adac4d76ffef6500f0ae479326c14f438e1472e993eda9732c0fa3e3a56"
 ---
 
 Ketika satu agen persisten beroperasi di terminal, DM pribadi 1:1, dan grup chat bersama, **privasi tidak boleh bergantung pada imbauan di system prompt**. Jika Anda menceritakan sesuatu secara pribadi di DM, secara struktural harus mustahil bagi fakta itu untuk ikut terbaca di balasan grup umum.
@@ -43,6 +43,6 @@ Setiap ruang platform dipetakan ke `PlaceId` berawalan platform yang determinist
 
 ## Kontinuitas Identitas Lintas Platform (Tanpa Tebakan)
 
-Jika Anda menautkan akun Terminal, Telegram, dan WhatsApp Anda ke orang yang sama (`[[person]]` atau `mono link`), MonoHarness mengenali bahwa **Anda adalah orang yang sama** di semua adapter. Memori DM pribadi Anda tetap dapat Anda akses di seluruh adapter tertaut, namun tetap tersembunyi total dari orang lain.
+Jika kamu menautkan akun Terminal, Telegram, dan WhatsApp ke orang yang sama (beri tahu Mono di aplikasi untuk akunmu sendiri, atau pakai `[[person]]` / `mono link` untuk orang lain), MonoHarness mengenali bahwa **kamu adalah orang yang sama** di semua adapter. Memori DM pribadimu tetap dapat kamu akses di seluruh adapter tertaut, namun tetap tersembunyi total dari orang lain.
 
 Penting: MonoHarness **tidak pernah menebak atau menggabungkan identitas secara heuristik** dari nama tampilan atau nomor (`heuristic_merge_enabled` dikunci permanen ke `false`). Pengirim tak terdaftar tetap berstatus tamu berpseudonim sampai ditautkan oleh pemilik. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).

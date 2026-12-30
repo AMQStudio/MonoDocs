@@ -9,7 +9,7 @@ source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "838a746faa7c9ee6d2b8953e0c0f517e17f77d754a3fd4c23be672908243e228"
+content_hash: "0ddd6a219dd55e2c453a4cbbdd1706b0c8cfbb3943fe4053e41aaed388268bd7"
 ---
 
 `mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
@@ -65,21 +65,17 @@ Or export `TELEGRAM_BOT_TOKEN` in the Gateway process environment.
 If you want the bot to read every message in a Telegram group (not only `/commands` and `@mentions`), disable Group Privacy mode in `@BotFather` (`/setprivacy` -> `Disable`) and re-add the bot to the group.
 </Callout>
 
-## 3. Bind Your Owner Account
+## 3. Tell Mono This Account Is Yours
 
-Map your Telegram numeric user ID (`tg:user:<id>`) to `actor_id = "owner"` in `monoharness.toml` so `approval.prompt` inline buttons and owner-level RBAC commands recognize you:
+Until you link your Telegram account to yourself, messages from it are treated as a guest's.
 
-```toml
-[[person]]
-actor_id = "owner"
-owner = true
-roles = ["owner"]
-accounts = [
-  { body_id = "body-telegram", account_id = "tg:user:123456789" },
-]
-```
+1. Write a message to your bot from that Telegram account.
+2. Open the Mono app (your chat with the main assistant) and tell Mono in your own words that the account is yours.
+3. A card appears naming the account and the app. Press **Allow once**.
 
-You can also inspect your resolved identity in chat using `/whoami`, or link accounts with `mono link`.
+It works at once. Whoever holds that account can do everything you can, so only do this with your own account. You cannot do this from WhatsApp, Telegram, or a group. To undo it, ask Mono the same way in the app.
+
+You can check how the bot sees you in chat by sending `/whoami`. For other people or manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Self-Managed `plugins/telegram.toml`
 

@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "c0393b59d612d0923dfd2fb174d660b0ec0814682e2f8451ec26b293b8b84f6b"
+content_hash: "1395ae9dbefc450b46d828cd78672971012e3ca7af839c97a65e1e7060355294"
 ---
 
 MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs as a separate plugin process with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
@@ -62,9 +62,21 @@ All messaging adapters follow the same Gateway invariants:
 
 1. **Dynamic routing & `PlaceId`s**: Rooms are prefixed by each adapter's declared `[contributes.channel].place_prefixes` so DMs and groups never share memory or visibility. Gateway binds `place -> body_id` dynamically on first percept and supports cross-adapter outbound DM routing.
 2. **Strict `audience` & `VisibleScope`**: Every inbound message declares a non-empty `audience` (`[sender_account_id, "soul"]` for DMs; active members plus `"soul"` for groups). Empty or missing audiences are rejected with `-32006 ERR_UNDECLARED_AUDIENCE`.
-3. **Cross-platform identity**: Heuristic merging is permanently disabled. Bind accounts to `actor_id = "owner"` via `[[person]]` in `monoharness.toml` or link accounts bilaterally with `mono link`. See [People & Links](/docs/user/06-security-and-governance/people-and-links).
+3. **Cross-platform identity**: Heuristic merging is permanently disabled. Tell Mono in the app to mark a WhatsApp or Telegram account as yours (see below). For other people and manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
 4. **Honest latency cues & media limits**: Artificial delay is `0 ms`. Long waits surface `working_cue` (`1_000 ms` default) as native typing indicators. Inline attachments are capped at `256 KiB` (`262_144` bytes); larger files stage out-of-band via `blob/put` and `blob/get` with SHA-256 verification.
 5. **Self-managed config & secret isolation**: Gateway injects `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, and `MONOHARNESS_RBAC_ENABLED` (`1` or `0`) into each spawned plugin. Secrets stay in `secrets.toml` `[env]` or environment variables—never in `monoharness.toml`.
+
+## Telling Mono an Account Is Yours
+
+Until you link your WhatsApp or Telegram account to yourself, messages from it are treated as a guest's.
+
+1. Write a message from that account to the bot or connected number.
+2. Open the Mono app (your chat with the main assistant) and tell Mono in your own words that the account is yours, or give the number with its country code (such as `+62...`).
+3. A card appears naming the account and the app. Press **Allow once**.
+
+It works at once. Whoever holds that account can do everything you can, so only do this with your own account. You cannot do this from WhatsApp, Telegram, or a group. To undo it, ask Mono the same way in the app.
+
+A WhatsApp number that has never written before is counted as yours in all connected apps.
 
 ## Who Gets an Answer
 

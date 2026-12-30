@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "d8375a712f91e62939ba214b056dce574703130134e60047aac7e854d70b39f8"
+content_hash: "706d7203ea551d305057e3a8379f41d112469d384fcfb9272748581ae21fae7d"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah salah satu plugin multi-perangkat Waist-2 referensi resmi untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti dan tidak membutuhkan token API—cukup satu kali pairing perangkat dan sesinya tersimpan di disk.
@@ -91,19 +91,17 @@ Kamu dapat melakukan pairing satu kali di Web UI atau lewat CLI. Kredensial sesi
 | `124` | Pairing habis waktu sebelum konfirmasi di ponsel |
 | `130` | Pairing dibatalkan |
 
-## 3. Ikat Akun Pemilik
+## 3. Beri Tahu Mono Bahwa Akun Ini Milikmu
 
-Petakan JID akun WhatsApp kamu (`wa:user:<jid>`) ke `actor_id = "owner"` di `monoharness.toml`:
+Selama akun WhatsApp belum kamu tautkan ke dirimu, pesan darinya dianggap sebagai pesan tamu.
 
-```toml
-[[person]]
-actor_id = "owner"
-owner = true
-roles = ["owner"]
-accounts = [
-  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
-]
-```
+1. Kirim satu pesan dari akun WhatsApp itu ke nomor yang terhubung.
+2. Buka aplikasi Mono (obrolan dengan asisten utama) lalu bilang dengan kata-katamu sendiri bahwa akun itu milikmu, atau sebutkan nomornya lengkap dengan kode negara (misalnya `+62...`).
+3. Sebuah kartu muncul menyebut akun dan aplikasinya. Tekan **Izinkan sekali**.
+
+Ini langsung berlaku. Siapa pun yang memegang akun itu bisa melakukan semua yang kamu bisa, jadi lakukan hanya untuk akunmu sendiri. Hal ini tidak bisa dilakukan dari WhatsApp, Telegram, atau grup. Untuk membatalkannya, minta Mono dengan cara yang sama di aplikasi.
+
+Nomor WhatsApp yang belum pernah menulis sebelumnya dihitung sebagai milikmu di semua aplikasi yang terhubung. Untuk orang lain atau konfigurasi manual, lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Konfigurasi Mandiri `plugins/whatsapp.toml`
 

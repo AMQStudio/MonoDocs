@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "95ee97b0dcc73ddd276c859ebe797e9f5157118e823fa139f712ec2e7c4ee28e"
+content_hash: "da02379640081363da049db9421665f73ba0dcd858a918da68863f0ea1b1e3e0"
 ---
 
 Saat kamu berbicara dengan MonoHarness dari terminal, Telegram, dan WhatsApp, setiap adapter melihat akun platform `(body_id, account_id)` yang berbeda. MonoHarness memetakan akun-akun tersebut ke `ActorId` kanonik secara **deterministik**—tidak pernah menebak berdasarkan nama tampilan atau nomor telepon.
@@ -86,7 +86,9 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 
 ## Penautan Bilateral Dua Nonce (`mono link`)
 
-Untuk menautkan dua akun secara dinamis tanpa mengedit `monoharness.toml` secara manual, MonoHarness menggunakan tantangan bilateral dua nonce:
+Untuk menautkan dua akun non-pemilik secara dinamis tanpa mengedit `monoharness.toml` secara manual, MonoHarness menggunakan tantangan bilateral dua nonce. Untuk menandai akun WhatsApp atau Telegram sebagai **akunmu sendiri (pemilik)**, beri tahu Mono di obrolan asisten utama di dalam aplikasi lalu tekan **Izinkan sekali** pada kartu—lihat [Ringkasan Kanal & Plugin](/id/docs/user/04-channels-and-plugins/overview#memberi-tahu-mono-bahwa-akun-itu-milikmu).
+
+Untuk tautan non-pemilik, tantangannya berjalan dalam empat langkah:
 
 1. **Inisiasi**: Menghasilkan `challenge_id` dan dua nonce CSPRNG (`nonce_1` untuk akun utama, `nonce_2` untuk akun sekunder).
 2. **Kirim di luar jalur**: Kirim `nonce_1` ke akun utama dan `nonce_2` ke akun sekunder untuk membuktikan kendali atas kedua akun.
@@ -99,7 +101,7 @@ Kecuali tautan dibuat dengan `retroactive_merge`, akun baru tidak melihat apa ya
 
 ### Orang di Web UI
 
-**Pengaturan → Izin** menampilkan orang-orang, perannya, dan yang boleh dilakukan masing-masing. Pengirim dari aplikasi yang terhubung bisa ditambahkan di sana.
+**Pengaturan → Izin** menampilkan orang yang sudah terdaftar, perannya, dan yang boleh dilakukan masing-masing. Kamu tidak bisa menambahkan orang atau menautkan akun pemilik di sana. Untuk menandai akun WhatsApp atau Telegram sebagai milikmu, beri tahu Mono di obrolan asisten utama di dalam aplikasi lalu tekan **Izinkan sekali**.
 
 ### Mengelola Tautan di CLI (`mono link`)
 
