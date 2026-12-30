@@ -1,6 +1,6 @@
 ---
 title: "Channels & Plugins Overview"
-description: "How MonoHarness connects Waist-2 plugins and separate MCP servers."
+description: "How MonoHarness connects messaging and tool plugins and separate MCP servers."
 version: "0.1.0"
 verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
@@ -12,12 +12,12 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "173008d5fccc89b93877bff7d4c71582274d416cf673787c5e2addec62cbae4b"
+content_hash: "c0393b59d612d0923dfd2fb174d660b0ec0814682e2f8451ec26b293b8b84f6b"
 ---
 
-MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs out of process over **Waist-2 (`monoharness.body.v1`)** as a plugin with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
+MonoHarness is a lean kernel. Privacy, security, event replay, Guardrails, and the plugin host stay in the kernel; every other feature runs as a separate plugin process with equal rights. The kernel does not embed a list of plugins or know any plugin IDs. On screen, plugins are called **Apps**; files, commands, and developer docs still say plugin.
 
-**MCP servers** are a separate host feature configured under `[mcp_servers.<id>]`—they are not plugins and do not use Waist-2 manifests.
+**MCP servers** are a separate host feature configured under `[mcp_servers.<id>]`—they are not plugins.
 
 ## Adapters vs. Capabilities
 
@@ -86,16 +86,16 @@ In groups under `always_answer` (or groups allowed something through `people.all
 | Somebody can be harmed within minutes, and it knows what to do | It answers at once, whoever was asked. |
 
 - In a busy group (more than four checks in three minutes), the model is asked less often: soon for messages with a question mark (with pauses growing up to 15 seconds), and twice a minute at most for the rest together.
-- While the model takes too long or fails, the assistant stays silent there and answers only when it is called. Waiting messages are saved in `hot.db` and `pending_weigh.json` before being accepted so a stop or restart does not lose them. The assistant keeps asking the model again for ten minutes with growing pauses; if a message expires past ten minutes while stopped or failing, it records a quiet reason (`expired_while_offline` or `expired_waiting`) and tells you once per group in your chat.
+- While the model takes too long or fails, the assistant stays silent there and answers only when it is called. Waiting messages are saved to disk before being accepted, so a stop or restart does not lose them. The assistant keeps retrying for ten minutes with growing pauses. If a message expires past ten minutes while stopped or while the model keeps failing, the assistant leaves it unanswered and tells you once per group in your chat.
 - A reply to one of the assistant's own messages is read the same way, because people also quote it to laugh about it or to show it to others. A reply to a question that the assistant asked always counts as a call.
 - Messages written by you, calling somebody else, or marked `listen_only` by the app are not weighed. When somebody says "not you", the assistant remembers that for the group in `group_lessons.json` inside the data folder (delete the file to forget it).
 - When a group is opened, its rules change, or its app moves to another assistant, messages passed over in the last ten minutes are weighed again.
-- Internal channels set to `host` share this same weigher (and stay silent with quiet reason `weigh_unavailable` if the model fails, times out, or returns unreadable output). During quiet hours, only urgent open answers with a concrete reply pass through; non-urgent ones wait with quiet reason `quiet_hours`. Pause checks do not emit emoji reactions.
+- Internal channels set to `host` share this same weigher and stay silent if the model fails, times out, or returns an unreadable reply. During quiet hours, only urgent open answers with a concrete reply pass through; non-urgent ones wait until quiet hours end. Pause checks do not emit emoji reactions.
 - Outgoing HTTP group-weigh requests carry the non-PII header `x-mono-purpose: group-weigh;v=2` across OpenAI-compatible, Messages, and GenerateContent providers so proxies and relays can identify weigh calls without parsing prompt text. Ordinary turns, assistant-director calls, and exchange-progress checks omit this header.
 
 Name a person by phone number, however it is written (`0812…`, `62812…`, `+62 812…`), or by the name they write under; a number is safer, because anybody can take a name. A group named in `valve.always_answer` or `valve.guest_in` is kept with its id (such as `Board (wa:group:…)`), so only that group counts; a name shared by two groups is refused. The assistant also reads the name of the group it answers in, not only its id.
 
-When you write in a chat yourself, the assistant drops any answer in progress and stays out of that chat for **15 minutes** by default (configurable live via `valve.owner_takeover_minutes`, range `1..=1440`, or by asking the concierge). Implicit replies still let messages that call the assistant by name through. From the Web UI you can also click **Take over** to pause all replies (including mentions), send an owner reply directly through the connected app over Waist-2 (resetting the timer), and the **Return** button (labelled with that assistant's name) hands control back immediately. When takeover ends by return or expiry and unanswered messages arrived during the window, the assistant reads the messages (including your replies) and answers only what is still open without repeating you.
+When you write in a chat yourself, the assistant drops any answer in progress and stays out of that chat for **15 minutes** by default (configurable live via `valve.owner_takeover_minutes`, range `1..=1440`, or by asking the concierge). Implicit replies still let messages that call the assistant by name through. From the Web UI you can also click **Take over** to pause all replies (including mentions), send a reply directly through the connected app (resetting the timer), and click **Return** (labelled with that assistant's name) to hand control back immediately. When takeover ends by return or expiry and unanswered messages arrived during the window, the assistant reads the messages (including your replies) and answers only what is still open without repeating you.
 
 When an assistant wants to say nothing, it answers `NO_REPLY`; neither that nor any reason written around it is sent.
 

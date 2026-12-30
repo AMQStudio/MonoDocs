@@ -9,16 +9,16 @@ source_files:
   - README.md
   - crates/gateway/src/concierge.rs
   - crates/web/src/routes.rs
-content_hash: "1e25f3b6be95f18c257d8f20ffbc2f470761bd5fd6d7bdec193aa9947357154a"
+content_hash: "0ee98d5d46cf68fceabc524b98c385309b58b6b739000c8df5b04a1c405d0a24"
 ---
 
-Anda tidak perlu menghafal sintaks TOML atau mengedit berkas konfigurasi secara manual untuk mengoperasikan MonoHarness. Setiap Gateway yang berjalan sudah menyertakan bodi kapabilitas internal bernama **System Concierge** (`builtin-concierge` di `system:gateway`).
+Kamu tidak perlu menghafal sintaks TOML atau mengedit berkas konfigurasi secara manual untuk mengoperasikan MonoHarness. Setiap Gateway yang berjalan sudah menyertakan **System Concierge** bawaan (`builtin-concierge` di `system:gateway`).
 
-Saat Anda meminta agen di dalam chat untuk memeriksa status, mengubah pengaturan, memasang plugin, atau mengatur peran, agen memanggil System Concierge — tetap dilindungi oleh aturan khusus pemilik di Valve dan kartu persetujuan luar-jalur.
+Saat kamu meminta asisten di chat untuk memeriksa status, mengubah pengaturan, memasang plugin, atau mengatur peran, asisten memanggil System Concierge—tetap dilindungi aturan khusus pemilik dan kartu persetujuan.
 
 ## Kemampuan System Concierge
 
-Setiap kapabilitas bawaan System Concierge wajib memiliki bukti pemanggil yang diverifikasi harness—panggilan Waist-2 langsung tanpa bukti ditolak dengan `FORBIDDEN`, dan identitas pemanggil tidak pernah diambil dari argumen model. Di antaranya adalah kapabilitas inti konfigurasi, plugin, dan tata kelola (`crates/gateway/src/concierge.rs`):
+Setiap tindakan bawaan System Concierge memeriksa siapa pemanggilnya dan menolak panggilan langsung tanpa identitas yang terverifikasi. Identitas pemanggil tidak pernah diambil dari tulisan model. Di antaranya adalah alat inti konfigurasi, plugin, dan tata kelola (`crates/gateway/src/concierge.rs`):
 
 | Kapabilitas | Fungsi | Pengaman |
 |---|---|---|
@@ -27,22 +27,22 @@ Setiap kapabilitas bawaan System Concierge wajib memiliki bukti pemanggil yang d
 | `system.config_set` | Memvalidasi dan menerapkan perubahan non-rahasia ke `monoharness.toml` lengkap dengan cadangan `.bak`, muat ulang langsung, dan laporan `restart_required` | `identity_changing = true` (persetujuan pemilik untuk kunci sensitif) |
 | `system.plugin_manage` | Menemukan, mendaftarkan/memasang, menghapus, menjalankan setup, mengaktifkan, menonaktifkan, memulai, menghentikan, atau me-restart plugin | `identity_changing = true` |
 | `system.plugin_config` | Memeriksa atau mengubah konfigurasi per-plugin `plugins/<id>.toml` (rahasia disensor) | `identity_changing = true` |
-| `system.interaction_request` | Menampilkan kartu interaktif inline (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) langsung di permukaan chat aktif Anda | `identity_changing = true` |
+| `system.interaction_request` | Menampilkan kartu interaktif inline (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) langsung di chat aktifmu | `identity_changing = true` |
 | `system.rbac_manage` | Membuat/mengubah/menghapus peran RBAC, mengatur peran fallback, menetapkan peran aktor, serta aturan per-ruang dan basis izin | `identity_changing = true` |
 | `system.people_manage` | Mengelola daftar orang, akun platform (menjaga invarian pemilik tunggal), dan tantangan tautan identitas bilateral | `identity_changing = true` |
 | `harness.state` | Melihat keadaan harness saat ini bersama alat baca pemilik lainnya | Baca-saja, default khusus pemilik |
-| `skill.read` | Membaca keahlian asisten pemanggil sendiri bersama keahlian global dan plugin aktif (selalu memakai identitas terverifikasi dari harness, tanpa argumen `soul_id`) | Wajib bukti pemanggil |
+| `skill.read` | Membaca keahlian asisten pemanggil sendiri bersama keahlian global dan plugin aktif (selalu memakai identitas terverifikasi, bukan kolom `soul_id`) | Wajib identitas terverifikasi |
 
 ## Proteksi Rahasia Tanpa Kebocoran
 
 Prinsip ketat System Concierge adalah **nilai rahasia asli tidak pernah masuk ke prompt LLM, linimasa chat, ataupun log**:
 - `system.config_set` dan `system.plugin_config` menolak setiap kunci yang menyerupai rahasia.
-- Ketika sebuah plugin atau penyedia membutuhkan kunci API, `system.interaction_request` memunculkan kartu **`secret_input`** langsung di antarmuka Anda (`crates/tui/src/interaction_ui.rs`). Teks yang Anda ketik disamarkan (`•`, bisa diintip dengan `Ctrl+R`) dan dikirim langsung ke `secrets.toml` melalui RPC `interactions.submit` — LLM tidak pernah melihat satu huruf pun dari kunci Anda.
+- Ketika sebuah plugin atau penyedia membutuhkan kunci API, `system.interaction_request` memunculkan kartu **`secret_input`** langsung di antarmukamu (`crates/tui/src/interaction_ui.rs`). Teks yang kamu ketik disamarkan (`•`, bisa diintip dengan `Ctrl+R`) dan dikirim langsung ke `secrets.toml` melalui RPC `interactions.submit` — LLM tidak pernah melihat satu huruf pun dari kuncimu.
 
-## Contoh Perintah yang Bisa Anda Ucapkan di Chat
+## Contoh Perintah yang Bisa Kamu Ucapkan di Chat
 
 - *"Cek kenapa plugin WhatsApp belum jalan."*
-- *"Ubah bahasa notifikasi soul saya ke Bahasa Indonesia."*
+- *"Ubah bahasa pemberitahuan ke Bahasa Indonesia."*
 - *"Pasang dan aktifkan plugin web-search."*
 - *"Berikan peran `trusted` ke Alex."*
 - *"Tampilkan sisa anggaran token harian dan toggle Valve saat ini."*

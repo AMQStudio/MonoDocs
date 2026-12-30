@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "f9d94b680c6d1faa252f9a62caa0da4a15689e02c422f8a0c8a90492c68d7ba1"
+content_hash: "484e071500de89f46aff0db91f3224542da53a6b24c2db7397c4d33d96511637"
 ---
 
 The Web UI (`mono` or `mono web`) works like a messenger. The app is called MonoHarness; Mono is the assistant that is there from the start.
@@ -19,13 +19,13 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 ## Assistants, Channels and Search
 
 - **Assistants** are contacts. Each has one private chat that goes on; there is no "new chat". Older messages are summarised for the model by themselves, and you can still read and search them.
-- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a message director decides who should answer (when the director is off, the main assistant answers unless you name somebody). A question you ask is answered without naming an assistant, at every level and also during quiet hours. Ordinary talk (remarks, jokes, thanks, cheers) stays silent. Each channel has a speaking level under **They speak**:
+- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a message director decides who should answer (when it is turned off, the main assistant answers unless you name somebody). A question you ask is answered without naming an assistant, at every level and during quiet hours. Ordinary talk (remarks, jokes, thanks, cheers) stays silent. Choose a speaking level under **They speak**:
   - **When asked** (`called`, default): *"Answers your questions, stays silent in ordinary talk."*
-  - **As host** (`host`): *"Answers your questions, picks up what was left open, and warns of urgent danger."* Unaddressed messages share the group weigher with connected app groups—staying silent when the model fails, times out, or returns unreadable output (`weigh_unavailable`). During quiet hours, non-urgent open answers wait silently (`quiet_hours`), while urgent warnings with a concrete reply pass through right away. Pause checks do not add emoji reactions.
+  - **As host** (`host`): *"Answers your questions, picks up what was left open, and warns of urgent danger."* Unaddressed messages are weighed the same way as in connected app groups—if the model fails, times out, or returns an unreadable reply, the assistant stays silent. During quiet hours, non-urgent open answers wait until quiet hours end, while urgent warnings with a concrete answer go through right away. Pause checks do not add emoji reactions.
 - **Between assistants** shows what assistants asked each other. You can read it and not write in it.
-- **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. Click **Take over** to pause the assistant (15 minutes by default, live configurable via `valve.owner_takeover_minutes`) and reply directly from the Web UI over Waist-2; each reply resets the timer, and the **Return** button (showing the assistant's name) hands control back immediately with a catch-up read of any unanswered messages. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
-- **Board** keeps shared notes, decisions, and references separate from scheduled tasks. In a channel, new board items keep the channel name and author across edits.
-- **Deleting a chat** asks with an unchecked box: **Also delete the documents created in this chat**. Leaving it unchecked keeps every document. Checking it removes only documents created by that chat's main assistant, not uploaded files or workspace files.
+- **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. Click **Take over** to pause the assistant (15 minutes by default; change it with `valve.owner_takeover_minutes`) and reply yourself directly through the connected app. Each reply resets the timer. Click **Return** (labelled with that assistant's name) to hand control back right away; the assistant then reads any unanswered messages without repeating what you already said. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
+- **Board** keeps shared notes, decisions, and references separate from scheduled tasks. In a channel, new board items keep the channel name and author when edited.
+- **Delete chat** asks with an unchecked box: **Also delete the documents created in this chat**. Leave it unchecked to keep every document. Check it to remove only documents created by that chat's main assistant (uploaded files and workspace files stay).
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
 
 ## On a Phone
@@ -40,10 +40,6 @@ The list of chats is the first screen, with the tabs **Chats**, **Scheduled**, *
 ## Writing
 
 - A message you send while an assistant works joins the running work. It is read in the next step.
-- While waiting on a retry or backup model, the status line switches to writing as soon as draft text arrives.
-- Long unbroken links, words, and raw data wrap cleanly inside bubbles and cards on phone screens, while wide code blocks and tables scroll inside themselves.
-- Your own messages keep local addresses such as `localhost` or `127.0.0.1` as typed.
-- The notification confirmation notice closes itself after 6 seconds or when you send a message. Denied or unsupported notices stay until you close them or send a message.
 - **Stop** ends the work with its side tasks and background jobs.
 - Type `/` for commands, `@` for assistants and plugins, or use `+` for files, photos and what plugins add.
 - You can reply to one message, and move a message to another assistant when it reached the wrong one.

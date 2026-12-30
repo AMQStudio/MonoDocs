@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "e696b5c94fd6a5d715b0762f43fc1012ef6838b083eef33f3ea713b2e4c86a36"
+content_hash: "b433471bf0814ba700b95478baaa6df8ab8d7779b846db42ad69cfd88edcf392"
 ---
 
 Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya MonoHarness; Mono adalah asisten yang ada sejak awal.
@@ -19,13 +19,13 @@ Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya
 ## Asisten, Channel, dan Pencarian
 
 - **Asisten** adalah kontak. Masing-masing punya satu obrolan pribadi yang terus berlanjut; tidak ada "obrolan baru". Pesan lama diringkas sendiri untuk model, dan tetap bisa kamu baca dan cari.
-- **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: pengarah pesan menentukan siapa yang menjawab (saat pengarah dimatikan, asisten utama menjawab kecuali kamu menyebut nama). Pertanyaan yang kamu ajukan dijawab tanpa menyebut nama asisten, di setiap tingkat bicara dan juga saat jam tenang. Obrolan biasa (komentar santai, candaan, terima kasih, penyemangat) tetap diam. Setiap channel punya tingkat bicara di bawah **Mereka bicara**:
+- **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: pengarah pesan memilih siapa yang menjawab. Jika pengarah dimatikan, asisten utama yang menjawab kecuali kamu menyebut nama. Pertanyaanmu selalu dijawab tanpa perlu menyebut nama, di setiap tingkat bicara dan saat jam tenang. Obrolan biasa seperti candaan, terima kasih, atau komentar santai tidak dijawab. Pilih tingkat bicara di bawah **Mereka bicara**:
   - **Kalau ditanya** (`called`, bawaan): *"Menjawab pertanyaanmu, diam saat obrolan biasa."*
-  - **Sebagai tuan rumah** (`host`): *"Menjawab pertanyaanmu, menanggapi yang belum terjawab, dan memperingatkan bahaya mendesak."* Pesan tanpa panggilan memakai penimbang grup yang sama dengan grup aplikasi tersambung—diam saat model gagal, kehabisan waktu, atau menghasilkan keluaran yang tidak terbaca (`weigh_unavailable`). Saat jam tenang, jawaban terbuka non-darurat menunggu diam (`quiet_hours`), sedangkan peringatan darurat dengan jawaban konkret langsung lolos. Pengecekan jeda tidak menambahkan reaksi emoji.
+  - **Sebagai tuan rumah** (`host`): *"Menjawab pertanyaanmu, menanggapi yang belum terjawab, dan memperingatkan bahaya mendesak."* Pesan tanpa panggilan ditimbang dengan cara yang sama seperti di grup aplikasi terhubung. Jika model gagal, terlalu lama, atau jawabannya tidak terbaca, asisten tetap diam. Saat jam tenang, jawaban terbuka non-darurat menunggu sampai jam tenang selesai, sedangkan peringatan bahaya dengan jawaban jelas langsung masuk. Pengecekan jeda tidak menambahkan reaksi emoji.
 - **Antarasisten** menampilkan yang saling ditanyakan asisten. Bagian ini hanya bisa dibaca.
-- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Tekan **Ambil alih** untuk menahan asisten (bawaan 15 menit, dapat diubah langsung lewat `valve.owner_takeover_minutes`) dan membalas langsung dari Web UI melalui Waist-2; setiap balasan mengatur ulang timer, dan tombol **Kembalikan** (menampilkan nama asisten itu) mengembalikan kendali seketika dengan pembacaan *catch-up* atas pesan yang belum terjawab. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
-- **Papan** menyimpan catatan, keputusan, dan referensi bersama terpisah dari tugas terjadwal. Di dalam channel, item papan baru menyimpan nama channel dan penulisnya saat diubah.
-- **Hapus obrolan** menampilkan kotak centang yang tidak dicentang secara bawaan: **Hapus juga dokumen yang dibuat di obrolan ini**. Jika tidak dicentang, semua dokumen tetap disimpan. Jika dicentang, hanya dokumen yang dibuat asisten utama obrolan itu yang dihapus, bukan file unggahan atau file folder kerja.
+- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Tekan **Ambil alih** untuk menjeda asisten (bawaan 15 menit; bisa diubah lewat `valve.owner_takeover_minutes`) dan membalas sendiri langsung lewat aplikasi terhubung. Setiap balasan mengulang timer dari awal. Tekan tombol **Kembalikan** (dengan nama asisten itu) untuk langsung menyerahkan obrolan lagi; asisten lalu membaca pesan yang belum terjawab tanpa mengulang jawabanmu. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
+- **Papan** menyimpan catatan, keputusan, dan referensi bersama secara terpisah dari tugas terjadwal. Di channel, item papan baru tetap menyimpan nama channel dan penulisnya saat diubah.
+- **Hapus obrolan** menampilkan kotak centang yang tidak dipilih secara bawaan: **Hapus juga dokumen yang dibuat di obrolan ini**. Biarkan kosong agar semua dokumen tetap tersimpan. Centang hanya jika ingin menghapus dokumen buatan asisten utama obrolan itu; file unggahan dan file folder kerja tidak ikut terhapus.
 - **Cari** (`Ctrl+K`) menemukan asisten, channel, setelan, dan isi percakapan.
 
 ## Di HP
@@ -40,10 +40,6 @@ Daftar obrolan adalah layar pertama, dengan tab **Obrolan**, **Terjadwal**, **Ap
 ## Menulis
 
 - Pesan yang kamu kirim saat asisten bekerja ikut masuk ke pekerjaan itu dan dibaca pada langkah berikutnya.
-- Saat menunggu percobaan ulang atau model cadangan, baris status langsung beralih ke menulis begitu teks draf mulai muncul.
-- Tautan, kata panjang tanpa spasi, dan data mentah membungkus rapi di dalam gelembung dan kartu pada layar HP, sementara blok kode dan tabel lebar tetap bisa digulir di dalamnya.
-- Pesan milikmu tetap menyimpan alamat lokal seperti `localhost` atau `127.0.0.1` persis seperti yang kamu ketik.
-- Pemberitahuan konfirmasi notifikasi menutup sendiri setelah 6 detik atau saat kamu mengirim pesan. Pemberitahuan ditolak atau tidak didukung tetap tampil sampai kamu tutup atau mengirim pesan.
 - **Hentikan** mengakhiri pekerjaan beserta tugas sampingan dan tugas latarnya.
 - Ketik `/` untuk perintah, `@` untuk asisten dan plugin, atau pakai `+` untuk file, foto, dan tambahan dari plugin.
 - Kamu bisa membalas satu pesan, dan memindahkan pesan ke asisten lain kalau salah alamat.

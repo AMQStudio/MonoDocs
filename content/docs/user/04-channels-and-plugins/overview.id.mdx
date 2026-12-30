@@ -1,6 +1,6 @@
 ---
 title: "Ringkasan Kanal & Plugin"
-description: "Cara MonoHarness menghubungkan plugin Waist-2 dan server MCP terpisah."
+description: "Cara MonoHarness menghubungkan plugin pesan dan alat serta server MCP terpisah."
 version: "0.1.0"
 verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
 last_verified: "2026-12-26"
@@ -12,12 +12,12 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "07a76a036805747df28a045e2dcea93ef9f522af38a0e49e5e12e5f7e08fba93"
+content_hash: "8508711c41b87c7dbc89b226e46db93ba05e00c3b14cbc6456aa40a381d0ed2a"
 ---
 
-MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
+MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan sebagai proses plugin terpisah dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
 
-**Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin dan tidak memakai manifes Waist-2.
+**Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin.
 
 ## Adapter vs. Capability
 
@@ -86,16 +86,16 @@ Di grup di bawah `always_answer` (atau grup yang diberi izin lewat `people.allow
 | Seseorang bisa celaka dalam hitungan menit, dan ia tahu apa yang harus dilakukan | Ia langsung menjawab, siapa pun yang ditanya. |
 
 - Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
-- Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesan yang menunggu disimpan di `hot.db` dan `pending_weigh.json` sebelum diterima agar tidak hilang saat aplikasi berhenti atau dimulai ulang. Asisten terus menimbang ulang selama sepuluh menit dengan jeda yang makin panjang; jika pesan melewati batas sepuluh menit karena aplikasi berhenti atau penimbang terus gagal, alasan diam (`expired_while_offline` atau `expired_waiting`) dicatat dan asisten memberi tahu kamu sekali per grup di chat-mu.
+- Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesan yang menunggu disimpan ke disk sebelum diterima, jadi tidak hilang saat aplikasi berhenti atau dimulai ulang. Asisten mencoba lagi selama sepuluh menit dengan jeda yang makin panjang. Jika pesan melewati batas sepuluh menit karena aplikasi berhenti atau model terus gagal, pesan dibiarkan tidak terjawab dan asisten memberi tahu kamu sekali per grup di chat-mu.
 - Balasan ke pesan asisten sendiri juga dibaca dengan cara ini, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
 - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
 - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
-- Channel internal dengan tingkat `host` memakai penimbang yang sama (dan diam dengan alasan `weigh_unavailable` jika model gagal, kehabisan waktu, atau mengembalikan jawaban yang tidak terbaca). Saat jam tenang, hanya jawaban terbuka darurat yang memiliki balasan konkret yang lolos; yang non-darurat menunggu dengan alasan `quiet_hours`. Pengecekan jeda tidak mengirim reaksi emoji.
+- Channel internal dengan tingkat `host` memakai penimbang yang sama dan diam bila model gagal, terlalu lama, atau jawabannya tidak terbaca. Saat jam tenang, hanya peringatan bahaya dengan jawaban jelas yang langsung masuk; sisanya menunggu sampai jam tenang selesai. Pengecekan jeda tidak mengirim reaksi emoji.
 - Permintaan HTTP untuk menimbang grup membawa header non-PII `x-mono-purpose: group-weigh;v=2` pada penyedia kompatibel OpenAI, Messages, dan GenerateContent agar proxy atau relay dapat mengenali panggilan penimbang tanpa membaca isi prompt. Giliran biasa, panggilan pengarah asisten, dan pengecekan progres percakapan tidak mengirim header ini.
 
 Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja.
 
-Kalau kamu sendiri menulis di sebuah obrolan, asisten membatalkan jawaban yang sedang berjalan dan tidak ikut campur selama **15 menit** secara bawaan (dapat diatur langsung lewat `valve.owner_takeover_minutes`, rentang `1..=1440`, atau lewat concierge). Balasan implisit tetap meloloskan pesan yang memanggil nama asisten. Dari Web UI, kamu juga bisa menekan **Ambil alih** untuk menahan semua balasan (termasuk panggilan nama), mengirim balasan langsung sebagai pemilik lewat aplikasi terhubung melalui Waist-2 (sekaligus mengatur ulang timer), lalu menekan tombol **Kembalikan** (dengan nama asisten itu) untuk mengembalikan kendali seketika. Saat pengambilalihan berakhir karena dikembalikan atau habis waktu dan masih ada pesan yang belum terjawab, asisten membaca seluruh pesan selama masa pengambilalihan (termasuk balasanmu) dan hanya menjawab yang masih menggantung tanpa mengulang jawabanmu.
+Kalau kamu sendiri menulis di sebuah obrolan, asisten membatalkan jawaban yang sedang berjalan dan tidak ikut campur selama **15 menit** secara bawaan (dapat diatur langsung lewat `valve.owner_takeover_minutes`, rentang `1..=1440`, atau lewat concierge). Balasan implisit tetap meloloskan pesan yang memanggil nama asisten. Dari Web UI, kamu juga bisa menekan **Ambil alih** untuk menahan semua balasan (termasuk panggilan nama), membalas langsung lewat aplikasi terhubung (timer diulang dari awal), lalu menekan tombol **Kembalikan** (dengan nama asisten itu) untuk langsung mengembalikan kendali. Saat pengambilalihan berakhir karena dikembalikan atau habis waktu dan masih ada pesan yang belum terjawab, asisten membaca seluruh pesan selama masa pengambilalihan (termasuk balasanmu) dan hanya menjawab yang masih menggantung tanpa mengulang jawabanmu.
 
 Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 

@@ -11,18 +11,18 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "12f729bb4949f7ad122eafdff3fcac2569cc83848905a1ea17bc68e83c7091bb"
+content_hash: "301e63e1fd11825d2429a76443061b229c093de2b83dc6192eca01c859be41a2"
 ---
 
 Mono reaches out on its own only when it respects your schedule and attention budget. Quiet hours, daily proactive caps, and digest batching are enforced deterministically by Guardrails and Core's commitment book.
 
 ## What Counts as Proactive
 
-MonoHarness decides whether a message is proactive strictly from the turn's **cause** (`TurnCause`, recorded on `turn.started`)—never from keywords or word lists:
+MonoHarness decides whether a message is proactive from what started the turn—never from keywords or word lists:
 
-- **Never held or counted:** replies to a person's message (`person`), user-requested reminders and single-shot promises (`requested`), approval requests, failures of requested jobs, and scheduled digest deliveries themselves (`digest`).
+- **Never held or counted:** replies to a person's message, reminders and one-time promises you asked for, approval cards, failures of work you asked for, and scheduled summary messages themselves.
 - **Waits for the end of quiet hours, then starts once:** a watched chat, and a schedule that runs all the time (`*/15 * * * *`). It covers everything since the last time and uses no model while it waits. A schedule with an hour that somebody chose keeps its time.
-- **Subject to quiet hours and daily cap:** automated peer turns (`automated_peer`), and anything nobody directly asked for (`proactive`).
+- **Subject to quiet hours and daily cap:** automatic messages from another assistant, and anything nobody directly asked for.
 
 ## Assistant-Local DST-Safe Quiet Hours
 
@@ -37,9 +37,9 @@ Instead of fixed UTC offsets that break across Daylight Saving Time changes, Mon
 
 | Place | Never held back | Held back during quiet hours |
 |---|---|---|
-| **Private chats** | Replies to your messages (`person`), reminders and single-shot promises you asked for (`requested`), approval cards, failures of requested jobs, and scheduled digest deliveries (`digest`) | Automated peer turns (`automated_peer`), unsolicited proactive messages (`proactive`), watched chats, and always-on schedules without chosen hours (such as `*/15 * * * *`), which wait until quiet hours end and run once |
-| **Channels** | Questions you ask (answered without naming an assistant at every level, including **When asked** and **As host**), direct mentions (`@Name`, `@all`), replies to an assistant, and urgent warnings with a concrete answer in **As host** channels | In **As host** channels, unaddressed open questions caught by the pause check wait silently (`quiet_hours`) until quiet hours end |
-| **Connected groups** | Direct calls, replies to an assistant's questions, and group weigher responses (including urgent warnings) are not blocked by `valve.quiet_hours` | Proactive notifications aimed at the group (`TurnCause::Proactive` / `AutomatedPeer`) are held for the next digest slot or until quiet hours end |
+| **Private chats** | Replies to your messages, reminders and one-time promises you asked for, approval cards, failures of work you asked for, and scheduled summaries | Automatic messages from another assistant, unasked-for messages, watched chats, and always-on schedules without chosen hours (such as `*/15 * * * *`), which wait until quiet hours end and run once |
+| **Channels** | Questions you ask (answered without naming an assistant at every level, including **When asked** and **As host**), direct mentions (`@Name`, `@all`), replies to an assistant, and urgent warnings with a concrete answer in **As host** channels | In **As host** channels, unaddressed open questions caught by the pause check wait silently until quiet hours end |
+| **Connected groups** | Direct calls, replies to an assistant's questions, and group weigher answers (including urgent warnings) are not held by `valve.quiet_hours` | Unasked-for notifications and automatic messages from another assistant aimed at the group wait for the next summary time or until quiet hours end |
 
 A schedule with an hour that somebody chose (for example `0 6 * * *` for a morning summary in a family or shop chat) keeps its time.
 
@@ -61,4 +61,4 @@ When a proactive message is held by quiet hours or the daily cap, Core stores it
 ## Causal Chain Brake & Peer Loop Brake
 
 - **Auto-wake chain brake (`valve.chain_brake`)**: Disabled by default (`false`); when enabled, halts consecutive self-triggered wakes once `valve.max_chain_wakes` (default `8`, range `1..=1000`) is reached (`chain_brake`).
-- **Peer loop brake (`peer_loop_brake`)**: Enabled by default (`true`) in `ValveConfig`; reads `automated_actors` and `consecutive_automated_turns_by_place` directly from `CoreState`, capping consecutive automated turns per place (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) and transitive delegation hops (`DEFAULT_MAX_A2A_HOPS = 3`).
+- **Peer loop brake (`peer_loop_brake`)**: Enabled by default (`true`); limits consecutive automatic messages from assistants in one chat (default `4`) and how many times assistants pass a task along to each other (default `3`).

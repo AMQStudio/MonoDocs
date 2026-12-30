@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "9f89a50f044a7c09f48902c2a0dac4f3684badd1226f5f64806c8fc4efe6dff8"
+content_hash: "4baad5bdb1341b85e9135cb75c8a50fd1cf2febad81a4f6387f658d36ef23f6b"
 ---
 
 MonoHarness membagi pemanggilan model ke dalam tiga tujuan (*purpose*) agar Anda dapat mengarahkan model yang cepat dan hemat untuk tugas latar belakang sembari tetap memakai model terbaik untuk penalaran utama.
@@ -62,7 +62,7 @@ Jika `[model].max_output_tokens` juga diatur, nilai tersebut berlaku sebagai bat
 
 ## Anggaran Token Harian & Penjaga Valve
 
-Atur `[model].daily_token_budget` (`Option<u64>`, kosong/`null` berarti tanpa batas) untuk membatasi total token per hari bagi **semua asisten bersama-sama** (diisi dari log setiap asisten; reset tengah malam di zona waktu pemilik). Setiap asisten (termasuk asisten bawaan) juga melacak `limits.daily_token_budget` miliknya sendiri secara terpisah; setiap panggilan model dihitung sekali di masing-masing pelacak, dan pemberitahuan 80%/100% dikirim sekali per batas. Saat `[valve].budget_guard = true` (bawaan) dan batas diatur, Valve menghentikan panggilan model tambahan begitu batas tersebut tercapai. Tombol naikkan batas akan menaikkan batas mana yang tercapai.
+Atur `[model].daily_token_budget` (kosong/`null` berarti tanpa batas) untuk membatasi total token per hari bagi **semua asisten bersama** (reset tengah malam di zona waktu pemilik). Tiap asisten, termasuk asisten utama, juga punya `limits.daily_token_budget` sendiri. Satu panggilan model dihitung sekali di tiap batas, dan pemberitahuan 80%/100% muncul sekali per batas. Saat `[valve].budget_guard = true` (bawaan), panggilan model berhenti begitu salah satu batas tercapai. Tombol naikkan batas akan menaikkan batas yang sedang kena.
 
 ## Pelaporan Pemakaian Token
 

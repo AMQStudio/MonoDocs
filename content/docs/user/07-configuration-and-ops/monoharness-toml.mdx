@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "46aa209e64df5096e20aa9ee0a6ee4225f30351020da149f0294dd569c26346d"
+content_hash: "65276bcfc78989b780244039721a06af00527939990f2f141041613b8155ac2c"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -38,7 +38,7 @@ Setting `data_dir = "/custom/path"` at the top level of `monoharness.toml` overr
 | Key | Type | Default | Apply | Description |
 |---|---|---|---|---|
 | `version` | integer | `1` | — | Required schema version (only `1` is supported) |
-| `data_dir` | path | XDG data dir | Restart | Directory holding `hot.db`, shards, snapshots, sockets, and logs |
+| `data_dir` | path | XDG data dir | Restart | Directory holding data files, snapshots, sockets, and logs |
 | `plugin_catalog_url` | string | `""` | Live | Optional URL to a static `schema_version: 2` plugin catalog JSON (`https://` only except loopback `http://`; 10 s timeout, 1 MiB cap, cached in `plugin-catalog-cache.json`) |
 
 ## `[soul]` — Soul Identity & Notices

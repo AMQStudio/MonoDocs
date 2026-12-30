@@ -9,7 +9,7 @@ source_files:
   - README.md
   - crates/gateway/src/concierge.rs
   - crates/web/src/routes.rs
-content_hash: "5061184dde13b33f3b08a55a97c67a931af51df566f5fa258f69fa0df834b900"
+content_hash: "2e957ed06551f9c158795a776315845058f4a7aebd44433594e64dda8e76806d"
 ---
 
 You do not need to memorize TOML syntax or edit config files by hand to operate MonoHarness. Every running Gateway includes a built-in, in-process capability body called the **System Concierge** (`builtin-concierge` on `system:gateway`).
@@ -18,7 +18,7 @@ When you ask the agent in chat to inspect status, change settings, install plugi
 
 ## What the System Concierge Can Do
 
-Every built-in System Concierge capability requires verified caller provenance from the harness—direct Waist-2 calls without provenance are refused with `FORBIDDEN`, and caller identity never comes from model-supplied arguments. Among them are the core configuration, plugin, and governance capabilities (`crates/gateway/src/concierge.rs`):
+Every built-in System Concierge action checks who called it and rejects direct calls that lack verified caller identity. Caller identity never comes from text the model writes. Among the core configuration, plugin, and governance tools (`crates/gateway/src/concierge.rs`):
 
 | Capability | Purpose | Security Guard |
 |---|---|---|
@@ -31,7 +31,7 @@ Every built-in System Concierge capability requires verified caller provenance f
 | `system.rbac_manage` | Create/update/delete RBAC roles, set fallback role, assign actor roles, and configure per-place rules or permission bases | `identity_changing = true` |
 | `system.people_manage` | List/upsert/delete known people, manage platform accounts, and run bilateral identity link challenges | `identity_changing = true` |
 | `harness.state` | Inspect current harness state alongside other read-only owner tools | Read-only, default owner-only |
-| `skill.read` | Read the calling assistant's own skills alongside global and enabled plugin skills (always uses verified caller identity, never a `soul_id` argument) | Provenance required |
+| `skill.read` | Read the calling assistant's own skills alongside global and enabled plugin skills (always uses verified caller identity, not a `soul_id` field) | Verified caller required |
 
 ## Zero-Leak Secrets Protection
 

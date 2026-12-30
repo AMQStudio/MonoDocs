@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "1099d81bf32c686e6aea5d6495845f477cf784cddc5106a606f2476ad0d7e0ac"
+content_hash: "147c3789122b3ca2c1df4c814729b9990e6088049295895af6912967ccaae65c"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -38,7 +38,7 @@ Menetapkan `data_dir = "/path/kustom"` di tingkat atas `monoharness.toml` akan m
 | Kunci | Tipe | Default | Penerapan | Keterangan |
 |---|---|---|---|---|
 | `version` | integer | `1` | — | Versi skema wajib (hanya `1` yang didukung) |
-| `data_dir` | path | dir data XDG | Restart | Direktori penyimpan `hot.db`, shard, snapshot, soket, dan log |
+| `data_dir` | path | dir data XDG | Restart | Direktori penyimpan berkas data, snapshot, soket, dan log |
 | `plugin_catalog_url` | string | `""` | Live | URL opsional ke katalog plugin JSON statis `schema_version: 2` (`https://` saja kecuali loopback `http://`; timeout 10 detik, batas 1 MiB, di-cache di `plugin-catalog-cache.json`) |
 
 ## `[soul]` — Identitas Jiwa & Bahasa Pemberitahuan
@@ -59,7 +59,7 @@ Seluruh kunci `[runtime]` memerlukan restart gateway (`[Restart required]`).
 |---|---|---|---|---|
 | `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Batas waktu jabat tangan body dan hook (ms) |
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Batas waktu eksekusi aksi (ms) |
-| `runtime.model_timeout_ms` | `0` | `0..=600000` | — | Batas waktu dinding opsional per panggilan HTTP model (ms). `0` berarti tanpa batas total; batas diam/idle (`180000` ms) tetap aktif, dan tombol Hentikan membatalkan panggilan panjang |
+| `runtime.model_timeout_ms` | `0` | `0..=600000` | — | Batas waktu total opsional untuk satu panggilan model (ms). `0` berarti tanpa batas total; batas diam (`180000` ms) tetap aktif, dan tombol Hentikan menghentikan panggilan panjang |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Maksimum percobaan ulang HTTP sementara per panggilan model (`0` mematikan) |
 | `runtime.working_cue_ms` | `1000` | `1..=60000` | — | Jeda sebelum mengirim isyarat sedang bekerja (ms) |
 | `runtime.progress_note_ms` | `10000` | `1..=600000` | `>= working_cue_ms` | Jeda sebelum mengirim catatan progres (ms) |
@@ -79,7 +79,7 @@ Penyedia dan alias model kekal disimpan di `models.toml` (lihat [Katalog Penyedi
 | `registry.fallback.backoff_base_ms` | integer | default | Jeda dasar antarpercobaan ulang (termasuk backoff 429 dan 5xx) |
 | `registry.fallback.max_retries` | integer | default | Batas maksimum percobaan ulang saat penyedia membalas 429/5xx tanpa cadangan (`0` mematikan percobaan ulang) |
 | `model.alias` | string | kosong | Alias model aktif yang dideklarasikan di `models.toml` (untuk asisten utama dan rute bawaan) |
-| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas token harian seluruh aplikasi yang menghitung semua asisten bersama (diisi dari log setiap asisten; reset tengah malam di zona waktu pemilik). Setiap asisten juga dapat mengatur `limits.daily_token_budget` sendiri; setiap panggilan dihitung sekali di masing-masing pelacak, dan pemberitahuan 80%/100% dikirim sekali per batas |
+| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas token harian untuk seluruh aplikasi, menghitung semua asisten bersama (reset tengah malam di zona waktu pemilik). Tiap asisten juga punya `limits.daily_token_budget` sendiri; satu panggilan dihitung sekali di tiap batas, dan pemberitahuan 80%/100% muncul sekali per batas |
 | `model.temperature` | `0.0..=2.0` | kosong | Penimpa temperatur sampling |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, atau `"max"` |
 | `model.max_output_tokens` | `1..=1000000` | kosong | Batas keras token keluaran untuk semua tujuan |
