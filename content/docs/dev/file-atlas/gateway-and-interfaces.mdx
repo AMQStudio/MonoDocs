@@ -9,10 +9,13 @@ source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "b9252d7b285762ee89fbc6078d01f60b9a4189ddfdcf6a042f8c427498c230bc"
+content_hash: "ad392435ac00ce1ff21a1fb7fd412ed70510795ba81d8af25e4803f28bb9f9a5"
 ---
 
 Covers the runtime host and operator interfaces: `crates/gateway`, `crates/tui`, and `crates/cli`.
+
+- **Group weigher & durability:** `crates/gateway/src/concierge/open_groups.rs` persists unaddressed group messages in `hot.db` and `pending_weigh.json` before returning `accepted: true`, weighs batches with one answer per open message via `crates/gateway/src/channel_routing.rs` (`x-mono-purpose: group-weigh;v=2`), and records `expired_while_offline` / `expired_waiting` past the 10-minute freshness window.
+- **Caller identity & peer chat:** `crates/gateway/src/concierge.rs` enforces harness-verified `ActionProvenance` (`needs_provenance`) across all 23 built-in capabilities (refusing unverified direct Waist-2 calls with `FORBIDDEN`), `crates/gateway/src/concierge/peer_contact.rs` runs `assistant.ask` from a channel inside the private pair conversation (`pair:*`, one hop per question), and `crates/gateway/src/waist2.rs` stores structured `BackgroundOrigin` entries in `background_origins.json`.
 
 <Callout type="info">
 Total eligible tracked files in this group: **186** (commit `5748931`).
@@ -348,7 +351,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/src/owner/marketplace.rs` | `monoharness-gateway` | rust-source | `fn plugin_catalog_url`, `fn load_plugin_catalog`, `fn look_at_catalog`, `fn marketplace_catalog`, `fn marketplace_info`, `fn marketplace_install` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/plugins.rs` | `monoharness-gateway` | rust-source | `fn plugin_name`, `fn plugin_visual_metadata`, `fn plugin_on`, `fn supervisor_with`, `fn has_app_of`, `fn plugin_holder` (+19) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/skills.rs` | `monoharness-gateway` | rust-source | `fn skills_list`, `fn skills_read`, `fn skills_create`, `fn skills_update`, `fn skills_delete`, `fn skills_promote_learned` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/owner/souls.rs` | `monoharness-gateway` | rust-source | `fn souls_grant_list`, `fn souls_approval_bind`, `fn soul_display_name`, `fn soul_named`, `fn soul_is_quiet_hours`, `fn run_speak_check` (+31) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner/souls.rs` | `monoharness-gateway` | rust-source | `fn souls_grant_list`, `fn souls_approval_bind`, `fn soul_display_name`, `fn soul_named`, `fn soul_is_quiet_hours`, `fn weigh_group` (+31) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/turns.rs` | `monoharness-gateway` | rust-source | `struct UnseenTurn`, `fn resume_turns`, `fn open_turn_at`, `fn turn_submit_delegated_to_soul`, `fn turn_submit_to_soul`, `fn turn_submit_answer` (+7) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/percept_commands.rs` | `monoharness-gateway` | rust-source | `struct CommandContext`, `struct CommandRuntimeSnapshot`, `fn from_config`, `fn is_reserved_actor`, `fn percept_text`, `fn answer` (+1) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/plugin_context.rs` | `monoharness-gateway` | rust-source | `const MAX_CONTEXT_BYTES`, `struct PluginContext`, `fn check`, `fn take_label` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |

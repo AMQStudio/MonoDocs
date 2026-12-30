@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "f714d1db093488d20a5c9799dc5d9d42be2a63ec6e224ec3d1e722a61184f676"
+content_hash: "1c927f7a19fca5eb83dd79d853c72f8e0863e86636f949779f15f76b6930d6a6"
 ---
 
 `monoharness-gateway` is the async Tokio runtime bridging Waist-1 (`Core`, `SegmentedStore`, `Valve`) and Waist-2 (external/built-in bodies, model providers, and admin clients). It enforces `#![deny(unsafe_code)]` with a single audited `#[allow(unsafe_code)]` in `supervisor.rs` for Landlock `pre_exec` setup.
@@ -52,12 +52,12 @@ content_hash: "f714d1db093488d20a5c9799dc5d9d42be2a63ec6e224ec3d1e722a61184f676"
 
 ## `LiveModel`, Compaction & Side Calls (`provider.rs`, `provider/compaction.rs`)
 
-- **`LiveModel`**: Lock-protected `Arc<LiveRoutes>` per purpose (`reason`, `classify`, `consolidate`) and per assistant. `model.daily_token_budget` is `Option<u64>` (absent/`null` = unlimited).
+- **`LiveModel`**: Lock-protected `Arc<LiveRoutes>` per purpose (`reason`, `classify`, `consolidate`) and per assistant. `model.daily_token_budget` is `Option<u64>` (absent/`null` = unlimited) tracking all assistants together in one seeded tracker, separate from each assistant's own `limits.daily_token_budget` tracker.
 - **Compaction**: Runs 80% proactive compaction and typed length-rejection compaction via `compaction::compact_request` using Core's shared `split_indices_for_compaction`, persisting `context.compacted` before stepping `ModelResult`. Failed summaries retry via the route's retry policy; if the prompt still fits `context_window`, it is sent uncut and retried next step.
 - **Side Calls**: Chat titles and non-`Reason` wakes call `lowest_side_call_effort_for_soul` (the lowest effort declared by the route, omitted when unknown) with no fixed `256`-token cap. Failed titles are logged once and not retried.
 
 ## `ConciergeBody`, `PluginSupervisor` & Catalog (`concierge.rs`, `supervisor.rs`, `marketplace.rs`)
 
-- **`ConciergeBody`**: Built-in in-process Waist-2 body (`builtin-concierge`, `system:gateway`) exposing owner-gated `system.*` configuration and diagnostic capabilities.
+- **`ConciergeBody`**: Built-in in-process Waist-2 body (`builtin-concierge`, `system:gateway`) exposing owner-gated `system.*` configuration and diagnostic capabilities. All 23 built-in capabilities require verified `ActionProvenance` (`needs_provenance`); direct Waist-2 calls without provenance are refused with `FORBIDDEN`. `background_origins.json` stores structured `BackgroundOrigin` objects (`body_id`, `action_id`, `soul_id`, `place`, `audience`) so `bg_job_completed` percepts pin origin metadata from the recorded dispatch.
 - **`PluginSupervisor`**: Boots enabled plugins in topological order, guards each with `<data_dir>/plugins/<id>.lock`, applies Landlock sandboxing when enabled, starts `per_assistant` plugins only for assistants that switched them on, and reads per-assistant secrets from `souls/<id>/secrets.toml`.
 - **Remote Catalog**: Optional `schema_version: 2` JSON catalog from `plugin_catalog_url` (empty by default, `https://` except loopback, 10 s timeout, 1 MiB cap). No embedded plugin catalog exists in the kernel.

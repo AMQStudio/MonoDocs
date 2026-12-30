@@ -22,7 +22,7 @@ source_files:
   - crates/gateway/src/waist2.rs
   - crates/gateway/src/waist2/display.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "5ec1af8e07b7b3033ea63be3a9f20c09cc70ec926ece29e71bf25f2e8fa3a7fe"
+content_hash: "857110b5ea95f0996b1aba466a19998b9ff847a196691c098cde6b75c63a0453"
 ---
 
 `monoharness-gateway` adalah runtime Tokio asinkron yang menjembatani Waist-1 (`Core`, `SegmentedStore`, `Valve`) dan Waist-2 (body eksternal/bawaan, penyedia model, serta klien admin). Crate ini menegakkan `#![deny(unsafe_code)]` dengan satu `#[allow(unsafe_code)]` teraudit di `supervisor.rs` untuk setup Landlock `pre_exec`.
@@ -52,12 +52,12 @@ content_hash: "5ec1af8e07b7b3033ea63be3a9f20c09cc70ec926ece29e71bf25f2e8fa3a7fe"
 
 ## `LiveModel`, Kompresi & Panggilan Sampingan (`provider.rs`, `provider/compaction.rs`)
 
-- **`LiveModel`**: `Arc<LiveRoutes>` terlindung kunci per tujuan (`reason`, `classify`, `consolidate`) dan per asisten. `model.daily_token_budget` bertipe `Option<u64>` (kosong/`null` = tanpa batas).
+- **`LiveModel`**: `Arc<LiveRoutes>` terlindung kunci per tujuan (`reason`, `classify`, `consolidate`) dan per asisten. `model.daily_token_budget` bertipe `Option<u64>` (kosong/`null` = tanpa batas) yang melacak seluruh asisten bersama dalam satu pelacak berbenih, terpisah dari pelacak `limits.daily_token_budget` milik masing-masing asisten.
 - **Kompresi**: Menjalankan kompresi proaktif 80% dan reaktif saat penolakan panjang lewat `compaction::compact_request` memakai `split_indices_for_compaction` milik Core, menyimpan `context.compacted` sebelum melangkahkan `ModelResult`. Ringkasan gagal dicoba ulang sesuai kebijakan rute; jika prompt masih muat di `context_window`, prompt dikirim utuh dan dicoba lagi pada langkah berikutnya.
 - **Panggilan Sampingan**: Judul obrolan dan panggilan non-`Reason` memakai `lowest_side_call_effort_for_soul` (upaya terendah yang dideklarasikan rute, dihilangkan bila tidak diketahui) tanpa batas tetap `256` token. Judul yang gagal dicatat sekali dan tidak dicoba ulang.
 
 ## `ConciergeBody`, `PluginSupervisor` & Katalog (`concierge.rs`, `supervisor.rs`, `marketplace.rs`)
 
-- **`ConciergeBody`**: Body Waist-2 bawaan dalam proses (`builtin-concierge`, `system:gateway`) untuk kapabilitas konfigurasi dan diagnostik `system.*`.
+- **`ConciergeBody`**: Body Waist-2 bawaan dalam proses (`builtin-concierge`, `system:gateway`) untuk kapabilitas konfigurasi dan diagnostik `system.*`. Seluruh 23 kapabilitas bawaan mewajibkan `ActionProvenance` terverifikasi (`needs_provenance`); panggilan Waist-2 langsung tanpa bukti ditolak dengan `FORBIDDEN`. `background_origins.json` menyimpan objek `BackgroundOrigin` terstruktur (`body_id`, `action_id`, `soul_id`, `place`, `audience`) sehingga persept `bg_job_completed` menyematkan metadata asal dari dispatch tersebut.
 - **`PluginSupervisor`**: Menjalankan plugin aktif sesuai urutan topologi, mengunci tiap plugin dengan `<data_dir>/plugins/<id>.lock`, menerapkan sandbox Landlock bila diaktifkan, menjalankan plugin `per_assistant` hanya untuk asisten yang mengaktifkannya, dan membaca rahasia per asisten dari `souls/<id>/secrets.toml`.
 - **Katalog Jarak Jauh**: Katalog JSON `schema_version: 2` opsional dari `plugin_catalog_url` (kosong secara default, `https://` kecuali loopback, batas waktu 10 dtk, batas 1 MiB). Tidak ada katalog plugin tertanam di kernel.
