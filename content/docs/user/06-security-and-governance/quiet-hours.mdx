@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "33a8d369780a9807627af51ee2adb410f4da8da59e1b5350124918a955169030"
+content_hash: "12f729bb4949f7ad122eafdff3fcac2569cc83848905a1ea17bc68e83c7091bb"
 ---
 
 Mono reaches out on its own only when it respects your schedule and attention budget. Quiet hours, daily proactive caps, and digest batching are enforced deterministically by Guardrails and Core's commitment book.
@@ -29,10 +29,19 @@ MonoHarness decides whether a message is proactive strictly from the turn's **ca
 Instead of fixed UTC offsets that break across Daylight Saving Time changes, MonoHarness evaluates local wall-clock time using `jiff::tz::TimeZone` against the assistant's configured IANA timezone (`soul.timezone`, for example `"UTC"` or `"Asia/Jakarta"`).
 
 - **Toggle:** `valve.quiet_hours` in `monoharness.toml` (default `false`; live reloadable in **Settings → Advanced**).
-- **Default window:** `[22:00, 07:00)` local time (wrapping midnight). `quiet_hours_start` and `quiet_hours_end` set another one, to the minute (`"22:30"`).
+- **Default window:** `[22:00, 07:00)` local time (wrapping midnight). `valve.quiet_hours_start` and `valve.quiet_hours_end` set another window, down to the minute (such as `"22:30"`).
 - **Digests:** a delivery slot inside the window is left out; if every slot falls inside it, the digest comes when the window ends.
 - **Daily cap:** counted for each person who gets the message. In a group, one person who has had enough holds it back.
-- **Internal channels (`host`):** unaddressed open questions stay silent with quiet reason `quiet_hours` during the window; urgent open answers with a concrete reply pass through immediately.
+
+## What Quiet Hours Hold Back by Place
+
+| Place | Never held back | Held back during quiet hours |
+|---|---|---|
+| **Private chats** | Replies to your messages (`person`), reminders and single-shot promises you asked for (`requested`), approval cards, failures of requested jobs, and scheduled digest deliveries (`digest`) | Automated peer turns (`automated_peer`), unsolicited proactive messages (`proactive`), watched chats, and always-on schedules without chosen hours (such as `*/15 * * * *`), which wait until quiet hours end and run once |
+| **Channels** | Questions you ask (answered without naming an assistant at every level, including **When asked** and **As host**), direct mentions (`@Name`, `@all`), replies to an assistant, and urgent warnings with a concrete answer in **As host** channels | In **As host** channels, unaddressed open questions caught by the pause check wait silently (`quiet_hours`) until quiet hours end |
+| **Connected groups** | Direct calls, replies to an assistant's questions, and group weigher responses (including urgent warnings) are not blocked by `valve.quiet_hours` | Proactive notifications aimed at the group (`TurnCause::Proactive` / `AutomatedPeer`) are held for the next digest slot or until quiet hours end |
+
+A schedule with an hour that somebody chose (for example `0 6 * * *` for a morning summary in a family or shop chat) keeps its time.
 
 ## Daily Cap & 3x/Day Digest Batching
 

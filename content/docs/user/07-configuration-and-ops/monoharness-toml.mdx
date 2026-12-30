@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "92577a7da30df6eca3a708b675edaa8e16e7d85dab4a77090c4988339686f3c7"
+content_hash: "46aa209e64df5096e20aa9ee0a6ee4225f30351020da149f0294dd569c26346d"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -59,7 +59,7 @@ All `[runtime]` keys require a gateway restart to take effect (`[Restart require
 |---|---|---|---|---|
 | `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Body handshake and hook timeout (ms) |
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Action execution timeout (ms) |
-| `runtime.model_timeout_ms` | `0` | `0` or positive ms | — | Model HTTP request timeout (`0` = no limit; only Stop cancels long calls) |
+| `runtime.model_timeout_ms` | `0` | `0..=600000` | — | Optional wall-clock limit per model HTTP call (ms). `0` means no total wall-clock limit; the idle/silence limit (`180000` ms) remains active, and Stop cancels long calls |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Max transient HTTP retries per model call (`0` disables) |
 | `runtime.working_cue_ms` | `1000` | `1..=60000` | — | Delay before emitting an honest working cue (ms) |
 | `runtime.progress_note_ms` | `10000` | `1..=600000` | `>= working_cue_ms` | Delay before emitting a progress note (ms) |
@@ -79,7 +79,7 @@ Providers and immutable model aliases live in `models.toml` (see [Providers Cata
 | `registry.fallback.backoff_base_ms` | integer | default | Base pause between retries (including 429 and 5xx backoff) |
 | `registry.fallback.max_retries` | integer | default | Maximum retries when a provider returns 429/5xx with no fallback (`0` turns off retries) |
 | `model.alias` | string | unset | Active model alias declared in `models.toml` (for the main assistant and default routing) |
-| `model.daily_token_budget` | `1..=100000000` or unset | unset (`null`, unlimited) | Daily token budget cap enforced by Valve (resets at midnight in the owner's timezone) |
+| `model.daily_token_budget` | `1..=100000000` or unset | unset (`null`, unlimited) | Whole-app daily token cap counting all assistants together (seeded from every assistant log; resets at midnight in the owner's timezone). Each assistant can also set its own `limits.daily_token_budget`; every call counts once in each tracker, and 80%/100% notices fire once per limit |
 | `model.temperature` | `0.0..=2.0` | unset | Sampling temperature override |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"` |
 | `model.max_output_tokens` | `1..=1000000` | unset | Hard cap on output tokens across all purposes |
@@ -95,7 +95,9 @@ Providers and immutable model aliases live in `models.toml` (see [Providers Cata
 
 All `[valve]` and RBAC sections reload `[Live]`. See [Two Absolute Lines](/docs/user/06-security-and-governance/two-absolute-lines) and [RBAC & Roles](/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; group entries are kept with their id, such as `Board (wa:group:…)`), `guest_in` (`[]`; groups where the assistant joins as a guest, kept with their id; wins over `always_answer`), `never_answer` (`[]`; always comes first), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `owner_takeover_minutes` (`1..=1440`, default `15`), `answer_everyone` (`false`), `always_answer` (`[]`; group entries are kept with their id, such as `Board (wa:group:…)`), `guest_in` (`[]`; groups where the assistant joins as a guest, kept with their id; wins over `always_answer`), `never_answer` (`[]`; always comes first), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `quiet_hours_start` (unset, defaults to `"22:00"`, accepts `HH:MM` or hour `0..=23`), `quiet_hours_end` (unset, defaults to `"07:00"`, accepts `HH:MM` or hour `0..=23`), `proactive_cap` (`true`).
+- `[channels]` (Live): `director` (default `"auto"`, or `"off"`, or a model id), `exchange_max_answers` (`>= 1`, default `12`), `exchange_cost_share` (`(0.0, 1.0]`, default `0.25`), `timing_pause_ms` (`>= 1`, default `20000`).
+- `[web]` (Live): `dictation` (default `true`; shows the composer microphone button using browser speech recognition).
 - `[roles]`: `fallback = "<role>"` and `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`). Note: `[roles.<name>.settings]` is removed and refused at load time (`ConfigError::RemovedKey`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.

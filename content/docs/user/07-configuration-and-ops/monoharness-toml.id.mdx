@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "ae351c69ea8e9a37922349c1ce2e36f91cda5223af0f1ca2b378d57e4d155b33"
+content_hash: "1099d81bf32c686e6aea5d6495845f477cf784cddc5106a606f2476ad0d7e0ac"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -59,7 +59,7 @@ Seluruh kunci `[runtime]` memerlukan restart gateway (`[Restart required]`).
 |---|---|---|---|---|
 | `runtime.hook_timeout_ms` | `5000` | `1..=60000` | — | Batas waktu jabat tangan body dan hook (ms) |
 | `runtime.action_timeout_ms` | `30000` | `1..=600000` | — | Batas waktu eksekusi aksi (ms) |
-| `runtime.model_timeout_ms` | `0` | `0` atau ms positif | — | Batas waktu permintaan HTTP model (`0` = tanpa batas; hanya Stop yang membatalkan panggilan panjang) |
+| `runtime.model_timeout_ms` | `0` | `0..=600000` | — | Batas waktu dinding opsional per panggilan HTTP model (ms). `0` berarti tanpa batas total; batas diam/idle (`180000` ms) tetap aktif, dan tombol Hentikan membatalkan panggilan panjang |
 | `runtime.model_max_retries` | `2` | `0..=10` | — | Maksimum percobaan ulang HTTP sementara per panggilan model (`0` mematikan) |
 | `runtime.working_cue_ms` | `1000` | `1..=60000` | — | Jeda sebelum mengirim isyarat sedang bekerja (ms) |
 | `runtime.progress_note_ms` | `10000` | `1..=600000` | `>= working_cue_ms` | Jeda sebelum mengirim catatan progres (ms) |
@@ -79,7 +79,7 @@ Penyedia dan alias model kekal disimpan di `models.toml` (lihat [Katalog Penyedi
 | `registry.fallback.backoff_base_ms` | integer | default | Jeda dasar antarpercobaan ulang (termasuk backoff 429 dan 5xx) |
 | `registry.fallback.max_retries` | integer | default | Batas maksimum percobaan ulang saat penyedia membalas 429/5xx tanpa cadangan (`0` mematikan percobaan ulang) |
 | `model.alias` | string | kosong | Alias model aktif yang dideklarasikan di `models.toml` (untuk asisten utama dan rute bawaan) |
-| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas anggaran token harian yang ditegakkan Valve (reset tengah malam di zona waktu pemilik) |
+| `model.daily_token_budget` | `1..=100000000` atau kosong | kosong (`null`, tanpa batas) | Batas token harian seluruh aplikasi yang menghitung semua asisten bersama (diisi dari log setiap asisten; reset tengah malam di zona waktu pemilik). Setiap asisten juga dapat mengatur `limits.daily_token_budget` sendiri; setiap panggilan dihitung sekali di masing-masing pelacak, dan pemberitahuan 80%/100% dikirim sekali per batas |
 | `model.temperature` | `0.0..=2.0` | kosong | Penimpa temperatur sampling |
 | `model.reasoning_effort` | enum | `"auto"` | `"auto"`, `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"`, atau `"max"` |
 | `model.max_output_tokens` | `1..=1000000` | kosong | Batas keras token keluaran untuk semua tujuan |
@@ -95,7 +95,9 @@ Penyedia dan alias model kekal disimpan di `models.toml` (lihat [Katalog Penyedi
 
 Seluruh bagian `[valve]` dan RBAC dimuat ulang secara `[Live]`. Lihat [Dua Garis Mutlak](/id/docs/user/06-security-and-governance/two-absolute-lines) dan [RBAC & Peran](/id/docs/user/06-security-and-governance/rbac-and-roles).
 
-- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `answer_everyone` (`false`), `always_answer` (`[]`; entri grup disimpan bersama id-nya, seperti `Board (wa:group:…)`), `guest_in` (`[]`; grup tempat asisten ikut sebagai tamu, disimpan bersama id-nya; menang atas `always_answer`), `never_answer` (`[]`; selalu menang lebih dulu), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `proactive_cap` (`true`).
+- `[valve]`: `mode` (`"enforcing"`, `"partial"`, `"off"`), `max_chain_wakes` (`1..=1000`, default `8`), `owner_takeover_minutes` (`1..=1440`, default `15`), `answer_everyone` (`false`), `always_answer` (`[]`; entri grup disimpan bersama id-nya, seperti `Board (wa:group:…)`), `guest_in` (`[]`; grup tempat asisten ikut sebagai tamu, disimpan bersama id-nya; menang atas `always_answer`), `never_answer` (`[]`; selalu menang lebih dulu), `cedar_abac` (`true`), `line2_scope` (`true`), `taint_blocking` (`true`), `pending_approval` (`true`), `budget_guard` (`true`), `chain_brake` (`false`), `quiet_hours` (`false`), `quiet_hours_start` (kosong, bawaan `"22:00"`, format `HH:MM` atau jam `0..=23`), `quiet_hours_end` (kosong, bawaan `"07:00"`, format `HH:MM` atau jam `0..=23`), `proactive_cap` (`true`).
+- `[channels]` (Live): `director` (bawaan `"auto"`, atau `"off"`, atau id model), `exchange_max_answers` (`>= 1`, bawaan `12`), `exchange_cost_share` (`(0.0, 1.0]`, bawaan `0.25`), `timing_pause_ms` (`>= 1`, bawaan `20000`).
+- `[web]` (Live): `dictation` (bawaan `true`; menampilkan tombol mikrofon di kotak tulis memakai pengenalan suara browser).
 - `[roles]`: `fallback = "<role>"` dan `[roles.<name>]` (`base`, `allow`, `deny`, `approval`, `label`, `context`). Catatan: `[roles.<name>.settings]` sudah dihapus dan ditolak saat dimuat (`ConfigError::RemovedKey`).
 - `[places."<place_id>"]`: `allow`, `deny`.
 - `[permission_bases]`: `"<capability>" = "guest|member|trusted|admin|owner|owner-only"`.

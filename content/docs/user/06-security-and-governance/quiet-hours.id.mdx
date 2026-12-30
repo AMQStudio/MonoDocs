@@ -11,7 +11,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "b6b53acb30e963601d18fe8af428e7485ba91d89fc72518a2ae450d6e893c078"
+content_hash: "9d72d438405aa467a5ffec9ad23fbd3895ba74ac0f23b6a7ca95bd9d9225252d"
 ---
 
 Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal dan anggaran perhatianmu. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik oleh Guardrails dan buku komitmen Core.
@@ -29,10 +29,19 @@ MonoHarness menentukan apakah sebuah pesan bersifat proaktif murni dari **penyeb
 Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, MonoHarness menghitung waktu lokal menggunakan `jiff::tz::TimeZone` berdasarkan zona waktu IANA asisten (`soul.timezone`, misalnya `"UTC"` atau `"Asia/Jakarta"`).
 
 - **Toggle:** `valve.quiet_hours` di `monoharness.toml` (default `false`; bisa dimuat ulang langsung di **Pengaturan → Lanjutan**).
-- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `quiet_hours_start` dan `quiet_hours_end` (`"22:30"`).
+- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `valve.quiet_hours_start` dan `valve.quiet_hours_end` (misalnya `"22:30"`).
 - **Ringkasan:** slot pengiriman di dalam jendela dilewati; bila semua slot ada di dalamnya, ringkasan datang saat jendela berakhir.
 - **Batas harian:** dihitung untuk tiap orang yang menerima pesan. Di grup, satu orang yang sudah cukup menahannya.
-- **Channel internal (`host`):** pertanyaan terbuka tanpa panggilan tetap diam dengan alasan `quiet_hours` selama jendela berlangsung; jawaban terbuka yang darurat dan memiliki balasan konkret langsung lolos.
+
+## Yang Ditahan Jam Tenang menurut Tempat
+
+| Tempat | Tidak pernah ditahan | Ditahan selama jam tenang |
+|---|---|---|
+| **Obrolan pribadi** | Balasan atas pesanmu (`person`), pengingat dan janji sekali-jalan yang kamu minta (`requested`), kartu persetujuan, kegagalan tugas yang diminta, dan pengiriman ringkasan terjadwal (`digest`) | Giliran rekan otomatis (`automated_peer`), pesan proaktif tanpa permintaan (`proactive`), obrolan yang dipantau, dan jadwal terus-menerus tanpa jam pilihan (seperti `*/15 * * * *`), yang menunggu jam tenang berakhir lalu berjalan sekali |
+| **Channel** | Pertanyaan yang kamu ajukan (dijawab tanpa menyebut nama asisten di setiap tingkat, termasuk **Kalau ditanya** dan **Sebagai tuan rumah**), panggilan langsung (`@Nama`, `@semua`), balasan ke asisten, dan peringatan darurat dengan jawaban konkret di channel **Sebagai tuan rumah** | Di channel **Sebagai tuan rumah**, pertanyaan terbuka tanpa panggilan dari pengecekan jeda menunggu diam (`quiet_hours`) sampai jam tenang berakhir |
+| **Grup aplikasi terhubung** | Panggilan langsung, balasan atas pertanyaan asisten, dan jawaban penimbang grup (termasuk peringatan darurat) tidak diblokir oleh `valve.quiet_hours` | Notifikasi proaktif untuk grup (`TurnCause::Proactive` / `AutomatedPeer`) ditahan sampai slot ringkasan berikutnya atau jam tenang berakhir |
+
+Jadwal pada jam yang dipilih orang (misalnya `0 6 * * *` untuk ringkasan pagi di obrolan keluarga atau toko) tetap berjalan tepat waktu.
 
 ## Batas Harian & Ringkasan 3x/Hari
 
