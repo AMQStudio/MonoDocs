@@ -9,7 +9,7 @@ source_files:
   - README.md
   - crates/gateway/src/concierge.rs
   - crates/web/src/routes.rs
-content_hash: "a6839450e8bf64be38686fdbc56a2090ebc65459fb24b2360071c6c6ec41af00"
+content_hash: "1e25f3b6be95f18c257d8f20ffbc2f470761bd5fd6d7bdec193aa9947357154a"
 ---
 
 Anda tidak perlu menghafal sintaks TOML atau mengedit berkas konfigurasi secara manual untuk mengoperasikan MonoHarness. Setiap Gateway yang berjalan sudah menyertakan bodi kapabilitas internal bernama **System Concierge** (`builtin-concierge` di `system:gateway`).
@@ -18,7 +18,7 @@ Saat Anda meminta agen di dalam chat untuk memeriksa status, mengubah pengaturan
 
 ## Kemampuan System Concierge
 
-System Concierge menyediakan delapan kapabilitas berbasis skema (`crates/gateway/src/concierge.rs`):
+Setiap kapabilitas bawaan System Concierge wajib memiliki bukti pemanggil yang diverifikasi harness—panggilan Waist-2 langsung tanpa bukti ditolak dengan `FORBIDDEN`, dan identitas pemanggil tidak pernah diambil dari argumen model. Di antaranya adalah kapabilitas inti konfigurasi, plugin, dan tata kelola (`crates/gateway/src/concierge.rs`):
 
 | Kapabilitas | Fungsi | Pengaman |
 |---|---|---|
@@ -30,6 +30,8 @@ System Concierge menyediakan delapan kapabilitas berbasis skema (`crates/gateway
 | `system.interaction_request` | Menampilkan kartu interaktif inline (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) langsung di permukaan chat aktif Anda | `identity_changing = true` |
 | `system.rbac_manage` | Membuat/mengubah/menghapus peran RBAC, mengatur peran fallback, menetapkan peran aktor, serta aturan per-ruang dan basis izin | `identity_changing = true` |
 | `system.people_manage` | Mengelola daftar orang, akun platform (menjaga invarian pemilik tunggal), dan tantangan tautan identitas bilateral | `identity_changing = true` |
+| `harness.state` | Melihat keadaan harness saat ini bersama alat baca pemilik lainnya | Baca-saja, default khusus pemilik |
+| `skill.read` | Membaca keahlian asisten pemanggil sendiri bersama keahlian global dan plugin aktif (selalu memakai identitas terverifikasi dari harness, tanpa argumen `soul_id`) | Wajib bukti pemanggil |
 
 ## Proteksi Rahasia Tanpa Kebocoran
 

@@ -9,7 +9,7 @@ source_files:
   - README.md
   - crates/gateway/src/concierge.rs
   - crates/web/src/routes.rs
-content_hash: "8e7ae7986f87cf670220fdd392bbc84a39f6365d9bcc272cbfc1079bcdf25963"
+content_hash: "5061184dde13b33f3b08a55a97c67a931af51df566f5fa258f69fa0df834b900"
 ---
 
 You do not need to memorize TOML syntax or edit config files by hand to operate MonoHarness. Every running Gateway includes a built-in, in-process capability body called the **System Concierge** (`builtin-concierge` on `system:gateway`).
@@ -18,7 +18,7 @@ When you ask the agent in chat to inspect status, change settings, install plugi
 
 ## What the System Concierge Can Do
 
-The System Concierge exposes eight schema-driven capabilities (`crates/gateway/src/concierge.rs`):
+Every built-in System Concierge capability requires verified caller provenance from the harness—direct Waist-2 calls without provenance are refused with `FORBIDDEN`, and caller identity never comes from model-supplied arguments. Among them are the core configuration, plugin, and governance capabilities (`crates/gateway/src/concierge.rs`):
 
 | Capability | Purpose | Security Guard |
 |---|---|---|
@@ -30,6 +30,8 @@ The System Concierge exposes eight schema-driven capabilities (`crates/gateway/s
 | `system.interaction_request` | Present an interactive inline card (`secret_input`, `form`, `oauth_link`, `qr_or_code`, `live_status`) directly on your active chat surface | `identity_changing = true` |
 | `system.rbac_manage` | Create/update/delete RBAC roles, set fallback role, assign actor roles, and configure per-place rules or permission bases | `identity_changing = true` |
 | `system.people_manage` | List/upsert/delete known people, manage platform accounts, and run bilateral identity link challenges | `identity_changing = true` |
+| `harness.state` | Inspect current harness state alongside other read-only owner tools | Read-only, default owner-only |
+| `skill.read` | Read the calling assistant's own skills alongside global and enabled plugin skills (always uses verified caller identity, never a `soul_id` argument) | Provenance required |
 
 ## Zero-Leak Secrets Protection
 

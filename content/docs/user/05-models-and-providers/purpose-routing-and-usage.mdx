@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "828b4261662350ac6c49d60dea72933a596d4d99686df6a07d0a649440cd40bf"
+content_hash: "0b6be9de45ef595d799900bef9f540bf47c6d6047ef4d7dce567dd9986246b6a"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -62,7 +62,7 @@ If `[model].max_output_tokens` is also set, it acts as a global cap. When no exp
 
 ## Daily Token Budget & Valve Guard
 
-Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per day (resets at midnight in the owner's timezone; extra assistants can override this with a per-assistant `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once the daily limit is reached.
+Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per day across **all assistants together** (seeded from every assistant log; resets at midnight in the owner's timezone). Each assistant (including the default assistant) also tracks its own `limits.daily_token_budget` independently; every model call counts once in each tracker, and 80%/100% notices fire once per limit. When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once that limit is reached. The raise button lifts whichever limit was hit.
 
 ## Token Usage Reporting
 
