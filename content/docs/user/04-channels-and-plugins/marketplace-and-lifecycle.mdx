@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "b0a8df2ab7e8cf6127c4f48da5e1617833ac2a4ce9059915163079f9cb09286e"
+content_hash: "c1a0387a7069f3a1602e1d387de96bbb40f7789d345630642468ddfb22b03005"
 ---
 
 MonoHarness does not embed a list of plugins or a default catalog URL in its binary. External plugins are installed explicitly from a prebuilt **GitHub release** (`owner/repo`, verified against the release `SHA256SUMS.txt`) or registered from a **local binary path**; you can also ask an assistant in chat to write a sandboxed JavaScript plugin (see [Plugins Written by an Assistant](#plugins-written-by-an-assistant)). Building external plugins from source is not supported.
@@ -141,5 +141,5 @@ Landlock sandboxing is **fail-closed**: if the host kernel does not enforce Land
 
 Gateway maintains an RBAC-filtered command registry combining built-in commands with plugin-declared commands from `body/discover` (`_meta.commands`, which cannot shadow built-in names):
 
-- **Built-in chat/admin commands**: `/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`
-- Executing `/help` or `/whoami` runs deterministically in Gateway with **zero LLM calls**, filtered by the caller's resolved RBAC role and place rules.
+- **Built-in chat/admin commands**: `/help`, `/whoami`, `/link`, `/status`, `/promises` (people Mono answers), `/roles`, `/doctor`, `/usage`, `/plugins`, `/model` (owner, or a role that allows it), and `/context` (owner only).
+- Commands from connected apps are answered deterministically in Gateway with **zero LLM calls** only when Mono would answer an ordinary message from that sender in that place (people Mono does not answer and chats taken over by the owner get no reply). `/help` shows only what that person may use, and refused commands to allowed non-owners return one plain sentence.

@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "77a2ce00bb9f7c8a2ca6bc45e3b8ed41198935d91669fe76406e9ce6b341fc31"
+content_hash: "f08505abadba446d8656c87b040aa8edfa858d1b1cdf9ce8dcdbaa417a61a333"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -82,6 +82,8 @@ A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*
 ## Owner Takeover (`valve.owner_takeover_minutes`)
 
 When the owner writes in a connected-app chat (`from_me: true` and `!history`) or takes over explicitly, `Valve` stores a per-place `PlaceTakeover { started_at, expires_at, duration_minutes, source: Explicit | OwnerReply }` for `owner_takeover_minutes` (default `15`, clamped `1..=1440`, live reloadable via config and concierge). Implicit `OwnerReply` takeovers still let direct mentions through; `Explicit` takeovers hold all inbound messages with `OWNER_IS_TALKING` (`"owner_is_talking"`) until cleared or expired. Transitions persist as `DoorVerdict` events under `TAKEOVER_RULE` (`"valve.takeover"`) and replay deterministically alongside `from_me` percepts. When takeover ends by explicit return or expiry and unanswered inbound messages arrived during the window, Gateway submits a `Taint::Untrusted`, original-audience catch-up turn carrying the owner replies and customer messages (hidden from `chats.read` and user-facing transcripts via `catchup: true`).
+
+Connected-app slash commands go through the read-only `Valve::would_answer_inbound` check (without mutating takeover windows, running wake brakes, propagating taint, or recording audit entries), so refused senders and chats under owner takeover get no reply to commands either (including `/link` and `/whoami`). In `CommandRegistry`, `Guest` tier covers `/help`, `/whoami`, `/link`, `/status`, and `/promises`; `Admin` tier covers `/roles`, `/doctor`, `/usage`, `/plugins`, and `/model`; `/context` is owner-only (`base_tier: None`). Without RBAC configured, non-owners can run only `Guest`-tier commands and see only `is_for_everyone` capabilities in `/help`; refused commands to allowed non-owners return one localized sentence.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 

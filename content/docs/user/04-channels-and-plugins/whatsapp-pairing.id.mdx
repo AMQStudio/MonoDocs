@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "706d7203ea551d305057e3a8379f41d112469d384fcfb9272748581ae21fae7d"
+content_hash: "733761d1cb665a0672226d2837f6b1b14d3b06ad2016a131719c69beb2ccc3fb"
 ---
 
 `mono-whatsapp` (biner `body-whatsapp`, ditenagai `whatsapp-rust 0.7`) adalah salah satu plugin multi-perangkat Waist-2 referensi resmi untuk DM WhatsApp (`wa:dm:<jid>`) dan grup (`wa:group:<jid>`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti dan tidak membutuhkan token API—cukup satu kali pairing perangkat dan sesinya tersimpan di disk.
@@ -125,4 +125,4 @@ Saat pertama kali berjalan, `body-whatsapp` membaca `MONOHARNESS_PLUGIN_CONFIG` 
 mono serve --plugin whatsapp
 ```
 
-Kirim `/whoami` atau `/help` dari chat tertaut untuk memverifikasi identitas aktor dan izin RBAC-mu.
+Setelah menautkan akun di langkah 3, kirim `/whoami` atau `/help` dari chat itu untuk memeriksa bagaimana Mono mengenalimu (akun yang belum dijawab Mono tidak mendapat balasan perintah).

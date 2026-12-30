@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "45709ee4dff812129590e2f7eba2f7b2321e6eebdbc14d7a25813c5e369bcab0"
+content_hash: "924b819877473d77814f09b9cd2581fafdaf9f41ab22ce5250c0babb0de2fc66"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). Messaging and capability plugins live in standalone repositories and are installed from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths; the kernel does not embed plugin presets.
@@ -46,7 +46,7 @@ flowchart LR
 1. **Static `[[person]]` (`C_person`) in `monoharness.toml`:** Highest precedence. Binds your WhatsApp, Telegram, and CLI accounts to `actor_id = "owner"` (`owner = true`) so Absolute Line 1 (`SelfModify`) and `PendingApproval` recognize you consistently across channels.
 2. **Active append-only bilateral link (`E_link`):** Managed at runtime via `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) with dual-nonce commitments (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Unmapped senders vs deterministic `kappa(b, a)`:**
-   - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db` so the owner can inspect and promote guests via `/people` or `/link`.
+   - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db`. To mark an account as the owner's, tell Mono in the main assistant chat inside the app (`system.people_manage` `add_account` / `remove_account`); connected-app slash commands (including `/link` and `/whoami`) answer only when `Valve::would_answer_inbound` allows an ordinary message from that sender in that place (silent during owner takeover).
    - Standalone resolution (`derive_per_actor_id` / `mono link resolve`) derives the collision-free canonical fallback:
 
 ```text

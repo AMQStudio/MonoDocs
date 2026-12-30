@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "e6188a36f34daf4b22189296a137004b5c3742a1fd4c11f9fe32dbcc5d62107c"
+content_hash: "42756ed29fd861d38d1f8bb882d4b4880f34cd524211eb22c60d5ef8bcf3df71"
 ---
 
 `monoharness-valve` adalah mesin kebijakan deterministik (`#![forbid(unsafe_code)]`) yang menegakkan **Dua Garis Mutlak**, RBAC, persetujuan bertingkat risiko, karantina taint, dan ringkasan jam tenang murni dari fakta—tidak pernah melalui LLM.
@@ -82,6 +82,8 @@ Entri `[[person]]` dapat membawa `may` dan `sees` (`people.allow`): `body_id = "
 ## Pengambilalihan Pemilik (`valve.owner_takeover_minutes`)
 
 Saat pemilik menulis di obrolan aplikasi terhubung (`from_me: true` dan `!history`) atau mengambil alih secara eksplisit, `Valve` menyimpan `PlaceTakeover { started_at, expires_at, duration_minutes, source: Explicit | OwnerReply }` per tempat selama `owner_takeover_minutes` (bawaan `15`, dibatasi `1..=1440`, muat ulang langsung via konfigurasi dan concierge). Pengambilalihan implisit `OwnerReply` tetap meloloskan panggilan nama langsung; pengambilalihan `Explicit` menahan seluruh pesan masuk dengan alasan `OWNER_IS_TALKING` (`"owner_is_talking"`) sampai dikembalikan atau kedaluwarsa. Transisi disimpan sebagai event `DoorVerdict` dengan aturan `TAKEOVER_RULE` (`"valve.takeover"`) dan diputar ulang secara deterministik bersama persept `from_me`. Saat pengambilalihan berakhir karena pengembalian eksplisit atau kedaluwarsa dan terdapat pesan masuk yang belum terjawab selama jendela tersebut, Gateway mengirimkan giliran *catch-up* dengan `Taint::Untrusted` dan audiens asli yang memuat balasan pemilik serta pesan pelanggan (disembunyikan dari `chats.read` dan transkrip pengguna lewat penanda `catchup: true`).
+
+Perintah slash dari aplikasi terhubung melewati pemeriksaan baca-saja `Valve::would_answer_inbound` (tanpa mengubah jendela pengambilalihan, menjalankan rem bangun, menyebarkan taint, atau mencatat audit), sehingga pengirim yang ditolak maupun chat yang sedang diambil alih pemilik juga tidak mendapat balasan perintah (termasuk `/link` dan `/whoami`). Di `CommandRegistry`, tingkat `Guest` mencakup `/help`, `/whoami`, `/link`, `/status`, dan `/promises`; tingkat `Admin` mencakup `/roles`, `/doctor`, `/usage`, `/plugins`, dan `/model`; `/context` khusus pemilik (`base_tier: None`). Tanpa RBAC, selain pemilik hanya dapat menjalankan perintah tingkat `Guest` dan melihat kapabilitas `is_for_everyone` di `/help`; perintah yang ditolak bagi pengguna yang diizinkan mengembalikan satu kalimat sesuai bahasa asisten.
 
 ## Jam Tenang Aman-DST & Digest Proaktif (`quiet_hours.rs`)
 

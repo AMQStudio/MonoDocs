@@ -10,7 +10,7 @@ source_files:
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "1c7f2adf9d66c544311e9542253e8e119f5c3cbf1c7a05c57067ba6764e56e56"
+content_hash: "7838d93ab2125b2e6c3c7fd54e54913bfc8cb5cb8f1631e40496863acfe8ae1e"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -125,4 +125,4 @@ On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates 
 mono serve --plugin whatsapp
 ```
 
-Send `/whoami` or `/help` from a linked chat to verify your resolved actor identity and RBAC permissions.
+After linking your account in step 3, send `/whoami` or `/help` from that chat to verify how Mono sees you (accounts Mono does not answer yet get no reply to commands).

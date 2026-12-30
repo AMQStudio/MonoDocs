@@ -9,7 +9,7 @@ source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "0ddd6a219dd55e2c453a4cbbdd1706b0c8cfbb3943fe4053e41aaed388268bd7"
+content_hash: "c3ed8cdf7f9c9dcf1c2682e06b8848f57f5da4d4fc3e1129e07eda0325a52516"
 ---
 
 `mono-telegram` (binary `body-telegram`) is an official reference Waist-2 messaging plugin built in pure Rust on the Telegram Bot API (`reqwest` + `tokio`). Like any official or third-party Waist-2 plugin, it runs out-of-process, supports private DMs (`tg:dm:<chat_id>`) and groups (`tg:group:<chat_id>`), and passes `monoharness-conformance body --level should`.
@@ -75,7 +75,7 @@ Until you link your Telegram account to yourself, messages from it are treated a
 
 It works at once. Whoever holds that account can do everything you can, so only do this with your own account. You cannot do this from WhatsApp, Telegram, or a group. To undo it, ask Mono the same way in the app.
 
-You can check how the bot sees you in chat by sending `/whoami`. For other people or manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
+Once your account is linked, you can check how the bot sees you by sending `/whoami` (accounts Mono does not answer yet get no reply to commands). For other people or manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Self-Managed `plugins/telegram.toml`
 
@@ -94,4 +94,4 @@ You can edit these values in **Settings → Apps → Telegram**.
 mono serve --plugin telegram
 ```
 
-Send `/help` or `/whoami` to your bot in a private Telegram chat to confirm connectivity and RBAC command filtering with zero LLM calls.
+After linking your account in step 3, send `/help` or `/whoami` to your bot in a private Telegram chat to confirm connectivity with zero LLM calls (unlinked accounts get no reply).

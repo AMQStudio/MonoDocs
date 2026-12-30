@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "2abd52773189ed95129ed0eae4616a1effb7d045195b337d33124944ce11656b"
+content_hash: "54bed2454ec706320feeef5703a788db7edf11bcd95aa5f09086153758b0220a"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas berada di repositori mandiri dan dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal; kernel tidak menyematkan preset plugin.
@@ -46,7 +46,7 @@ flowchart LR
 1. **`[[person]]` statis (`C_person`) di `monoharness.toml`:** Prioritas tertinggi. Mengikat akun WhatsApp, Telegram, dan CLI kamu ke `actor_id = "owner"` (`owner = true`) agar Garis Mutlak 1 (`SelfModify`) dan `PendingApproval` mengenalimu secara konsisten di semua kanal.
 2. **Tautan bilateral append-only aktif (`E_link`):** Dikelola saat runtime melalui `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) dengan komitmen dual-nonce (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Pengirim belum terpetakan vs `kappa(b, a)` deterministik:**
-   - Pada `percept/emit` langsung, pengirim tak terpetakan masuk sebagai tamu (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) yang dicatat di `guest_aliases.jsonl` di luar `hot.db` agar pemilik dapat meninjau dan mempromosikan tamu lewat `/people` atau `/link`.
+   - Pada `percept/emit` langsung, pengirim tak terpetakan masuk sebagai tamu (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) yang dicatat di `guest_aliases.jsonl` di luar `hot.db`. Untuk menandai sebuah akun sebagai milik pemilik, beri tahu Mono di obrolan asisten utama di dalam aplikasi (`system.people_manage` `add_account` / `remove_account`); perintah slash dari aplikasi terhubung (termasuk `/link` dan `/whoami`) hanya dijawab bila `Valve::would_answer_inbound` mengizinkan pesan biasa dari pengirim itu di tempat itu (diam saat diambil alih pemilik).
    - Resolusi mandiri (`derive_per_actor_id` / `mono link resolve`) menurunkan fallback kanonik bebas-tabrakan:
 
 ```text

@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "2ca5aedefefda6e4a43adeab577002b001ba52f8f3e45ffba85b72ce1bfd00dc"
+content_hash: "af606c7be79b1a0d2877ba6507bd103a7b935de921bb40d55f573b930efaddf5"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Plugin eksternal dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**; kamu juga dapat meminta asisten di chat menulis plugin JavaScript tersandbox (lihat [Plugin yang Ditulis Asisten](#plugin-yang-ditulis-asisten)). Pembangunan plugin eksternal dari source tidak didukung.
@@ -141,5 +141,5 @@ Sandbox Landlock bersifat **fail-closed**: jika kernel host tidak menegakkan Lan
 
 Gateway memelihara registri perintah tersaring RBAC yang menggabungkan perintah bawaan dengan perintah yang dideklarasikan plugin lewat `body/discover` (`_meta.commands`, yang tidak dapat menimpa perintah bawaan):
 
-- **Perintah chat/admin bawaan**: `/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`
-- Eksekusi `/help` dan `/whoami` berjalan deterministik di Gateway dengan **nol panggilan LLM**, disaring menurut peran RBAC dan aturan tempat pemanggil.
+- **Perintah chat/admin bawaan**: `/help`, `/whoami`, `/link`, `/status`, `/promises` (orang yang dijawab Mono), `/roles`, `/doctor`, `/usage`, `/plugins`, `/model` (pemilik, atau peran yang mengizinkannya), dan `/context` (khusus pemilik).
+- Perintah dari aplikasi terhubung dijawab deterministik di Gateway dengan **nol panggilan LLM** hanya bila Mono memang menjawab pesan biasa dari pengirim itu di tempat itu (orang yang tidak dijawab Mono dan chat yang sedang diambil alih pemilik tidak mendapat balasan). `/help` hanya menampilkan perintah yang boleh dipakai orang itu, dan perintah yang ditolak membalas dengan satu kalimat singkat.

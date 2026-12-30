@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "3f33d6bc4969cbcd6091d0eec15f0c4c715a44ca13bce653999c9ba1fd101fcd"
+content_hash: "0a65802d6c666339724f8e88f4695b38116c63478527e9c4133c497c5b08be33"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -84,6 +84,6 @@ output_per_mtok = 0.08
 
 ## Seeing What Was Used
 
-The **Profile** of an assistant shows its usage today and this month and its daily limit. **Settings → Advanced** shows all assistants together. `/usage` answers in a linked chat app.
+The **Profile** of an assistant shows its usage today and this month and its daily limit. **Settings → Advanced** shows all assistants together. `/usage` answers in a linked chat app (owner, or a role that allows it).
 
 Costs come from the price list of your provider, or from `[model.prices]`, which has priority. A model without a price is counted in tokens only.

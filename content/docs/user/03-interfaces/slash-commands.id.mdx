@@ -8,7 +8,7 @@ status: "stable"
 source_files:
   - web/src/kit/ComposerSuggestions.tsx
   - crates/gateway/src/commands.rs
-content_hash: "9ebe66c277f7c519c2cb0c17a82466a942a5b053f709cc38d5e534e8269967b6"
+content_hash: "ab56365407687a7f196b383e69f25fd47a8c80e6b2a3155703dccf38bc417251"
 ---
 
 Ketik `/` di kotak pesan untuk melihat perintahnya. Lanjutkan mengetik untuk mempersempit daftar, pilih dengan tombol panah, lalu tekan `Enter`.
@@ -31,20 +31,22 @@ Plugin bisa menambah perintah sendiri. Perintahnya muncul di daftar yang sama.
 
 ## Di Aplikasi Chat yang Ditautkan
 
-Di Telegram, WhatsApp, dan aplikasi lain yang ditautkan, perintah ini menjawab tanpa memakai model:
+Di Telegram, WhatsApp, dan aplikasi lain yang ditautkan, perintah ini menjawab tanpa memakai model—tetapi hanya untuk orang yang memang dijawab Mono di chat itu. Orang yang tidak dijawab Mono juga tidak mendapat balasan untuk perintah (termasuk `/link` dan `/whoami`). Chat yang sedang kamu ambil alih juga diam untuk semua perintah.
 
-| Perintah | Jawaban |
-|---|---|
-| `/help` | Perintah yang boleh kamu pakai |
-| `/whoami` | Siapa kamu di sini dan peranmu |
-| `/link` | Menyuruhmu membuka aplikasi dan bilang ke Mono bahwa akun ini milikmu (atau untuk mengubah/melepasnya jika sudah terdaftar) |
-| `/roles` | Peran dan siapa yang memilikinya |
-| `/status` | Status aplikasi |
-| `/promises [halaman]` | Janji kepadamu yang belum selesai |
-| `/doctor` | Cek kesehatan singkat |
-| `/usage` | Pemakaian dan batas hari ini |
-| `/plugins` | Plugin dan koneksinya |
-| `/model` | Penyedia dan model saat ini |
-| `/context` | Ukuran prompt terakhir (khusus pemilik) |
+| Perintah | Jawaban | Siapa yang boleh memakai |
+|---|---|---|
+| `/help` | Hanya perintah yang boleh kamu pakai | Siapa pun yang dijawab Mono |
+| `/whoami` | Siapa kamu di sini dan peranmu | Siapa pun yang dijawab Mono |
+| `/link` | Menyuruhmu membuka aplikasi dan bilang ke Mono bahwa akun ini milikmu (atau untuk mengubah/melepasnya jika sudah terdaftar) | Siapa pun yang dijawab Mono |
+| `/status` | Status aplikasi | Siapa pun yang dijawab Mono |
+| `/promises [halaman]` | Janji kepadamu yang belum selesai | Siapa pun yang dijawab Mono |
+| `/roles` | Peran dan siapa yang memilikinya | Pemilik, atau peran yang mengizinkannya |
+| `/doctor` | Cek kesehatan singkat | Pemilik, atau peran yang mengizinkannya |
+| `/usage` | Pemakaian dan batas hari ini | Pemilik, atau peran yang mengizinkannya |
+| `/plugins` | Plugin dan koneksinya | Pemilik, atau peran yang mengizinkannya |
+| `/model` | Penyedia dan model saat ini | Pemilik, atau peran yang mengizinkannya |
+| `/context` | Ukuran prompt terakhir | Khusus pemilik |
+
+Kalau seseorang yang dijawab Mono mencoba perintah yang tidak diizinkan, ia mendapat satu kalimat singkat: *"Perintah ini hanya bisa dipakai oleh pemilik atau peran yang diizinkan."*
 
 Kamu jarang membutuhkannya: meminta dengan kata-katamu sendiri juga bisa.

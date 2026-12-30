@@ -9,7 +9,7 @@ source_files:
   - web/src/kit/ChatCanvas.tsx
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/inspect.rs
-content_hash: "bcdebce6ba099b5a27b2edeeee80c9541ae766f805f6a4cfe087ee845ac4b305"
+content_hash: "788f2fb736d19ee604e8842561d5e6e06653d501760edd09cfebc262d643b3d0"
 ---
 
 MonoHarness is designed with **zero black boxes**. Whether the agent replied, triggered a tool, held an action for approval, or chose to stay silent in a group chat, every step is recorded in the event log and inspectable in seconds.
@@ -42,4 +42,4 @@ mono inspector --traceparent <tp>
 
 - **Rules:** **Settings → Advanced** and `mono inspector` show the active rules.
 - **Promises:** `/promises` in a linked chat app lists what is still open. Schedules are in the **Tasks** tab.
-- **Health:** the health check in **Settings → Advanced**, or `/doctor` in a linked chat app.
+- **Health:** the health check in **Settings → Advanced**, or `/doctor` in a linked chat app (owner, or a role that allows it).

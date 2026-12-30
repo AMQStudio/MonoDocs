@@ -8,7 +8,7 @@ status: "stable"
 source_files:
   - web/src/kit/ComposerSuggestions.tsx
   - crates/gateway/src/commands.rs
-content_hash: "e6c7b1e8fd99b7d8e38858b132fde0167fddb111c629839cd69ce7235cc4b39c"
+content_hash: "0c377044116fb115a2530313b953e7841813158484cf462fc93054098e96f43d"
 ---
 
 Type `/` in the message box to see the commands. Keep typing to narrow the list, choose with the arrow keys, and press `Enter`.
@@ -31,20 +31,22 @@ Plugins can add commands of their own. They appear in the same list.
 
 ## In Linked Chat Apps
 
-In Telegram, WhatsApp and other linked apps these commands answer without using a model:
+In Telegram, WhatsApp and other linked apps, these commands answer without using a model—but only for people Mono answers in that chat. People Mono does not answer get no reply to commands either (including `/link` and `/whoami`). A chat you have taken over is silent for commands too.
 
-| Command | Answer |
-|---|---|
-| `/help` | The commands you may use |
-| `/whoami` | Who you are here and your role |
-| `/link` | Tells you to open the app and tell Mono that this account is yours (or to change/unlink it if already registered) |
-| `/roles` | Roles and who has them |
-| `/status` | Status of the app |
-| `/promises [page]` | Your open promises |
-| `/doctor` | Short health check |
-| `/usage` | Usage and budget of today |
-| `/plugins` | Plugins and their connection |
-| `/model` | Current provider and model |
-| `/context` | Size of the last prompt (owner only) |
+| Command | Answer | Who may use it |
+|---|---|---|
+| `/help` | Only the commands you may use | Anyone Mono answers |
+| `/whoami` | Who you are here and your role | Anyone Mono answers |
+| `/link` | Tells you to open the app and tell Mono that this account is yours (or to change or unlink it if already registered) | Anyone Mono answers |
+| `/status` | Status of the app | Anyone Mono answers |
+| `/promises [page]` | Your open promises | Anyone Mono answers |
+| `/roles` | Roles and who has them | Owner, or a role that allows it |
+| `/doctor` | Short health check | Owner, or a role that allows it |
+| `/usage` | Usage and budget of today | Owner, or a role that allows it |
+| `/plugins` | Plugins and their connection | Owner, or a role that allows it |
+| `/model` | Current provider and model | Owner, or a role that allows it |
+| `/context` | Size of the last prompt | Owner only |
+
+When someone Mono answers tries a command they are not allowed to use, they get one plain sentence: *"This command can only be used by the owner or an allowed role."*
 
 You rarely need any of them: asking in your own words works too.
