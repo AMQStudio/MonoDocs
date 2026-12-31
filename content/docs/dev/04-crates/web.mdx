@@ -2,7 +2,7 @@
 title: "monoharness-web"
 description: "Localhost Axum HTTP/SSE server, PBKDF2 owner auth, sandboxed plugin UI host, six-section Settings, open-turn driver, changed-files diffs, and embedded Vite/React SPA."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -22,7 +22,7 @@ source_files:
   - web/src/kit/PluginWebviewHost.tsx
   - web/src/kit/index.ts
   - web/DESIGN.md
-content_hash: "8203b28f8c6a0b1d465a1216987e4d1493dd065ff564925a08020add8a30f186"
+content_hash: "22b1428d80fbc1730d90c63134bfaebbcfd9ea8b860d3049bb96f29f89cb2e26"
 ---
 
 `monoharness-web` (`crates/web`) hosts the single-binary **Mono Web UI** on loopback (`127.0.0.1`) directly over an in-process `Arc<GatewayOwner>`, embedding the compiled Vite + React 19 SPA (`web/dist/`) via `rust-embed` so users need no Node.js runtime.
@@ -30,7 +30,7 @@ content_hash: "8203b28f8c6a0b1d465a1216987e4d1493dd065ff564925a08020add8a30f186"
 ## Key Server Modules
 
 - **`auth.rs`**: First-visit owner registration (`web_auth.json`, mode `0600`, PBKDF2-HMAC-SHA256 100k iterations, 10/min rate limit), `HttpOnly; SameSite=Strict` session cookies, loopback `Host`/`Origin` enforcement, and per-session `X-Mono-CSRF` protection.
-- **`routes.rs` & `sse.rs`**: REST + SSE API covering assistants (`/api/souls`), sessions (`/api/sessions`, including `GET /api/sessions/{place}/messages`, `POST /api/sessions/{place}/cancel`, `GET /api/sessions/{place}/contexts`, and connected-app owner takeover endpoints `GET/POST /api/sessions/{place}/takeover`, `POST /api/sessions/{place}/return`, and `POST /api/sessions/{place}/owner-reply` routed generically over Waist-2 `chat.speak` with `/chat` and `/regenerate` staying `409 read_only`; live `takeover` snapshots project on `/api/conversations` and `GET /api/sessions/{place}`, `valve.owner_takeover_minutes` projects on `GET /api/config`, and `/api/events/stream` emits `takeover.changed`), side-task places (`task:*` hidden from the session list, readable and stoppable via the session routes), schedules (`GET /api/schedules` returning only `schedules`, `PATCH` and `DELETE /api/schedules/{id}`), people abilities (`GET`/`PATCH /api/people/{actor}/abilities`), plugin pairing stream (`POST /api/plugins/{id}/pair`), context updates (`GET`/`PUT /api/plugins/{id}/context`), and operator routes (`/api/usage`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/config` with `values`).
+- **`routes.rs` & `sse.rs`**: REST + SSE API covering assistants (`/api/souls`), sessions (`/api/sessions`, including `GET /api/sessions/{place}/messages`, `POST /api/sessions/{place}/cancel`, `GET /api/sessions/{place}/contexts`, `DELETE /api/sessions/{place}` forwarding `delete_files`—default `false`—to `session.deleted`, and connected-app owner takeover endpoints `GET/POST /api/sessions/{place}/takeover`, `POST /api/sessions/{place}/return`, and `POST /api/sessions/{place}/owner-reply` routed generically over Waist-2 `chat.speak` with `/chat` and `/regenerate` staying `409 read_only`; live `takeover` snapshots project on `/api/conversations` and `GET /api/sessions/{place}`, `valve.owner_takeover_minutes` projects on `GET /api/config`, and `/api/events/stream` emits `takeover.changed`), side-task places (`task:*` hidden from the session list, readable and stoppable via the session routes), schedules (`GET /api/schedules` returning only `schedules`, `PATCH` and `DELETE /api/schedules/{id}`), people abilities (`GET`/`PATCH /api/people/{actor}/abilities`), plugin pairing stream (`POST /api/plugins/{id}/pair`), context updates (`GET`/`PUT /api/plugins/{id}/context`), and operator routes (`/api/usage`, `/api/activity`, `/api/events/query`, `/api/policy`, `/api/doctor`, `/api/rbac`, `/api/config` with `values`).
 - **`routes/turn_driver.rs`**: Drives live turn streaming from Core state with **no wall-clock timeout** while Core reports a turn as open (`Wake::Ended` or `Wake::SeqChanged(false)` ends the stream; model retry notices stay visible).
 - **`routes/config.rs`**: Model registry and provider endpoints (`/api/providers/presets`, `/api/providers` with `enabled`, `last_call`, and `address`, `/api/providers/{id}`, `/api/providers/{id}/models`).
 - **`plugin_ui.rs`**: Sandboxed VS Code-style plugin UI contribution endpoints (`/api/plugins/contributions`, path-confined `/api/plugins/:id/ui/*path`, and Valve-governed `/api/plugins/:id/ui/invoke`).
@@ -40,7 +40,8 @@ content_hash: "8203b28f8c6a0b1d465a1216987e4d1493dd065ff564925a08020add8a30f186"
 
 The embedded SPA and exported `MonoKitComposition` (`web/src/kit/index.ts`) share reusable components across local and managed deployments:
 
-- **Six-section `Settings` (`SETTINGS_SECTIONS`):** `general`, `models`, `assistants`, `permissions`, `plugins`, and `advanced` (with optional `item`). `MonoKitComposition.visibleSettingsSections` filters visible sections; `deploymentMode = "managed"` hides `advanced`.
+- **Six-section `Settings` (`SETTINGS_SECTIONS`):** `general`, `models`, `assistants`, `permissions`, `plugins`, and `advanced` (with optional `item`). `MonoKitComposition.visibleSettingsSections` filters visible sections; `deploymentMode = "managed"` hides `advanced`; `settingsLinks` mounts host-supplied pages below the Settings sections.
+- **`BoardPanel.tsx`:** Shared notes, decisions, and references panel; items created in a channel keep `source_channel` and `author_name` across edits.
 - **`Turn.tsx` & typed `display` items:** Renders speech, joined user messages, plans, changed-files summary cards with diff side pane (`Alt+↑` / `Alt+↓`), command output cards with exit code, background job lines (`job:<action id>`) for short-lived workers, and plugin message parts.
 - **`PluginWebviewHost.tsx`:** Runs plugin UI panels inside `sandbox="allow-scripts"` iframes validating both `event.origin === "null"` and `event.source`, supporting `mono:invoke`, `mono:open_panel`, `mono:set_context`, `mono:insert_ref`, `mono:preview`, and `mono:download`.
 - **Direct server submission & resizable panels:** Messages sent during an active turn submit to the server immediately (no client-side queue). Sidebar and side-pane widths resize by pointer drag or keyboard and persist in the browser.

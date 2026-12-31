@@ -4,14 +4,14 @@ set -euo pipefail
 # MonoHarness installer for Linux, macOS, and WSL2.
 # Usage:
 #   curl -fsSL https://mono.amqs.net/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.sh | bash
 # Options:
 #   --version <tag>   Install a specific release tag (e.g. v0.1.0)
 #   --from-source     Build directly from GitHub `main` using Cargo
 #   --dir <path>      Install binary directory (default: ~/.local/bin)
 #   --no-modify-path  Do not append INSTALL_DIR to your shell profile
 
-REPO="${MONO_GITHUB_REPO:-AMQStudio/MonoHarness}"
+REPO="${MONO_GITHUB_REPO:-ergatiks/MonoHarness}"
 INSTALL_DIR="${MONO_INSTALL_DIR:-$HOME/.local/bin}"
 SRC_DIR="${MONO_SRC_DIR:-$HOME/.local/share/monoharness/src}"
 VERSION="${MONO_VERSION:-latest}"
@@ -149,6 +149,93 @@ verify_sha256() {
   return 0
 }
 
+# Prints "<tag>\t<prerelease>" for the newest non-draft release from a GitHub
+# /releases JSON array (prefers stable releases over pre-releases).
+pick_release_from_list() {
+  local json="$1"
+  if command -v jq >/dev/null 2>&1; then
+    printf '%s' "$json" | jq -r '
+      [.[] | select((.draft // false) == false and ((.tag_name // "") | length > 0))]
+      | (map(select((.prerelease // false) == false)) + map(select((.prerelease // false) == true)))
+      | if length > 0 then "\(.[0].tag_name)\t\(.[0].prerelease // false)" else "" end
+    ' 2>/dev/null || true
+    return 0
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    printf '%s' "$json" | python3 -c '
+import json, sys
+try:
+    items = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+if not isinstance(items, list):
+    sys.exit(0)
+live = [r for r in items if isinstance(r, dict) and not r.get("draft") and r.get("tag_name")]
+ordered = [r for r in live if not r.get("prerelease")] + [r for r in live if r.get("prerelease")]
+if ordered:
+    r = ordered[0]
+    print(r["tag_name"] + "\t" + ("true" if r.get("prerelease") else "false"))
+' 2>/dev/null || true
+    return 0
+  fi
+  printf '%s' "$json" | awk '
+    function flush_field() {
+      if (match(buf, /"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"/)) {
+        s = substr(buf, RSTART, RLENGTH)
+        sub(/^"tag_name"[[:space:]]*:[[:space:]]*"/, "", s); sub(/"$/, "", s)
+        tag = s
+      } else if (match(buf, /"draft"[[:space:]]*:[[:space:]]*(true|false)/)) {
+        s = substr(buf, RSTART, RLENGTH)
+        sub(/^"draft"[[:space:]]*:[[:space:]]*/, "", s)
+        draft = s
+      } else if (match(buf, /"prerelease"[[:space:]]*:[[:space:]]*(true|false)/)) {
+        s = substr(buf, RSTART, RLENGTH)
+        sub(/^"prerelease"[[:space:]]*:[[:space:]]*/, "", s)
+        pre = s
+      }
+      buf = ""
+    }
+    {
+      for (i = 1; i <= length($0); i++) {
+        c = substr($0, i, 1)
+        if (in_str) {
+          if (depth == 1) buf = buf c
+          if (esc) { esc = 0 }
+          else if (c == "\\") { esc = 1 }
+          else if (c == "\"") { in_str = 0 }
+          continue
+        }
+        if (c == "\"") { in_str = 1; if (depth == 1) buf = buf c; continue }
+        if (c == "{") {
+          depth++
+          if (depth == 1) { buf = ""; tag = ""; draft = "false"; pre = "false" }
+          continue
+        }
+        if (c == "}") {
+          if (depth == 1) {
+            flush_field()
+            if (draft != "true" && tag != "") {
+              if (pre != "true" && stable == "") stable = tag
+              if (pre == "true" && first_pre == "") first_pre = tag
+            }
+          }
+          depth--
+          continue
+        }
+        if (depth == 1) {
+          if (c == ",") { flush_field() }
+          else { buf = buf c }
+        }
+      }
+      if (depth == 1) flush_field()
+    }
+    END {
+      if (stable != "") printf "%s\tfalse\n", stable
+      else if (first_pre != "") printf "%s\ttrue\n", first_pre
+    }
+  '
+}
+
 install_prebuilt() {
   local target="$1"
   [[ -n "$target" ]] || return 1
@@ -158,6 +245,18 @@ install_prebuilt() {
     local api_url="https://api.github.com/repos/${REPO}/releases/latest"
     tag="$(curl --proto '=https' --tlsv1.2 -fsSL --max-time 10 -H 'Accept: application/vnd.github+json' "$api_url" 2>/dev/null \
       | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1 || true)"
+    if [[ -z "$tag" ]]; then
+      local list_url="https://api.github.com/repos/${REPO}/releases?per_page=20"
+      local list_json picked is_pre
+      list_json="$(curl --proto '=https' --tlsv1.2 -fsSL --max-time 10 -H 'Accept: application/vnd.github+json' "$list_url" 2>/dev/null || true)"
+      if [[ -n "$list_json" ]]; then
+        picked="$(pick_release_from_list "$list_json")"
+        IFS=$'\t' read -r tag is_pre <<< "$picked"
+        if [[ -n "$tag" && "$is_pre" == "true" ]]; then
+          warn "No stable release published yet; installing newest pre-release ${tag}."
+        fi
+      fi
+    fi
     [[ -n "$tag" ]] || return 1
   fi
 
@@ -168,8 +267,14 @@ install_prebuilt() {
   PREBUILT_TMPDIR="$tmpdir"
 
   info "Downloading ${asset}..."
-  if ! curl --proto '=https' --tlsv1.2 -fsSL --max-time 60 "${base_url}/${asset}" -o "${tmpdir}/${asset}" 2>/dev/null; then
-    warn "No prebuilt asset ${asset} available to download."
+  local dl_rc=0
+  curl --proto '=https' --tlsv1.2 -fsSL --connect-timeout 15 --speed-limit 1024 --speed-time 60 "${base_url}/${asset}" -o "${tmpdir}/${asset}" 2>/dev/null || dl_rc=$?
+  if [[ "$dl_rc" -ne 0 ]]; then
+    if [[ "$dl_rc" -eq 22 ]]; then
+      warn "No prebuilt asset ${asset} available to download."
+    else
+      warn "Download of ${asset} was interrupted (curl exit ${dl_rc}). Running the command again may help."
+    fi
     return 1
   fi
 

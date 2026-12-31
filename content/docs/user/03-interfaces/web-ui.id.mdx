@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Asisten sebagai kontak, channel dengan beberapa asisten, kartu untuk perubahan, dan panel samping berisi tugas, file, dan profil."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "4e94a30e7a4d75b9ad2fd8875e95d7950062cbd3dee150de5767c8acbae5ea44"
+content_hash: "dbfff657cc8a838ba2725031204fd3e2a15af45cf57a94a6acb4b0ba1b6fdd63"
 ---
 
 Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya MonoHarness; Mono adalah asisten yang ada sejak awal.
@@ -19,10 +19,15 @@ Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya
 ## Asisten, Channel, dan Pencarian
 
 - **Asisten** adalah kontak. Masing-masing punya satu obrolan pribadi yang terus berlanjut; tidak ada "obrolan baru". Pesan lama diringkas sendiri untuk model, dan tetap bisa kamu baca dan cari.
-- **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: model kecil menentukan siapa yang menjawab. Setiap channel punya tingkat bicara: **Hanya kalau dipanggil** (`called`, bawaan) atau **Sebagai tuan rumah** (`host`). Pada mode `host`, pesan tanpa panggilan memakai penimbang grup yang sama dengan grup aplikasi tersambung—diam saat model gagal atau kehabisan waktu (`weigh_unavailable`), menahan jawaban terbuka non-darurat saat jam tenang (`quiet_hours`) sambil meloloskan yang darurat bila ada jawaban konkret, dan tidak mengirim reaksi emoji dari pengecekan jeda. (Di penyimpanan dan aksi channel, hanya `called` dan `host` yang diterima; `important` dan `active` bukan nilai yang valid.)
+- **Channel** berisi satu atau beberapa asisten, salah satunya asisten utama. Tulis `@Nama` untuk memanggil satu asisten, `@semua` (atau `@all`) untuk semua, atau tulis saja: pengarah pesan memilih siapa yang menjawab. Jika pengarah dimatikan, asisten utama yang menjawab kecuali kamu menyebut nama. Pertanyaanmu selalu dijawab tanpa perlu menyebut nama, di setiap tingkat bicara dan saat jam tenang. Obrolan biasa seperti candaan, terima kasih, atau komentar santai tidak dijawab. Pilih tingkat bicara di bawah **Mereka bicara**:
+  - **Kalau ditanya** (`called`, bawaan): *"Menjawab pertanyaanmu, diam saat obrolan biasa."*
+  - **Sebagai tuan rumah** (`host`): *"Menjawab pertanyaanmu, menanggapi yang belum terjawab, dan memperingatkan bahaya mendesak."* Pesan tanpa panggilan ditimbang dengan cara yang sama seperti di grup aplikasi terhubung. Jika model gagal, terlalu lama, atau jawabannya tidak terbaca, asisten tetap diam. Saat jam tenang, jawaban terbuka non-darurat menunggu sampai jam tenang selesai, sedangkan peringatan bahaya dengan jawaban jelas langsung masuk. Pengecekan jeda tidak menambahkan reaksi emoji.
 - **Antarasisten** menampilkan yang saling ditanyakan asisten. Bagian ini hanya bisa dibaca.
-- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Tekan **Ambil alih** untuk menahan asisten (bawaan 15 menit, dapat diubah langsung lewat `valve.owner_takeover_minutes`) dan membalas langsung dari Web UI melalui Waist-2; setiap balasan mengatur ulang timer, dan **Kembalikan ke Mono** mengembalikan kendali seketika dengan pembacaan *catch-up* atas pesan yang belum terjawab. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
+- **Obrolan aplikasi yang tersambung**, misalnya WhatsApp, ada di bawah aplikasinya dan asisten tempat aplikasi itu tertaut. Tekan **Ambil alih** untuk menjeda asisten (bawaan 15 menit; bisa diubah lewat `valve.owner_takeover_minutes`) dan membalas sendiri langsung lewat aplikasi terhubung. Setiap balasan mengulang timer dari awal. Tekan tombol **Kembalikan** (dengan nama asisten itu) untuk langsung menyerahkan obrolan lagi; asisten lalu membaca pesan yang belum terjawab tanpa mengulang jawabanmu. Foto, stiker, dan file dari sebelum aplikasinya ditautkan terbuka saat ditekan, asalkan HP-mu daring.
+- **Papan** menyimpan catatan, keputusan, dan referensi bersama secara terpisah dari tugas terjadwal. Di channel, item papan baru tetap menyimpan nama channel dan penulisnya saat diubah.
+- **Hapus obrolan** menampilkan kotak centang yang tidak dipilih secara bawaan: **Hapus juga dokumen yang dibuat di obrolan ini**. Biarkan kosong agar semua dokumen tetap tersimpan. Centang hanya jika ingin menghapus dokumen buatan asisten utama obrolan itu; file unggahan dan file folder kerja tidak ikut terhapus.
 - **Cari** (`Ctrl+K`) menemukan asisten, channel, setelan, dan isi percakapan.
+- **Pesan panjang** (seperti tabel 2.000 baris yang ditempel) menampilkan bagian awalnya saja dengan tombol **Tampilkan semua** untuk membuka sisanya. Tautan atau kata yang sangat panjang terlipat rapi di layar HP sempit, sedangkan blok kode dan tabel lebar tetap bisa digeser di dalamnya.
 
 ## Di HP
 
@@ -38,7 +43,8 @@ Daftar obrolan adalah layar pertama, dengan tab **Obrolan**, **Terjadwal**, **Ap
 - Pesan yang kamu kirim saat asisten bekerja ikut masuk ke pekerjaan itu dan dibaca pada langkah berikutnya.
 - **Hentikan** mengakhiri pekerjaan beserta tugas sampingan dan tugas latarnya.
 - Ketik `/` untuk perintah, `@` untuk asisten dan plugin, atau pakai `+` untuk file, foto, dan tambahan dari plugin.
-- Kamu bisa membalas satu pesan, dan memindahkan pesan ke asisten lain kalau salah alamat.
+- Kamu bisa membalas satu pesan, dan memindahkan pesan ke asisten lain kalau salah alamat. Mengubah pesan yang sudah dikirim memakai kotak selebar pesan dengan kursor di akhir (`Enter` mengirim, `Shift+Enter` menambah baris baru).
+- Kursor otomatis kembali ke kotak tulis setelah kamu memilih obrolan dari pencarian, membuat asisten, atau menjawab kartu. Saat notifikasi perangkat aktif, pesan konfirmasi hilang sendiri setelah 6 detik atau saat kamu mengirim pesan (pemberitahuan ditolak atau tidak didukung tetap tampil sampai ditutup atau kamu mengirim pesan).
 
 ## Perubahan Datang sebagai Kartu
 
@@ -50,7 +56,7 @@ Asisten bisa mengubah semua yang punya tombol di aplikasi: nama, model, channel,
 | Biasa | Kartu menampilkan yang berubah. Kamu menekan **Terapkan** atau **Batal**. |
 | Berisiko, misalnya penghapusan | Kartu menjelaskan akibatnya lebih dulu. |
 
-Asisten tidak pernah bisa menekan **Terapkan** sendiri. Kunci dan kata sandi diisi di kolom terpisah yang tidak dilihat asisten.
+Asisten tidak pernah bisa menekan **Terapkan** sendiri. Kartu izin menampilkan judul dan pertanyaan yang jelas, sementara rincian mentah terlipat di dalam **Detail**. Kunci dan kata sandi diisi di kolom terpisah yang tidak dilihat asisten; jika penyimpanan gagal, kartu menampilkan pesan galat sederhana sambil mempertahankan isianmu.
 
 ## Panel Samping
 
@@ -74,7 +80,7 @@ Setiap asisten memakai satu dari tiga mode di profilnya: **Ketat** bertanya sebe
 | **Penyedia** | Akun, model yang aktif, model untuk asisten baru |
 | **Asisten** | Semua asisten dan yang mereka ingat |
 | **Izin** | Mode persetujuan, jam tenang, orang |
-| **Aplikasi** | Plugin, server alat (MCP), dan skill |
+| **Aplikasi** | Plugin, server alat (MCP), dan keahlian |
 | **Lanjutan** | Semua setelan menurut kuncinya, penggunaan, cek kesehatan, aktivitas, dan aturan |
 
 Sakelar langsung tersimpan. Kalau gagal, sakelar kembali seperti semula dan menampilkan alasannya. Pemasangan yang dihosting menyembunyikan **Lanjutan**.

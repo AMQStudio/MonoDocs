@@ -2,7 +2,7 @@
 title: "Jam Tenang, Ringkasan Proaktif & Rem Rantai"
 description: "Cara Mono menentukan pesan proaktif dari penyebab giliran, menahan item di buku komitmen Core untuk ringkasan lokal aman-DST, membatasi kuota harian, dan menghentikan loop otomatis."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-24"
 status: "stable"
 source_files:
@@ -11,28 +11,37 @@ source_files:
   - crates/valve/src/config.rs
   - crates/core/src/state/mod.rs
   - crates/gateway/src/config/mod.rs
-content_hash: "b6b53acb30e963601d18fe8af428e7485ba91d89fc72518a2ae450d6e893c078"
+content_hash: "5cc3c0ec403c9119c3ace47a3209a16518a3a2284f4fa84eddbf3d51a972b0e3"
 ---
 
 Mono hanya menghubungi kamu atas inisiatifnya sendiri bila menghormati jadwal dan anggaran perhatianmu. Jam tenang (*quiet hours*), batas harian proaktif, dan pengelompokan ringkasan (*digest*) ditegakkan secara deterministik oleh Guardrails dan buku komitmen Core.
 
 ## Apa yang Dihitung Proaktif
 
-MonoHarness menentukan apakah sebuah pesan bersifat proaktif murni dari **penyebab giliran** (`TurnCause`, tercatat pada `turn.started`)—tidak pernah dari kata kunci atau daftar kata:
+MonoHarness menentukan apakah sebuah pesan bersifat proaktif dari apa yang memulainya—tidak pernah dari kata kunci atau daftar kata:
 
-- **Tidak pernah ditahan atau dihitung:** balasan atas pesan manusia (`person`), pengingat dan janji sekali-jalan yang kamu minta (`requested`), permintaan persetujuan, kegagalan tugas yang diminta, serta pengiriman ringkasan terjadwal itu sendiri (`digest`).
-- **Menunggu jam tenang berakhir, lalu mulai sekali:** obrolan yang dipantau, dan jadwal yang berjalan terus-menerus (`*/15 * * * *`). Isinya mencakup semua sejak terakhir kali, dan model tidak dipakai selama menunggu. Jadwal pada jam yang dipilih orang tetap tepat waktu.
-- **Tunduk pada jam tenang dan batas harian:** giliran rekan otomatis (`automated_peer`), dan hal lain yang tidak diminta langsung (`proactive`).
+- **Tidak pernah ditahan atau dihitung:** balasan atas pesan manusia, pengingat dan janji sekali jalan yang kamu minta, kartu persetujuan, kegagalan tugas yang kamu minta, serta pengiriman ringkasan terjadwal itu sendiri.
+- **Menunggu jam tenang selesai, lalu mulai sekali:** obrolan yang dipantau dan jadwal yang berjalan terus-menerus (`*/15 * * * *`). Isinya mencakup semua sejak terakhir kali, tanpa memakai model selama menunggu. Jadwal pada jam yang dipilih orang tetap jalan tepat waktu.
+- **Tunduk pada jam tenang dan batas harian:** pesan otomatis dari asisten lain, dan hal lain yang tidak diminta langsung.
 
 ## Jam Tenang Lokal Asisten yang Aman DST
 
 Alih-alih selisih UTC tetap yang rusak saat perubahan *Daylight Saving Time*, MonoHarness menghitung waktu lokal menggunakan `jiff::tz::TimeZone` berdasarkan zona waktu IANA asisten (`soul.timezone`, misalnya `"UTC"` atau `"Asia/Jakarta"`).
 
 - **Toggle:** `valve.quiet_hours` di `monoharness.toml` (default `false`; bisa dimuat ulang langsung di **Pengaturan → Lanjutan**).
-- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `quiet_hours_start` dan `quiet_hours_end` (`"22:30"`).
+- **Jendela bawaan:** `[22:00, 07:00)` waktu lokal (melintasi tengah malam). Atur jendela lain sampai ke menitnya dengan `valve.quiet_hours_start` dan `valve.quiet_hours_end` (misalnya `"22:30"`).
 - **Ringkasan:** slot pengiriman di dalam jendela dilewati; bila semua slot ada di dalamnya, ringkasan datang saat jendela berakhir.
 - **Batas harian:** dihitung untuk tiap orang yang menerima pesan. Di grup, satu orang yang sudah cukup menahannya.
-- **Channel internal (`host`):** pertanyaan terbuka tanpa panggilan tetap diam dengan alasan `quiet_hours` selama jendela berlangsung; jawaban terbuka yang darurat dan memiliki balasan konkret langsung lolos.
+
+## Yang Ditahan Jam Tenang menurut Tempat
+
+| Tempat | Tidak pernah ditahan | Ditahan selama jam tenang |
+|---|---|---|
+| **Obrolan pribadi** | Balasan atas pesanmu, pengingat dan janji sekali jalan yang kamu minta, kartu persetujuan, kegagalan tugas yang kamu minta, dan ringkasan terjadwal | Pesan otomatis dari asisten lain, pesan yang tidak diminta, obrolan yang dipantau, dan jadwal terus-menerus tanpa jam pilihan (seperti `*/15 * * * *`), yang menunggu jam tenang selesai lalu jalan sekali |
+| **Channel** | Pertanyaanmu (dijawab tanpa menyebut nama asisten di setiap tingkat, termasuk **Kalau ditanya** dan **Sebagai tuan rumah**), panggilan langsung (`@Nama`, `@semua`), balasan ke asisten, dan peringatan bahaya dengan jawaban jelas di channel **Sebagai tuan rumah** | Di channel **Sebagai tuan rumah**, pertanyaan terbuka tanpa panggilan dari pengecekan jeda menunggu diam sampai jam tenang selesai |
+| **Grup aplikasi terhubung** | Panggilan langsung, balasan atas pertanyaan asisten, dan jawaban penimbang grup (termasuk peringatan bahaya) tidak ditahan oleh `valve.quiet_hours` | Pemberitahuan yang tidak diminta dan pesan otomatis dari asisten lain ke grup ditahan sampai waktu ringkasan berikutnya atau jam tenang selesai |
+
+Jadwal pada jam yang dipilih orang (misalnya `0 6 * * *` untuk ringkasan pagi di obrolan keluarga atau toko) tetap berjalan tepat waktu.
 
 ## Batas Harian & Ringkasan 3x/Hari
 
@@ -52,4 +61,4 @@ Saat pesan proaktif ditahan oleh jam tenang atau batas harian, Core menyimpannya
 ## Rem Rantai Kausal & Rem Loop Rekan
 
 - **Rem rantai pemicu otomatis (`valve.chain_brake`)**: Nonaktif secara bawaan (`false`); bila diaktifkan, menghentikan rantai bangun otomatis berurutan saat mencapai `valve.max_chain_wakes` (default `8`, rentang `1..=1000`) dengan tag `chain_brake`.
-- **Rem loop rekan (`peer_loop_brake`)**: Aktif secara bawaan (`true`) di `ValveConfig`; membaca `automated_actors` dan `consecutive_automated_turns_by_place` langsung dari `CoreState`, membatasi giliran otomatis berurutan per tempat (`DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS = 4`) dan lompatan delegasi antar-agen (`DEFAULT_MAX_A2A_HOPS = 3`).
+- **Rem loop antar-asisten (`peer_loop_brake`)**: Aktif secara bawaan (`true`); membatasi pesan otomatis berurutan di satu obrolan (bawaan `4`) dan berapa kali asisten saling meneruskan tugas (bawaan `3`).

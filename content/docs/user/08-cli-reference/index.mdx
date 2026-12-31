@@ -2,8 +2,8 @@
 title: "CLI Reference (mono / monoharness)"
 description: "Exhaustive reference of every mono / monoharness global flag, subcommand, argument, alias, and exit behavior."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/cli/src/lib.rs
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "6190e86cbaa936bb5dba315164fa3b066237a0dcce5d465115617ad5b66b4ad7"
+content_hash: "255f898fecafa47c41b6de911d971c342bdc045ab9ce633fbc6b78a2ab712cad"
 ---
 
 The MonoHarness CLI binary is **`monoharness`**, with **`mono`** installed alongside it as a symlink by `scripts/install.sh` (and copied as **`mono.exe`** on Windows by `scripts/install.ps1`). Every example below works identically with either `mono` or `monoharness`.
@@ -285,11 +285,11 @@ mono update [--check] [--version <TAG>] [--from-source]
 
 | Flag | Description |
 |---|---|
-| `--check` | Check GitHub Releases for a newer version without installing |
-| `--version <TAG>` | Install a specific release tag (e.g. `v0.1.0`) |
+| `--check` | Check GitHub Releases for a newer version without installing (picks the newest pre-release when no full release exists yet, and says so) |
+| `--version <TAG>` | Install a specific release tag (e.g. `v0.1.0` or `v0.1.0-rc.4`) |
 | `--from-source` | Build directly from GitHub `main` using Cargo instead of downloading a prebuilt release |
 
-- **Environment overrides:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
+- **Environment overrides:** `MONO_GITHUB_REPO` (default `ergatiks/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
 - **Fail-closed integrity:** Prebuilt updates verify checksums via the installer script and exit non-zero on failure without silently falling back to `--from-source`.
 
 ---
@@ -386,3 +386,20 @@ mono registry check <PATH> [--write-lock]
 | --- | --- |
 | `check <PATH>` | Verify `models.toml` syntax, aliases, routes, and sibling `models.lock` identity guard |
 | `--write-lock` | Append aliases missing from `models.lock` without rewriting existing fingerprints |
+
+---
+
+## `embed-server`
+
+Hold the memory search model (EmbeddingGemma 2, ~330 MB RAM) once for several installations on the same computer. Downloads the model once (220 MB) and serves loopback-only `/v1/embeddings` with no sign-in.
+
+```bash
+mono embed-server [--port <PORT>] [--folder <PATH>]
+```
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--port <PORT>` | — | Loopback port to answer on |
+| `--folder <PATH>` | User cache folder | Folder of the model files |
+
+Point each installation at it with `embed.backend = "embeddinggemma2_remote"` and `embed.endpoint_url = "http://127.0.0.1:<PORT>/v1/embeddings"` in `monoharness.toml`. While the server does not answer, assistants fall back to keyword search.

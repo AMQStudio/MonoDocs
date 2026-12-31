@@ -2,8 +2,8 @@
 title: "Referensi CLI (mono / monoharness)"
 description: "Referensi lengkap seluruh flag global, subperintah, argumen, alias, dan kode keluar untuk mono / monoharness."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/cli/src/lib.rs
@@ -21,7 +21,7 @@ source_files:
   - crates/cli/src/commands/update.rs
   - scripts/install.sh
   - scripts/install.ps1
-content_hash: "b55c2095cef18056c7067fe9764b3e9796fde0835b9f60963117836074b06ffe"
+content_hash: "40eb6bef39bcab56ef9ccb2928917beb16c289da87f52054abb42e8e15930bea"
 ---
 
 Biner CLI MonoHarness bernama **`monoharness`**, dan skrip `scripts/install.sh` juga membuat symlink **`mono`** di sampingnya (sedangkan `scripts/install.ps1` memasang **`mono.exe`** di Windows). Seluruh contoh di bawah ini bekerja persis sama dengan `mono` maupun `monoharness`.
@@ -285,11 +285,11 @@ mono update [--check] [--version <TAG>] [--from-source]
 
 | Flag | Keterangan |
 |---|---|
-| `--check` | Memeriksa GitHub Releases untuk versi lebih baru tanpa memasang |
-| `--version <TAG>` | Memasang tag rilis tertentu (misalnya `v0.1.0`) |
+| `--check` | Memeriksa GitHub Releases untuk versi lebih baru tanpa memasang (memilih prarilis terbaru saat belum ada rilis penuh, dan memberi tahu) |
+| `--version <TAG>` | Memasang tag rilis tertentu (misalnya `v0.1.0` atau `v0.1.0-rc.4`) |
 | `--from-source` | Membangun langsung dari cabang `main` GitHub memakai Cargo alih-alih mengunduh rilis prabangun |
 
-- **Penimpa lingkungan:** `MONO_GITHUB_REPO` (default `AMQStudio/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
+- **Penimpa lingkungan:** `MONO_GITHUB_REPO` (default `ergatiks/MonoHarness`), `MONO_UPDATE_CHECK_URL`, `MONO_INSTALLER_URL`.
 - **Integritas gagal-tertutup:** Pembaruan prabangun memverifikasi checksum melalui skrip installer dan keluar dengan status gagal tanpa diam-diam beralih ke `--from-source`.
 
 ---
@@ -386,3 +386,20 @@ mono registry check <PATH> [--write-lock]
 | --- | --- |
 | `check <PATH>` | Memverifikasi sintaks `models.toml`, alias, rute, dan penjaga identitas `models.lock` di sebelahnya |
 | `--write-lock` | Menambahkan alias yang belum ada di `models.lock` tanpa menulis ulang sidik jari lama |
+
+---
+
+## `embed-server`
+
+Menahan model pencarian memori (EmbeddingGemma 2, sekitar 330 MB RAM) sekali saja untuk beberapa pemasangan di komputer yang sama. Model diunduh sekali (220 MB) dan melayani `/v1/embeddings` hanya di loopback lokal tanpa masuk akun.
+
+```bash
+mono embed-server [--port <PORT>] [--folder <PATH>]
+```
+
+| Flag | Default | Keterangan |
+| --- | --- | --- |
+| `--port <PORT>` | — | Port loopback yang dipakai untuk menjawab |
+| `--folder <PATH>` | Folder cache pengguna | Folder tempat berkas model disimpan |
+
+Arahkan tiap pemasangan ke server ini lewat `embed.backend = "embeddinggemma2_remote"` dan `embed.endpoint_url = "http://127.0.0.1:<PORT>/v1/embeddings"` di `monoharness.toml`. Selama server tidak menjawab, asisten mencari memori memakai kata kunci.

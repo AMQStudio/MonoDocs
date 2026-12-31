@@ -2,7 +2,7 @@
 title: "People & Cross-Body Identity Links"
 description: "How MonoHarness resolves cross-adapter identities deterministically via [[person]], bilateral dual-nonce challenges, and strict anti-escalation guards."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -11,7 +11,7 @@ source_files:
   - crates/gateway/src/governance/links.rs
   - web/src/kit/settings/Settings.tsx
   - crates/cli/src/commands/link.rs
-content_hash: "6c1e1e5de71ad2ba13fa3ca97857d38490fce1e3c00cd28034dfa77638b7f5f4"
+content_hash: "acb16d0ba420e32b1a201901a8f89b949607e5a002336bbce9a8cd3f47f6e9a6"
 ---
 
 When you talk to MonoHarness from the terminal, Telegram, and WhatsApp, each adapter sees a different platform account `(body_id, account_id)`. MonoHarness resolves those platform accounts into canonical `ActorId`s **deterministically**—never by guessing from display names or phone numbers.
@@ -86,7 +86,9 @@ accounts = [{ body_id = "group", account_id = "wa:group:1203…@g.us" }]
 
 ## Dual-Nonce Bilateral Linking (`mono link`)
 
-To link two accounts dynamically without editing `monoharness.toml` by hand, MonoHarness uses a dual-nonce bilateral challenge:
+To link two non-owner accounts dynamically without editing `monoharness.toml` by hand, MonoHarness uses a dual-nonce bilateral challenge. To mark a WhatsApp or Telegram account as **your own (owner)** account, tell Mono in the main assistant chat inside the app instead, then press **Allow once** on the card—see [Channels & Plugins Overview](/docs/user/04-channels-and-plugins/overview#telling-mono-an-account-is-yours).
+
+For non-owner links, the challenge works in four steps:
 
 1. **Initiate**: Generates a `challenge_id` and two CSPRNG nonces (`nonce_1` for the primary account, `nonce_2` for the secondary account).
 2. **Deliver out of band**: Send `nonce_1` to the primary account and `nonce_2` to the secondary account to prove control of both accounts.
@@ -99,7 +101,7 @@ Unless the link was made with `retroactive_merge`, the new account does not see 
 
 ### People in the Web UI
 
-**Settings → Permissions** lists the people, their roles and what each may do. People from linked apps can be added there.
+**Settings → Permissions** lists existing people, their roles and what each may do. You cannot add a person or link your owner account there. To mark your own WhatsApp or Telegram account as yours, tell Mono in the main assistant chat inside the app and press **Allow once**.
 
 ### Managing Links in the CLI (`mono link`)
 

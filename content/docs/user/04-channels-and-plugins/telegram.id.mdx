@@ -2,14 +2,14 @@
 title: "Telegram"
 description: "Pasang dan jalankan adaptor resmi Telegram Bot API berbahasa Rust (body-telegram)."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
-content_hash: "225080f60e564b755289518b94df452b6c643cc7e474d6ba011d94f6b32efa04"
+content_hash: "5b0aab6fa85140ef2692fe8ab679aecfee93f32e4a1c16aab23b72bf36b40347"
 ---
 
 `mono-telegram` (biner `body-telegram`) adalah salah satu plugin pesan Waist-2 referensi resmi berbahasa Rust murni di atas Telegram Bot API (`reqwest` + `tokio`). Sama seperti plugin Waist-2 resmi maupun pihak ketiga lainnya, adaptor ini berjalan terisolasi di luar proses inti, mendukung chat pribadi (`tg:dm:<chat_id>`) dan grup (`tg:group:<chat_id>`), serta lolos uji `monoharness-conformance body --level should`.
@@ -34,7 +34,7 @@ content_hash: "225080f60e564b755289518b94df452b6c643cc7e474d6ba011d94f6b32efa04"
 Pasang `telegram` langsung lewat CLI (mengunduh biner rilis terverifikasi SHA-256 dan menulis `[plugins.telegram]` ke `monoharness.toml`) atau di **Pengaturan → Aplikasi**:
 
 ```sh
-mono plugin install --repo AMQStudio/mono-telegram
+mono plugin install --repo ergatiks/mono-telegram
 ```
 
 *(Opsional: tambahkan `--version <tag>` untuk memilih versi tertentu. `mono plugin install telegram` bisa dipakai kalau `plugin_catalog_url` menunjuk ke sebuah katalog.)*
@@ -65,21 +65,17 @@ Atau ekspor `TELEGRAM_BOT_TOKEN` di variabel lingkungan proses Gateway.
 Jika kamu ingin bot membaca seluruh pesan di grup Telegram (bukan hanya `/perintah` dan `@mention`), matikan Group Privacy mode di `@BotFather` (`/setprivacy` -> `Disable`) lalu masukkan ulang bot ke grup.
 </Callout>
 
-## 3. Ikat Akun Pemilik
+## 3. Beri Tahu Mono Bahwa Akun Ini Milikmu
 
-Petakan ID numerik pengguna Telegram kamu (`tg:user:<id>`) ke `actor_id = "owner"` di `monoharness.toml` agar tombol persetujuan inline `approval.prompt` dan perintah RBAC tingkat pemilik mengenalimu:
+Selama akun Telegram belum kamu tautkan ke dirimu, pesan darinya dianggap sebagai pesan tamu.
 
-```toml
-[[person]]
-actor_id = "owner"
-owner = true
-roles = ["owner"]
-accounts = [
-  { body_id = "body-telegram", account_id = "tg:user:123456789" },
-]
-```
+1. Kirim satu pesan ke bot dari akun Telegram itu.
+2. Buka aplikasi Mono (obrolan dengan asisten utama) lalu bilang dengan kata-katamu sendiri bahwa akun itu milikmu.
+3. Sebuah kartu muncul menyebut akun dan aplikasinya. Tekan **Izinkan sekali**.
 
-Kamu juga dapat memeriksa identitas yang terdeteksi di chat memakai `/whoami`, atau menautkan akun dengan `mono link`.
+Ini langsung berlaku. Siapa pun yang memegang akun itu bisa melakukan semua yang kamu bisa, jadi lakukan hanya untuk akunmu sendiri. Hal ini tidak bisa dilakukan dari WhatsApp, Telegram, atau grup. Untuk membatalkannya, minta Mono dengan cara yang sama di aplikasi.
+
+Setelah akunmu tertaut, kamu bisa memeriksa bagaimana bot mengenalimu dengan mengirim `/whoami` (akun yang belum dijawab Mono tidak mendapat balasan perintah). Untuk orang lain atau konfigurasi manual, lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Konfigurasi Mandiri `plugins/telegram.toml`
 
@@ -98,4 +94,4 @@ Kamu dapat mengubah nilai ini di **Pengaturan → Aplikasi → Telegram**.
 mono serve --plugin telegram
 ```
 
-Kirim `/help` atau `/whoami` ke botmu di chat pribadi Telegram untuk memastikan koneksi dan penyaringan perintah RBAC berjalan tanpa memanggil LLM.
+Setelah menautkan akun di langkah 3, kirim `/help` atau `/whoami` ke botmu di chat pribadi Telegram untuk memastikan koneksi berjalan tanpa memanggil LLM (akun yang belum tertaut tidak mendapat balasan).

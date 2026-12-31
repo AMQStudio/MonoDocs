@@ -2,8 +2,8 @@
 title: "Workspace Crates Overview"
 description: "Dependency DAG, Rust 2024 edition settings, unsafe_code lint policy, and runtime vs evaluation crate boundaries across MonoHarness."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - Cargo.toml
@@ -19,7 +19,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "70b46a6744f535e098027381ac8e33054dabb3d107b419a2876f2551cff4442b"
+content_hash: "f19e42f2a10b8bd79807ff25c0c5c5bc05eb931c952ed81afc368ba134307f8f"
 ---
 
 MonoHarness is organized as a single 11-member Cargo workspace using **Rust Edition 2024** (`resolver = "3"`, Apache-2.0 license, package version `0.1.0`) defined in `Cargo.toml`. Three standalone subprojects—`crates/lab`, `fuzz`, and `examples/cleanroom-body`—are explicitly listed in `[workspace].exclude` so evaluation harnesses, fuzz targets, and cleanroom SDK samples maintain isolated lockfiles without introducing duplicate `monoharness-protocol` dependency graphs.
@@ -125,7 +125,7 @@ Root `Cargo.toml` configures `[profile.dev]` with `debug = "line-tables-only"`, 
 - [monoharness-gateway](/docs/dev/04-crates/gateway): Single-owner Tokio runtime, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, and `OfficialCatalog`.
 - [monoharness-web](/docs/dev/04-crates/web): Loopback Axum HTTP/SSE server, six-section Settings, open-turn driver, plugin UI host, and embedded React SPA.
 - [monoharness-workspace](/docs/dev/04-crates/workspace): Built-in plugin for files, commands and PDFs, with undo per turn.
-- `monoharness-script` (`crates/script`): Built-in QuickJS runner for assistant-written `plugin.js` plugins (`__builtin-script`), enforcing declared `hosts`, `https://` (`http://` only on `127.0.0.1` / `*.localhost`), no userinfo, no redirects, placeholder secret marks, and optional OAuth 2.0 device flow.
-- [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 17 `Commands` subcommands (`service`, `souls`, `delegations`, `user-memory`, etc.), `--json` mode, daemon `serve`, and operational tooling.
+- [monoharness-script](/docs/dev/04-crates/script): Built-in QuickJS runner for assistant-written `plugin.js` plugins (`__builtin-script`), enforcing declared `hosts`, `https://` (`http://` only on `127.0.0.1` / `*.localhost`), no userinfo, no redirects, placeholder secret marks, and optional OAuth 2.0 device flow.
+- [monoharness-cli](/docs/dev/04-crates/cli): `clap` `Cli` and all 19 `Commands` subcommands (`service`, `souls`, `delegations`, `user-memory`, `embed-server`, etc.), `--json` mode, daemon `serve`, and operational tooling.
 - [monoharness-lab](/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 benchmark specs (24 runnable + 11 gap-fill), `CostGuard`, and Pareto / Holm-Bonferroni statistics.
 - [monoharness-conformance](/docs/dev/04-crates/conformance): Black-box NDJSON `stdio` TCK runner, `B-MUST`/`SHOULD`/`MAY` and `C-MUST`/`SHOULD`/`MAY` checks, `CompatibilityReport`, and cleanroom proof.

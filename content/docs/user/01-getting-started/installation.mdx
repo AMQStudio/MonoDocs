@@ -2,8 +2,8 @@
 title: "Installation"
 description: "Install MonoHarness on Linux, macOS, WSL2, or Windows, build from source with the WebUI, and complete first-run setup."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - README.md
@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "597cfb5b3d06c1b2774e50b6b74448b96b7ba0e0a746130c9fb00d5168fce992"
+content_hash: "abf8482d32f59ba052a7831443514f5bb510852ae6af4e1577a1c11ca401dd6d"
 ---
 
 MonoHarness ships as a single native Rust binary (`monoharness`) with a short command alias (`mono`). Every CLI command works identically whether you type `mono` or `monoharness`.
@@ -26,26 +26,26 @@ Run the official installer script:
 curl -fsSL https://mono.amqs.net/install.sh | bash
 ```
 
-Until `v0.1.0` is released there are only pre-releases, and the installer takes one only when you name it. Without a name it builds from source, which needs Rust:
+When no full release is published yet, the installer picks the newest pre-release (currently `v0.1.0-rc.4`, published 31 December 2026) and says so. To pin that tag explicitly:
 
 ```bash
-curl -fsSL https://mono.amqs.net/install.sh | bash -s -- --version v0.1.0-rc.3
+curl -fsSL https://mono.amqs.net/install.sh | bash -s -- --version v0.1.0-rc.4
 ```
 
 Or use the direct GitHub mirror (identical script):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.sh | bash
 ```
 
 What `install.sh` does:
 1. Detects your OS/architecture (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, or `aarch64-apple-darwin`).
-2. Downloads the release archive and verifies its SHA-256 digest against `SHA256SUMS.txt` (failing closed on any mismatch or missing manifest).
+2. Downloads the release archive and verifies its SHA-256 digest against `SHA256SUMS.txt` (failing closed on any mismatch or missing manifest). Downloads stop only if the connection stalls (`--connect-timeout 15 --speed-limit 1024 --speed-time 60`), not after 60 seconds total, and an interrupted download is reported separately from a missing archive.
 3. If no prebuilt release exists for your platform yet, falls back to building from source with `cargo` (into `~/.local/share/monoharness/src`).
 4. Installs `monoharness` into `~/.local/bin` and symlinks `mono` alongside it.
 
 Installer flags can be passed via `bash -s --`:
-- `--version <tag>`: install a specific release tag (for example `v0.1.0`). A pre-release, such as `v0.1.0-rc.3`, is only installed when you name it; `mono update` passes over pre-releases too.
+- `--version <tag>`: install a specific release tag (for example `v0.1.0` or `v0.1.0-rc.4`). When omitted and no full release exists yet, `install.sh` (and `mono update --check`) picks the newest pre-release and prints a notice.
 - `--from-source`: build directly from GitHub `main` using Cargo. The installer builds the WebUI SPA before running `cargo build --release` when Node.js is available.
 - `--dir <path>`: override the target binary directory (default: `~/.local/bin`, or `MONO_INSTALL_DIR`).
 
@@ -61,26 +61,26 @@ export PATH="$HOME/.local/bin:$PATH"
 irm https://mono.amqs.net/install.ps1 | iex
 ```
 
-Until `v0.1.0` is released, name the pre-release so the installer downloads the prebuilt binary instead of building from source:
+When no full release is published yet, `install.ps1` picks the newest pre-release and says so (including on Windows PowerShell 5.1). To pin a tag explicitly:
 
 ```powershell
-$env:MONO_VERSION = "v0.1.0-rc.3"; irm https://mono.amqs.net/install.ps1 | iex
+$env:MONO_VERSION = "v0.1.0-rc.4"; irm https://mono.amqs.net/install.ps1 | iex
 ```
 
 Direct GitHub mirror:
 
 ```powershell
-irm https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.ps1 | iex
 ```
 
-On Windows, `install.ps1` installs `monoharness.exe` and `mono.exe` into `%LOCALAPPDATA%\MonoHarness\bin`, verifies `SHA256SUMS.txt`, and adds the directory to your user `PATH`. You can configure `$env:MONO_VERSION`, `$env:MONO_FROM_SOURCE = "1"`, or `$env:MONO_INSTALL_DIR` before running `iex`.
+On Windows, `install.ps1` installs `monoharness.exe` and `mono.exe` into `%LOCALAPPDATA%\MonoHarness\bin`, verifies `SHA256SUMS.txt`, and adds the directory to your user `PATH` (set `$env:MONO_NO_PATH_UPDATE = "1"` to skip editing `PATH`). You can also configure `$env:MONO_VERSION`, `$env:MONO_FROM_SOURCE = "1"`, or `$env:MONO_INSTALL_DIR` before running `iex`.
 
 ## Build from Source
 
 To build directly from a local checkout (requires Rust stable, Edition 2024, and Node.js to embed the WebUI):
 
 ```bash
-git clone https://github.com/AMQStudio/MonoHarness.git
+git clone https://github.com/ergatiks/MonoHarness.git
 cd MonoHarness
 source "$HOME/.cargo/env"
 
@@ -133,6 +133,24 @@ Or update directly from `main` / pin a specific tag:
 mono update --from-source
 mono update --version v0.1.0
 ```
+
+## Several Installations on One Computer
+
+Every installation loads the memory search model (EmbeddingGemma 2, ~330 MB RAM) by itself. Run one shared process for all of them:
+
+```bash
+monoharness embed-server --port 3850
+```
+
+It downloads the model once (220 MB) and answers on loopback only without sign-in. Point each installation at it in `monoharness.toml`:
+
+```toml
+[embed]
+backend = "embeddinggemma2_remote"
+endpoint_url = "http://127.0.0.1:3850/v1/embeddings"
+```
+
+While the server does not answer, assistants fall back to keyword search.
 
 ## Verify Installation
 

@@ -1,9 +1,9 @@
 {
-  "build_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-  "commit_date": "2026-12-26",
+  "build_commit": "4f5913321f222de40b40627140a606075f92f78d",
+  "commit_date": "2026-12-31",
   "version": "0.1.0",
-  "generated_at": "2026-12-26T06:28:02.586Z",
-  "eligible_file_count": 1616,
+  "generated_at": "2026-12-31T05:30:36.030Z",
+  "eligible_file_count": 1647,
   "denied_excluded_count": 1,
   "excluded_patterns": [
     "lab/scenarios/sealed/**",
@@ -12,7 +12,7 @@
     "*.key",
     "*.pem"
   ],
-  "crates_count": 10,
+  "crates_count": 11,
   "openspec_domain_count": 7,
   "openspec_spec_count": 47,
   "openspec_domains": [
@@ -261,6 +261,7 @@
     ],
     "command_files": [
       "crates/cli/src/commands/approvals.rs",
+      "crates/cli/src/commands/embed_server.rs",
       "crates/cli/src/commands/export_learning.rs",
       "crates/cli/src/commands/inspect.rs",
       "crates/cli/src/commands/link.rs",
@@ -688,6 +689,26 @@
             "description": ""
           }
         ]
+      },
+      {
+        "name": "embed-server",
+        "variant": "EmbedServer",
+        "args_struct": "EmbedServerArgs",
+        "description": "Hold the memory model (EmbeddingGemma 2) once for several installations on this computer.",
+        "flags": [
+          {
+            "field": "port",
+            "flag": "--port",
+            "type": "u16",
+            "description": "Loopback port to answer on."
+          },
+          {
+            "field": "folder",
+            "flag": "--folder",
+            "type": "Option<PathBuf>",
+            "description": "Folder of the model files (default: the cache folder of this user)."
+          }
+        ]
       }
     ],
     "subcommands": {
@@ -759,7 +780,7 @@
       "locale": "id",
       "title": "Batas Waist-1 & Waist-2",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "db95ad68c0bfd98d3c3c2ff54188420008c42ac1e77dbc30f180c137adf00518"
@@ -770,7 +791,7 @@
       "locale": "en",
       "title": "Waist-1 & Waist-2 Boundaries",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "483f508b74af8c5dcfa6f3454741f9d89b617c677cca2e8cfe2c0f3b3e25b7a0"
@@ -781,7 +802,7 @@
       "locale": "id",
       "title": "C4 Konteks, Kontainer, dan Komponen",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "98fdcc741f2dd8b1423cca13ce66044dbac614a4af89b064d44eef8b72012993"
@@ -792,7 +813,7 @@
       "locale": "en",
       "title": "C4 Context, Containers, and Components",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "4d0287c98af3f640fffe77289e6f0841c13aad0bf62eb985d8ae423a685064a2"
@@ -803,7 +824,7 @@
       "locale": "id",
       "title": "Loop Event & Turn",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "644d70adcc56395cde153ccb4ca9e8a0433f6c92e55e0bcbf0f9092d28305630"
@@ -814,7 +835,7 @@
       "locale": "en",
       "title": "The Event & Turn Loop",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "2d861b5f6c138fd0435bc4acaa78f066f6019564c03c9043782160550cfa7d46"
@@ -825,10 +846,10 @@
       "locale": "id",
       "title": "Tumpukan Hourglass & Ringkasan Sistem",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "54af2715a22fb12e1ef2b4abfc9a0b5d0a6051fadb8fddb52ed25cebcd9f6682"
+      "content_hash": "df271475c9b3323b252f36daf1083101335bc40a89094267ccad29e47ba7486c"
     },
     {
       "file": "content/docs/dev/01-architecture/index.mdx",
@@ -836,10 +857,10 @@
       "locale": "en",
       "title": "The Hourglass Stack & System Overview",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "535ecb56dfa1542e1ea3678a1f32f07acf7e55fa09a3fd476988941100928b0c"
+      "content_hash": "d7bc1649622b19308b408ee3e6e4574080e7f7c985fd786b032a928e988e091c"
     },
     {
       "file": "content/docs/dev/01-architecture/invariants.id.mdx",
@@ -847,10 +868,10 @@
       "locale": "id",
       "title": "Invarian Arsitektur",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "f586d238b72664d04708b79ddafe4870f8d8ca081cf8c2c251de28af3908944d"
+      "content_hash": "52b7c8e53f5ab4d1c80ebd58e84faca017928e359cf7ba99c9bab512ecd53992"
     },
     {
       "file": "content/docs/dev/01-architecture/invariants.mdx",
@@ -858,10 +879,10 @@
       "locale": "en",
       "title": "Architecture Invariants",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "f27601e22864bb5f2b0c76a597f0bbd36a526c0cb865de74f3c2d7d7ce172fa2"
+      "content_hash": "162d9be9169199afe11300fc2daefd1588ee29e65cf9cefaf8c71180bc9827a2"
     },
     {
       "file": "content/docs/dev/02-multi-soul/index.id.mdx",
@@ -869,10 +890,10 @@
       "locale": "id",
       "title": "Arsitektur Multi-Soul",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "f3864c9d9483bf707b33b8aecae7c7ce9dbd1275bb0826562324157804768d30"
+      "content_hash": "8ede85380803e939b5b8c8934d57fedf78346b6d741d604dfffe505e53ab7065"
     },
     {
       "file": "content/docs/dev/02-multi-soul/index.mdx",
@@ -880,10 +901,10 @@
       "locale": "en",
       "title": "Multi-Soul Architecture",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "7316146142b1e069ef8ee4e22690e36feaed88eb9a0500ffcaea5da725b6c41c"
+      "content_hash": "54c8c45d603e3becf58764b71057e455f7a878e676985053a5b8aa9102480349"
     },
     {
       "file": "content/docs/dev/03-memory-architecture/active-inference-beliefs-and-expectations.id.mdx",
@@ -891,7 +912,7 @@
       "locale": "id",
       "title": "Inferensi Aktif: Keyakinan, Agensi, dan Ekspektasi",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "3cea87d89c1f1388d900b660c98bcbaad9ecd573ca29e9fb295b56d2d97e33a2"
@@ -902,7 +923,7 @@
       "locale": "en",
       "title": "Active Inference: Beliefs, Agency, and Expectations",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "15cc7d34f0647cda5f3a0868c4d98dd525626a9e90b18fcb81a4bb6e5a9f94b0"
@@ -913,7 +934,7 @@
       "locale": "id",
       "title": "Transkrip, Kompresi & Penyusunan Konteks",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "451a11b9a76879a73bd392b188fd713ee37c4b19e7654516b32725e3d7540471"
@@ -924,7 +945,7 @@
       "locale": "en",
       "title": "Transcript, Compaction & Context Assembly",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "d07b07dc0a6a70f6bec04526fdfec16e8cabd202f054c9b5c0050e224a7d17f1"
@@ -935,7 +956,7 @@
       "locale": "id",
       "title": "Log Event-Sourced dan Segmented Store",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "80843f6e1c6bfd6558fb5fbadc0a4f4c413c041cab4faae1821899547d101cc7"
@@ -946,7 +967,7 @@
       "locale": "en",
       "title": "Event-Sourced Log and Segmented Store",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "4a7157e3654a2feebe4ecac572f4a06584d74aa5ea100a6f1868ad340b405fb4"
@@ -957,7 +978,7 @@
       "locale": "id",
       "title": "Ringkasan Arsitektur Memori",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "7174d61bd324ffb76c147ed09766fe3087606664b1e9f7d7ac9af159b25498fe"
@@ -968,7 +989,7 @@
       "locale": "en",
       "title": "Memory Architecture Overview",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "d2c07a4db1c0837167c619baf1654d868ad42248220084403b2322601d180e9c"
@@ -979,7 +1000,7 @@
       "locale": "id",
       "title": "Cakupan Privasi dan Penghapusan Keras",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "298108327f41e44f0c05f27a72d13c093e995bbf000347aa6248bc1b6c336ba8"
@@ -990,7 +1011,7 @@
       "locale": "en",
       "title": "Privacy Scoping and Hard Forgetting",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "88fbc547137c8099e700cd714ddaee49244d98a4ea2deb32f8dbb814e31ef914"
@@ -1001,7 +1022,7 @@
       "locale": "id",
       "title": "Fondasi Riset dan Pemetaan Brain Map",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "d277392950afed21374b80d925d75ed80f93453e904baee70794df4f6d8e9f7c"
@@ -1012,7 +1033,7 @@
       "locale": "en",
       "title": "Research Foundations and Brain Map Crosswalk",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "f5a2bd91c6a0e88313bf9682a751d89eec406fabbd6b220c7bb7f8f07c18665b"
@@ -1023,7 +1044,7 @@
       "locale": "id",
       "title": "Konsolidasi Tidur dan Skill Prosedural",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "f7a21fa8812da079f4c024c24845c46088c183c387f1e3ed4204845c9baf291e"
@@ -1034,7 +1055,7 @@
       "locale": "en",
       "title": "Sleep Consolidation and Procedural Skills",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "da9eea3bf219669e6009dc0bb6551f4d34bf321d7bf1d50e87c9795e56287f10"
@@ -1045,7 +1066,7 @@
       "locale": "id",
       "title": "Indeks Vektor dan Recall Hibrida",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "25a1f3727e25f635cee528ae93766675f0ac81bbf6826d2cb91b2494e39099b1"
@@ -1056,7 +1077,7 @@
       "locale": "en",
       "title": "Vector Indexing and Hybrid Recall",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "b05c64b5db3ea744cce01adb7c1ec33061281b7d54d586cd784e00627d93b9b1"
@@ -1067,7 +1088,7 @@
       "locale": "id",
       "title": "monoharness-cli",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "ae57a223bce8810eaf33f74b0435c84b121b4caf77db4546b51584e0a960b8bd"
@@ -1078,7 +1099,7 @@
       "locale": "en",
       "title": "monoharness-cli",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "4d0ee10bc4d707be2de70540886dd27355fb17726b6af3d717b1b02d2bb7ba96"
@@ -1089,7 +1110,7 @@
       "locale": "id",
       "title": "monoharness-conformance",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "957db0f1767f860538eabbf39206e4907b9c6cc8343f601a3b95d064e462a96c"
@@ -1100,7 +1121,7 @@
       "locale": "en",
       "title": "monoharness-conformance",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "fc69d5aca7ef15dbb6eb9fead7061ebf3d29b006ce096bb156b221732bab9c1c"
@@ -1111,7 +1132,7 @@
       "locale": "id",
       "title": "monoharness-core",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "8902aecf618902762524260971ea494e79016399be0f274894dc579714b37f17"
@@ -1122,7 +1143,7 @@
       "locale": "en",
       "title": "monoharness-core",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "7c2c07fa3eb2157da20e137f72641a595e5cc257f8aaeeccc2dd64af370a6f77"
@@ -1133,10 +1154,10 @@
       "locale": "id",
       "title": "monoharness-gateway",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "5ec1af8e07b7b3033ea63be3a9f20c09cc70ec926ece29e71bf25f2e8fa3a7fe"
+      "content_hash": "857110b5ea95f0996b1aba466a19998b9ff847a196691c098cde6b75c63a0453"
     },
     {
       "file": "content/docs/dev/04-crates/gateway.mdx",
@@ -1144,10 +1165,10 @@
       "locale": "en",
       "title": "monoharness-gateway",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "f714d1db093488d20a5c9799dc5d9d42be2a63ec6e224ec3d1e722a61184f676"
+      "content_hash": "1c927f7a19fca5eb83dd79d853c72f8e0863e86636f949779f15f76b6930d6a6"
     },
     {
       "file": "content/docs/dev/04-crates/index.id.mdx",
@@ -1155,10 +1176,10 @@
       "locale": "id",
       "title": "Ringkasan Crate Workspace",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "92b63051af7fd81b390cb6f51e630615b6df8c6c256b13fc7a16ec43a86fc701"
+      "content_hash": "a4ced7c185c2cb6decbbc635dc288b81f556aea67dad3962619b0048e5d5aedb"
     },
     {
       "file": "content/docs/dev/04-crates/index.mdx",
@@ -1166,10 +1187,10 @@
       "locale": "en",
       "title": "Workspace Crates Overview",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "b85adbfa8aa16ce2adfe548117591d5aaa4f083f791c6269fbec0547e801e76f"
+      "content_hash": "f19e42f2a10b8bd79807ff25c0c5c5bc05eb931c952ed81afc368ba134307f8f"
     },
     {
       "file": "content/docs/dev/04-crates/lab.id.mdx",
@@ -1177,7 +1198,7 @@
       "locale": "id",
       "title": "monoharness-lab",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "838ac2c7a5019f893b0d2351598d3276bdb836c8e105d7e97f8f363c47e41fcd"
@@ -1188,7 +1209,7 @@
       "locale": "en",
       "title": "monoharness-lab",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "74a7c9c28e194d9876de3f7ca5b459d4b01d26b3f18730d78b353aef8e30dd2e"
@@ -1199,7 +1220,7 @@
       "locale": "id",
       "title": "monoharness-protocol",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "737e6a8336c53ec792b575f2ce653556f86e214af857e1767972370476c06608"
@@ -1210,7 +1231,7 @@
       "locale": "en",
       "title": "monoharness-protocol",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "838703c9d3c84ccf2384c1265c29b1bc6619ab51ac14f0979b9c4f2cedc0a13f"
@@ -1221,10 +1242,10 @@
       "locale": "id",
       "title": "monoharness-reason",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
-      "content_hash": "c328b477ec41d4654c38732df12a8531b405a2943555d21dfc30378ec26517fb"
+      "content_hash": "8b25ccf467e0f3c977289c1a1917d14b392302451bd95c1745d482b67660fa46"
     },
     {
       "file": "content/docs/dev/04-crates/reason.mdx",
@@ -1232,10 +1253,32 @@
       "locale": "en",
       "title": "monoharness-reason",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
-      "content_hash": "f2fc82a5973f573fdae0c20b143a4f3fc9e35022af3b9978332b184b13b0b377"
+      "content_hash": "7c7f40f5cb7b773b752efa60933564b9617d240eee5d088d1d7a058919d67e73"
+    },
+    {
+      "file": "content/docs/dev/04-crates/script.id.mdx",
+      "url": "/id/docs/dev/04-crates/script",
+      "locale": "id",
+      "title": "monoharness-script",
+      "version": "0.1.0",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
+      "status": "stable",
+      "content_hash": "242a76d0390455a1ea1c5eba7f7ca5da789c2bc39bed0d10cba704d785a54095"
+    },
+    {
+      "file": "content/docs/dev/04-crates/script.mdx",
+      "url": "/docs/dev/04-crates/script",
+      "locale": "en",
+      "title": "monoharness-script",
+      "version": "0.1.0",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
+      "status": "stable",
+      "content_hash": "c0d1f32b2971eda5f1b818a13ce4542fb190ba10cc4c9ca376b1a0e9a7169bd2"
     },
     {
       "file": "content/docs/dev/04-crates/store.id.mdx",
@@ -1243,7 +1286,7 @@
       "locale": "id",
       "title": "monoharness-store",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "6cbbcf0c23634b6e6caed174d9a1a88bfff1bbf9f12c73450b249ca878f8bed9"
@@ -1254,7 +1297,7 @@
       "locale": "en",
       "title": "monoharness-store",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "f146d2e047ad3bae830873f966c3559f70cb1ce3715660acdd2c6c5c908b6b04"
@@ -1265,10 +1308,10 @@
       "locale": "id",
       "title": "monoharness-valve",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "c828cc86ddf1ed223c95f43f0e952be9b10493f0452f7c3cf9fadab75814d363"
+      "content_hash": "42756ed29fd861d38d1f8bb882d4b4880f34cd524211eb22c60d5ef8bcf3df71"
     },
     {
       "file": "content/docs/dev/04-crates/valve.mdx",
@@ -1276,10 +1319,10 @@
       "locale": "en",
       "title": "monoharness-valve",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "ffeab0e03ee604feb3bcd99d9609f5167f29db99d17085d8f3e649c2ff1ea762"
+      "content_hash": "f08505abadba446d8656c87b040aa8edfa858d1b1cdf9ce8dcdbaa417a61a333"
     },
     {
       "file": "content/docs/dev/04-crates/web.id.mdx",
@@ -1287,10 +1330,10 @@
       "locale": "id",
       "title": "monoharness-web",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "48f03139cb9530d4c8af4e864a1d45598c68cd12054a103887aa9a56dbe6d89e"
+      "content_hash": "e69489658746f4a94e49c2c94c67d044f8b29552b0e0ce7ed175fce048184e8b"
     },
     {
       "file": "content/docs/dev/04-crates/web.mdx",
@@ -1298,10 +1341,10 @@
       "locale": "en",
       "title": "monoharness-web",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "fddc54397fab9a4a426ac8c66b3651245bf789f55ad7525fac6e0b3bcd492f51"
+      "content_hash": "22b1428d80fbc1730d90c63134bfaebbcfd9ea8b860d3049bb96f29f89cb2e26"
     },
     {
       "file": "content/docs/dev/04-crates/workspace.id.mdx",
@@ -1309,10 +1352,10 @@
       "locale": "id",
       "title": "monoharness-workspace",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
-      "content_hash": "03e9c198ab9ebbe02e9b3aa85caf9f08572f71f9645220d2eb8b1650c679cd64"
+      "content_hash": "7a8cf7779748643c1915cb08683e0f7b000c359ac6e3cb34cd6732344b01fdf9"
     },
     {
       "file": "content/docs/dev/04-crates/workspace.mdx",
@@ -1320,10 +1363,10 @@
       "locale": "en",
       "title": "monoharness-workspace",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
-      "content_hash": "a97b5167119049acc3ad0365ee9479277eafdb92c9e0a04acd7cfc516e4a106a"
+      "content_hash": "8d85a84fed39d58f083a121a2402269cb29f2efdf89ac1485587147ab2687655"
     },
     {
       "file": "content/docs/dev/05-plugins-and-waist2/cleanroom-body-and-sdks.id.mdx",
@@ -1331,7 +1374,7 @@
       "locale": "id",
       "title": "Cleanroom Body & SDK Multi-Bahasa",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "050da45fd622ca1908e401e2eb5ddaf60c9bac6ebf9d639afe6a7f14ea686406"
@@ -1342,7 +1385,7 @@
       "locale": "en",
       "title": "Cleanroom Body & Multi-Language SDKs",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "9fe52a9dc8cc002aae8007a11321552dd7dd50d2eb7cf065258b3c1fde0e0379"
@@ -1353,10 +1396,10 @@
       "locale": "id",
       "title": "Messaging Bodies & Integrasi Lintas Platform",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "f79dd8ddb3bf8a444819c872d190f3387d014a68ef89dbc2694f6e898a0d3ee3"
+      "content_hash": "f69b0699c781e3f47f5e73d22faa438bafed0f16e4a9520bb000dc3d5bf82b27"
     },
     {
       "file": "content/docs/dev/05-plugins-and-waist2/messaging-bodies.mdx",
@@ -1364,10 +1407,10 @@
       "locale": "en",
       "title": "Messaging Bodies & Cross-Platform Integration",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "8413c8b4884328efb6c2272a7822266405ddfd67e025a04388d77f4224a4b8bc"
+      "content_hash": "8a1e5f1eea0ee2b22da3e37fba07b956a50a09dd3e124a45653572943fa56b8d"
     },
     {
       "file": "content/docs/dev/05-plugins-and-waist2/waist2-spec.id.mdx",
@@ -1375,10 +1418,10 @@
       "locale": "id",
       "title": "Protokol Waist-2 (monoharness.body.v1)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "d0e5cd7e38a0ed12b44df786cf28e8f658419db5274b66c87e5fa0dc08fae392"
+      "content_hash": "56fc9fe7e6491e17b6b92affee9deca7c524a0bd5a4ceb5a8ba0ac76414fddde"
     },
     {
       "file": "content/docs/dev/05-plugins-and-waist2/waist2-spec.mdx",
@@ -1386,10 +1429,10 @@
       "locale": "en",
       "title": "Waist-2 Protocol (monoharness.body.v1)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "fe317b70a295c36eb7711087aaabb3eb200c8c5139620172d0434869ecb90929"
+      "content_hash": "c4631347fafc1db3c0e372a845f64f29285c5b86d8bb329df343e17406b17d48"
     },
     {
       "file": "content/docs/dev/06-api-and-protocol/ai-agent-interface.id.mdx",
@@ -1397,7 +1440,7 @@
       "locale": "id",
       "title": "Antarmuka Agen AI (llms.txt, MCP, & Artifak)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "2e3dfa68b4b5d3b70d349ccd7226b361a1ea39069d3962ba26f8e24affc74408"
@@ -1408,7 +1451,7 @@
       "locale": "en",
       "title": "AI Agent Interface (llms.txt, MCP, & Artifacts)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "ed72d2e0173d9da1a78bfeeea7a2100bc157cf4a58be1eb0638c67555ec6db12"
@@ -1419,10 +1462,10 @@
       "locale": "id",
       "title": "Spesifikasi OpenRPC & Soket Admin Gateway",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "5e69f780c32fe6c62bfe165600a8d7083342f10182328332376b8a79aa77c782"
+      "content_hash": "0ea6afe35b21e18c34b6c11cc46cf49b660a93356a0688c05ac7d9a548c44a50"
     },
     {
       "file": "content/docs/dev/06-api-and-protocol/openrpc-and-admin-socket.mdx",
@@ -1430,10 +1473,10 @@
       "locale": "en",
       "title": "OpenRPC Spec & Gateway Admin Socket",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "c84d86b6bb62979cd74419896807539e431ab0a5364242c3160e4e27a7282fb3"
+      "content_hash": "70921cfc4a1ae41048ecf689a1880f6696e9d5ae090b19f853cd60f43705d914"
     },
     {
       "file": "content/docs/dev/06-api-and-protocol/waist1-and-cedar.id.mdx",
@@ -1441,7 +1484,7 @@
       "locale": "id",
       "title": "Waist-1 & Katup Kebijakan Cedar",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "3ff1fc720958ccfaa069eab29fed89d22406088a8e7de120dfa6a559dc057c54"
@@ -1452,7 +1495,7 @@
       "locale": "en",
       "title": "Waist-1 & Cedar Policy Valve",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "c8e5fa47f0e5b6e201988cb72da51667218df9e9b1c524d689795bda6d20f7d8"
@@ -1463,7 +1506,7 @@
       "locale": "id",
       "title": "Registri OpenSpec & Alur Kerja Berbasis Spesifikasi",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "f156baf190ccec9c694a36b1d96c774059ef20a6c5649941da501d0ad639aaaf"
@@ -1474,7 +1517,7 @@
       "locale": "en",
       "title": "OpenSpec Registry & Spec-Driven Workflow",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "bdd6b4fc4b3043bf1d18fba63982e0f51c9625505e37b865205539815f2b589d"
@@ -1485,7 +1528,7 @@
       "locale": "id",
       "title": "Tolok Ukur Efektivitas Agen (Protokol A/B MonoDocs)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "af067b8a25a24c38ff4a52c7a894ff40727af88b02fdbf26bd35190fd8acd6a4"
@@ -1496,7 +1539,7 @@
       "locale": "en",
       "title": "Agent Effectiveness Benchmark (MonoDocs A/B Protocol)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "3fd78cad91d4fee4a4513f19d8c8c93214dbf9e88260843510d23fb6266a084d"
@@ -1507,7 +1550,7 @@
       "locale": "id",
       "title": "Dataset Lab & Suite Tolok Ukur",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "f3fbb7474362a2a3eec7e6bac7a59b78624cfee5050c8d20d780ae70f74cd128"
@@ -1518,7 +1561,7 @@
       "locale": "en",
       "title": "Lab Datasets & Benchmark Suites",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "a48f78cbca55bfe29eee65b12d029df0d676685d3f0332bf617d591678093361"
@@ -1529,7 +1572,7 @@
       "locale": "id",
       "title": "Arsip Riset & Indeks Rumus Utama",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "dd4c0bc87906c0afe746522b9c5b84515df3acd85a9dda43d4f7fede1945a500"
@@ -1540,7 +1583,7 @@
       "locale": "en",
       "title": "Research Archive & Master Formula Index",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "0f534910d59788e7064cfa260038eaeeaee024eb624d692f7895b2649cbaa822"
@@ -1551,10 +1594,10 @@
       "locale": "id",
       "title": "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "4092076ed37c309a9f11acb17bb7edc272fdf6bba586101545a5b3ebb000752c"
+      "content_hash": "e4f613664d6bd9836a99562ccf4fdbede22b503f7dce680f1b28e3b2e70dc359"
     },
     {
       "file": "content/docs/dev/09-contributing/index.mdx",
@@ -1562,10 +1605,10 @@
       "locale": "en",
       "title": "Contributing, Testing & Docs-as-Code Sync",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "c1c9daa871a04c51af12fdbdfc3a2395c4fc60979b5b3bb3e4c0d5e8547b0dd0"
+      "content_hash": "0fab6a3c4c244f1ae5f63ef26621de1040c534f8644870958ec571c210dad8f7"
     },
     {
       "file": "content/docs/dev/file-atlas/core-runtime.id.mdx",
@@ -1573,10 +1616,10 @@
       "locale": "id",
       "title": "Crate Runtime Inti",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "0fc3631db1e0eb8454c65a3b4706d86d57fe8d4d5e5486a6ada5857ec461ba33"
+      "content_hash": "4416d6c79556a469f062cf09efbac6d791f4c8b9d24e65dc69fa0af16901efc1"
     },
     {
       "file": "content/docs/dev/file-atlas/core-runtime.mdx",
@@ -1584,10 +1627,10 @@
       "locale": "en",
       "title": "Core Runtime Crates",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "69f52059ab7e43538f335420c3e065f176603ec3980bdc6a71cfbd7caeafa073"
+      "content_hash": "0485c839231001965fec8b709939d9f835ad394725c888b9c73ef6a1d10200b2"
     },
     {
       "file": "content/docs/dev/file-atlas/gateway-and-interfaces.id.mdx",
@@ -1595,10 +1638,10 @@
       "locale": "id",
       "title": "Gateway, TUI & CLI",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "f9bc6eed4cc5e8462e0eadf1fbe041836dc01857fa4f005e6c4105265287adb4"
+      "content_hash": "b6e080231e049673d2386c873339b921070e284832cd1f221e8f07908df32f3b"
     },
     {
       "file": "content/docs/dev/file-atlas/gateway-and-interfaces.mdx",
@@ -1606,10 +1649,10 @@
       "locale": "en",
       "title": "Gateway, TUI & CLI",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "b9252d7b285762ee89fbc6078d01f60b9a4189ddfdcf6a042f8c427498c230bc"
+      "content_hash": "49bf4b670b99c74025aafa63a95827db13a36e4b9c45eacb5c6b1a82458c22cf"
     },
     {
       "file": "content/docs/dev/file-atlas/index.id.mdx",
@@ -1617,10 +1660,10 @@
       "locale": "id",
       "title": "Atlas Berkas",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "bd63a0b15674b7c58cb15814b0eb747b0f162caa73729c1b8696a025ff457137"
+      "content_hash": "3a2a39339a38648b88524b9d471991275420566e0f43b12880a8034aeda6e4e9"
     },
     {
       "file": "content/docs/dev/file-atlas/index.mdx",
@@ -1628,10 +1671,10 @@
       "locale": "en",
       "title": "File Atlas",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "5c15f7ccb36bc21fe23a8ec210fc4ccdda3d476c9ffda752f3336ae9d8e3f1bd"
+      "content_hash": "370b18397e521f607b139f079f4b18e8474a9db51cd9bdf9f5ece757660145e9"
     },
     {
       "file": "content/docs/dev/file-atlas/lab-and-conformance.id.mdx",
@@ -1639,10 +1682,10 @@
       "locale": "id",
       "title": "Lab, Konformansi, Fuzz & Contoh",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "85b1058b9c597042b195f13e17a6ff0cfd5ffe4d183641c4f0a6d4198167cba0"
+      "content_hash": "0ed96813fb4d7cb1c72a04d07b8591a3b1114b7ce8eab299b36132e0a786c33a"
     },
     {
       "file": "content/docs/dev/file-atlas/lab-and-conformance.mdx",
@@ -1650,10 +1693,10 @@
       "locale": "en",
       "title": "Lab, Conformance, Fuzz & Examples",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "346bed04a931eecbbb047d712b9a7523a95442d220f39948b5166102ba22886c"
+      "content_hash": "92d8d7a8efb474c5218131f93b6c692981ef9ea6c986da81e8004ba680218e43"
     },
     {
       "file": "content/docs/dev/file-atlas/openspec-and-docs.id.mdx",
@@ -1661,10 +1704,10 @@
       "locale": "id",
       "title": "OpenSpec & Dokumen Desain",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "9cf1a8d0402c1ebe73265ec3ef99f091c01392e144566d34e9eb7311e4ffc5d8"
+      "content_hash": "232331d9091c5b154aaef203e72178019cea9303e5fbf284a08b4c4c0561f11c"
     },
     {
       "file": "content/docs/dev/file-atlas/openspec-and-docs.mdx",
@@ -1672,10 +1715,10 @@
       "locale": "en",
       "title": "OpenSpec & Design Docs",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "df4728c7a064bbe3cae7383f08ecacc4573ec87265dda33c11ff694ad5828a34"
+      "content_hash": "d7bf24a049f8fa1c96cc2e040f9d2cda05ac51e493d102e95fb98bf2725e70e5"
     },
     {
       "file": "content/docs/dev/file-atlas/research-and-repo.id.mdx",
@@ -1683,10 +1726,10 @@
       "locale": "id",
       "title": "Riset, Skrip & Akar Repositori",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "1409d6f4b4492769a9a70bfc44554dc60020a8537f4c732aa57517fb93b3a2f7"
+      "content_hash": "331b6b8380d5ff991cc97c5d14fa8de55902cda5f8ddada26e9110cb3821f310"
     },
     {
       "file": "content/docs/dev/file-atlas/research-and-repo.mdx",
@@ -1694,10 +1737,10 @@
       "locale": "en",
       "title": "Research, Scripts & Repo Root",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "generated",
-      "content_hash": "725b5f3999182e28458b3793e4c58d066f73b4120bea6f8f7bce381042aca5d2"
+      "content_hash": "ca527f5a4d435698561078f143279a0c43456986947c950b552bee94a370d53c"
     },
     {
       "file": "content/docs/user/01-getting-started/first-conversation.id.mdx",
@@ -1705,7 +1748,7 @@
       "locale": "id",
       "title": "Percakapan Pertama",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "e2928cf4ad13af04555de0a82764f33573d5112ba0519ac74f36fac579f8ca6b"
@@ -1716,7 +1759,7 @@
       "locale": "en",
       "title": "First Conversation",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "40a2c22e7aea39651d616841d60ec603ec236e42ad3afd8d124fd8b3ad7e3e0c"
@@ -1727,7 +1770,7 @@
       "locale": "id",
       "title": "Ringkasan Panduan Pengguna",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "8761f52d68636ed77b5b3c05ad5bd7e5ad76480d4884eea8df8ebd9098f4865d"
@@ -1738,7 +1781,7 @@
       "locale": "en",
       "title": "User Guide Overview",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "ae3c4efebdc4eb3c670550a3fe2685f8afd8315946cd3da20bc602b402bfa834"
@@ -1749,10 +1792,10 @@
       "locale": "id",
       "title": "Instalasi",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "4f409edc5f9f4b05fbfdab0bee28c8c505af344f83f85c0bc4a9e19a5d1cb7c7"
+      "content_hash": "a0eaf4f902b407630f32c245729e243b7545e9b4f70a98c118fe91694d0d0939"
     },
     {
       "file": "content/docs/user/01-getting-started/installation.mdx",
@@ -1760,10 +1803,10 @@
       "locale": "en",
       "title": "Installation",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "9ae43725df49d36bad20bd18d80da619e9c1f3e1023c9cb327e4dc197cd3a67d"
+      "content_hash": "abf8482d32f59ba052a7831443514f5bb510852ae6af4e1577a1c11ca401dd6d"
     },
     {
       "file": "content/docs/user/01-getting-started/quickstart.id.mdx",
@@ -1771,7 +1814,7 @@
       "locale": "id",
       "title": "Panduan Cepat",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "df3583f6e0e66a9a5cb9d1a80d2728fc29da784fe4bc8b8858ceb3f1bc547561"
@@ -1782,7 +1825,7 @@
       "locale": "en",
       "title": "Quickstart",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "9d1f2e3d91cb2fb4a0424dfdc592e5cec48f780446520aed486acadc88169384"
@@ -1793,7 +1836,7 @@
       "locale": "id",
       "title": "Konteks Dinamis",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "b17819d5e03af8d31f23e8261dc6766e8e719190aefe47252c7f0571368ada7d"
@@ -1804,7 +1847,7 @@
       "locale": "en",
       "title": "Dynamic Context",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "01539355f182126058c155dfae9b3553ee6d2afa7465b9ac8b56f9f961ff9480"
@@ -1815,10 +1858,10 @@
       "locale": "id",
       "title": "Asisten & Mode Multi-Soul",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "3252832d8a1852deec586b3b9c215ddf1d987b7306d42b6bf930280ff1923f25"
+      "content_hash": "8adb90c47855a81522e29672db5a9c96bcecffc182ae26c9e2bc1a7d32bcb653"
     },
     {
       "file": "content/docs/user/02-concepts/multi-soul-and-multibot.mdx",
@@ -1826,10 +1869,10 @@
       "locale": "en",
       "title": "Assistants & Multi-Soul Mode",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "744259f082ac1d25a2e6d9531d4c139b2f3fee7fe2a8b383a33c44895d86c8c2"
+      "content_hash": "97a5931100e1d1d350773b83c1091c0fc8dca88df4bdc304fb6cb9cefec25945"
     },
     {
       "file": "content/docs/user/02-concepts/privacy-and-audiences.id.mdx",
@@ -1837,10 +1880,10 @@
       "locale": "id",
       "title": "Privasi & Audiens",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "2387ba9e39cd1c7e9ed1fb3252363fcd09ce714d62941d836cdfba8fac01915c"
+      "content_hash": "a20a89dae7e2055d8cfa76b888c904c794ca3c59158e27806bb89a5bf690e558"
     },
     {
       "file": "content/docs/user/02-concepts/privacy-and-audiences.mdx",
@@ -1848,10 +1891,10 @@
       "locale": "en",
       "title": "Privacy & Audiences",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "50091308e324f6679504e1507f175d8802073469c93a3c18641f1f56cfdc4c00"
+      "content_hash": "5c50800c3d6bddf930b2dcfdee7846478f77e8b81c482619448118d7c53da57a"
     },
     {
       "file": "content/docs/user/02-concepts/sessionless-memory.id.mdx",
@@ -1859,7 +1902,7 @@
       "locale": "id",
       "title": "Memori Tanpa Sesi",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "32cdd78fb9f8af6f3d95179775403328d8b94e1049d81c2468a6bdffb85f5f42"
@@ -1870,7 +1913,7 @@
       "locale": "en",
       "title": "Sessionless Memory",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "8da101bcee0c42e77540fa309f008e641ab7ac48b4e9d0ce2f98985d779f3492"
@@ -1881,7 +1924,7 @@
       "locale": "id",
       "title": "Diam, Kesabaran & Debounce Pesan Beruntun",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "774b71ef115020c9c982d64c7cefe1f7745a592c6ee2d5e3332d67116e48df85"
@@ -1892,7 +1935,7 @@
       "locale": "en",
       "title": "Silence, Patience & Burst Debouncing",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "e9863a3a3608d22bcfe3b9fe5567d3f93e9bdfbdd7d314313ce6da8a8a6cf3b7"
@@ -1903,10 +1946,10 @@
       "locale": "id",
       "title": "System Concierge",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "a6839450e8bf64be38686fdbc56a2090ebc65459fb24b2360071c6c6ec41af00"
+      "content_hash": "0ee98d5d46cf68fceabc524b98c385309b58b6b739000c8df5b04a1c405d0a24"
     },
     {
       "file": "content/docs/user/02-concepts/system-concierge.mdx",
@@ -1914,10 +1957,10 @@
       "locale": "en",
       "title": "System Concierge",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "8e7ae7986f87cf670220fdd392bbc84a39f6365d9bcc272cbfc1079bcdf25963"
+      "content_hash": "2e957ed06551f9c158795a776315845058f4a7aebd44433594e64dda8e76806d"
     },
     {
       "file": "content/docs/user/02-concepts/why-monoharness.id.mdx",
@@ -1925,7 +1968,7 @@
       "locale": "id",
       "title": "Mengapa MonoHarness?",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "1bf21e9c7b458dc97411e665838d04b088e2e508f6e22e3709a2b925ff129e3b"
@@ -1936,7 +1979,7 @@
       "locale": "en",
       "title": "Why MonoHarness?",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "002222d725255ee00e0ce2599513fe4a4623b24087393bc2038b3d0e5d9eb9ff"
@@ -1947,7 +1990,7 @@
       "locale": "id",
       "title": "Pintasan Keyboard",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "4e230537d8ada760924ebac8badc5bb2600596f1bd8846370c60ed85cd07c4db"
@@ -1958,7 +2001,7 @@
       "locale": "en",
       "title": "Keyboard Shortcuts",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
       "content_hash": "683174ff7e92af8fa87e1d075d62b2df6e77c4b4962e973880789cee2e4d4d7d"
@@ -1969,10 +2012,10 @@
       "locale": "id",
       "title": "Keteramatan & Penjelasan Keputusan",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "e4374e1f59332d1b6eaa17ba48c0c372a0c21c16e14fa4fa98209b7f7a63a92b"
+      "content_hash": "46349bcda3921e074824552c37c4270e51115f24ce090c551f7a5ceaa4ced259"
     },
     {
       "file": "content/docs/user/03-interfaces/observability-and-explain.mdx",
@@ -1980,10 +2023,10 @@
       "locale": "en",
       "title": "Observability & Explain",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "bcdebce6ba099b5a27b2edeeee80c9541ae766f805f6a4cfe087ee845ac4b305"
+      "content_hash": "788f2fb736d19ee604e8842561d5e6e06653d501760edd09cfebc262d643b3d0"
     },
     {
       "file": "content/docs/user/03-interfaces/slash-commands.id.mdx",
@@ -1991,10 +2034,10 @@
       "locale": "id",
       "title": "Perintah Slash",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "9384f778c8c8a2f4febbc7d74dcde15763d62abfb0bc8dbb508fc86b277d133b"
+      "content_hash": "ab56365407687a7f196b383e69f25fd47a8c80e6b2a3155703dccf38bc417251"
     },
     {
       "file": "content/docs/user/03-interfaces/slash-commands.mdx",
@@ -2002,10 +2045,10 @@
       "locale": "en",
       "title": "Slash Commands",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "e5c1823c8d7c5867448b688b3762206c4679ec43c940ae356b24ec0f37bcec09"
+      "content_hash": "0c377044116fb115a2530313b953e7841813158484cf462fc93054098e96f43d"
     },
     {
       "file": "content/docs/user/03-interfaces/web-ui.id.mdx",
@@ -2013,10 +2056,10 @@
       "locale": "id",
       "title": "Web UI",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "b1f4d91cf462517c3f72333801decedb77ad91589d0b13af7873b931475fea88"
+      "content_hash": "dbfff657cc8a838ba2725031204fd3e2a15af45cf57a94a6acb4b0ba1b6fdd63"
     },
     {
       "file": "content/docs/user/03-interfaces/web-ui.mdx",
@@ -2024,10 +2067,10 @@
       "locale": "en",
       "title": "Web UI",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "5d410a0fb591018f2d16645ce8f78f9264519bc1e3326f7507b72145b46a15cb"
+      "content_hash": "5d2593420f912b11c8d07ce6a9b53ec1145565476bb6e5d597bb23239c6aa891"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.id.mdx",
@@ -2035,10 +2078,10 @@
       "locale": "id",
       "title": "Marketplace & Siklus Hidup",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "fd1bc04ccf668c323d37cc0f783bc86f8c38de0f8e13cda2ea0f2787b3a4aab9"
+      "content_hash": "4e07342d78163bf5bf098d0deca02a1c52a90f561514a9dd273cfb2971419b63"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/marketplace-and-lifecycle.mdx",
@@ -2046,10 +2089,10 @@
       "locale": "en",
       "title": "Marketplace & Lifecycle",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "f08f2d4382178de7ffb91d1f433fcbcdd62ee3c432e5f911865a456cbf15adc6"
+      "content_hash": "61850293910fc6ee25ebbe9a5e93c3578135b4e3ac4750ea6a768d02f9b9184e"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/overview.id.mdx",
@@ -2057,10 +2100,10 @@
       "locale": "id",
       "title": "Ringkasan Kanal & Plugin",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "94a0e50a184030800fb836e3d8126b6af101857322c59bbd91f7d37665417d03"
+      "content_hash": "c3d6cc164eb3f7b07eefe62379873b7247713a8e0c67eb071489de8c072b4c5b"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/overview.mdx",
@@ -2068,10 +2111,10 @@
       "locale": "en",
       "title": "Channels & Plugins Overview",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "55e6eb8f6733801fff09b20646f5cacff896a6c069683515d0ced056595d8e6e"
+      "content_hash": "1395ae9dbefc450b46d828cd78672971012e3ca7af839c97a65e1e7060355294"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/telegram.id.mdx",
@@ -2079,10 +2122,10 @@
       "locale": "id",
       "title": "Telegram",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "1c9d4cc994c9386dde2c4ad42a6885927f29179a6778ecded1f0c4896eae3850"
+      "content_hash": "5b0aab6fa85140ef2692fe8ab679aecfee93f32e4a1c16aab23b72bf36b40347"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/telegram.mdx",
@@ -2090,10 +2133,10 @@
       "locale": "en",
       "title": "Telegram",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "520ab9cde6d1461e9794b7a0758e94de198169c2f1bd6086dc0696259c5b61fc"
+      "content_hash": "f599e90c7593eb72080c6753f2d57d936021cdd25e86b5e53d8753cde7229a8a"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/tools-and-mcp.id.mdx",
@@ -2101,10 +2144,10 @@
       "locale": "id",
       "title": "Alat & Server MCP",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-24",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "8e1828557cb4414dd435455ff696e466a321a3b8e566afde55f2236ccd1b0622"
+      "content_hash": "c9cc02957a17b7cd18e964f17d76e75a797ba29e6966490749b43bb6579792f7"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/tools-and-mcp.mdx",
@@ -2112,10 +2155,10 @@
       "locale": "en",
       "title": "Tools & MCP Servers",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-24",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "42ab05573e04282d4cd1d5017c09fd1ce5f8f8f1774b28df87169e4e2c9ef50f"
+      "content_hash": "c2930043bdd0b691d09ccd0636871b5fe506628443436dfa4979de309e9249b4"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.id.mdx",
@@ -2123,10 +2166,10 @@
       "locale": "id",
       "title": "Pairing WhatsApp",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "7bb2d8bf665f1fe1548216636a9623c80ef1dc1a804730f17a88275801ac4b7e"
+      "content_hash": "995e0386439266925afcee6e438c5556b2182229c1238d06fe42ffeb85ac8ae4"
     },
     {
       "file": "content/docs/user/04-channels-and-plugins/whatsapp-pairing.mdx",
@@ -2134,10 +2177,10 @@
       "locale": "en",
       "title": "WhatsApp Pairing",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-26",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "56a315795d404c1e8b597e750425e0a287cd3fecdcdc420981b0208cbdc1fde3"
+      "content_hash": "cc31a35e75c7278dea64603447e3e0a0abec9c7d6412285a4e0dcdc776c6cd2a"
     },
     {
       "file": "content/docs/user/05-models-and-providers/embedders.id.mdx",
@@ -2145,7 +2188,7 @@
       "locale": "id",
       "title": "Embedder",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "c38b30f526a62d1e1c1bedecfa9fe637e66d63e87df9e80c7acbee9e58d4f767"
@@ -2156,7 +2199,7 @@
       "locale": "en",
       "title": "Embedders",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-25",
       "status": "stable",
       "content_hash": "63f11c959e4a8622287278c175b07368cce60e89643f85ae1b1ac68dc44fb8df"
@@ -2167,10 +2210,10 @@
       "locale": "id",
       "title": "Model & Upaya Penalaran",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "d191ecddcc6073998c27c99f6820c4f1f1a3f5d9782e9f12d5d373a8fba436a7"
+      "content_hash": "351313c45a0c432a31ca32515ae96b4a03ea75cd988ffbebe1119f54261e9ea2"
     },
     {
       "file": "content/docs/user/05-models-and-providers/model-and-effort.mdx",
@@ -2178,10 +2221,10 @@
       "locale": "en",
       "title": "Model & Reasoning Effort",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "ff4a5f10b6310fddcb0189d2d1784a46df1740d6c9226ebcf749112f2c1883c9"
+      "content_hash": "61640916158d352eb978c1c351074906284dfcd5efc13dfc57941db07dc7521e"
     },
     {
       "file": "content/docs/user/05-models-and-providers/providers-catalog.id.mdx",
@@ -2189,10 +2232,10 @@
       "locale": "id",
       "title": "Katalog Penyedia & Registri Model",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "ab5fd881372bd934578600380316f04ae9e971a8127ddd75576df6cd5a16ca89"
+      "content_hash": "f633b0b94a8881abc3aa71f0ab970abf364025ca3ef14782e0cb6a2578e7c36e"
     },
     {
       "file": "content/docs/user/05-models-and-providers/providers-catalog.mdx",
@@ -2200,10 +2243,10 @@
       "locale": "en",
       "title": "Providers Catalog & Model Registry",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "2910833be47771bad9691fd11eda8a94f672ab0c5bfcb22300f614fa263b65b8"
+      "content_hash": "8a2160c54aae3b926e58dc4303d9fd895f9e2a5992c5647759df96fe81cbf3b7"
     },
     {
       "file": "content/docs/user/05-models-and-providers/purpose-routing-and-usage.id.mdx",
@@ -2211,10 +2254,10 @@
       "locale": "id",
       "title": "Routing Tujuan & Penggunaan",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "6b2dec603328ecb2a5f3ade95e9480ed805c6bfdaba46909d1c714a61b0073d4"
+      "content_hash": "724e6861cd93504867dfce193e16bdeba072af374b4099404424ad1047ab8d0f"
     },
     {
       "file": "content/docs/user/05-models-and-providers/purpose-routing-and-usage.mdx",
@@ -2222,10 +2265,10 @@
       "locale": "en",
       "title": "Purpose Routing & Usage",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "828b4261662350ac6c49d60dea72933a596d4d99686df6a07d0a649440cd40bf"
+      "content_hash": "0a65802d6c666339724f8e88f4695b38116c63478527e9c4133c497c5b08be33"
     },
     {
       "file": "content/docs/user/06-security-and-governance/hard-forgetting.id.mdx",
@@ -2233,7 +2276,7 @@
       "locale": "id",
       "title": "Penghapusan Keras & Reset Memori (/reset)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "3f38c01a540b004f36dd60ef2256411a643222f53da87fcb37a5cf80ba833429"
@@ -2244,7 +2287,7 @@
       "locale": "en",
       "title": "Hard Forgetting & Memory Reset (/reset)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "dcc48e77b0e54933460fbcdf46602f80e627fb1c1bfd0f51c5cb80c03d0e5b82"
@@ -2255,10 +2298,10 @@
       "locale": "id",
       "title": "Persetujuan HITL & Tingkat Risiko",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "63ae1a0059a131748f8a04618d1eb4645127e4976ea5de445d950fca75693fd5"
+      "content_hash": "f351a0999131402b2d56184b1eecb08c2d606ac0440e586ec94d0046cfaaac74"
     },
     {
       "file": "content/docs/user/06-security-and-governance/hitl-approvals.mdx",
@@ -2266,10 +2309,10 @@
       "locale": "en",
       "title": "HITL Approvals & Risk Tiers",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "31e2fbf803dc22c0de12490e1b8b9e2ae666cad687d31c858b067d669f9bf151"
+      "content_hash": "2403a3662ed646808e1c290405fcd0c4133c24eb554473a8fdfdfa4c4e36253e"
     },
     {
       "file": "content/docs/user/06-security-and-governance/people-and-links.id.mdx",
@@ -2277,10 +2320,10 @@
       "locale": "id",
       "title": "Orang & Tautan Identitas Lintas Body",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "95ee97b0dcc73ddd276c859ebe797e9f5157118e823fa139f712ec2e7c4ee28e"
+      "content_hash": "da02379640081363da049db9421665f73ba0dcd858a918da68863f0ea1b1e3e0"
     },
     {
       "file": "content/docs/user/06-security-and-governance/people-and-links.mdx",
@@ -2288,10 +2331,10 @@
       "locale": "en",
       "title": "People & Cross-Body Identity Links",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "6c1e1e5de71ad2ba13fa3ca97857d38490fce1e3c00cd28034dfa77638b7f5f4"
+      "content_hash": "acb16d0ba420e32b1a201901a8f89b949607e5a002336bbce9a8cd3f47f6e9a6"
     },
     {
       "file": "content/docs/user/06-security-and-governance/quiet-hours.id.mdx",
@@ -2299,10 +2342,10 @@
       "locale": "id",
       "title": "Jam Tenang, Ringkasan Proaktif & Rem Rantai",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "d82f4880af2d0e5f90befd1512ccc635c881028926417b3b5eefa5f73df9737c"
+      "content_hash": "5cc3c0ec403c9119c3ace47a3209a16518a3a2284f4fa84eddbf3d51a972b0e3"
     },
     {
       "file": "content/docs/user/06-security-and-governance/quiet-hours.mdx",
@@ -2310,10 +2353,10 @@
       "locale": "en",
       "title": "Quiet Hours, Proactive Digests & Chain Brakes",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-24",
       "status": "stable",
-      "content_hash": "aa30f3fb44570642a75e1f3f839c804d8be0ad0945475fa43e61aefe36c58c7d"
+      "content_hash": "301e63e1fd11825d2429a76443061b229c093de2b83dc6192eca01c859be41a2"
     },
     {
       "file": "content/docs/user/06-security-and-governance/rbac-and-roles.id.mdx",
@@ -2321,10 +2364,10 @@
       "locale": "id",
       "title": "RBAC & Peran",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "5c4221cbe3c79b87f7ca5027513a891aa8d7b401ccb9d608d3bfc87fbe0a0be1"
+      "content_hash": "98c4017a5f91bd0fa4f6c7d4f467fb9ddf79ae9f4c65f6e2fcf91c959619ab4f"
     },
     {
       "file": "content/docs/user/06-security-and-governance/rbac-and-roles.mdx",
@@ -2332,10 +2375,10 @@
       "locale": "en",
       "title": "RBAC & Roles",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "13ec9d8a34eac5ae73052a05196a254038875b45284336bb8024f060b064d54c"
+      "content_hash": "93c82d9fae34ca3b78ffc288c8ba3805d10e9d3ff995a434f2be1b185cf02918"
     },
     {
       "file": "content/docs/user/06-security-and-governance/two-absolute-lines.id.mdx",
@@ -2343,10 +2386,10 @@
       "locale": "id",
       "title": "Dua Garis Mutlak & Guardrails",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "d42da448d31ee22f982c9eb6cb486eec1ad91bd8f2e1227f33a5a30d7b4ff6e0"
+      "content_hash": "b5ea3bb6e76e2c613eb682a9bc5deb2a04e1398f869558239b75f24e7779956a"
     },
     {
       "file": "content/docs/user/06-security-and-governance/two-absolute-lines.mdx",
@@ -2354,10 +2397,10 @@
       "locale": "en",
       "title": "The Two Absolute Lines & Guardrails",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "7745a2da236a0e7468f22440722909ca18c7ed84878901a8c0a67a90dddae3fb"
+      "content_hash": "f389e5ce5360e71486aaf4f891a3fcb393d14e06cc7b0e95efe109b5766baf61"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/daemon-serve.id.mdx",
@@ -2365,7 +2408,7 @@
       "locale": "id",
       "title": "Menjalankan sebagai Daemon (mono serve)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "9a0bbdde95a4ef3422956ad516eb9d92857596e1b81f5bd364bb74671f928049"
@@ -2376,7 +2419,7 @@
       "locale": "en",
       "title": "Running as a Daemon (mono serve)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "1499b57c28d48b1b807a206224642a1ccabaea513eb018b507102c30f4ad3e1e"
@@ -2387,7 +2430,7 @@
       "locale": "id",
       "title": "Ekspor, Putar Ulang & Pencadangan",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "166e6b4fc766937336af82de614c925b27ac76c4a63c3a223238ec26443ed2ba"
@@ -2398,7 +2441,7 @@
       "locale": "en",
       "title": "Export, Replay & Backups",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
       "content_hash": "748663424f9f7b4dc908c67b3fc378e996c3e8973bd23a09958f0707e49f434b"
@@ -2409,10 +2452,10 @@
       "locale": "id",
       "title": "Muat Ulang Langsung & System Concierge",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "a3051fb4872486b4103fae972687908ae08f59d047c896525f97df896ff1ca51"
+      "content_hash": "6b7d5935ca8b2d1974cc4d539b77fd0ff588641a2d7a772d369299983c332d8b"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/live-reload-and-concierge.mdx",
@@ -2420,10 +2463,10 @@
       "locale": "en",
       "title": "Live Reload & System Concierge",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-21",
       "status": "stable",
-      "content_hash": "fb8b59ed0091bc032593aeb51aadbea55eeeb349e0e12affbfcb7a8eddb0cd6c"
+      "content_hash": "89976b80030c2b31524d26d9f570357834f4a7b074dac38636740f94f92ed2a7"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/monoharness-toml.id.mdx",
@@ -2431,10 +2474,10 @@
       "locale": "id",
       "title": "Referensi monoharness.toml",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "5e9bb8dcf28ffc14f4d8a1517a40ce9b9f16c059209bd8b00e68b6b2edb27a0e"
+      "content_hash": "9fc254735b9ab292c0b30cab6fec3df5e5412a207b7a5b0df11063a0817a7748"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/monoharness-toml.mdx",
@@ -2442,10 +2485,10 @@
       "locale": "en",
       "title": "monoharness.toml Reference",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "133d8d786e037b8b25a9c4a526724de2328b6de8078071955e062639c0656643"
+      "content_hash": "810203428a7d31712816d7d7a5e770e8330f164a2923a4cf1b56d7e01a97f207"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/secrets-toml.id.mdx",
@@ -2453,10 +2496,10 @@
       "locale": "id",
       "title": "secrets.toml & Isolasi Rahasia",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "696c54b00ba3472d232b717f50889fce7121c49de2aec614b6240f3ebe081524"
+      "content_hash": "df867f85a374c587ab99f1092c0c29a93da652dfad9e7b34fbae44ca8aaf1b64"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/secrets-toml.mdx",
@@ -2464,10 +2507,10 @@
       "locale": "en",
       "title": "secrets.toml & Secret Isolation",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "6a7a1a3663bea548e542642dfc3756d05c02465f682e95e0c4323df651efd87a"
+      "content_hash": "47e90fbc769160dbdf60c9cf42ac03588eda59e6cc068ee840a5adc4a8f1e6fd"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/troubleshooting.id.mdx",
@@ -2475,10 +2518,10 @@
       "locale": "id",
       "title": "Pemecahan Masalah & Diagnostik",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "d166d96b21d15e15284ff75698a32572296212cee5e53d83d4f077d1e63ce587"
+      "content_hash": "c0d2f7c9a81f13a23ef4e86390c152dbeeabcf884fd169356efa048476e62567"
     },
     {
       "file": "content/docs/user/07-configuration-and-ops/troubleshooting.mdx",
@@ -2486,10 +2529,10 @@
       "locale": "en",
       "title": "Troubleshooting & Diagnostics",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
       "last_verified": "2026-12-26",
       "status": "stable",
-      "content_hash": "161acd61d8f56bb631ad7d468fc1ec6fb079b4c34013bdf8f30ce479b6ff0085"
+      "content_hash": "63b3e2ea0413e4eab470fdeb809ab163926891f72e5329928d54cdb2cd71b4da"
     },
     {
       "file": "content/docs/user/08-cli-reference/index.id.mdx",
@@ -2497,10 +2540,10 @@
       "locale": "id",
       "title": "Referensi CLI (mono / monoharness)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "b55c2095cef18056c7067fe9764b3e9796fde0835b9f60963117836074b06ffe"
+      "content_hash": "40eb6bef39bcab56ef9ccb2928917beb16c289da87f52054abb42e8e15930bea"
     },
     {
       "file": "content/docs/user/08-cli-reference/index.mdx",
@@ -2508,10 +2551,10 @@
       "locale": "en",
       "title": "CLI Reference (mono / monoharness)",
       "version": "0.1.0",
-      "verified_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-      "last_verified": "2026-12-21",
+      "verified_commit": "4f5913321f222de40b40627140a606075f92f78d",
+      "last_verified": "2026-12-31",
       "status": "stable",
-      "content_hash": "6190e86cbaa936bb5dba315164fa3b066237a0dcce5d465115617ad5b66b4ad7"
+      "content_hash": "255f898fecafa47c41b6de911d971c342bdc045ab9ce633fbc6b78a2ab712cad"
     }
   ]
 }

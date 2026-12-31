@@ -2,15 +2,15 @@
 title: "WhatsApp Pairing"
 description: "Pair and configure the pure-Rust WhatsApp Web multi-device adapter (body-whatsapp)."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
   - docs/plugin-catalog.md
   - crates/cli/src/commands/plugin.rs
   - crates/web/src/sse.rs
-content_hash: "815f3f8507f5c9642103aa83cef5ec94cfeb32ab50f99c664a99291a39b3e2f5"
+content_hash: "cc31a35e75c7278dea64603447e3e0a0abec9c7d6412285a4e0dcdc776c6cd2a"
 ---
 
 `mono-whatsapp` (binary `body-whatsapp`, powered by `whatsapp-rust 0.7`) is an official reference Waist-2 multi-device plugin for WhatsApp DMs (`wa:dm:<jid>`) and groups (`wa:group:<jid>`). Like any official or third-party Waist-2 plugin, it runs out-of-process and requires no API token—only a one-time device pairing whose session persists on disk.
@@ -35,7 +35,7 @@ content_hash: "815f3f8507f5c9642103aa83cef5ec94cfeb32ab50f99c664a99291a39b3e2f5"
 Install `whatsapp` directly via CLI (downloads the SHA-256 verified release binary and writes `[plugins.whatsapp]` to `monoharness.toml`) or in **Settings → Apps**:
 
 ```sh
-mono plugin install --repo AMQStudio/mono-whatsapp
+mono plugin install --repo ergatiks/mono-whatsapp
 ```
 
 *(Optional: pass `--version <tag>` to pin a release. `mono plugin install whatsapp` works once `plugin_catalog_url` names a catalog.)*
@@ -91,19 +91,17 @@ You can pair once in the Web UI or with the CLI. Session credentials are saved t
 | `124` | Pairing timed out before phone confirmation |
 | `130` | Pairing cancelled |
 
-## 3. Bind Your Owner Account
+## 3. Tell Mono This Account Is Yours
 
-Map your WhatsApp account JID (`wa:user:<jid>`) to `actor_id = "owner"` in `monoharness.toml`:
+Until you link your WhatsApp account to yourself, messages from it are treated as a guest's.
 
-```toml
-[[person]]
-actor_id = "owner"
-owner = true
-roles = ["owner"]
-accounts = [
-  { body_id = "body-whatsapp", account_id = "wa:user:628123456789@s.whatsapp.net" },
-]
-```
+1. Write a message from that WhatsApp account to the connected number.
+2. Open the Mono app (your chat with the main assistant) and tell Mono in your own words that the account is yours, or give the phone number with its country code (such as `+62...`).
+3. A card appears naming the account and the app. Press **Allow once**.
+
+It works at once. Whoever holds that account can do everything you can, so only do this with your own account. You cannot do this from WhatsApp, Telegram, or a group. To undo it, ask Mono the same way in the app.
+
+A WhatsApp number that has never written before is counted as yours in all connected apps. For other people or manual config, see [People & Links](/docs/user/06-security-and-governance/people-and-links).
 
 ## 4. Self-Managed `plugins/whatsapp.toml`
 
@@ -127,4 +125,4 @@ On first start, `body-whatsapp` reads `MONOHARNESS_PLUGIN_CONFIG` and generates 
 mono serve --plugin whatsapp
 ```
 
-Send `/whoami` or `/help` from a linked chat to verify your resolved actor identity and RBAC permissions.
+After linking your account in step 3, send `/whoami` or `/help` from that chat to verify how Mono sees you (accounts Mono does not answer yet get no reply to commands).

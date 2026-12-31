@@ -2,8 +2,8 @@
 title: "Ringkasan Crate Workspace"
 description: "DAG dependensi workspace, pengaturan Rust edisi 2024, kebijakan lint unsafe_code, serta pemisahan crate runtime dan evaluasi di MonoHarness."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - Cargo.toml
@@ -19,7 +19,7 @@ source_files:
   - crates/cli/Cargo.toml
   - crates/lab/Cargo.toml
   - crates/conformance/Cargo.toml
-content_hash: "a9bd5ffb3b6930086230c8efa5e1a0c7e9223132f04909e75dbf7f214956d9e7"
+content_hash: "a4ced7c185c2cb6decbbc635dc288b81f556aea67dad3962619b0048e5d5aedb"
 ---
 
 MonoHarness disusun sebagai satu Cargo workspace beranggotakan 11 crate menggunakan **Rust Edition 2024** (`resolver = "3"`, lisensi Apache-2.0, versi paket `0.1.0`) yang didefinisikan pada `Cargo.toml`. Tiga subproyek terpisah—`crates/lab`, `fuzz`, dan `examples/cleanroom-body`—dikeluarkan secara eksplisit lewat `[workspace].exclude` agar evaluator, target fuzz, dan contoh cleanroom SDK memiliki lockfile sendiri tanpa menimbulkan graf dependensi `monoharness-protocol` ganda.
@@ -125,7 +125,7 @@ Berkas root `Cargo.toml` mengonfigurasi `[profile.dev]` dengan `debug = "line-ta
 - [monoharness-gateway](/id/docs/dev/04-crates/gateway): Runtime Tokio pemilik tunggal, `IngressQueue`, `SoulRegistry`, `UserMemoryStore`, `AdminServer`, `IdentityResolver`, `AttachmentStore`, `PreQueueService`, `LiveModel`, `ConciergeBody`, `PluginSupervisor`, dan `OfficialCatalog`.
 - [monoharness-web](/id/docs/dev/04-crates/web): Server HTTP/SSE Axum loopback, Pengaturan enam bagian, penggerak giliran terbuka, host UI plugin, dan SPA React tertanam.
 - [monoharness-workspace](/id/docs/dev/04-crates/workspace): Plugin bawaan untuk file, perintah, dan PDF, dengan pengurungan per giliran.
-- `monoharness-script` (`crates/script`): Runner QuickJS bawaan untuk plugin `plugin.js` yang ditulis asisten (`__builtin-script`), menegakkan `hosts` yang dideklarasikan, `https://` (`http://` hanya di `127.0.0.1` / `*.localhost`), tanpa userinfo, tanpa redirect, tanda sementara untuk rahasia, dan OAuth 2.0 device flow opsional.
-- [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 17 varian `Commands` (`service`, `souls`, `delegations`, `user-memory`, dll.), mode `--json`, daemon `serve`, dan perkakas operasional.
+- [monoharness-script](/id/docs/dev/04-crates/script): Runner QuickJS bawaan untuk plugin `plugin.js` yang ditulis asisten (`__builtin-script`), menegakkan `hosts` yang dideklarasikan, `https://` (`http://` hanya di `127.0.0.1` / `*.localhost`), tanpa userinfo, tanpa redirect, tanda sementara untuk rahasia, dan OAuth 2.0 device flow opsional.
+- [monoharness-cli](/id/docs/dev/04-crates/cli): `Cli` `clap` dan seluruh 19 varian `Commands` (`service`, `souls`, `delegations`, `user-memory`, `embed-server`, dll.), mode `--json`, daemon `serve`, dan perkakas operasional.
 - [monoharness-lab](/id/docs/dev/04-crates/lab): `VirtualClock`, `TestBody`, `ScenarioSet`, `BaselineAdapter`, 35 spesifikasi benchmark (24 dapat dijalankan + 11 gap-fill), `CostGuard`, serta statistik Pareto dan Holm-Bonferroni.
 - [monoharness-conformance](/id/docs/dev/04-crates/conformance): Runner TCK kotak hitam NDJSON `stdio`, pemeriksaan `B-MUST`/`SHOULD`/`MAY` dan `C-MUST`/`SHOULD`/`MAY`, `CompatibilityReport`, dan bukti cleanroom.

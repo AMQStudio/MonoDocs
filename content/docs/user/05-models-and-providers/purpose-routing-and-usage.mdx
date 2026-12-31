@@ -2,7 +2,7 @@
 title: "Purpose Routing & Usage"
 description: "Route reason, classify, and consolidate calls to separate models, enforce daily token budgets, and track cost in /usage."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -14,7 +14,7 @@ source_files:
   - crates/reason/src/model/discovery.rs
   - docs/model-registry.md
   - web/src/kit/settings/Settings.tsx
-content_hash: "828b4261662350ac6c49d60dea72933a596d4d99686df6a07d0a649440cd40bf"
+content_hash: "0a65802d6c666339724f8e88f4695b38116c63478527e9c4133c497c5b08be33"
 ---
 
 MonoHarness breaks model invocations into three distinct purposes so you can route cheap, fast models to background work while keeping your strongest model on primary reasoning.
@@ -62,7 +62,7 @@ If `[model].max_output_tokens` is also set, it acts as a global cap. When no exp
 
 ## Daily Token Budget & Valve Guard
 
-Set `[model].daily_token_budget` (`Option<u64>`, absent/`null` means unlimited) to cap total tokens per day (resets at midnight in the owner's timezone; extra assistants can override this with a per-assistant `daily_token_budget` via `souls.create` / `souls.update`). When `[valve].budget_guard = true` (default) and a limit is set, Valve blocks additional model calls once the daily limit is reached.
+Set `[model].daily_token_budget` (absent/`null` means unlimited) to cap total tokens per day across **all assistants together** (resets at midnight in the owner's timezone). Each assistant, including the main one, also tracks its own `limits.daily_token_budget`. One model call counts once toward each limit, and 80%/100% notices appear once per limit. When `[valve].budget_guard = true` (default), model calls stop as soon as either limit is reached. The raise button lifts whichever limit was hit.
 
 ## Token Usage Reporting
 
@@ -84,6 +84,6 @@ output_per_mtok = 0.08
 
 ## Seeing What Was Used
 
-The **Profile** of an assistant shows its usage today and this month and its daily limit. **Settings → Advanced** shows all assistants together. `/usage` answers in a linked chat app.
+The **Profile** of an assistant shows its usage today and this month and its daily limit. **Settings → Advanced** shows all assistants together. `/usage` answers in a linked chat app (owner, or a role that allows it).
 
 Costs come from the price list of your provider, or from `[model.prices]`, which has priority. A model without a price is counted in tokens only.

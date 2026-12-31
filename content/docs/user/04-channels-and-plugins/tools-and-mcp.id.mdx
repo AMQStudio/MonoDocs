@@ -2,13 +2,13 @@
 title: "Alat & Server MCP"
 description: "Konfigurasi server MCP yang dikelola host di bawah [mcp_servers.*], plugin kapabilitas di atas Waist-2, dan cara Mono melihat alatnya."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-24"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/extension-api.md
   - crates/reason/src/disclosure.rs
-content_hash: "8e1828557cb4414dd435455ff696e466a321a3b8e566afde55f2236ccd1b0622"
+content_hash: "c9cc02957a17b7cd18e964f17d76e75a797ba29e6966490749b43bb6579792f7"
 ---
 
 MonoHarness memisahkan secara tegas antara **server MCP** dan **plugin Waist-2**:
@@ -48,7 +48,7 @@ enabled = true
 
 Plugin kapabilitas berjalan di luar proses melalui Waist-2 dan dipasang dari rilis GitHub (`mono plugin install --repo <owner/repo>`) atau path biner lokal.
 
-- **`web-search`** (`AMQStudio/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
+- **`web-search`** (`ergatiks/mono-web-search`, plugin eksternal): menyediakan pencarian web (`searxng`, `tavily`, `brave`, `duckduckgo`) dan pengambilan halaman dengan proteksi SSRF fail-closed.
   - **SearXNG mandiri opsional (tanpa kunci API):** atur `[searxng]` di `web-search.toml` dengan `mode = "off" | "external" | "sidecar"` (default `"off"`). Pada mode `"sidecar"`, plugin menulis `settings.yml` (mengaktifkan output JSON dan mematikan batas laju loopback) di bawah `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, menjalankan kontainer Podman atau Docker yang terikat hanya ke `127.0.0.1:<port>` saat panggilan `web.search` pertama, lalu menghentikan dan menghapusnya saat shutdown. Pengaturan `searxng_url` atau `SEARXNG_URL` eksplisit tetap berfungsi tanpa menjalankan kontainer.
   - **Tanpa Podman atau Docker:** jika kedua runtime tidak terpasang atau kontainer gagal siap, langkah `searxng` mencatat alasan (`sidecar_runtime_unavailable` atau `sidecar_start_failed`) lalu beralih ke penyedia berikutnya yang dikonfigurasi (`tavily`, `brave`, `duckduckgo`). `web.fetch` tetap menolak alamat loopback dan privat (termasuk `http://127.0.0.1:<port>/`) dengan `ERR_SSRF_BLOCKED`.
 - **`workspace`** (bawaan): file, perintah, dan membaca dokumen kiriman orang. Pilih folder di tab **File** pada panel samping; hanya orang yang memilihnya yang bekerja di sana. Perubahan bisa diurungkan per giliran.

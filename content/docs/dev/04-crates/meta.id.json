@@ -10,6 +10,7 @@
     "gateway",
     "web",
     "workspace",
+    "script",
     "cli",
     "lab",
     "conformance"

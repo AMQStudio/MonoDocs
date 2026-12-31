@@ -2,7 +2,7 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "7316146142b1e069ef8ee4e22690e36feaed88eb9a0500ffcaea5da725b6c41c"
+content_hash: "54c8c45d603e3becf58764b71057e455f7a878e676985053a5b8aa9102480349"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside one single-tenant Gateway process**. Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `struct Soul` (`Core<SegmentedStore>`, `doors`, `language`, `budget`, and `epoch`). The default assistant is simply the entry keyed by `DEFAULT_SOUL_ID` (`"soul"`).
@@ -69,7 +69,7 @@ flowchart TD
 ### Preserving One-Queue-One-Consumer
 
 `GatewayRuntime::start` spawns one owner task consuming `IngressQueue` (`ThreeClassQueue`). Why a single serial dispatcher instead of per-soul queues/threads?
-1. It preserves [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) Invariant 12 (*"there is one queue and one consumer"*) without requiring an architecture amendment.
+1. It preserves [`ARCHITECTURE.md`](https://github.com/ergatiks/MonoHarness/blob/main/ARCHITECTURE.md) Invariant 12 (*"there is one queue and one consumer"*) without requiring an architecture amendment.
 2. `Core::step` is sans-IO and synchronous, while LLM calls (`GatewayModelExecutor`) and plugin I/O execute asynchronously in spawned Tokio tasks and post results back to `IngressQueue`. Serial dispatch therefore does not serialize LLM inference.
 3. Per-soul `WakeCoordinator` maps (`wake_by_soul`) and per-soul `DailyBudgetTracker` entries (`ctx.soul_budgets`) isolate wake debouncing and daily token budgets across souls.
 
@@ -103,7 +103,8 @@ flowchart TD
 When `ensure_soul_bundle` (`crates/gateway/src/runtime.rs`) materializes a non-default assistant (`struct Soul`):
 - **Storage:** Opens an isolated `SegmentedStore` at `<data_dir>/souls/<soul_id>/` (`hot.db`, `shards/`, `snapshots/`) and opens a fresh `Core` with `core.set_soul_actor_id(ActorId::new(target))`.
 - **Policy Valve:** Spawns a dedicated `Valve::with_default_policies` on a blocking thread with `snapshot.known_actors` seeded for that assistant, replays its private event log into its `doors` controller, and runs the exact same approval and dispatch code as the default assistant.
-- **Token Budgets & Usage Attribution:** `ctx.soul_budgets` tracks per-soul `DailyBudgetTracker`. Async `PersistedModelUsage` carries `soul_id` back to the dispatcher so token usage persists strictly to the originating soul's log (never misattributed to Mono).
+- **Token Budgets & Usage Attribution:** `ctx.budget` tracks the whole-app `model.daily_token_budget` across all assistants together (seeded from every assistant log at startup), while `ctx.soul_budgets` tracks each assistant's own `limits.daily_token_budget` independently (including the default assistant on `/api/usage?soul_id=`). Every model call (answers, summaries, classify, and late results) counts once in each tracker; 80% and 100% notices fire once per limit. Async `PersistedModelUsage` carries `soul_id` back to the dispatcher so token usage persists strictly to the originating soul's log (never misattributed to Mono).
+- **Caller Identity, Peer Questions & Background Origins:** All 23 built-in concierge capabilities require verified `ActionProvenance` (`needs_provenance`; direct Waist-2 calls to `builtin-concierge` without provenance are refused with `FORBIDDEN`), and `skill.read` ignores any `soul_id` argument—returning the identical `SKILL_NOT_FOUND` refusal for another assistant's private skill as for a missing or disabled skill. `assistant.ask` invoked from a channel runs in the private pair conversation (`pair:*`), limited to one hop per question and blocked from looping inside pair conversations; `assistant.hand_over` keeps the channel place when called from a group channel. `background_origins.json` stores structured `BackgroundOrigin` objects (`body_id`, `action_id`, `soul_id`, `place`, `audience`), and the Gateway pins `bg_job_completed` percept `place`, `audience`, and origin fields to that recorded dispatch origin. `session.deleted` removes a chat's artifacts only when `delete_files: true` (keeping them when `false` or omitted).
 - **Action IDs & Ownership Index (`(action_id, h_act) -> soul_id`):** Action IDs are unique across souls: the default soul issues `act-{n}`, and created souls issue `act-{soul}-{n}`. `ActionSettlementTracker::is_pending` tracks only pending actions (replacing `is_settled`; settled receipts are not kept in memory). The gateway forgets which soul owns an action once it settles, and ambiguous or missing ownership fails closed rather than falling back to Mono.
 
 ---

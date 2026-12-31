@@ -2,7 +2,7 @@
 title: "Tumpukan Hourglass & Ringkasan Sistem"
 description: "Bagaimana MonoHarness memisahkan translasi, perutean, mediasi kebijakan, dan kognisi sans-IO dalam tumpukan empat lapis Hourglass serta Lab."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "54af2715a22fb12e1ef2b4abfc9a0b5d0a6051fadb8fddb52ed25cebcd9f6682"
+content_hash: "df271475c9b3323b252f36daf1083101335bc40a89094267ccad29e47ba7486c"
 ---
 
 MonoHarness bukan sekadar *task runner* nir-status (*stateless*) yang menyala, menjalankan prompt, lalu berhenti. Ia adalah harness otonom lokal (*local-first*) yang berjalan jangka panjang di sekitar satu pikiran persisten (**soul**) yang merasakan lingkungan melalui berbagai tubuh (*bodies*: aplikasi chat, terminal UI, sensor, aktuator, dan dunia terwujud lainnya), mencatat setiap kejadian sebelum bertindak, dan memutuskan secara deterministik—tanpa memanggil LLM—apakah suatu momen layak dipikirkan. Memilih diam adalah keputusan kelas satu yang dicatat identik dengan berbicara.
@@ -38,7 +38,7 @@ flowchart TD
     Lab -. "Body TCK via stdio" .-> Plugins
 ```
 
-Pembagian tanggung jawab antar lapisan mengikuti satu aturan utama dari [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md):
+Pembagian tanggung jawab antar lapisan mengikuti satu aturan utama dari [`ARCHITECTURE.md`](https://github.com/ergatiks/MonoHarness/blob/main/ARCHITECTURE.md):
 
 > **Plugin menerjemahkan, gateway merutekan, valve memutuskan berdasarkan fakta, core mencatat dan mengeksekusi.**
 
@@ -47,7 +47,7 @@ Pembagian tanggung jawab antar lapisan mengikuti satu aturan utama dari [`ARCHIT
 Dua pinggang sempit (**Waist-1** dan **Waist-2**) membatasi kopling sehingga ketergantungan hanya mengarah ke dalam/bawah:
 
 1. **Plugin (Tepi Luar):** Segala sesuatu di luar `Core` dan `Gateway`. Satu paket plugin dapat menyumbangkan adapter (sebuah *body* dan dunianya), *tools*, *hooks*, *commands*, *skills*, atau offset kenop. Plugin eksternal berjalan sebagai proses anak terisolasi melalui **Waist-2**, sehingga crash pada plugin tidak pernah menjatuhkan soul.
-2. **Gateway & Guardrails (Rumah Tengah):** `monoharness-gateway` menjalankan plugin, menghubungkan server MCP secara langsung (`gateway::mcp_client`), memetakan identitas lintas platform (`κ(b, a)`), mengelola lampiran (`BLAKE3` + `XChaCha20Poly1305`), menjalankan pengayaan pra-antrean (`EmbeddingGemma 2` + Tool RAG), berkomunikasi dengan penyedia model melalui `monoharness-reason`, dan menyimpan event melalui `monoharness-store`. Di dalam pintu Gateway duduk **`monoharness-valve`**, menegakkan tabel kebijakan deterministik allow/ask/deny (Garis Mutlak 1 di Rust sebelum pencarian tabel), Garis Mutlak 2 (`VisibleScope`), karantina taint dua tingkat (`Untrusted` / `Trusted`), tingkat risiko (`R0..R3`), dan jam tenang (*quiet hours*).
+2. **Gateway & Guardrails (Rumah Tengah):** `monoharness-gateway` menjalankan plugin, menghubungkan server MCP secara langsung (`gateway::mcp_client`), memetakan identitas lintas platform (`κ(b, a)`), mengelola lampiran (`BLAKE3` + `XChaCha20Poly1305`), menjalankan pengayaan pra-antrean (`EmbeddingGemma 2` + Tool RAG), berkomunikasi dengan penyedia model melalui `monoharness-reason`, dan menyimpan event melalui `monoharness-store`. Pada seluruh kapabilitas bawaan concierge dan workspace, identitas pemanggil, tempat percakapan, dan peran selalu berasal dari bukti dispatch yang diverifikasi harness serta header `_meta` Waist-2—tidak pernah dari argumen model. Pesan grup tanpa panggilan disimpan di `hot.db` dan `pending_weigh.json` sebelum membalas `accepted: true` lalu ditimbang memakai penimbang grup per pesan bersama (`x-mono-purpose: group-weigh;v=2`), sedangkan `assistant.ask` dari channel berjalan di percakapan pasangan pribadi (`pair:*`). Di dalam pintu Gateway duduk **`monoharness-valve`**, menegakkan tabel kebijakan deterministik allow/ask/deny (Garis Mutlak 1 di Rust sebelum pencarian tabel), Garis Mutlak 2 (`VisibleScope`), karantina taint dua tingkat (`Untrusted` / `Trusted`), tingkat risiko (`R0..R3`), dan jam tenang (*quiet hours*).
 3. **Core (Pikiran Dalam):** `monoharness-core` bersifat sans-IO ketat (`#![forbid(unsafe_code)]`, hanya bergantung pada `monoharness-protocol` dan `serde`). Ia bekerja murni atas ID buram (*opaque IDs*), stempel waktu dari jam yang disuntikkan, penarikan PRNG berbenih, dan fitur numerik. Core tidak pernah membaca byte pesan mentah, nama platform, atau detail penyedia model.
 4. **Lab & Conformance (Di Samping Tumpukan):** `monoharness-lab` menjalankan ablasi jam virtual deterministik dan tolok ukur multi-domain (8 aktif + 4 gap-fill) pada skenario tersembunyi, sementara `monoharness-conformance` menjalankan suite TCK *black-box* melalui NDJSON `stdio` nyata terhadap *body* eksternal dan harness Core.
 

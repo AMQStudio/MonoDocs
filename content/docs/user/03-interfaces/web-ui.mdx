@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Assistants as contacts, channels with several assistants, cards for changes, and the side panel with tasks, files and the profile."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "ad5dacc1559f431c6980a0d65c18fb057290ee77a9597bfb646c25377ca0c962"
+content_hash: "5d2593420f912b11c8d07ce6a9b53ec1145565476bb6e5d597bb23239c6aa891"
 ---
 
 The Web UI (`mono` or `mono web`) works like a messenger. The app is called MonoHarness; Mono is the assistant that is there from the start.
@@ -19,10 +19,15 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 ## Assistants, Channels and Search
 
 - **Assistants** are contacts. Each has one private chat that goes on; there is no "new chat". Older messages are summarised for the model by themselves, and you can still read and search them.
-- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a small model decides who should answer. Each channel has a speaking level: **Only when called** (`called`, default) or **As host** (`host`). In `host` mode, unaddressed messages use the same group weigher as connected app groups—staying silent when the model fails or times out (`weigh_unavailable`), pausing non-urgent open answers during quiet hours (`quiet_hours`) while letting urgent ones with a concrete reply pass through, and never emitting emoji reactions from pause checks. (In channel storage and actions, only `called` and `host` are accepted; `important` and `active` are not valid values.)
+- **Channels** hold one or more assistants, one of them the main one. Write `@Name` to call one, `@all` (or `@semua`) for everyone, or just write: a message director decides who should answer (when it is turned off, the main assistant answers unless you name somebody). A question you ask is answered without naming an assistant, at every level and during quiet hours. Ordinary talk (remarks, jokes, thanks, cheers) stays silent. Choose a speaking level under **They speak**:
+  - **When asked** (`called`, default): *"Answers your questions, stays silent in ordinary talk."*
+  - **As host** (`host`): *"Answers your questions, picks up what was left open, and warns of urgent danger."* Unaddressed messages are weighed the same way as in connected app groups—if the model fails, times out, or returns an unreadable reply, the assistant stays silent. During quiet hours, non-urgent open answers wait until quiet hours end, while urgent warnings with a concrete answer go through right away. Pause checks do not add emoji reactions.
 - **Between assistants** shows what assistants asked each other. You can read it and not write in it.
-- **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. Click **Take over** to pause the assistant (15 minutes by default, live configurable via `valve.owner_takeover_minutes`) and reply directly from the Web UI over Waist-2; each reply resets the timer, and **Return to Mono** hands control back immediately with a catch-up read of any unanswered messages. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
+- **Chats of connected apps**, such as WhatsApp, stand under their app and the assistant it is linked to. Click **Take over** to pause the assistant (15 minutes by default; change it with `valve.owner_takeover_minutes`) and reply yourself directly through the connected app. Each reply resets the timer. Click **Return** (labelled with that assistant's name) to hand control back right away; the assistant then reads any unanswered messages without repeating what you already said. Photos, stickers and files from before the app was linked open when you press them, as long as your phone is online.
+- **Board** keeps shared notes, decisions, and references separate from scheduled tasks. In a channel, new board items keep the channel name and author when edited.
+- **Delete chat** asks with an unchecked box: **Also delete the documents created in this chat**. Leave it unchecked to keep every document. Check it to remove only documents created by that chat's main assistant (uploaded files and workspace files stay).
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
+- **Long messages** (such as a pasted 2,000-row table) show only the beginning, with a **Show all** button to expand the rest. Very long links or unbroken text wrap inside the message box on narrow phone screens, while wide code blocks and tables scroll inside themselves.
 
 ## On a Phone
 
@@ -38,7 +43,8 @@ The list of chats is the first screen, with the tabs **Chats**, **Scheduled**, *
 - A message you send while an assistant works joins the running work. It is read in the next step.
 - **Stop** ends the work with its side tasks and background jobs.
 - Type `/` for commands, `@` for assistants and plugins, or use `+` for files, photos and what plugins add.
-- You can reply to one message, and move a message to another assistant when it reached the wrong one.
+- You can reply to one message, and move a message to another assistant when it reached the wrong one. Editing a sent message uses a full-width box with the cursor at the end (`Enter` sends, `Shift+Enter` adds a new line).
+- The cursor returns to the message box automatically after you pick a chat from search, create an assistant, or answer a card. When device notifications are enabled, the confirmation notice clears after 6 seconds or when you send a message (denied or unsupported notices stay until closed or you send).
 
 ## Changes Come as Cards
 
@@ -50,7 +56,7 @@ An assistant can change everything in the app that has a button: names, models, 
 | Normal | The card shows what changes. You press **Apply** or **Cancel**. |
 | Risky, such as a deletion | The card says the consequence first. |
 
-An assistant can never press **Apply** itself. Keys and passwords go into a separate field that the assistant does not see.
+An assistant can never press **Apply** itself. Permission cards show a plain title and prompt, with raw details folded under **Details**. Keys and passwords go into a separate field that the assistant does not see; if saving fails, the card shows a plain error while keeping what you typed.
 
 ## Side Panel
 

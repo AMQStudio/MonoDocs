@@ -2,8 +2,8 @@
 title: "Marketplace & Siklus Hidup"
 description: "Atur plugin_catalog_url opsional, pasang plugin dari rilis GitHub atau biner lokal, dan kelola supervisi serta sandbox Landlock."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/plugin-catalog.md
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "2ca5aedefefda6e4a43adeab577002b001ba52f8f3e45ffba85b72ce1bfd00dc"
+content_hash: "4e07342d78163bf5bf098d0deca02a1c52a90f561514a9dd273cfb2971419b63"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Plugin eksternal dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**; kamu juga dapat meminta asisten di chat menulis plugin JavaScript tersandbox (lihat [Plugin yang Ditulis Asisten](#plugin-yang-ditulis-asisten)). Pembangunan plugin eksternal dari source tidak didukung.
@@ -69,7 +69,7 @@ Pasang plugin ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomat
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
 # Pilih tag rilis tertentu
-mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0-rc.3
+mono plugin install --repo ergatiks/mono-telegram --version v0.1.0-rc.4
 
 # Opt-in jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum tetap gagal)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified
@@ -141,5 +141,5 @@ Sandbox Landlock bersifat **fail-closed**: jika kernel host tidak menegakkan Lan
 
 Gateway memelihara registri perintah tersaring RBAC yang menggabungkan perintah bawaan dengan perintah yang dideklarasikan plugin lewat `body/discover` (`_meta.commands`, yang tidak dapat menimpa perintah bawaan):
 
-- **Perintah chat/admin bawaan**: `/help`, `/whoami`, `/link`, `/roles`, `/status`, `/promises`, `/doctor`, `/usage`, `/plugins`, `/model`, `/context`
-- Eksekusi `/help` dan `/whoami` berjalan deterministik di Gateway dengan **nol panggilan LLM**, disaring menurut peran RBAC dan aturan tempat pemanggil.
+- **Perintah chat/admin bawaan**: `/help`, `/whoami`, `/link`, `/status`, `/promises` (orang yang dijawab Mono), `/roles`, `/doctor`, `/usage`, `/plugins`, `/model` (pemilik, atau peran yang mengizinkannya), dan `/context` (khusus pemilik).
+- Perintah dari aplikasi terhubung dijawab deterministik di Gateway dengan **nol panggilan LLM** hanya bila Mono memang menjawab pesan biasa dari pengirim itu di tempat itu (orang yang tidak dijawab Mono dan chat yang sedang diambil alih pemilik tidak mendapat balasan). `/help` hanya menampilkan perintah yang boleh dipakai orang itu, dan perintah yang ditolak membalas dengan satu kalimat singkat.

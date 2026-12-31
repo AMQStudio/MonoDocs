@@ -2,15 +2,15 @@
 title: "Privacy & Audiences"
 description: "How VisibleScope and canonical PlaceId partitioning stop private DM memories from leaking into group chats."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - README.md
   - docs/messaging-bodies.md
   - docs/valve.md
   - crates/gateway/src/identity.rs
-content_hash: "50091308e324f6679504e1507f175d8802073469c93a3c18641f1f56cfdc4c00"
+content_hash: "5c50800c3d6bddf930b2dcfdee7846478f77e8b81c482619448118d7c53da57a"
 ---
 
 When a single persistent agent operates across your terminal, private 1:1 DMs, and shared group chats, **privacy cannot rely on polite system prompt instructions**. If you tell your agent something private in a DM, it must be structurally impossible for that fact to slip into a reply in a public group room.
@@ -43,6 +43,10 @@ Each platform room maps to a deterministic, platform-prefixed `PlaceId` so DMs a
 
 ## Cross-Platform Identity Continuity (Without Guessing)
 
-If you link your Terminal, Telegram, and WhatsApp accounts to the same person (`[[person]]` or `mono link`), MonoHarness recognizes that **you are the same person** across adapters. Your private DM memories stay available to you across your linked adapters, while still remaining completely invisible to everyone else.
+If you link your Terminal, Telegram, and WhatsApp accounts to the same person (tell Mono in the app for your own account, or use `[[person]]` / `mono link` for other people), MonoHarness recognizes that **you are the same person** across adapters. Your private DM memories stay available to you across your linked adapters, while still remaining completely invisible to everyone else.
 
 Crucially, MonoHarness **never guesses or heuristically merges identities** from display names or phone numbers (`heuristic_merge_enabled` is permanently locked to `false`). Unregistered senders stay pseudonymous guests until explicitly linked by the owner. See [People & Identity Links](/docs/user/06-security-and-governance/people-and-links).
+
+## No Usage Data Sent
+
+Starting with `v0.1.0-rc.4`, MonoHarness sends no usage data at all. Earlier releases (up to `v0.1.0-rc.3`) shipped a memory model library (ONNX Runtime) that sent a random device id, CPU, memory, OS details, and run counts to Microsoft—never messages or memories. If you ran an earlier release, you can delete `~/.cache/Microsoft/DeveloperTools/.onnxruntime`.

@@ -2,7 +2,7 @@
 title: "monoharness-workspace"
 description: "Plugin workspace bawaan: file, dokumen kiriman sebagai blob, perintah terbatas, hasil kerja, dan PDF, dengan pengurungan per giliran."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-25"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/workspace/src/changes.rs
   - crates/workspace/src/folders.rs
   - crates/workspace/src/sandbox.rs
-content_hash: "03e9c198ab9ebbe02e9b3aa85caf9f08572f71f9645220d2eb8b1650c679cd64"
+content_hash: "7a8cf7779748643c1915cb08683e0f7b000c359ac6e3cb34cd6732344b01fdf9"
 ---
 
 `monoharness-workspace` (`crates/workspace`) memberi asisten file, pembacaan dokumen, dan perintah. Plugin ini ikut di dalam binary dan berjalan sebagai proses sendiri lewat Waist-2 (melalui subperintah tersembunyi `__builtin-workspace`), sama seperti plugin lain. Kernel, gateway, dan Web UI tidak mengenal namanya.
@@ -43,9 +43,10 @@ Hanya gambar yang dikirim langsung ke model; lampiran non-gambar dirujuk lewat `
 
 - Setiap orang punya folder sendiri. Path di luar folder itu dan tautan yang keluar darinya ditolak.
 - Seseorang bisa memilih salah satu foldernya sendiri untuk sebuah percakapan. Hanya orang itu yang bekerja di sana.
-- `workspace.run` berjalan terbatas bila sistem mendukungnya (Linux dengan `bwrap`): hanya menulis di foldernya sendiri, tanpa jaringan, dan tanpa akses ke kredensial maupun data MonoHarness (`environment_mode = "sandbox"` secara default). `workspace.run_online` memiliki akses jaringan dan `.git`. Mengatur `environment_mode = "local"` menghapus pembatasan.
+- `workspace.run` berjalan terbatas bila sistem mendukungnya (Linux dengan `bwrap`): hanya menulis di foldernya sendiri, tanpa jaringan, dan tanpa akses ke kredensial maupun data MonoHarness (`environment_mode = "sandbox"` secara default). Ia menampilkan program yang tersedia tanpa versinya; `workspace.env_info` melaporkan versinya (atau `unknown` bila program tidak menyebutkannya). `workspace.run_online` memiliki akses jaringan dan `.git`. Mengatur `environment_mode = "local"` menghapus pembatasan.
 - Perintah memiliki batas waktu dan batas keluaran.
-- Ukuran file dibatasi, dan kuota bisa diatur per peran.
+- Ukuran file dibatasi. `effective_quota_bytes` hanya membaca `_meta.role` dari header Waist-2 (tidak pernah dari payload model); karena Gateway saat ini belum mengirim `_meta.role`, `default_quota_bytes` tetap berlaku meski RBAC aktif (`role_quotas` belum berpengaruh).
+- `artifact.write` hanya mengambil metadata asal (`soul_id`, `place`, `session_place`) dari header `_meta` Waist-2 dan menghapusnya dari skema; `artifact.list` mempertahankan kolom filternya. `session.deleted` hanya menghapus artefak obrolan bila `delete_files: true` (dipertahankan bila `false` atau tidak dikirim).
 
 ## Mengurungkan
 

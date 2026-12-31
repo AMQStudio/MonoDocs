@@ -2,8 +2,8 @@
 title: "Instalasi"
 description: "Pasang MonoHarness di Linux, macOS, WSL2, atau Windows, bangun dari source bersama WebUI, dan selesaikan penyiapan awal."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - README.md
@@ -11,7 +11,7 @@ source_files:
   - scripts/install.sh
   - scripts/install.ps1
   - crates/cli/src/commands/update.rs
-content_hash: "58557a11c8fdf1c5083f86b7bdf589c739aadc4433f19ec7f1196996bc56957e"
+content_hash: "a0eaf4f902b407630f32c245729e243b7545e9b4f70a98c118fe91694d0d0939"
 ---
 
 MonoHarness hadir sebagai satu biner native Rust (`monoharness`) dengan alias perintah singkat (`mono`). Seluruh perintah CLI bekerja identik baik saat Anda mengetik `mono` maupun `monoharness`.
@@ -26,26 +26,26 @@ Jalankan skrip pemasang resmi:
 curl -fsSL https://mono.amqs.net/install.sh | bash
 ```
 
-Sebelum `v0.1.0` dirilis, yang ada hanya prarilis, dan pemasang hanya mengambilnya kalau disebut. Tanpa itu pemasang membangun dari source, yang membutuhkan Rust:
+Saat belum ada rilis penuh yang terbit, pemasang otomatis memilih prarilis terbaru (saat ini `v0.1.0-rc.4`, terbit 31 Desember 2026) dan memberi tahu kamu. Untuk memilih tag itu secara eksplisit:
 
 ```bash
-curl -fsSL https://mono.amqs.net/install.sh | bash -s -- --version v0.1.0-rc.3
+curl -fsSL https://mono.amqs.net/install.sh | bash -s -- --version v0.1.0-rc.4
 ```
 
 Atau gunakan mirror GitHub langsung (skrip identik):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.sh | bash
 ```
 
 Yang dilakukan oleh `install.sh`:
 1. Mendeteksi OS dan arsitektur Anda (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, atau `aarch64-apple-darwin`).
-2. Mengunduh arsip rilis dan memverifikasi digest SHA-256 terhadap `SHA256SUMS.txt` (gagal tertutup / *fail-closed* jika checksum tidak cocok atau manifes tidak ditemukan).
+2. Mengunduh arsip rilis dan memverifikasi digest SHA-256 terhadap `SHA256SUMS.txt` (gagal tertutup / *fail-closed* jika checksum tidak cocok atau manifes tidak ditemukan). Unduhan hanya dihentikan bila koneksi macet (`--connect-timeout 15 --speed-limit 1024 --speed-time 60`), bukan setelah 60 detik total, dan pesan unduhan terganggu dibedakan dari arsip yang tidak ditemukan.
 3. Jika rilis prabangun belum tersedia untuk platform Anda, secara otomatis membangun dari source menggunakan `cargo` (ke `~/.local/share/monoharness/src`).
 4. Memasang `monoharness` ke `~/.local/bin` dan membuat symlink `mono` di direktori yang sama.
 
 Opsi pemasang dapat diteruskan melalui `bash -s --`:
-- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0`). Prarilis, misalnya `v0.1.0-rc.3`, hanya terpasang kalau kamu menyebutnya; `mono update` juga melewati prarilis.
+- `--version <tag>`: memasang tag rilis tertentu (misalnya `v0.1.0` atau `v0.1.0-rc.4`). Jika tidak disebut dan belum ada rilis penuh, `install.sh` (dan `mono update --check`) memilih prarilis terbaru dan menampilkan pemberitahuan.
 - `--from-source`: membangun langsung dari branch `main` GitHub memakai Cargo. Pemasang membangun SPA WebUI sebelum `cargo build --release` bila Node.js tersedia.
 - `--dir <path>`: mengubah direktori tujuan biner (default: `~/.local/bin`, atau `MONO_INSTALL_DIR`).
 
@@ -61,26 +61,26 @@ export PATH="$HOME/.local/bin:$PATH"
 irm https://mono.amqs.net/install.ps1 | iex
 ```
 
-Sebelum `v0.1.0` dirilis, sebut prarilisnya supaya pemasang mengunduh biner prabangun dan tidak membangun dari source:
+Saat belum ada rilis penuh yang terbit, `install.ps1` memilih prarilis terbaru dan memberi tahu kamu (termasuk di Windows PowerShell 5.1). Untuk memilih tag secara eksplisit:
 
 ```powershell
-$env:MONO_VERSION = "v0.1.0-rc.3"; irm https://mono.amqs.net/install.ps1 | iex
+$env:MONO_VERSION = "v0.1.0-rc.4"; irm https://mono.amqs.net/install.ps1 | iex
 ```
 
 Mirror GitHub langsung:
 
 ```powershell
-irm https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.ps1 | iex
 ```
 
-Di Windows, `install.ps1` memasang `monoharness.exe` dan `mono.exe` ke `%LOCALAPPDATA%\MonoHarness\bin`, memverifikasi `SHA256SUMS.txt`, dan menambahkan folder tersebut ke `PATH` pengguna. Anda dapat mengatur `$env:MONO_VERSION`, `$env:MONO_FROM_SOURCE = "1"`, atau `$env:MONO_INSTALL_DIR` sebelum menjalankan `iex`.
+Di Windows, `install.ps1` memasang `monoharness.exe` dan `mono.exe` ke `%LOCALAPPDATA%\MonoHarness\bin`, memverifikasi `SHA256SUMS.txt`, dan menambahkan folder tersebut ke `PATH` pengguna (atur `$env:MONO_NO_PATH_UPDATE = "1"` untuk melewati perubahan `PATH`). Anda juga dapat mengatur `$env:MONO_VERSION`, `$env:MONO_FROM_SOURCE = "1"`, atau `$env:MONO_INSTALL_DIR` sebelum menjalankan `iex`.
 
 ## Membangun dari Source
 
 Untuk membangun langsung dari repositori lokal (membutuhkan Rust stable, Edition 2024, dan Node.js untuk menyematkan WebUI):
 
 ```bash
-git clone https://github.com/AMQStudio/MonoHarness.git
+git clone https://github.com/ergatiks/MonoHarness.git
 cd MonoHarness
 source "$HOME/.cargo/env"
 
@@ -133,6 +133,24 @@ Atau perbarui langsung dari `main` / pilih tag tertentu:
 mono update --from-source
 mono update --version v0.1.0
 ```
+
+## Beberapa Pemasangan di Satu Komputer
+
+Setiap pemasangan memuat model pencarian memori (EmbeddingGemma 2, sekitar 330 MB RAM) sendiri-sendiri. Jalankan satu proses bersama untuk semuanya:
+
+```bash
+monoharness embed-server --port 3850
+```
+
+Perintah ini mengunduh model sekali (220 MB) dan hanya menjawab di loopback lokal tanpa masuk akun. Arahkan tiap pemasangan ke sana lewat `monoharness.toml`:
+
+```toml
+[embed]
+backend = "embeddinggemma2_remote"
+endpoint_url = "http://127.0.0.1:3850/v1/embeddings"
+```
+
+Selama server itu belum menjawab, asisten mencari memori memakai kata kunci.
 
 ## Verifikasi Instalasi
 

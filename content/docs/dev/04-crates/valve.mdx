@@ -2,7 +2,7 @@
 title: "monoharness-valve"
 description: "Deterministic allow/ask/deny PolicyBundle table with Absolute Line 1 in Rust, four doors, RiskTier R0..R3, H_act approvals, two-trust-level taint, DST quiet hours, and ValveReasonTag."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -21,7 +21,7 @@ source_files:
   - crates/valve/src/config.rs
   - crates/valve/src/verdict.rs
   - openspec/changes/archive/2026-12-20-guardrails-two-trust-levels/specs/valve/spec.md
-content_hash: "8aa873ee169c92de93c1d0fb1bfbd795c7d2d2450b20027d1306b7d1f855390b"
+content_hash: "f08505abadba446d8656c87b040aa8edfa858d1b1cdf9ce8dcdbaa417a61a333"
 ---
 
 `monoharness-valve` is the deterministic policy engine (`#![forbid(unsafe_code)]`) enforcing MonoHarness's **Two Absolute Lines**, RBAC, risk-tiered approvals, taint quarantine, and quiet-hours digests strictly from facts—never through an LLM.
@@ -59,7 +59,7 @@ Using `Taint::join_min` (`Untrusted < Trusted`, binary codes `0` and `1`), `eval
 
 By default an assistant answers the owner and people registered in `[[person]]`; messages from others are kept with no answer and no refusal notice. `[valve]` adds `answer_everyone` (default `false`), `never_answer`, `guest_in`, and `always_answer` (precedence: `never_answer > guest_in > always_answer`). `always_answer` names people or groups answered while `answer_everyone` is `false`; `guest_in` names groups of other people where the assistant joins in as a guest. Group entries in both lists are kept with their id (such as `Board (wa:group:…)`), and a name shared by two groups is refused.
 
-In a group where it answers without being called, the gateway assigns `GroupRole::Host` (`always_answer` or a group granted via `people.allow`) or `GroupRole::Guest` (`guest_in`) and marks uncalled payloads with `UNCALLED_MEMBER` (`"uncalled"`) set to `"host"` or `"guest"`. A small classify request (`build_group_request`) asks who is left waiting and returns JSON with `heard`, `open`, `message` (defaults to the last new message when absent or `null`), `from` (`"me"`, `"anyone"`, or `"person"`; unknown values map to `Person`), `say` (up to 12 words when it can settle the matter, else `null`), `urgent`, and `lesson`. `parse_group_output` decides deterministically:
+In a group where it answers without being called, the gateway assigns `GroupRole::Host` (`always_answer` or a group granted via `people.allow`) or `GroupRole::Guest` (`guest_in`) and marks uncalled payloads with `UNCALLED_MEMBER` (`"uncalled"`) set to `"host"` or `"guest"`. A small classify request (`build_group_request`) asks who is left waiting and returns JSON with `heard`, `open`, `messages` (a list of `{message, from, say, urgent}` entries—one per open unsettled request in the batch, where `from` is `"me"`, `"anyone"`, or `"person"`, unknown values map to `Person`, and `say` is up to 12 words when it can settle the matter else `null`), and `lesson`. `parse_group_output` returns `GroupVerdict { answers: Vec<GroupAnswer>, lesson }` (with `has_urgent()` and `answer_for(index)`, deduplicating repeated message indices and ignoring indices above `last`) and decides deterministically per message:
 
 | Reading | Gateway decision |
 |---|---|
@@ -71,13 +71,19 @@ In a group where it answers without being called, the gateway assigns `GroupRole
 
 The gateway asks less often when a group is busy (soon for messages with a question mark, twice a minute at most for the rest together), remembers "not you" in `group_lessons.json`, weighs a quote of the assistant too unless it answers a question of the assistant, answers nothing that could not be weighed (it is weighed again for ten minutes, then the owner is told once), and re-weighs messages passed over in the last ten minutes when a group is opened, its rules change, or its app moves to another assistant.
 
-Internal channels (`web:ch-*`) use `ChannelLevel::Called` (`"called"`, default) or `ChannelLevel::Host` (`"host"`, breaking change from `"important"` / `"active"`). At `host`, unaddressed messages share the same `build_group_request` / `parse_group_output` weigher through `GatewayOwner::weigh_group` (with the assistant's instructions and channel member descriptions, and no `group_lessons.json` entries). It fails closed on missing route, provider error, 45-second timeout, or unreadable output (silent, quiet reason `weigh_unavailable`), records `nothing_open` when nothing is open, and uses `GroupVerdict::is_urgent` (`open && urgent &&` non-empty `say`) so quiet hours suppress non-urgent answers (`quiet_hours`) while letting urgent ones pass. Pause checks do not emit emoji reactions. Every `build_group_request` call attaches the non-PII HTTP header `x-mono-purpose: group-weigh;v=2` (`GROUP_WEIGH_HEADER` / `GROUP_WEIGH_HEADER_VALUE`) across all provider dialects.
+Unaddressed group messages are persisted in `hot.db` and `pending_weigh.json` before returning `accepted: true`, so a stop or crash while the weigher runs does not lose them. Messages that expire past the 10-minute freshness window record `expired_while_offline` (stopped before reading) or `expired_waiting` (weigher kept failing) and notify the owner once per group.
+
+Internal channels (`web:ch-*`) use `ChannelLevel::Called` (`"called"`, default) or `ChannelLevel::Host` (`"host"`). Owner questions are answered without naming an assistant at every level and during quiet hours; ordinary talk stays silent. At `host`, unaddressed messages share the same `build_group_request` / `parse_group_output` weigher through `GatewayOwner::weigh_group` (with the assistant's instructions and channel member descriptions, and no `group_lessons.json` entries). It fails closed on missing route, provider error, 45-second timeout, or unreadable output (silent, quiet reason `weigh_unavailable`), records `nothing_open` when nothing is open, and uses `GroupVerdict::has_urgent` (`open && urgent &&` non-empty `say`) so quiet hours suppress non-urgent answers (`quiet_hours`) while letting urgent ones pass. Pause checks do not emit emoji reactions. Every `build_group_request` call attaches the non-PII HTTP header `x-mono-purpose: group-weigh;v=2` (`GROUP_WEIGH_HEADER` / `GROUP_WEIGH_HEADER_VALUE`) across all provider dialects.
+
+All built-in concierge capabilities require harness-verified `ActionProvenance` (never model-supplied caller arguments), and `CONCIERGE_READONLY_CAPABILITIES` includes `harness.state` as owner-only by default. `assistant.ask` from a channel runs in the private pair conversation (`pair:*`), limited to one hop per question and blocked from looping inside pair conversations.
 
 A `[[person]]` record may carry `may` and `sees` (`people.allow`): `body_id = "*"` matches a phone number in any app, `body_id = "group"` matches a group id (bound to the group itself, never its name, counting only in that group), and `actor_id = "everybody"` matches all senders. `may` names subjects, not answers; an empty `may` (with empty `sees`) removes rights at once without a confirmation button, also in a group that may ask the assistant. Rights given to one person are not shown in a group because others read along.
 
 ## Owner Takeover (`valve.owner_takeover_minutes`)
 
 When the owner writes in a connected-app chat (`from_me: true` and `!history`) or takes over explicitly, `Valve` stores a per-place `PlaceTakeover { started_at, expires_at, duration_minutes, source: Explicit | OwnerReply }` for `owner_takeover_minutes` (default `15`, clamped `1..=1440`, live reloadable via config and concierge). Implicit `OwnerReply` takeovers still let direct mentions through; `Explicit` takeovers hold all inbound messages with `OWNER_IS_TALKING` (`"owner_is_talking"`) until cleared or expired. Transitions persist as `DoorVerdict` events under `TAKEOVER_RULE` (`"valve.takeover"`) and replay deterministically alongside `from_me` percepts. When takeover ends by explicit return or expiry and unanswered inbound messages arrived during the window, Gateway submits a `Taint::Untrusted`, original-audience catch-up turn carrying the owner replies and customer messages (hidden from `chats.read` and user-facing transcripts via `catchup: true`).
+
+Connected-app slash commands go through the read-only `Valve::would_answer_inbound` check (without mutating takeover windows, running wake brakes, propagating taint, or recording audit entries), so refused senders and chats under owner takeover get no reply to commands either (including `/link` and `/whoami`). In `CommandRegistry`, `Guest` tier covers `/help`, `/whoami`, `/link`, `/status`, and `/promises`; `Admin` tier covers `/roles`, `/doctor`, `/usage`, `/plugins`, and `/model`; `/context` is owner-only (`base_tier: None`). Without RBAC configured, non-owners can run only `Guest`-tier commands and see only `is_for_everyone` capabilities in `/help`; refused commands to allowed non-owners return one localized sentence.
 
 ## DST-Safe Quiet Hours & Proactive Digest (`quiet_hours.rs`)
 

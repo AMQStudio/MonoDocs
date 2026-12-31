@@ -1,0 +1,45 @@
+---
+title: "monoharness-script"
+description: "Sandboxed QuickJS runner for assistant-written JavaScript plugins (plugin.js) served over Waist-2 stdio."
+version: "0.1.0"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
+status: "stable"
+source_files:
+  - crates/script/Cargo.toml
+  - crates/script/src/lib.rs
+  - crates/script/src/engine.rs
+  - crates/script/src/prelude.js
+  - crates/script/src/look.rs
+  - crates/script/src/login.rs
+  - crates/script/src/serve.rs
+content_hash: "c0d1f32b2971eda5f1b818a13ce4542fb190ba10cc4c9ca376b1a0e9a7169bd2"
+---
+
+`monoharness-script` (`crates/script`, `#![forbid(unsafe_code)]`) validates and executes assistant-written single-file JavaScript plugins (`plugin.js`) as isolated Waist-2 bodies over `stdio` (via the hidden `__builtin-script` entrypoint).
+
+## Entrypoint (`crates/script/src/lib.rs`)
+
+`monoharness_script::run` accepts `<folder> --id ID [--describe | --login]`:
+
+- `--describe`: inspects `plugin.js` (`look::look`) and prints a JSON summary (`ok`, `problems`, declared hosts, tools, and secret names) without running plugin code.
+- `--login`: runs the optional OAuth 2.0 device flow (`login::run`) and saves the token in the plugin state directory with mode `0600`.
+- *(default)*: serves the plugin over Waist-2 `stdio` (`serve::run`).
+
+## QuickJS Sandbox & Limits (`crates/script/src/engine.rs`)
+
+Every call runs in a fresh QuickJS (`rquickjs`) context inside its own process with no access to local files, external programs, or other plugins:
+
+| Limit | Value | Constant |
+| --- | --- | --- |
+| Memory per call | `64 MiB` | `MEMORY` |
+| Wall-clock time per call | `25 s` | `TIME` |
+| HTTP response body cap | `2 MiB` | `MOST_BODY` |
+| Persistent state cap (`mono.set`) | `1 MiB` | `MOST_KEPT` |
+
+Scripts interact with the host through `mono` in `prelude.js`: `mono.fetch`, `mono.secret`, `mono.hmacSha256`, `mono.base64`, `mono.get`, `mono.set`, and `mono.now`.
+
+## Host Allowlists & Secret Marks
+
+- **Outbound hosts:** `mono.fetch` reaches only hosts declared in the plugin's approved `hosts` list over `https://` (or `http://` only for `127.0.0.1` and `*.localhost`), rejects URL userinfo, and does not follow redirects. Methods other than `GET` require `may_change` (`kind = "write"`).
+- **Placeholder secret marks:** `mono.secret(name)` returns an opaque per-call placeholder mark rather than the raw secret value. The host substitutes the real value only when sending a request to an approved host, escapes values for their target position (`json:`, `form:`, `query:`), and redacts leaked values in plain, encoded, and JSON-escaped forms via `monoharness_protocol::redact`.

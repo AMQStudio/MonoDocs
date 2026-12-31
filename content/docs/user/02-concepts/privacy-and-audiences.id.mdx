@@ -2,15 +2,15 @@
 title: "Privasi & Audiens"
 description: "Bagaimana VisibleScope dan partisi PlaceId kanonis mencegah memori DM pribadi bocor ke grup chat."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - README.md
   - docs/messaging-bodies.md
   - docs/valve.md
   - crates/gateway/src/identity.rs
-content_hash: "2387ba9e39cd1c7e9ed1fb3252363fcd09ce714d62941d836cdfba8fac01915c"
+content_hash: "a20a89dae7e2055d8cfa76b888c904c794ca3c59158e27806bb89a5bf690e558"
 ---
 
 Ketika satu agen persisten beroperasi di terminal, DM pribadi 1:1, dan grup chat bersama, **privasi tidak boleh bergantung pada imbauan di system prompt**. Jika Anda menceritakan sesuatu secara pribadi di DM, secara struktural harus mustahil bagi fakta itu untuk ikut terbaca di balasan grup umum.
@@ -43,6 +43,10 @@ Setiap ruang platform dipetakan ke `PlaceId` berawalan platform yang determinist
 
 ## Kontinuitas Identitas Lintas Platform (Tanpa Tebakan)
 
-Jika Anda menautkan akun Terminal, Telegram, dan WhatsApp Anda ke orang yang sama (`[[person]]` atau `mono link`), MonoHarness mengenali bahwa **Anda adalah orang yang sama** di semua adapter. Memori DM pribadi Anda tetap dapat Anda akses di seluruh adapter tertaut, namun tetap tersembunyi total dari orang lain.
+Jika kamu menautkan akun Terminal, Telegram, dan WhatsApp ke orang yang sama (beri tahu Mono di aplikasi untuk akunmu sendiri, atau pakai `[[person]]` / `mono link` untuk orang lain), MonoHarness mengenali bahwa **kamu adalah orang yang sama** di semua adapter. Memori DM pribadimu tetap dapat kamu akses di seluruh adapter tertaut, namun tetap tersembunyi total dari orang lain.
 
 Penting: MonoHarness **tidak pernah menebak atau menggabungkan identitas secara heuristik** dari nama tampilan atau nomor (`heuristic_merge_enabled` dikunci permanen ke `false`). Pengirim tak terdaftar tetap berstatus tamu berpseudonim sampai ditautkan oleh pemilik. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
+
+## Tidak Ada Data Penggunaan yang Dikirim
+
+Mulai `v0.1.0-rc.4`, MonoHarness tidak lagi mengirim data penggunaan apa pun. Rilis sebelumnya (hingga `v0.1.0-rc.3`) menyertakan pustaka model memori (ONNX Runtime) yang mengirim ID perangkat acak, informasi prosesor, memori, sistem operasi, serta jumlah pemakaian model ke Microsoft—bukan pesan atau memori. Jika kamu pernah memakai rilis lama, folder `~/.cache/Microsoft/DeveloperTools/.onnxruntime` boleh dihapus.

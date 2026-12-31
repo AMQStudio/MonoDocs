@@ -2,8 +2,8 @@
 title: "Messaging Bodies & Cross-Platform Integration"
 description: "Canonical PlaceId conventions, ActorId resolution precedence (C_person -> E_link -> kappa(b,a)), VisibleScope privacy rules, chat UX hygiene, sibling mono-telegram/mono-whatsapp capabilities, and [plugins.<id>] configuration."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "45709ee4dff812129590e2f7eba2f7b2321e6eebdbc14d7a25813c5e369bcab0"
+content_hash: "8a1e5f1eea0ee2b22da3e37fba07b956a50a09dd3e124a45653572943fa56b8d"
 ---
 
 External messaging adapters (such as WhatsApp or Telegram bridges) connect to `monoharness-gateway` over **Waist-2** (`monoharness.body.v1`). Messaging and capability plugins live in standalone repositories and are installed from prebuilt GitHub releases (`SHA256SUMS.txt`-verified) or local binary paths; the kernel does not embed plugin presets.
@@ -46,7 +46,7 @@ flowchart LR
 1. **Static `[[person]]` (`C_person`) in `monoharness.toml`:** Highest precedence. Binds your WhatsApp, Telegram, and CLI accounts to `actor_id = "owner"` (`owner = true`) so Absolute Line 1 (`SelfModify`) and `PendingApproval` recognize you consistently across channels.
 2. **Active append-only bilateral link (`E_link`):** Managed at runtime via `mono link` (`list`, `resolve`, `initiate`, `verify`, `unlink`) with dual-nonce commitments (`DEFAULT_LINK_CHALLENGE_TTL_S = 600`, `DEFAULT_LINK_MAX_ATTEMPTS = 3`, `OWNER_ESCALATION_GUARD = true`).
 3. **Unmapped senders vs deterministic `kappa(b, a)`:**
-   - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db` so the owner can inspect and promote guests via `/people` or `/link`.
+   - On live `percept/emit`, unmapped senders enter as guests (`derive_guest_actor_id` -> `guest_<hex16(BLAKE3("monoharness.guest.v1" || kappa(b, a)))>`) tracked in `guest_aliases.jsonl` outside `hot.db`. To mark an account as the owner's, tell Mono in the main assistant chat inside the app (`system.people_manage` `add_account` / `remove_account`); connected-app slash commands (including `/link` and `/whoami`) answer only when `Valve::would_answer_inbound` allows an ordinary message from that sender in that place (silent during owner takeover).
    - Standalone resolution (`derive_per_actor_id` / `mono link resolve`) derives the collision-free canonical fallback:
 
 ```text
@@ -120,7 +120,7 @@ When Gateway spawns a plugin (`crates/gateway/src/plugins.rs`, `build_plugin_env
 
 Secrets such as `TELEGRAM_BOT_TOKEN` belong exclusively in `secrets.toml` or environment variables—never inside `monoharness.toml` or `plugins/<id>.toml`. A plugin receives an `[env]` key only if it names it in `config_schema` (`type = "secret"`), in an argument ending in `-env` (such as `--token-env NAME`), or in `status --json` (`needs: ["secret:NAME"]` or a setup step with `secret_env`). Keys owned by another plugin or carrying another plugin's `{OTHER_ID}__{KEY}` prefix are never handed over via `status --json`.
 
-> **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install --repo AMQStudio/mono-telegram` or `mono plugin install --repo AMQStudio/mono-whatsapp` (or `mono plugin install <id>` once `plugin_catalog_url` names a catalog), alongside manual sibling-repository build paths (`command = "/path/to/..."`).
+> **CLI Note (`mono` alias):** `mono` is the canonical short alias for the `monoharness` CLI binary. Official plugins can be installed and wired into `monoharness.toml` via `mono plugin install --repo ergatiks/mono-telegram` or `mono plugin install --repo ergatiks/mono-whatsapp` (or `mono plugin install <id>` once `plugin_catalog_url` names a catalog), alongside manual sibling-repository build paths (`command = "/path/to/..."`).
 
 ```toml
 version = 1

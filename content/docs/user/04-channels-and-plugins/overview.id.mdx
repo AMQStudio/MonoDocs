@@ -1,8 +1,8 @@
 ---
 title: "Ringkasan Kanal & Plugin"
-description: "Cara MonoHarness menghubungkan plugin Waist-2 dan server MCP terpisah."
+description: "Cara MonoHarness menghubungkan plugin pesan dan alat serta server MCP terpisah."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-26"
 status: "stable"
 source_files:
@@ -12,12 +12,12 @@ source_files:
   - crates/gateway/src/config/plugins.rs
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
-content_hash: "5b667ba15736161f1efdd66e8ab4f8953fb767b667abe1d73f2564cbb71e975f"
+content_hash: "c3d6cc164eb3f7b07eefe62379873b7247713a8e0c67eb071489de8c072b4c5b"
 ---
 
-MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan di luar proses melalui **Waist-2 (`monoharness.body.v1`)** sebagai plugin dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
+MonoHarness adalah kernel ringkas. Privasi, keamanan, replay event, Guardrails, dan host plugin berada di dalam kernel; setiap fitur lain berjalan sebagai proses plugin terpisah dengan hak setara. Kernel tidak menyematkan daftar plugin atau mengenal ID plugin tertentu. Di layar, plugin disebut **Aplikasi**; file, perintah, dan dokumentasi developer tetap memakai kata plugin.
 
-**Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin dan tidak memakai manifes Waist-2.
+**Server MCP** adalah fitur host terpisah yang dikonfigurasi di bawah `[mcp_servers.<id>]`—bukan plugin.
 
 ## Adapter vs. Capability
 
@@ -62,9 +62,21 @@ Seluruh adaptor pesan mengikuti invarian Gateway yang sama:
 
 1. **Routing Dinamis & `PlaceId`**: Ruang obrolan memakai prefiks dari `[contributes.channel].place_prefixes` milik masing-masing adaptor agar DM dan grup tidak pernah mencampur memori atau visibilitas. Gateway mengikat `place -> body_id` secara dinamis saat persept pertama dan mendukung routing DM keluar lintas adaptor.
 2. **`audience` & `VisibleScope` Ketat**: Setiap pesan masuk wajib menyertakan `audience` yang tidak kosong (`[sender_account_id, "soul"]` untuk DM; anggota aktif ditambah `"soul"` untuk grup). `audience` kosong atau hilang ditolak dengan `-32006 ERR_UNDECLARED_AUDIENCE`.
-3. **Identitas Lintas Platform**: Penggabungan heuristik dinonaktifkan secara permanen. Ikat akun ke `actor_id = "owner"` melalui `[[person]]` di `monoharness.toml` atau tautkan secara bilateral dengan `mono link`. Lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
+3. **Identitas Lintas Platform**: Penggabungan heuristik dinonaktifkan secara permanen. Beri tahu Mono di aplikasi untuk menandai akun WhatsApp atau Telegram sebagai milikmu (lihat di bawah). Untuk orang lain dan konfigurasi manual, lihat [Orang & Tautan Identitas](/id/docs/user/06-security-and-governance/people-and-links).
 4. **Isyarat Latensi Jujur & Batas Media**: Penundaan buatan adalah `0 ms`. Waktu tunggu nyata memicu `working_cue` (bawaan `1_000 ms`) menjadi indikator mengetik bawaan platform. Lampiran inline dibatasi hingga `256 KiB` (`262_144` byte); berkas lebih besar ditransfer melalui `blob/put` dan `blob/get` dengan verifikasi SHA-256.
 5. **Konfigurasi Mandiri & Isolasi Rahasia**: Gateway menyuntikkan `MONOHARNESS_PLUGIN_CONFIG`, `MONOHARNESS_PLUGIN_STATE_DIR`, `MONOHARNESS_BODY_STATE_DIR`, dan `MONOHARNESS_RBAC_ENABLED` (`1` atau `0`) ke setiap plugin. Rahasia disimpan di `[env]` pada `secrets.toml` atau variabel lingkungan—jangan pernah di `monoharness.toml`.
+
+## Memberi Tahu Mono Bahwa Akun Itu Milikmu
+
+Selama akun WhatsApp atau Telegram belum kamu tautkan ke dirimu, pesan darinya dianggap sebagai pesan tamu.
+
+1. Kirim satu pesan dari akun itu ke bot atau nomor yang terhubung.
+2. Buka aplikasi Mono (obrolan dengan asisten utama) lalu bilang dengan kata-katamu sendiri bahwa akun itu milikmu, atau sebutkan nomornya lengkap dengan kode negara (misalnya `+62...`).
+3. Sebuah kartu muncul menyebut akun dan aplikasinya. Tekan **Izinkan sekali**.
+
+Ini langsung berlaku. Siapa pun yang memegang akun itu bisa melakukan semua yang kamu bisa, jadi lakukan hanya untuk akunmu sendiri. Hal ini tidak bisa dilakukan dari WhatsApp, Telegram, atau grup. Untuk membatalkannya, minta Mono dengan cara yang sama di aplikasi.
+
+Nomor WhatsApp yang belum pernah menulis sebelumnya dihitung sebagai milikmu di semua aplikasi yang terhubung.
 
 ## Siapa yang Dijawab
 
@@ -86,16 +98,16 @@ Di grup di bawah `always_answer` (atau grup yang diberi izin lewat `people.allow
 | Seseorang bisa celaka dalam hitungan menit, dan ia tahu apa yang harus dilakukan | Ia langsung menjawab, siapa pun yang ditanya. |
 
 - Di grup yang ramai (lebih dari empat pengecekan dalam tiga menit), model lebih jarang ditanya: segera untuk pesan bertanda tanya (dengan jeda meningkat sampai 15 detik), dan paling banyak dua kali semenit untuk pesan lainnya secara bersamaan.
-- Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesannya disimpan, lalu ditimbang ulang selama sepuluh menit dengan jeda yang makin panjang. Setelah itu pesannya tidak dijawab lagi, dan asisten memberi tahu kamu satu kali di chat-mu.
+- Selama model terlalu lama atau gagal menimbang, asisten diam di grup itu dan hanya menjawab bila dipanggil. Pesan yang menunggu disimpan ke disk sebelum diterima, jadi tidak hilang saat aplikasi berhenti atau dimulai ulang. Asisten mencoba lagi selama sepuluh menit dengan jeda yang makin panjang. Jika pesan melewati batas sepuluh menit karena aplikasi berhenti atau model terus gagal, pesan dibiarkan tidak terjawab dan asisten memberi tahu kamu sekali per grup di chat-mu.
 - Balasan ke pesan asisten sendiri juga dibaca dengan cara ini, karena orang mengutipnya juga untuk bercanda atau menunjukkannya ke orang lain. Balasan ke pertanyaan yang diajukan asisten selalu dianggap panggilan.
 - Pesan yang kamu tulis, yang memanggil orang lain, atau yang ditandai `listen_only` oleh aplikasi tidak ditimbang. Saat seseorang berkata "bukan kamu", asisten mengingatnya untuk grup itu di `group_lessons.json` di dalam folder data (hapus berkasnya untuk melupakannya).
 - Saat grup dibuka, aturannya berubah, atau aplikasinya berpindah ke asisten lain, pesan yang terlewat dalam sepuluh menit terakhir ditimbang ulang.
-- Channel internal dengan tingkat `host` memakai penimbang yang sama (dan diam dengan alasan `weigh_unavailable` jika model gagal, kehabisan waktu, atau mengembalikan jawaban yang tidak terbaca). Saat jam tenang, hanya jawaban terbuka darurat yang memiliki balasan konkret yang lolos; yang non-darurat menunggu dengan alasan `quiet_hours`. Pengecekan jeda tidak mengirim reaksi emoji.
+- Channel internal dengan tingkat `host` memakai penimbang yang sama dan diam bila model gagal, terlalu lama, atau jawabannya tidak terbaca. Saat jam tenang, hanya peringatan bahaya dengan jawaban jelas yang langsung masuk; sisanya menunggu sampai jam tenang selesai. Pengecekan jeda tidak mengirim reaksi emoji.
 - Permintaan HTTP untuk menimbang grup membawa header non-PII `x-mono-purpose: group-weigh;v=2` pada penyedia kompatibel OpenAI, Messages, dan GenerateContent agar proxy atau relay dapat mengenali panggilan penimbang tanpa membaca isi prompt. Giliran biasa, panggilan pengarah asisten, dan pengecekan progres percakapan tidak mengirim header ini.
 
 Sebut seseorang dengan nomor teleponnya, bagaimanapun ditulis (`0812…`, `62812…`, `+62 812…`), atau dengan nama yang ia pakai; nomor lebih aman, karena nama bisa dipakai siapa saja. Grup yang disebut di `valve.always_answer` atau `valve.guest_in` disimpan bersama id-nya (seperti `Board (wa:group:…)`), sehingga hanya grup itu yang berlaku; nama yang dipakai dua grup sekaligus ditolak. Asisten juga membaca nama grup tempat ia menjawab, bukan id-nya saja.
 
-Kalau kamu sendiri menulis di sebuah obrolan, asisten membatalkan jawaban yang sedang berjalan dan tidak ikut campur selama **15 menit** secara bawaan (dapat diatur langsung lewat `valve.owner_takeover_minutes`, rentang `1..=1440`, atau lewat concierge). Balasan implisit tetap meloloskan pesan yang memanggil nama asisten. Dari Web UI, kamu juga bisa menekan **Ambil alih** untuk menahan semua balasan (termasuk panggilan nama), mengirim balasan langsung sebagai pemilik lewat aplikasi terhubung melalui Waist-2 (sekaligus mengatur ulang timer), lalu menekan **Kembalikan ke Mono** untuk mengembalikan kendali seketika. Saat pengambilalihan berakhir karena dikembalikan atau habis waktu dan masih ada pesan yang belum terjawab, asisten membaca seluruh pesan selama masa pengambilalihan (termasuk balasanmu) dan hanya menjawab yang masih menggantung tanpa mengulang jawabanmu.
+Kalau kamu sendiri menulis di sebuah obrolan, asisten membatalkan jawaban yang sedang berjalan dan tidak ikut campur selama **15 menit** secara bawaan (dapat diatur langsung lewat `valve.owner_takeover_minutes`, rentang `1..=1440`, atau lewat concierge). Balasan implisit tetap meloloskan pesan yang memanggil nama asisten. Dari Web UI, kamu juga bisa menekan **Ambil alih** untuk menahan semua balasan (termasuk panggilan nama), membalas langsung lewat aplikasi terhubung (timer diulang dari awal), lalu menekan tombol **Kembalikan** (dengan nama asisten itu) untuk langsung mengembalikan kendali. Saat pengambilalihan berakhir karena dikembalikan atau habis waktu dan masih ada pesan yang belum terjawab, asisten membaca seluruh pesan selama masa pengambilalihan (termasuk balasanmu) dan hanya menjawab yang masih menggantung tanpa mengulang jawabanmu.
 
 Saat asisten tidak ingin berkata apa-apa, ia menjawab `NO_REPLY`; kata itu maupun alasan di sekitarnya tidak pernah dikirim.
 
