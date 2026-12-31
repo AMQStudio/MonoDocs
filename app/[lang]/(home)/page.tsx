@@ -60,8 +60,8 @@ export default async function HomePage({
           </h2>
           <p className="text-sm text-fd-muted-foreground">
             {isId
-              ? "15 Invarian, Waist-1/Waist-2, arsitektur memori, Multi-Soul, 10 crate, dan Lab."
-              : "15 Invariants, Waist-1/Waist-2, memory architecture, Multi-Soul, 10 crates, and Lab."}
+              ? "15 Invarian, Waist-1/Waist-2, arsitektur memori, Multi-Soul, 11 crate, dan Lab."
+              : "15 Invariants, Waist-1/Waist-2, memory architecture, Multi-Soul, 11 crates, and Lab."}
           </p>
         </Link>
 

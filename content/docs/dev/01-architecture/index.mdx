@@ -2,7 +2,7 @@
 title: "The Hourglass Stack & System Overview"
 description: "How MonoHarness separates translation, routing, policy mediation, and sans-IO cognition across its four-layer Hourglass Stack plus the Lab."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -12,7 +12,7 @@ source_files:
   - crates/core/src/lib.rs
   - crates/gateway/src/lib.rs
   - crates/valve/src/lib.rs
-content_hash: "fd1508413434d55d9ce841428c2b2db47423216e37253fc37e88af78d1f03bad"
+content_hash: "d7bc1649622b19308b408ee3e6e4574080e7f7c985fd786b032a928e988e091c"
 ---
 
 MonoHarness is not a stateless task runner that boots, executes a prompt, and exits. It is a long-lived, local-first autonomous harness built around one persistent mind (**soul**) that perceives across heterogeneous bodies (chat platforms, terminal UI, sensors, actuators, and future embodied worlds), records every occurrence before acting, and decides deterministically—without calling an LLM—whether a moment deserves reasoning. Staying silent is a first-class decision recorded identically to speaking.
@@ -38,7 +38,7 @@ flowchart TD
     Lab -. "Body TCK over stdio" .-> Plugins
 ```
 
-The division of responsibility between layers follows a single rule from [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md):
+The division of responsibility between layers follows a single rule from [`ARCHITECTURE.md`](https://github.com/ergatiks/MonoHarness/blob/main/ARCHITECTURE.md):
 
 > **Plugins translate, the gateway routes, the valve decides from facts, the core records and carries out.**
 

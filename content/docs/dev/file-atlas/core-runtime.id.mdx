@@ -2,20 +2,20 @@
 title: "Crate Runtime Inti"
 description: "Atlas berkas untuk crate protocol, core, store, valve, dan reason."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "0fc3631db1e0eb8454c65a3b4706d86d57fe8d4d5e5486a6ada5857ec461ba33"
+content_hash: "4416d6c79556a469f062cf09efbac6d791f4c8b9d24e65dc69fa0af16901efc1"
 ---
 
 Mencakup lapisan Mind & Policy dasar: `crates/protocol`, `crates/core`, `crates/store`, `crates/valve`, dan `crates/reason`.
 
 <Callout type="info">
-Total berkas terindeks pada grup ini: **256** (commit `5748931`).
+Total berkas terindeks pada grup ini: **257** (commit `4f59133`).
 </Callout>
 
 ## Pohon Berkas
@@ -212,6 +212,7 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
         <File name="ids.rs" />
         <File name="lib.rs" />
         <File name="message.rs" />
+        <File name="redact.rs" />
         <File name="schema.rs" />
         <File name="thought.rs" />
         <File name="version.rs" />
@@ -353,12 +354,12 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/core/src/gate/mod.rs` | `monoharness-core` | rust-source | `mod backlog`, `mod decide`, `mod types` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/gate/types.rs` | `monoharness-core` | rust-source | `struct FrozenDialogueActHead`, `fn score`, `struct CandidateMemory`, `struct ExpectationCue`, `struct PlaceHistoryEntry`, `struct PromiseSummary` (+3) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/ledger/mod.rs` | `monoharness-core` | rust-source | `struct WitnessedFactSummary`, `struct OpenRequestItem`, `struct ToldLedgerItem`, `struct FalseBeliefFlag`, `struct ActorCard`, `fn new` (+27) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+79) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/lib.rs` | `monoharness-core` | rust-source | `mod activation`, `mod beliefs`, `mod blake3`, `mod config`, `mod consolidation`, `mod context` (+80) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/loop/mod.rs` | `monoharness-core` | rust-source | `mod queue` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/loop/queue.rs` | `monoharness-core` | rust-source | `const CLASS_A_CAPACITY`, `const CLASS_B_CAPACITY`, `const CLASS_C_CAPACITY`, `enum QueueClass`, `fn capacity`, `fn label` (+9) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/mem_store.rs` | `monoharness-core` | rust-source | `struct MemStore`, `fn new`, `fn insert_vector`, `fn fail_next_append`, `fn fail_next_append_for_kind`, `fn insert_raw_record_bytes` (+4) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/mini_json.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/ports.rs` | `monoharness-core` | rust-source | `enum StoreError`, `struct SnapshotCheckpoint`, `enum ModelPurpose`, `struct ContextPlan`, `fn refresh_static_prefix_digest`, `struct HardForgetReport` (+4) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/ports.rs` | `monoharness-core` | rust-source | `enum StoreError`, `struct SnapshotCheckpoint`, `enum ModelPurpose`, `struct ContextPlan`, `fn refresh_static_prefix_digest`, `struct HardForgetReport` (+5) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/privacy/mod.rs` | `monoharness-core` | rust-source | `mod visible_scope` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/privacy/visible_scope.rs` | `monoharness-core` | rust-source | `trait ScopedCandidate`, `fn is_valid_declass_token`, `fn build_visible_scope` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/recall/engine.rs` | `monoharness-core` | rust-source | `const DEFAULT_VECTOR_TOP_K`, `const DEFAULT_TEXT_TOP_K`, `enum RecallTimeMode`, `struct VerbatimFrom`, `fn talk_at`, `struct RecallQuery` (+5) | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
@@ -383,11 +384,11 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/core/src/turn/destination.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/inbound.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/known_address.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/turn/logical.rs` | `monoharness-core` | rust-source | `struct ActionTurn`, `fn build_fallback_task_report` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/turn/logical.rs` | `monoharness-core` | rust-source | `const UNREAD_MESSAGE`, `struct ActionTurn`, `fn build_fallback_task_report` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/mod.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/open.rs` | `monoharness-core` | rust-source | `fn queue_class` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/receipts.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
-| `crates/core/src/turn/restart.rs` | `monoharness-core` | rust-source | `fn has_unfinished_work` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
+| `crates/core/src/turn/restart.rs` | `monoharness-core` | rust-source | `fn has_unfinished_work`, `fn recorded_percept` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/sleep_and_beliefs.rs` | `monoharness-core` | rust-source | `fn ensure_night_sleep_monitor`, `fn ingest_task_report_lessons` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/step.rs` | `monoharness-core` | rust-source | `enum TurnExitReason`, `fn as_str` | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
 | `crates/core/src/turn/wake.rs` | `monoharness-core` | rust-source | — | [/id/docs/dev/04-crates/core](/id/docs/dev/04-crates/core) |
@@ -508,8 +509,9 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/protocol/src/display.rs` | `monoharness-protocol` | rust-source | `const MAX_DISPLAY_TEXT_BYTES`, `const MAX_DISPLAY_ITEMS`, `enum FileChange`, `enum DisplayItem`, `fn is_valid`, `fn text_len` (+1) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/facts.rs` | `monoharness-protocol` | rust-source | `enum DomainFactKind`, `enum ProtocolError`, `struct OriginActor`, `fn new`, `fn actor_id`, `enum Taint` (+39) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/ids.rs` | `monoharness-protocol` | rust-source | `fn new`, `fn as_str`, `fn into_inner`, `struct EventId`, `fn as_u64`, `struct Time` (+6) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
-| `crates/protocol/src/lib.rs` | `monoharness-protocol` | rust-source | `mod app_words`, `mod display`, `mod facts`, `mod ids`, `mod message`, `mod schema` (+4) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
+| `crates/protocol/src/lib.rs` | `monoharness-protocol` | rust-source | `mod app_words`, `mod display`, `mod facts`, `mod ids`, `mod message`, `mod redact` (+7) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/message.rs` | `monoharness-protocol` | rust-source | `struct OpaquePayload`, `fn from_bytes`, `fn as_bytes`, `fn len`, `fn is_empty`, `enum ModalitySlot` (+13) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
+| `crates/protocol/src/redact.rs` | `monoharness-protocol` | rust-source | `const MIN_REDACTED_SECRET_LEN`, `struct PreparedRedactor`, `fn new`, `fn redact`, `fn redact_including_short`, `fn redact_encoded` | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/schema.rs` | `monoharness-protocol` | rust-source | `const JSON_SCHEMA_DRAFT_2020_12`, `const OPENRPC_VERSION`, `fn draft2020_12_generator`, `fn generate_json_schema`, `fn generate_all_json_schemas`, `fn generate_openrpc_document` (+1) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/thought.rs` | `monoharness-protocol` | rust-source | `enum ExpectKind`, `enum ResolveOutcome`, `enum ConsolidateOutput`, `enum ThoughtAct`, `fn validate`, `struct ThoughtBatch` (+5) | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/protocol/src/version.rs` | `monoharness-protocol` | rust-source | `const CURRENT_PROTOCOL_VERSION`, `struct ProtocolVersion`, `fn new`, `fn is_compatible_with`, `struct VersionError`, `fn check_version` | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
@@ -519,16 +521,16 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/protocol/tests/it/schema_validation.rs` | `monoharness-protocol` | rust-test | — | [/id/docs/dev/04-crates/protocol](/id/docs/dev/04-crates/protocol) |
 | `crates/reason/Cargo.toml` | `monoharness-reason` | manifest | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/attachments.rs` | `monoharness-reason` | rust-source | `enum AttachmentError`, `trait AttachmentBlobStore`, `struct InMemoryAttachmentStore`, `fn new`, `fn insert`, `fn fetch_attempts` (+8) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
-| `crates/reason/src/channel_routing.rs` | `monoharness-reason` | rust-source | `enum ChannelLevel`, `fn as_str`, `fn parse`, `struct RoutingMember`, `enum ExplicitTo`, `enum RouteWhy` (+41) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
+| `crates/reason/src/channel_routing.rs` | `monoharness-reason` | rust-source | `enum ChannelLevel`, `fn as_str`, `fn parse`, `const GROUP_WEIGH_HEADER`, `const GROUP_WEIGH_HEADER_VALUE`, `const DIRECTOR_INSTRUCTIONS_MAX_CHARS` (+46) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/disclosure.rs` | `monoharness-reason` | rust-source | `const MAX_DIRECT_TOOLS`, `const SEARCHABLE_INDEX_LEN`, `const TOOL_DESCRIBE`, `const TOOL_CALL`, `struct ToolDisclosure`, `fn disclose_tools` (+1) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/embed/embeddinggemma2.rs` | `monoharness-reason` | rust-source | `const EMBEDDING_GEMMA_2_VER`, `const EMBEDDING_GEMMA_2_DIM`, `const EMBEDDING_GEMMA_2_CTX_TOKENS`, `enum EmbeddingGemma2Backend`, `struct EmbeddingGemma2Config`, `fn local_http` (+4) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/embed/hash.rs` | `monoharness-reason` | rust-source | `struct HashEmbedder`, `fn new`, `fn with_model_ver` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
-| `crates/reason/src/embed/local.rs` | `monoharness-reason` | rust-source | `const LOCAL_GEMMA`, `const GEMMA_TOKENIZER`, `const GEMMA_MODEL`, `const GEMMA_WEIGHTS`, `const ONNX_LIBRARY`, `struct LocalGemma` (+4) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
+| `crates/reason/src/embed/local.rs` | `monoharness-reason` | rust-source | `const LOCAL_GEMMA`, `const GEMMA_TOKENIZER`, `const GEMMA_MODEL`, `const GEMMA_WEIGHTS`, `const ONNX_LIBRARY`, `struct LocalGemma` (+5) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/embed/mod.rs` | `monoharness-reason` | rust-source | `mod embeddinggemma2`, `mod hash`, `mod local`, `mod openai`, `mod sidecar`, `enum TaskPrefix` (+24) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/embed/openai.rs` | `monoharness-reason` | rust-source | `struct OpenAiEmbedConfig`, `fn new`, `struct OpenAiEmbedder` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/embed/sidecar.rs` | `monoharness-reason` | rust-source | `const ENV_ADAPTER_PYTHON`, `fn resolve_adapter_python`, `struct LocalEmbedSidecar`, `fn start`, `fn url`, `fn device_info` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/lib.rs` | `monoharness-reason` | rust-source | `mod attachments`, `mod channel_routing`, `mod disclosure`, `mod embed`, `mod model`, `mod parse` (+2) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
-| `crates/reason/src/model/common.rs` | `monoharness-reason` | rust-source | `const DEFAULT_STREAM_IDLE_TIMEOUT_MS`, `const NO_TIME_LIMIT_MS`, `const MAX_STREAM_TOTAL_CAP_MS`, `enum ReasoningEffort`, `fn as_str`, `fn wire_str` (+10) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
+| `crates/reason/src/model/common.rs` | `monoharness-reason` | rust-source | `const DEFAULT_STREAM_IDLE_TIMEOUT_MS`, `const DEFAULT_SILENCE_TIMEOUT_MS`, `const NO_TIME_LIMIT_MS`, `const MAX_STREAM_TOTAL_CAP_MS`, `enum ReasoningEffort`, `fn as_str` (+11) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/discovery.rs` | `monoharness-reason` | rust-source | `const DEFAULT_DISCOVERY_TIMEOUT`, `struct DiscoveredModel`, `fn effective_max_output_tokens`, `struct DiscoveryCache`, `fn new`, `fn with_timeout` (+6) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/genai_adapter.rs` | `monoharness-reason` | rust-source | `enum GenAiDialect`, `fn provider_name`, `struct GenAiModelConfig`, `fn new`, `type KeyLookup`, `struct GenAiTelemetrySnapshot` (+5) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/model/generate_content.rs` | `monoharness-reason` | rust-source | `struct GenerateContentModelConfig`, `fn new`, `struct GenerateContentModelProvider` | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
@@ -542,7 +544,7 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/reason/src/model/written_calls.rs` | `monoharness-reason` | rust-source | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/parse.rs` | `monoharness-reason` | rust-source | `enum MotivationLevel`, `fn from_u8`, `struct DecodedRubric`, `fn decode_rubric`, `struct FailedWake`, `fn new` (+11) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/render.rs` | `monoharness-reason` | rust-source | `const SELF_GUIDE_MAX_TOKENS`, `fn estimate_prompt_tokens`, `fn format_absolute_utc`, `fn format_when`, `fn spotlight_delimiters`, `fn escape_spotlight_payload` (+19) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
-| `crates/reason/src/secrets.rs` | `monoharness-reason` | rust-source | `struct SecretString`, `fn new`, `fn expose`, `fn is_empty`, `enum ConfigSourceKind`, `fn as_str` (+19) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
+| `crates/reason/src/secrets.rs` | `monoharness-reason` | rust-source | `struct SecretString`, `fn new`, `fn expose`, `fn is_empty`, `enum ConfigSourceKind`, `fn as_str` (+20) | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/src/turn_note.rs` | `monoharness-reason` | rust-source | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/tests/golden_prompt.conversation.txt` | `monoharness-reason` | rust-test | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/reason/tests/golden_prompt.native_tools.txt` | `monoharness-reason` | rust-test | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
@@ -559,7 +561,7 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/reason/tests/it/transcript_tests.rs` | `monoharness-reason` | rust-test | — | [/id/docs/dev/04-crates/reason](/id/docs/dev/04-crates/reason) |
 | `crates/store/Cargo.toml` | `monoharness-store` | manifest | — | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
 | `crates/store/src/forget.rs` | `monoharness-store` | rust-source | `struct ForgetSelector`, `fn events`, `fn actors`, `struct ByteScanHit`, `struct ForgetReport`, `fn raw_byte_scan_dir` (+4) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
-| `crates/store/src/lib.rs` | `monoharness-store` | rust-source | `mod forget`, `mod log`, `mod prior_file`, `mod schema`, `mod shards`, `mod snapshots` (+19) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
+| `crates/store/src/lib.rs` | `monoharness-store` | rust-source | `mod forget`, `mod log`, `mod prior_file`, `mod schema`, `mod shards`, `mod snapshots` (+20) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
 | `crates/store/src/log.rs` | `monoharness-store` | rust-source | `fn read_meta_u64`, `fn write_meta_u64`, `fn hot_contains_event_id`, `fn append_hot_record`, `fn insert_raw_hot_bytes`, `fn read_hot_after_seq` (+10) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
 | `crates/store/src/prior_file.rs` | `monoharness-store` | rust-source | `struct LoadedCoreConfig`, `fn from_config`, `enum ConfigLoadError`, `fn compute_config_digest`, `fn load_core_config_from_str`, `fn load_core_config_file` (+2) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
 | `crates/store/src/schema.rs` | `monoharness-store` | rust-source | `const HOT_DB_FILENAME`, `const SHARDS_DIR_NAME`, `const SNAPSHOTS_DIR_NAME`, `const STORE_SCHEMA_VERSION`, `enum SynchronousMode`, `fn as_pragma_value` (+12) | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
@@ -570,19 +572,19 @@ Total berkas terindeks pada grup ini: **256** (commit `5748931`).
 | `crates/store/tests/store_suite.rs` | `monoharness-store` | rust-test | — | [/id/docs/dev/04-crates/store](/id/docs/dev/04-crates/store) |
 | `crates/valve/benches/door_verdict.rs` | `monoharness-valve` | rust-source | — | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/Cargo.toml` | `monoharness-valve` | manifest | — | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
-| `crates/valve/src/approvals.rs` | `monoharness-valve` | rust-source | `const MAX_RETRY_ON_HELD`, `const APPROVAL_TTL_CHAT_S`, `const APPROVAL_TTL_EMBODIED_S`, `const MAX_PROMPTS_PER_HOUR`, `const MIN_TRUSTED_SLOTS_PER_HOUR`, `const MAX_UNTRUSTED_PROMPTS_PER_HOUR` (+56) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
-| `crates/valve/src/config.rs` | `monoharness-valve` | rust-source | `const DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`, `const DEFAULT_MAX_A2A_HOPS`, `enum ValveMode`, `fn as_str`, `enum ValveRuleToggle`, `struct ValveConfig` (+6) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
+| `crates/valve/src/approvals.rs` | `monoharness-valve` | rust-source | `const MAX_RETRY_ON_HELD`, `const APPROVAL_TTL_CHAT_S`, `const APPROVAL_TTL_EMBODIED_S`, `const MAX_PROMPTS_PER_HOUR`, `const MIN_TRUSTED_SLOTS_PER_HOUR`, `const MAX_UNTRUSTED_PROMPTS_PER_HOUR` (+57) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
+| `crates/valve/src/config.rs` | `monoharness-valve` | rust-source | `const DEFAULT_OWNER_TAKEOVER_MINUTES`, `const DEFAULT_MAX_CONSECUTIVE_AUTOMATED_TURNS`, `const DEFAULT_MAX_A2A_HOPS`, `enum ValveMode`, `fn as_str`, `enum ValveRuleToggle` (+7) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/lib.rs` | `monoharness-valve` | rust-source | `mod approvals`, `mod config`, `mod phone`, `mod policy`, `mod quiet_hours`, `mod rbac` (+7) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/phone.rs` | `monoharness-valve` | rust-source | `fn local_forms`, `fn is_number_of` | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/policy.rs` | `monoharness-valve` | rust-source | `enum Decision`, `enum PolicyEffect`, `struct PolicyRule`, `const DEFAULT_POLICY_RULES`, `enum PolicyError`, `struct MemoryWritePolicyAttrs` (+8) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/quiet_hours.rs` | `monoharness-valve` | rust-source | `struct QuietWindow`, `fn contains`, `const PROACTIVE_DAILY_CAP`, `const DIGEST_HOURS_LOCAL`, `enum QuietHoursError`, `struct LocalDateKey` (+10) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
-| `crates/valve/src/rbac.rs` | `monoharness-valve` | rust-source | `const PERMISSION_AGENT_CONVERSE`, `enum RoleTier`, `fn as_str`, `fn parse_str`, `enum ApprovalMode`, `struct RoleDefinition` (+14) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
+| `crates/valve/src/rbac.rs` | `monoharness-valve` | rust-source | `const PERMISSION_AGENT_CONVERSE`, `enum RoleTier`, `fn as_str`, `fn parse_str`, `enum ApprovalMode`, `struct RoleDefinition` (+16) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/reason_tags.rs` | `monoharness-valve` | rust-source | `enum ValveReasonTag`, `const ALL`, `fn as_str`, `struct ValveGuideEntry`, `fn valve_guide_entry`, `fn valve_guide_table` (+1) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/roles.rs` | `monoharness-valve` | rust-source | `const ROOM_PRESENCE_TTL_S`, `const PHYSICAL_PRESENCE_TTL_S`, `const PHYSICAL_ROOM_RADIUS_M`, `struct AttestedRoles`, `fn compile_attested_roles` | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/self_guide.rs` | `monoharness-valve` | rust-source | `const VERIFY_BEFORE_ABSTAIN_TAG` | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/snapshot.rs` | `monoharness-valve` | rust-source | `struct AttestedPlacePresence`, `struct WakeDispatchHint`, `struct MemoryWriteRequest`, `struct SpeaksElsewhere`, `struct Share`, `fn covers` (+9) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/taint.rs` | `monoharness-valve` | rust-source | `fn join_compaction_taint`, `fn combine_taint`, `fn evaluate_context_turn_taint`, `fn is_cross_audience_action`, `enum TaintActionCheck`, `fn check_action_under_taint` (+1) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
-| `crates/valve/src/valve.rs` | `monoharness-valve` | rust-source | `const NEVER_ANSWERED`, `const ONLY_RECORDED`, `const OWNER_IS_TALKING`, `struct AppMarks`, `fn of`, `fn is_owner_talking` (+31) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
+| `crates/valve/src/valve.rs` | `monoharness-valve` | rust-source | `const NEVER_ANSWERED`, `const ONLY_RECORDED`, `const OWNER_IS_TALKING`, `const TAKEOVER_RULE`, `enum TakeoverSource`, `struct PlaceTakeover` (+43) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/src/verdict.rs` | `monoharness-valve` | rust-source | `enum ValveDoorKind`, `fn as_str`, `struct ValveVerdictRecord`, `struct ValveAuditLog`, `fn new`, `fn record` (+4) | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/tests/it/answer_everyone.rs` | `monoharness-valve` | rust-test | — | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |
 | `crates/valve/tests/it/concierge_gating.rs` | `monoharness-valve` | rust-test | — | [/id/docs/dev/04-crates/valve](/id/docs/dev/04-crates/valve) |

@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Asisten sebagai kontak, channel dengan beberapa asisten, kartu untuk perubahan, dan panel samping berisi tugas, file, dan profil."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "b433471bf0814ba700b95478baaa6df8ab8d7779b846db42ad69cfd88edcf392"
+content_hash: "dbfff657cc8a838ba2725031204fd3e2a15af45cf57a94a6acb4b0ba1b6fdd63"
 ---
 
 Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya MonoHarness; Mono adalah asisten yang ada sejak awal.
@@ -27,6 +27,7 @@ Web UI (`mono` atau `mono web`) bekerja seperti aplikasi pesan. Nama aplikasinya
 - **Papan** menyimpan catatan, keputusan, dan referensi bersama secara terpisah dari tugas terjadwal. Di channel, item papan baru tetap menyimpan nama channel dan penulisnya saat diubah.
 - **Hapus obrolan** menampilkan kotak centang yang tidak dipilih secara bawaan: **Hapus juga dokumen yang dibuat di obrolan ini**. Biarkan kosong agar semua dokumen tetap tersimpan. Centang hanya jika ingin menghapus dokumen buatan asisten utama obrolan itu; file unggahan dan file folder kerja tidak ikut terhapus.
 - **Cari** (`Ctrl+K`) menemukan asisten, channel, setelan, dan isi percakapan.
+- **Pesan panjang** (seperti tabel 2.000 baris yang ditempel) menampilkan bagian awalnya saja dengan tombol **Tampilkan semua** untuk membuka sisanya. Tautan atau kata yang sangat panjang terlipat rapi di layar HP sempit, sedangkan blok kode dan tabel lebar tetap bisa digeser di dalamnya.
 
 ## Di HP
 
@@ -42,7 +43,8 @@ Daftar obrolan adalah layar pertama, dengan tab **Obrolan**, **Terjadwal**, **Ap
 - Pesan yang kamu kirim saat asisten bekerja ikut masuk ke pekerjaan itu dan dibaca pada langkah berikutnya.
 - **Hentikan** mengakhiri pekerjaan beserta tugas sampingan dan tugas latarnya.
 - Ketik `/` untuk perintah, `@` untuk asisten dan plugin, atau pakai `+` untuk file, foto, dan tambahan dari plugin.
-- Kamu bisa membalas satu pesan, dan memindahkan pesan ke asisten lain kalau salah alamat.
+- Kamu bisa membalas satu pesan, dan memindahkan pesan ke asisten lain kalau salah alamat. Mengubah pesan yang sudah dikirim memakai kotak selebar pesan dengan kursor di akhir (`Enter` mengirim, `Shift+Enter` menambah baris baru).
+- Kursor otomatis kembali ke kotak tulis setelah kamu memilih obrolan dari pencarian, membuat asisten, atau menjawab kartu. Saat notifikasi perangkat aktif, pesan konfirmasi hilang sendiri setelah 6 detik atau saat kamu mengirim pesan (pemberitahuan ditolak atau tidak didukung tetap tampil sampai ditutup atau kamu mengirim pesan).
 
 ## Perubahan Datang sebagai Kartu
 

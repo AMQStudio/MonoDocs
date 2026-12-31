@@ -2,7 +2,7 @@
 title: "Arsitektur Multi-Soul"
 description: "Bagaimana MonoHarness menjalankan beberapa soul terisolasi dalam satu proses penyewa lengkap dengan pin model per-soul, isolasi config/RBAC/Valve/plugin, penghapusan hard_forget R-37 di semua soul dan UserMemoryStore, paritas Admin Socket/TUI, dan CLI."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "d77b5963f8772b4c7a12af64501159bfe23c674a71f7c60d2f03e2b2b6d81f42"
+content_hash: "8ede85380803e939b5b8c8934d57fedf78346b6d741d604dfffe505e53ab7065"
 ---
 
 MonoHarness mendukung eksekusi **beberapa asisten (soul) terisolasi di dalam satu proses Gateway penyewa tunggal**. Alih-alih membuat antrean terpisah atau mengubah invarian satu-antrean-satu-konsumen di `ARCHITECTURE.md`, Gateway mempertahankan **satu `IngressQueue` terbatas dan satu konsumen dispatcher serial** (`run_core_owner_task` di `crates/gateway/src/runtime.rs`), merutekan setiap amplop ke `struct Soul` pemiliknya (`Core<SegmentedStore>`, `doors`, `language`, `budget`, dan `epoch`). Asisten bawaan hanyalah entri dengan kunci `DEFAULT_SOUL_ID` (`"soul"`).
@@ -69,7 +69,7 @@ flowchart TD
 ### Menjaga Satu-Antrean-Satu-Konsumen
 
 `GatewayRuntime::start` menjalankan satu task pemilik yang mengonsumsi `IngressQueue` (`ThreeClassQueue`). Mengapa satu dispatcher serial alih-alih antrean/thread per-soul?
-1. Ini mempertahankan Invarian 12 [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) (*"ada satu antrean dan satu konsumen"*) secara harfiah tanpa amendemen arsitektur.
+1. Ini mempertahankan Invarian 12 [`ARCHITECTURE.md`](https://github.com/ergatiks/MonoHarness/blob/main/ARCHITECTURE.md) (*"ada satu antrean dan satu konsumen"*) secara harfiah tanpa amendemen arsitektur.
 2. `Core::step` bersifat sans-IO dan sinkron, sedangkan panggilan LLM (`GatewayModelExecutor`) serta I/O plugin berjalan secara asinkron di task Tokio terpisah lalu mengirim hasilnya kembali ke `IngressQueue`. Pengiriman serial karenanya tidak menserialisasikan inferensi LLM.
 3. Peta `WakeCoordinator` per-soul (`wake_by_soul`) dan entri `DailyBudgetTracker` per-soul (`ctx.soul_budgets`) mengisolasi *wake debounce* dan anggaran token harian antar soul.
 

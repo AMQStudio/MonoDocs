@@ -1,11 +1,11 @@
 # MonoHarness installer for native Windows (PowerShell).
 # Usage:
 #   irm https://mono.amqs.net/install.ps1 | iex
-#   irm https://raw.githubusercontent.com/AMQStudio/MonoHarness/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/ergatiks/MonoHarness/main/scripts/install.ps1 | iex
 
 $ErrorActionPreference = "Stop"
 
-$Repo = if ($env:MONO_GITHUB_REPO) { $env:MONO_GITHUB_REPO } else { "AMQStudio/MonoHarness" }
+$Repo = if ($env:MONO_GITHUB_REPO) { $env:MONO_GITHUB_REPO } else { "ergatiks/MonoHarness" }
 $InstallDir = if ($env:MONO_INSTALL_DIR) { $env:MONO_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "MonoHarness\bin" }
 $SrcDir = if ($env:MONO_SRC_DIR) { $env:MONO_SRC_DIR } else { Join-Path $env:LOCALAPPDATA "MonoHarness\src" }
 $Version = if ($env:MONO_VERSION) { $env:MONO_VERSION } else { "latest" }
@@ -42,11 +42,31 @@ function Add-ToUserPath($dir) {
 function Try-InstallPrebuilt {
     $tag = $Version
     if ($tag -eq "latest") {
+        $tag = $null
         try {
             $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "MonoHarness-Installer" } -TimeoutSec 10
             $tag = $rel.tag_name
         } catch {
-            return $false
+            $tag = $null
+        }
+        if (-not $tag) {
+            try {
+                $releasesRaw = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers @{ "User-Agent" = "MonoHarness-Installer" } -TimeoutSec 10
+                $releases = @($releasesRaw | ForEach-Object { $_ })
+                $live = @($releases | Where-Object { -not $_.draft -and $_.tag_name })
+                $chosen = ($live | Where-Object { -not $_.prerelease } | Select-Object -First 1)
+                if (-not $chosen) {
+                    $chosen = ($live | Where-Object { $_.prerelease } | Select-Object -First 1)
+                }
+                if ($chosen) {
+                    $tag = $chosen.tag_name
+                    if ($chosen.prerelease) {
+                        Write-Warn "No stable release published yet; installing newest pre-release $tag."
+                    }
+                }
+            } catch {
+                return $false
+            }
         }
     }
     if (-not $tag) { return $false }
@@ -161,6 +181,8 @@ if ($FromSource -or -not (Try-InstallPrebuilt)) {
     Install-FromSource
 }
 
-Add-ToUserPath $InstallDir
+if ($env:MONO_NO_PATH_UPDATE -ne "1") {
+    Add-ToUserPath $InstallDir
+}
 Write-Host ""
 Write-Info "Done! Open a new terminal and run 'mono' (or 'monoharness'), or 'mono update' anytime to upgrade."

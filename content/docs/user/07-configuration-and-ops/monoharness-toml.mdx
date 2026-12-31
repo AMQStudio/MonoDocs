@@ -2,8 +2,8 @@
 title: "monoharness.toml Reference"
 description: "Complete reference for path resolution, sections, defaults, valid ranges, and reload behavior in monoharness.toml."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/gateway/src/config/mod.rs
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "65276bcfc78989b780244039721a06af00527939990f2f141041613b8155ac2c"
+content_hash: "810203428a7d31712816d7d7a5e770e8330f164a2923a4cf1b56d7e01a97f207"
 ---
 
 `monoharness.toml` (`version = 1`) stores all non-secret configuration for the MonoHarness gateway. Inline secrets inside `monoharness.toml` are strictly forbidden and rejected at load time; API keys and cryptographic secrets belong in [`secrets.toml`](/docs/user/07-configuration-and-ops/secrets-toml) or environment variables.
@@ -125,6 +125,8 @@ All `[embed]` settings require a restart (`[Restart required]`).
 | `embed.program` | unset | Executable path for `embeddinggemma2_stdio` |
 | `embed.args` | `[]` | Command-line arguments for stdio embedder |
 | `embed.remote_model` | unset | Model ID sent to a remote embeddings API |
+
+To share one EmbeddingGemma 2 process (~330 MB RAM) across several installations on the same computer, run `monoharness embed-server --port 3850` and set `embed.backend = "embeddinggemma2_remote"` with `embed.endpoint_url = "http://127.0.0.1:3850/v1/embeddings"`.
 
 ## `[plugins.<id>]` (and Legacy `[[bodies]]`)
 

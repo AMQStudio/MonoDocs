@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "build_commit": "57489316a328c0e073226ba49ebd612ea2866865",
-  "generated_at": "2026-12-26T06:28:02.536Z",
+  "build_commit": "4f5913321f222de40b40627140a606075f92f78d",
+  "generated_at": "2026-12-31T05:30:35.990Z",
   "stack_model": "Hourglass Stack",
   "c4_layers": [
     {
@@ -346,6 +346,25 @@
       ]
     },
     {
+      "name": "monoharness-script",
+      "version": "0.1.0",
+      "edition": "2024",
+      "manifest_path": "crates/script/Cargo.toml",
+      "internal_dependencies": [
+        "monoharness-workspace"
+      ],
+      "internal_dev_dependencies": [],
+      "targets": [
+        {
+          "name": "monoharness_script",
+          "kind": [
+            "lib"
+          ],
+          "src_path": "crates/script/src/lib.rs"
+        }
+      ]
+    },
+    {
       "name": "monoharness-gateway",
       "version": "0.1.0",
       "edition": "2024",
@@ -442,6 +461,7 @@
         "monoharness-gateway",
         "monoharness-protocol",
         "monoharness-reason",
+        "monoharness-script",
         "monoharness-store",
         "monoharness-valve",
         "monoharness-web",
@@ -469,6 +489,13 @@
             "test"
           ],
           "src_path": "crates/cli/tests/it/main.rs"
+        },
+        {
+          "name": "build-script-build",
+          "kind": [
+            "custom-build"
+          ],
+          "src_path": "crates/cli/build.rs"
         }
       ]
     },
@@ -513,5 +540,5 @@
       ]
     }
   ],
-  "workspace_member_count": 10
+  "workspace_member_count": 11
 }

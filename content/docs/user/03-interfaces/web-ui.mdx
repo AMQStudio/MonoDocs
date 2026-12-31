@@ -2,8 +2,8 @@
 title: "Web UI"
 description: "Assistants as contacts, channels with several assistants, cards for changes, and the side panel with tasks, files and the profile."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/web/src/routes.rs
@@ -11,7 +11,7 @@ source_files:
   - web/src/kit/Sidebar.tsx
   - web/src/kit/panel/Profile.tsx
   - web/src/kit/settings/Settings.tsx
-content_hash: "484e071500de89f46aff0db91f3224542da53a6b24c2db7397c4d33d96511637"
+content_hash: "5d2593420f912b11c8d07ce6a9b53ec1145565476bb6e5d597bb23239c6aa891"
 ---
 
 The Web UI (`mono` or `mono web`) works like a messenger. The app is called MonoHarness; Mono is the assistant that is there from the start.
@@ -27,6 +27,7 @@ The Web UI (`mono` or `mono web`) works like a messenger. The app is called Mono
 - **Board** keeps shared notes, decisions, and references separate from scheduled tasks. In a channel, new board items keep the channel name and author when edited.
 - **Delete chat** asks with an unchecked box: **Also delete the documents created in this chat**. Leave it unchecked to keep every document. Check it to remove only documents created by that chat's main assistant (uploaded files and workspace files stay).
 - **Search** (`Ctrl+K`) finds assistants, channels, settings and what was said.
+- **Long messages** (such as a pasted 2,000-row table) show only the beginning, with a **Show all** button to expand the rest. Very long links or unbroken text wrap inside the message box on narrow phone screens, while wide code blocks and tables scroll inside themselves.
 
 ## On a Phone
 
@@ -42,7 +43,8 @@ The list of chats is the first screen, with the tabs **Chats**, **Scheduled**, *
 - A message you send while an assistant works joins the running work. It is read in the next step.
 - **Stop** ends the work with its side tasks and background jobs.
 - Type `/` for commands, `@` for assistants and plugins, or use `+` for files, photos and what plugins add.
-- You can reply to one message, and move a message to another assistant when it reached the wrong one.
+- You can reply to one message, and move a message to another assistant when it reached the wrong one. Editing a sent message uses a full-width box with the cursor at the end (`Enter` sends, `Shift+Enter` adds a new line).
+- The cursor returns to the message box automatically after you pick a chat from search, create an assistant, or answer a card. When device notifications are enabled, the confirmation notice clears after 6 seconds or when you send a message (denied or unsupported notices stay until closed or you send).
 
 ## Changes Come as Cards
 

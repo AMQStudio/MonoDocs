@@ -2,8 +2,8 @@
 title: "Marketplace & Siklus Hidup"
 description: "Atur plugin_catalog_url opsional, pasang plugin dari rilis GitHub atau biner lokal, dan kelola supervisi serta sandbox Landlock."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/plugin-catalog.md
@@ -14,7 +14,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - crates/gateway/src/commands.rs
   - crates/cli/src/commands/plugin.rs
-content_hash: "af606c7be79b1a0d2877ba6507bd103a7b935de921bb40d55f573b930efaddf5"
+content_hash: "4e07342d78163bf5bf098d0deca02a1c52a90f561514a9dd273cfb2971419b63"
 ---
 
 MonoHarness tidak menyematkan daftar plugin atau URL katalog default di dalam binernya. Plugin eksternal dipasang secara eksplisit dari **rilis GitHub** prabangun (`owner/repo`, diverifikasi terhadap `SHA256SUMS.txt` rilis) atau didaftarkan dari **path biner lokal**; kamu juga dapat meminta asisten di chat menulis plugin JavaScript tersandbox (lihat [Plugin yang Ditulis Asisten](#plugin-yang-ditulis-asisten)). Pembangunan plugin eksternal dari source tidak didukung.
@@ -69,7 +69,7 @@ Pasang plugin ke `[plugins.<id>]` di `monoharness.toml` (setiap perubahan otomat
 mono plugin install --repo acme/mono-custom-tool --id custom-tool --bin plugin-custom-tool
 
 # Pilih tag rilis tertentu
-mono plugin install --repo AMQStudio/mono-telegram --version v0.1.0-rc.3
+mono plugin install --repo ergatiks/mono-telegram --version v0.1.0-rc.4
 
 # Opt-in jika rilis pihak ketiga belum memiliki SHA256SUMS.txt (ketidakcocokan checksum tetap gagal)
 mono plugin install --repo acme/mono-custom-tool --allow-unverified

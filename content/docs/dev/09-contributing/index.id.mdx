@@ -2,8 +2,8 @@
 title: "Berkontribusi, Pengujian & Sinkronisasi Docs-as-Code"
 description: "Penyiapan Rust Edisi 2024, resep justfile, target cargo-fuzz, pemeriksaan cargo-deny dan gitleaks, alur OpenSpec-first, aturan khusus pemilik ARCHITECTURE.md, kebijakan PR, serta sinkronisasi Docs-as-Code MonoDocs."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - CONTRIBUTING.md
@@ -17,21 +17,21 @@ source_files:
   - fuzz/fuzz_targets/waist2_envelope.rs
   - fuzz/fuzz_targets/valve_rbac_and_taint.rs
   - fuzz/fuzz_targets/gateway_config_and_identity.rs
-content_hash: "19df55665d415f0880e63fd2722117d66617427ff3469ef287a1c92744b2d0f1"
+content_hash: "e4f613664d6bd9836a99562ccf4fdbede22b503f7dce680f1b28e3b2e70dc359"
 ---
 
 MonoHarness adalah harness agen otonom local-first yang deterministik dan berpendirian desain tegas. Kontribusi eksternal berfokus pada **perbaikan bug yang dapat direproduksi** alih-alih PR fitur tanpa persetujuan, dan setiap perubahan perilaku wajib melewati `openspec/changes/` terlebih dahulu (`CONTRIBUTING.md`, `AGENTS.md`).
 
 ## 1. Penyiapan Toolchain Rust Edisi 2024 & Workspace
 
-`Cargo.toml` akar mengonfigurasi Cargo resolver `3` dan **Rust Edisi 2024** (`license = "Apache-2.0"`) di 10 crate workspace (`protocol`, `core`, `store`, `reason`, `valve`, `gateway`, `lab`, `conformance`, `tui`, `cli`), sementara `fuzz` dan `examples/cleanroom-body` dikecualikan ke workspace tersendiri:
+`Cargo.toml` akar mengonfigurasi Cargo resolver `3` dan **Rust Edisi 2024** (`license = "Apache-2.0"`) di 11 crate workspace (`protocol`, `core`, `store`, `reason`, `valve`, `workspace`, `script`, `gateway`, `conformance`, `cli`, `web`), sementara `crates/lab`, `fuzz`, dan `examples/cleanroom-body` dikecualikan ke workspace tersendiri:
 
 - **Lint workspace (`Cargo.toml`):** `unsafe_code = "deny"` (dengan `#![forbid(unsafe_code)]` pada `protocol`, `core`, `store`, `valve`, `reason`, `tui`, `cli`, `conformance`), serta peringatan clippy untuk `dbg_macro`, `todo`, dan `unimplemented`.
 - **Artifak debug ringkas:** `[profile.dev]` mengatur `debug = "line-tables-only"` dan `split-debuginfo = "unpacked"` (dengan `debug = false` untuk dependensi).
 - **Build hemat sumber daya:** `just lowres <args>` memanggil `scripts/lowres-cargo.sh` dengan pekerjaan serial (`MONO_LOWRES_JOBS=1`) dan kompilasi inkremental dimatikan bagi perangkat ber-RAM terbatas.
 
 ```sh
-git clone https://github.com/AMQStudio/MonoHarness.git
+git clone https://github.com/ergatiks/MonoHarness.git
 cd MonoHarness
 source "$HOME/.cargo/env"
 
@@ -80,7 +80,7 @@ Tiga target `libFuzzer` di `fuzz/fuzz_targets/` terus-menerus menguji parsing pr
 - **Fokus perbaikan bug:** Fitur baru tanpa permintaan, perombakan UI, refaktor luas, atau pintasan Valve akan langsung ditutup kecuali disetujui lebih dulu lewat Issue, Discussion, atau perubahan OpenSpec.
 - **Satu masalah per PR:** Batasi setiap PR pada satu bug lengkap dengan tes, dokumentasi, serta keluaran persis `cargo test` / `cargo clippy` (`"Tests pass" saja bukan bukti`). Perubahan Web UI wajib menyertakan tangkapan layar sebelum/sesudah di deskripsi PR (jangan di-commit).
 - **Siklus PR:** Konflik merge yang dibiarkan **7 hari** berlabel `needs-rebase` akan ditutup.
-- **Hak Kode vs Merek:** Kode sumber berlisensi `Apache-2.0`, yang tidak mencakup merek dagang dan aset merek (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Fork publik wajib menghapus aset merek milik pemilik dan tidak mengesankan afiliasi resmi.
+- **Hak Kode vs Merek:** Kode sumber berlisensi `Apache-2.0`, yang tidak mencakup merek dagang dan aset merek (`assets/Mono_Brand_Kit/`, `TRADEMARK.md`). Fork publik wajib menghapus aset merek milik Ergatik dan tidak mengesankan afiliasi resmi.
 
 ## 6. Sinkronisasi Docs-as-Code Inkremental (`MonoDocs`)
 

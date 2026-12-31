@@ -2,23 +2,20 @@
 title: "Gateway, TUI & CLI"
 description: "File atlas for gateway, tui, and cli crates."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "generated"
 source_files:
   - "Cargo.toml"
   - "ARCHITECTURE.md"
   - "openspec/specs/INDEX.md"
-content_hash: "ad392435ac00ce1ff21a1fb7fd412ed70510795ba81d8af25e4803f28bb9f9a5"
+content_hash: "49bf4b670b99c74025aafa63a95827db13a36e4b9c45eacb5c6b1a82458c22cf"
 ---
 
 Covers the runtime host and operator interfaces: `crates/gateway`, `crates/tui`, and `crates/cli`.
 
-- **Group weigher & durability:** `crates/gateway/src/concierge/open_groups.rs` persists unaddressed group messages in `hot.db` and `pending_weigh.json` before returning `accepted: true`, weighs batches with one answer per open message via `crates/gateway/src/channel_routing.rs` (`x-mono-purpose: group-weigh;v=2`), and records `expired_while_offline` / `expired_waiting` past the 10-minute freshness window.
-- **Caller identity & peer chat:** `crates/gateway/src/concierge.rs` enforces harness-verified `ActionProvenance` (`needs_provenance`) across all 23 built-in capabilities (refusing unverified direct Waist-2 calls with `FORBIDDEN`), `crates/gateway/src/concierge/peer_contact.rs` runs `assistant.ask` from a channel inside the private pair conversation (`pair:*`, one hop per question), and `crates/gateway/src/waist2.rs` stores structured `BackgroundOrigin` entries in `background_origins.json`.
-
 <Callout type="info">
-Total eligible tracked files in this group: **186** (commit `5748931`).
+Total eligible tracked files in this group: **197** (commit `4f59133`).
 </Callout>
 
 ## Directory Tree
@@ -29,6 +26,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
       <Folder name="src">
         <Folder name="commands">
           <File name="approvals.rs" />
+          <File name="embed_server.rs" />
           <File name="export_learning.rs" />
           <File name="inspect.rs" />
           <File name="link.rs" />
@@ -56,10 +54,12 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
           <File name="main.rs" />
           <File name="marketplace_tests.rs" />
           <File name="plugin_ux_tests.rs" />
+          <File name="script_plugin_tests.rs" />
           <File name="serve_tests.rs" />
           <File name="souls_cli_tests.rs" />
         </Folder>
       </Folder>
+      <File name="build.rs" />
       <File name="Cargo.toml" />
     </Folder>
     <Folder name="gateway">
@@ -68,6 +68,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
       </Folder>
       <Folder name="src">
         <Folder name="concierge">
+          <File name="board_manage.rs" />
           <File name="chats.rs" />
           <File name="config_inspect.rs" />
           <File name="config_set.rs" />
@@ -78,7 +79,9 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
           <File name="people_manage.rs" />
           <File name="plugin_config.rs" />
           <File name="plugin_manage.rs" />
+          <File name="plugin_write.rs" />
           <File name="rbac_manage.rs" />
+          <File name="records.rs" />
           <File name="schedule_manage.rs" />
           <File name="soul_manage.rs" />
           <File name="subscription_info.rs" />
@@ -152,7 +155,9 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
         <File name="action_registry.rs" />
         <File name="admin.rs" />
         <File name="app_archive.rs" />
+        <File name="arguments.rs" />
         <File name="attachments.rs" />
+        <File name="board.rs" />
         <File name="capabilities.rs" />
         <File name="changes.rs" />
         <File name="channel_routing.rs" />
@@ -177,6 +182,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
         <File name="owner.rs" />
         <File name="percept_commands.rs" />
         <File name="plugin_context.rs" />
+        <File name="plugin_keys.rs" />
         <File name="plugin_looks.rs" />
         <File name="plugins.rs" />
         <File name="prequeue.rs" />
@@ -217,6 +223,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
           <File name="audience_tests.rs" />
           <File name="concierge_tests.rs" />
           <File name="connect_tests.rs" />
+          <File name="early_message_tests.rs" />
           <File name="fixtures.rs" />
           <File name="gateway_tests.rs" />
           <File name="give_up_tests.rs" />
@@ -230,6 +237,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
           <File name="mcp_integration_tests.rs" />
           <File name="model_registry_tests.rs" />
           <File name="multi_body_tests.rs" />
+          <File name="owner_link_tests.rs" />
           <File name="ownership_tests.rs" />
           <File name="parallel_tools_tests.rs" />
           <File name="plugins_and_commands_tests.rs" />
@@ -260,22 +268,24 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 
 | Path | Crate / Domain | Category | Public Symbols | Doc Link |
 | --- | --- | --- | --- | --- |
+| `crates/cli/build.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/Cargo.toml` | `monoharness-cli` | manifest | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/approvals.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/embed_server.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/export_learning.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/inspect.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/link.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
-| `crates/cli/src/commands/mod.rs` | `monoharness-cli` | rust-source | `mod approvals`, `mod export_learning`, `mod inspect`, `mod link`, `mod plugin`, `mod registry` (+6) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/mod.rs` | `monoharness-cli` | rust-source | `mod approvals`, `mod embed_server`, `mod export_learning`, `mod inspect`, `mod link`, `mod plugin` (+7) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/plugin.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/registry.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/secret.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/serve.rs` | `monoharness-cli` | rust-source | `struct ServeBodyReport`, `struct ServeStartupReport`, `fn run_serve_with_provider` | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/service.rs` | `monoharness-cli` | rust-source | `enum ServicePlatform`, `fn as_str`, `enum ServiceTarget`, `enum ServiceRole`, `struct ServiceCommandSpec`, `struct CommandOutput` (+11) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/souls.rs` | `monoharness-cli` | rust-source | `fn cmd_souls`, `fn cmd_delegations`, `fn cmd_user_memory` | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
-| `crates/cli/src/commands/update.rs` | `monoharness-cli` | rust-source | `const DEFAULT_GITHUB_REPO`, `const CURRENT_VERSION`, `struct ReleaseInfo`, `fn parse_latest_release_json`, `fn is_newer_version`, `fn cmd_update` | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/src/commands/update.rs` | `monoharness-cli` | rust-source | `const DEFAULT_GITHUB_REPO`, `const CURRENT_VERSION`, `struct ReleaseInfo`, `fn parse_latest_release_json`, `fn parse_releases_list_json`, `fn is_newer_version` (+1) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/commands/web.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/common.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
-| `crates/cli/src/lib.rs` | `monoharness-cli` | rust-source | `mod commands`, `struct Cli`, `enum Commands`, `struct UpdateArgs`, `enum ServicePlatformArg`, `enum ServiceTargetArg` (+33) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/src/lib.rs` | `monoharness-cli` | rust-source | `mod commands`, `struct Cli`, `enum Commands`, `struct UpdateArgs`, `enum ServicePlatformArg`, `enum ServiceTargetArg` (+34) | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/src/main.rs` | `monoharness-cli` | rust-source | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/tests/it/builtin_workspace_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/tests/it/cli_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
@@ -283,21 +293,25 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/cli/tests/it/main.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/tests/it/marketplace_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/tests/it/plugin_ux_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
-| `crates/cli/tests/it/serve_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/tests/it/script_plugin_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
+| `crates/cli/tests/it/serve_tests.rs` | `monoharness-cli` | rust-test | `fn write_serve_config`, `fn start_web_signed_in` | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/cli/tests/it/souls_cli_tests.rs` | `monoharness-cli` | rust-test | — | [/docs/user/08-cli-reference](/docs/user/08-cli-reference) |
 | `crates/gateway/Cargo.toml` | `monoharness-gateway` | manifest | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/examples/fake_plugin.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/action_registry.rs` | `monoharness-gateway` | rust-source | `enum ActionRisk`, `struct SecretFieldSpec`, `struct ActionEntry`, `struct PendingChange`, `fn replaces`, `struct UndoRecord` (+8) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/action_registry.rs` | `monoharness-gateway` | rust-source | `enum ActionRisk`, `struct SecretFieldSpec`, `struct ActionEntry`, `fn schema`, `struct PendingChange`, `fn replaces` (+9) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/admin.rs` | `monoharness-gateway` | rust-source | `const ADMIN_SOCKET_FILENAME`, `fn admin_socket_path`, `fn admin_socket_path_in`, `struct AdminServer`, `fn start`, `fn path` (+6) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/app_archive.rs` | `monoharness-gateway` | rust-source | `struct AppArchive`, `struct Archived`, `fn is_said_by`, `fn message`, `struct Person`, `fn open` (+15) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/arguments.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/attachments.rs` | `monoharness-gateway` | rust-source | `const STAGING_TTL_MS`, `const DEFAULT_CUSTODY_TTL_MS`, `const MAX_UPLOAD_ATTACHMENT_BYTES`, `const PASSTHROUGH_IMAGE_MIME_TYPES`, `enum AttachmentCustodyError`, `struct AttachmentMasterKey` (+40) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/board.rs` | `monoharness-gateway` | rust-source | `const BOARD_MAX_ITEMS`, `const BOARD_MAX_TITLE_CHARS`, `const BOARD_MAX_BODY_CHARS`, `const BOARD_MAX_PLACE_CHARS`, `const BOARD_MAX_SOUL_ID_CHARS`, `const BOARD_CONTEXT_MAX_CHARS` (+19) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/capabilities.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_CACHE_FILENAME`, `fn friendly_capability_label_with_declared`, `fn friendly_capability_label`, `struct CapabilityText`, `fn for_call`, `fn friendly_plugin_label` (+6) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/changes.rs` | `monoharness-gateway` | rust-source | `enum Did`, `enum Thing`, `struct Change`, `struct Changes`, `fn of`, `fn last` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/channel_routing.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/channels.rs` | `monoharness-gateway` | rust-source | `const CHANNELS_FILENAME`, `const CHANNEL_PLACE_PREFIX`, `const PAIR_PLACE_PREFIX`, `struct ChannelRecord`, `struct ChannelPatch`, `enum ChannelError` (+56) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/channels.rs` | `monoharness-gateway` | rust-source | `const CHANNELS_FILENAME`, `const CHANNEL_PLACE_PREFIX`, `const PAIR_PLACE_PREFIX`, `struct ChannelRecord`, `struct ChannelPatch`, `enum ChannelError` (+57) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/clock.rs` | `monoharness-gateway` | rust-source | `type SleepFuture`, `trait Clock`, `struct SystemClock`, `fn new`, `struct VirtualClock`, `fn advance_by` (+3) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/commands.rs` | `monoharness-gateway` | rust-source | `struct CommandSpec`, `struct CommandAction`, `struct CommandOutput`, `struct SlashData`, `enum CommandOutcome`, `struct CommandRegistry` (+11) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/concierge.rs` | `monoharness-gateway` | rust-source | `mod chats`, `const CONCIERGE_BODY_ID`, `const CONCIERGE_PLACE_ID`, `const CAP_CONFIG_INSPECT`, `const CAP_STATUS_DIAGNOSE`, `const CAP_CONFIG_SET` (+19) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge.rs` | `monoharness-gateway` | rust-source | `mod chats`, `const CONCIERGE_BODY_ID`, `const CONCIERGE_PLACE_ID`, `const CAP_CONFIG_INSPECT`, `const CAP_STATUS_DIAGNOSE`, `const CAP_CONFIG_SET` (+21) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge/board_manage.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/chats.rs` | `monoharness-gateway` | rust-source | `struct AppMessage`, `fn read`, `fn is_in`, `fn is_connected_app` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/config_inspect.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/config_set.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -305,43 +319,45 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/src/concierge/interaction_request.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/open_groups.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/peer_contact.rs` | `monoharness-gateway` | rust-source | `const PEER_NOTE_PREFIX` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/concierge/people_manage.rs` | `monoharness-gateway` | rust-source | `fn persons_patch_json` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge/people_manage.rs` | `monoharness-gateway` | rust-source | `fn people_approval_text`, `fn persons_patch_json` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/plugin_config.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/plugin_manage.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge/plugin_write.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/rbac_manage.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/concierge/records.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/schedule_manage.rs` | `monoharness-gateway` | rust-source | `fn fired_schedule`, `struct PersistedSchedule`, `fn list_schedules`, `fn change_schedule` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/soul_manage.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/concierge/subscription_info.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config_keys.rs` | `monoharness-gateway` | rust-source | `const CONFIG_KEYS`, `const SECRET_KEYS` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/config_schema.rs` | `monoharness-gateway` | rust-source | `const CONFIG_SCHEMA_VERSION`, `struct ConfigSchema`, `struct SectionDescriptor`, `struct EnumOption`, `enum SettingKind`, `enum SettingTier` (+11) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config_schema.rs` | `monoharness-gateway` | rust-source | `const CONFIG_SCHEMA_VERSION`, `struct ConfigSchema`, `struct SectionDescriptor`, `struct EnumOption`, `enum SettingKind`, `fn schema` (+12) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/embed.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/mcp.rs` | `monoharness-gateway` | rust-source | `enum McpTransport`, `fn as_str`, `fn parse`, `struct McpServerConfig` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/config/mod.rs` | `monoharness-gateway` | rust-source | `mod mcp`, `const CURRENT_CONFIG_VERSION`, `const CONFIG_FILENAME`, `const SECRETS_FILENAME`, `enum BodyTransportConfig`, `struct BodyPluginConfig` (+48) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/config/mod.rs` | `monoharness-gateway` | rust-source | `mod mcp`, `const CURRENT_CONFIG_VERSION`, `const CONFIG_FILENAME`, `const SECRETS_FILENAME`, `enum BodyTransportConfig`, `struct BodyPluginConfig` (+49) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/model.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/people.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/plugins.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/config/valve.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/cues.rs` | `monoharness-gateway` | rust-source | `const DEFAULT_WORKING_CUE_MS`, `const DEFAULT_PROGRESS_NOTE_MS`, `enum LifecycleCueKind`, `fn as_str`, `struct LifecycleCueEvent`, `struct CueRecorder` (+7) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/gemma_files.rs` | `monoharness-gateway` | rust-source | `fn default_gemma_dir` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/gemma_files.rs` | `monoharness-gateway` | rust-source | `fn default_gemma_dir`, `fn ready_gemma` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/activity.rs` | `monoharness-gateway` | rust-source | `enum Outcome`, `fn as_str`, `struct ActivityRow`, `fn is_adapter_place`, `fn activity_rows`, `fn activity_rows_with_router` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/governance/approvals.rs` | `monoharness-gateway` | rust-source | `struct PendingApprovalEntry`, `fn extract_human_prompt`, `fn canonical_h_act_details`, `fn plugin_for_place`, `fn resolve_place_plugin`, `fn build_valve_config` (+5) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/governance/approvals.rs` | `monoharness-gateway` | rust-source | `struct PendingApprovalEntry`, `fn extract_human_prompt`, `fn canonical_h_act_details`, `fn plugin_for_place`, `fn resolve_place_plugin`, `fn build_valve_config` (+6) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/events.rs` | `monoharness-gateway` | rust-source | `struct EventFilter`, `fn parse_event_kind`, `fn matches`, `fn filter_events`, `struct EventRow`, `fn event_summary` (+15) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/export.rs` | `monoharness-gateway` | rust-source | `struct ExportLearning`, `struct JobCtl`, `fn none`, `fn cancelled`, `fn build_mem_store`, `fn export_learning` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/inspector.rs` | `monoharness-gateway` | rust-source | `struct PolicyRuleEntry`, `struct PolicyReport`, `struct RbacSummary`, `fn policy_report` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/jobs.rs` | `monoharness-gateway` | rust-source | `struct Jobs` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/links.rs` | `monoharness-gateway` | rust-source | `const IDENTITY_LOG_FILENAME`, `fn open_resolver`, `fn link_list_json`, `fn link_initiate_json`, `fn link_verify_json`, `fn link_unlink_json` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/governance/mod.rs` | `monoharness-gateway` | rust-source | `mod activity`, `mod approvals`, `mod events`, `mod export`, `mod inspector`, `mod jobs` (+5) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/identity.rs` | `monoharness-gateway` | rust-source | `const ACTOR_ID_DOMAIN_PREFIX`, `const GUEST_ACTOR_ID_DOMAIN_PREFIX`, `const LINK_NONCE_DOMAIN_PREFIX`, `const HEURISTIC_MERGE_ENABLED`, `const HEURISTIC_MERGE_THRESHOLD_MU`, `const DEFAULT_LINK_CHALLENGE_TTL_S` (+25) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/identity.rs` | `monoharness-gateway` | rust-source | `const ACTOR_ID_DOMAIN_PREFIX`, `const GUEST_ACTOR_ID_DOMAIN_PREFIX`, `const LINK_NONCE_DOMAIN_PREFIX`, `const HEURISTIC_MERGE_ENABLED`, `const HEURISTIC_MERGE_THRESHOLD_MU`, `const DEFAULT_LINK_CHALLENGE_TTL_S` (+30) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/interactions.rs` | `monoharness-gateway` | rust-source | `struct InteractionField`, `enum InteractionKind`, `enum InteractionState`, `fn is_open`, `struct InteractionSession`, `enum SetupStreamEvent` (+16) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod action_registry`, `mod admin`, `mod app_archive`, `mod attachments`, `mod capabilities`, `mod changes` (+37) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/lib.rs` | `monoharness-gateway` | rust-source | `mod action_registry`, `mod admin`, `mod app_archive`, `mod attachments`, `mod board`, `mod capabilities` (+38) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/lock.rs` | `monoharness-gateway` | rust-source | `const GATEWAY_LOCK_FILENAME`, `struct LockHeld`, `enum LockError`, `struct FileLock`, `fn path`, `fn acquire_file_lock` (+3) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/logging.rs` | `monoharness-gateway` | rust-source | `enum LogLevel`, `struct DiagnosticRecord`, `struct DiagnosticSink`, `type DiagnosticMirror`, `fn new`, `fn set_mirror` (+8) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const PLUGIN_CATALOG_SCHEMA_VERSION`, `const MAX_CATALOG_BYTES`, `const CATALOG_FETCH_TIMEOUT_SECS`, `const CATALOG_CACHE_FILENAME`, `struct PluginCatalog`, `struct PluginCatalogEntry` (+29) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/marketplace.rs` | `monoharness-gateway` | rust-source | `const PLUGIN_CATALOG_SCHEMA_VERSION`, `const MAX_CATALOG_BYTES`, `const CATALOG_FETCH_TIMEOUT_SECS`, `const CATALOG_CACHE_FILENAME`, `struct PluginCatalog`, `struct PluginCatalogEntry` (+30) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/mcp_client.rs` | `monoharness-gateway` | rust-source | `const MCP_BODY_ID`, `const MCP_PLACE_ID`, `fn mcp_capability_id`, `struct McpAppMeta`, `struct McpToolDescriptor`, `struct McpServerStatus` (+8) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/model_registry.rs` | `monoharness-gateway` | rust-source | `fn key_lookup`, `fn load_registry`, `fn inspect_registry`, `fn read_registry` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/notices.rs` | `monoharness-gateway` | rust-source | `const SUPPORTED_SOUL_LANGUAGES`, `const DEFAULT_SOUL_LANGUAGE`, `enum GatewayNoticeKind`, `fn render_gave_up`, `fn normalize_soul_language`, `fn render_welcome` (+5) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/notices.rs` | `monoharness-gateway` | rust-source | `const SUPPORTED_SOUL_LANGUAGES`, `const DEFAULT_SOUL_LANGUAGE`, `enum GatewayNoticeKind`, `fn render_gave_up`, `fn normalize_soul_language`, `fn render_welcome` (+14) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/numbers.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `const ERR_CAPABILITY_UNAVAILABLE`, `struct AdminError`, `fn new` (+73) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner.rs` | `monoharness-gateway` | rust-source | `const ERR_METHOD_NOT_FOUND`, `const ERR_INVALID_PARAMS`, `const ERR_SERVER`, `const ERR_CAPABILITY_UNAVAILABLE`, `struct AdminError`, `fn new` (+78) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/abilities.rs` | `monoharness-gateway` | rust-source | `fn person_abilities`, `fn set_person_ability` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/chat.rs` | `monoharness-gateway` | rust-source | `fn chat_turn_submit`, `fn chat_turn_submit_with_id`, `fn chat_turn_submit_with_addressing` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/connect.rs` | `monoharness-gateway` | rust-source | `struct ConnectRequest`, `enum ConnectReason`, `enum ConnectError`, `fn setup_detect`, `fn provider_connect` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -351,14 +367,15 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/src/owner/marketplace.rs` | `monoharness-gateway` | rust-source | `fn plugin_catalog_url`, `fn load_plugin_catalog`, `fn look_at_catalog`, `fn marketplace_catalog`, `fn marketplace_info`, `fn marketplace_install` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/plugins.rs` | `monoharness-gateway` | rust-source | `fn plugin_name`, `fn plugin_visual_metadata`, `fn plugin_on`, `fn supervisor_with`, `fn has_app_of`, `fn plugin_holder` (+19) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/skills.rs` | `monoharness-gateway` | rust-source | `fn skills_list`, `fn skills_read`, `fn skills_create`, `fn skills_update`, `fn skills_delete`, `fn skills_promote_learned` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/owner/souls.rs` | `monoharness-gateway` | rust-source | `fn souls_grant_list`, `fn souls_approval_bind`, `fn soul_display_name`, `fn soul_named`, `fn soul_is_quiet_hours`, `fn weigh_group` (+31) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/owner/souls.rs` | `monoharness-gateway` | rust-source | `fn souls_grant_list`, `fn souls_approval_bind`, `fn soul_display_name`, `fn owner_display_name`, `fn soul_named`, `fn soul_is_quiet_hours` (+34) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/owner/turns.rs` | `monoharness-gateway` | rust-source | `struct UnseenTurn`, `fn resume_turns`, `fn open_turn_at`, `fn turn_submit_delegated_to_soul`, `fn turn_submit_to_soul`, `fn turn_submit_answer` (+7) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/percept_commands.rs` | `monoharness-gateway` | rust-source | `struct CommandContext`, `struct CommandRuntimeSnapshot`, `fn from_config`, `fn is_reserved_actor`, `fn percept_text`, `fn answer` (+1) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/plugin_context.rs` | `monoharness-gateway` | rust-source | `const MAX_CONTEXT_BYTES`, `struct PluginContext`, `fn check`, `fn take_label` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/plugin_looks.rs` | `monoharness-gateway` | rust-source | `fn open`, `fn of`, `fn of_app`, `fn remember_settings`, `fn remember` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/plugin_keys.rs` | `monoharness-gateway` | rust-source | `fn plugin_key_names` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/plugin_looks.rs` | `monoharness-gateway` | rust-source | `fn open`, `fn of`, `fn of_app`, `fn remember_settings`, `fn keys_claimed_by_others`, `fn remember_keys` (+1) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/plugins.rs` | `monoharness-gateway` | rust-source | `const ENV_PLUGIN_CONFIG`, `const ENV_PLUGIN_STATE_DIR`, `const ENV_BODY_STATE_DIR`, `const ENV_RBAC_ENABLED`, `struct SkippedPlugin`, `struct PluginBootPlan` (+60) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/prequeue.rs` | `monoharness-gateway` | rust-source | `struct EmbedInitError`, `fn build_embedder_from_config`, `fn build_embedder_from_config_async`, `struct ToolRagHit`, `struct ToolRagQueryResult`, `struct ToolRagIndex` (+12) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/preview.rs` | `monoharness-gateway` | rust-source | `const SPEAK_CAPABILITY`, `fn parse_partial_json`, `fn draft_text_of`, `struct DraftExtractor`, `fn new`, `fn push` (+17) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/preview.rs` | `monoharness-gateway` | rust-source | `const SPEAK_CAPABILITY`, `fn parse_partial_json`, `fn draft_text_of`, `struct DraftExtractor`, `fn new`, `fn push` (+18) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider_presets.rs` | `monoharness-gateway` | rust-source | `fn write_file_atomic`, `struct PresetRetry`, `struct ProviderPreset`, `fn keyless`, `fn provider_presets`, `fn find_provider_preset` (+8) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider_presets.toml` | `monoharness-gateway` | config-data | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider/circuit.rs` | `monoharness-gateway` | rust-source | `enum CircuitState`, `enum CircuitCheck`, `struct CircuitBreakerRegistry`, `fn new`, `fn record_call`, `fn last_call` (+9) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -369,14 +386,14 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/src/provider/native_tools.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider/prepare.rs` | `monoharness-gateway` | rust-source | `struct LastWakeContextStats`, `fn with_routes`, `fn last_wake_context_stats`, `fn preview`, `fn live_model`, `fn circuit_breakers` (+3) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider/routes.rs` | `monoharness-gateway` | rust-source | `struct ProviderInitError`, `fn build_provider_from_config`, `fn build_provider_from_config_async`, `struct ModelRoutes`, `fn single`, `fn purpose_from_name` (+20) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/provider/soul_health.rs` | `monoharness-gateway` | rust-source | `const SOUL_USAGE_FILENAME`, `struct SoulTrouble`, `struct Used`, `struct SoulHealthTracker`, `fn open`, `fn set_timezone` (+6) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/provider/soul_health.rs` | `monoharness-gateway` | rust-source | `const SOUL_USAGE_FILENAME`, `struct SoulTrouble`, `struct Used`, `struct SoulHealthTracker`, `fn open`, `fn set_timezone` (+10) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/provider/tests/mod.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/provider/usage.rs` | `monoharness-gateway` | rust-source | `struct DailyBudgetTracker`, `struct UsageCounts`, `struct UsedRoute`, `struct UsageRow`, `fn purpose_name`, `fn new` (+6) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/provider/usage.rs` | `monoharness-gateway` | rust-source | `struct DailyBudgetTracker`, `enum BudgetThreshold`, `struct UsageCounts`, `struct UsedRoute`, `struct UsageRow`, `fn purpose_name` (+8) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/readiness.rs` | `monoharness-gateway` | rust-source | `const READINESS_TIMEOUT`, `struct PluginSetupStep`, `fn asks`, `struct Readiness`, `fn reason`, `fn effective_setup_steps` (+4) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runlog.rs` | `monoharness-gateway` | rust-source | `const LOG_BUFFER_CAPACITY`, `const LOG_FILE_MAX_BYTES`, `const LOG_FILE_KEEP`, `const GATEWAY_LOG_FILENAME`, `enum LogLevel`, `fn label` (+24) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/approvals.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/dispatch.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/runtime/handle.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+77) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/runtime/handle.rs` | `monoharness-gateway` | rust-source | `struct TurnOutcome`, `struct BodyConnectOutcome`, `enum GatewayError`, `struct IngressEnvelope`, `struct IngressQueue`, `fn new` (+84) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/memory_admin.rs` | `monoharness-gateway` | rust-source | `struct PromiseListItem`, `fn promise_list_items`, `struct CommitmentListItem`, `fn commitment_list_items`, `struct SoulMemoryStats` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/mod.rs` | `monoharness-gateway` | rust-source | `struct OwnershipStats`, `fn max_concurrent_calls`, `fn total_steps`, `fn director_percept` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/runtime/owed.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -388,10 +405,10 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/src/secrets.rs` | `monoharness-gateway` | rust-source | `enum SecretsLoadError`, `const ENV_ATTACHMENT_MASTER_KEY`, `const ENV_APPROVAL_ATTESTATION_KEY`, `fn is_forbidden_secret_key`, `fn validate_no_inline_secrets_in_toml`, `fn load_provider_secrets` (+15) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/skills.rs` | `monoharness-gateway` | rust-source | `struct SkillEntry`, `struct LearnedSkillSummary`, `fn validate_skill_slug`, `fn derive_skill_slug`, `fn parse_skill_md_with_source`, `fn parse_skill_md` (+12) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/souls.rs` | `monoharness-gateway` | rust-source | `const ERR_SOUL_NOT_FOUND`, `const ERR_SOUL_FORBIDDEN`, `const ERR_SOUL_BOUND`, `const ERR_TENANT_MISMATCH`, `const ERR_DEFAULT_UNDELETABLE`, `const ERR_GRANT_STALE` (+56) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/supervisor.rs` | `monoharness-gateway` | rust-source | `const STDERR_TAIL_LINES`, `enum PluginState`, `fn as_str`, `struct PluginInfo`, `struct PluginStateEvent`, `struct RestartPolicy` (+26) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/supervisor.rs` | `monoharness-gateway` | rust-source | `const STDERR_TAIL_LINES`, `enum PluginState`, `fn as_str`, `struct PluginInfo`, `struct PluginStateEvent`, `struct RestartPolicy` (+27) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/sync_util.rs` | `monoharness-gateway` | rust-source | `const DEFAULT_BOUNDED_QUEUE_CAP`, `fn lock_unpoisoned`, `fn read_unpoisoned`, `fn write_unpoisoned`, `trait UnpoisonedMutexExt`, `trait UnpoisonedRwLockExt` (+2) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/user_memory.rs` | `monoharness-gateway` | rust-source | `const USER_MEMORY_CATEGORIES`, `struct UserFact`, `struct UserMemoryStore`, `fn open`, `fn record`, `fn record_with_id` (+7) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
-| `crates/gateway/src/waist2.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_APPROVAL_PROMPT`, `struct ApprovalPromptRequest`, `enum BodyRpcError`, `enum SettlementOutcome`, `struct ActionSettlementTracker`, `fn new` (+61) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/user_memory.rs` | `monoharness-gateway` | rust-source | `const USER_MEMORY_CATEGORIES`, `const KEPT_FOR_PEOPLE`, `type KeptChange`, `type KeptNow`, `struct UserFact`, `struct UserMemoryStore` (+13) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/src/waist2.rs` | `monoharness-gateway` | rust-source | `const CAPABILITY_APPROVAL_PROMPT`, `struct ApprovalPromptRequest`, `enum BodyRpcError`, `enum SettlementOutcome`, `struct ActionSettlementTracker`, `fn new` (+69) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/connect.rs` | `monoharness-gateway` | rust-source | `fn connect_stdio_process_with_env`, `fn connect_ndjson_stream`, `fn connect_ndjson_stream_for_soul` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/display.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/src/waist2/hooks.rs` | `monoharness-gateway` | rust-source | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -418,6 +435,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/tests/it/audience_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/concierge_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/connect_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/early_message_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/fixtures.rs` | `monoharness-gateway` | rust-test | `fn provider_toml`, `fn model_toml`, `fn config_text`, `fn runtime_options`, `fn start_runtime`, `fn mock_config` (+7) | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/gateway_tests.rs` | `monoharness-gateway` | rust-test | `struct BodyControl`, `fn wait_connected`, `fn send_receipt`, `fn send_percept`, `fn _keep` | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/give_up_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
@@ -431,6 +449,7 @@ Total eligible tracked files in this group: **186** (commit `5748931`).
 | `crates/gateway/tests/it/mcp_integration_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/model_registry_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/multi_body_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
+| `crates/gateway/tests/it/owner_link_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/ownership_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/parallel_tools_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |
 | `crates/gateway/tests/it/plugins_and_commands_tests.rs` | `monoharness-gateway` | rust-test | — | [/docs/dev/04-crates/gateway](/docs/dev/04-crates/gateway) |

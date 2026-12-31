@@ -2,8 +2,8 @@
 title: "Referensi monoharness.toml"
 description: "Referensi lengkap urutan pencarian path, bagian konfigurasi, nilai bawaan, rentang valid, dan perilaku muat ulang di monoharness.toml."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-21"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - crates/gateway/src/config/mod.rs
@@ -15,7 +15,7 @@ source_files:
   - crates/gateway/src/config/mcp.rs
   - crates/gateway/src/config_keys.rs
   - crates/gateway/src/config_schema.rs
-content_hash: "147c3789122b3ca2c1df4c814729b9990e6088049295895af6912967ccaae65c"
+content_hash: "9fc254735b9ab292c0b30cab6fec3df5e5412a207b7a5b0df11063a0817a7748"
 ---
 
 `monoharness.toml` (`version = 1`) menyimpan seluruh konfigurasi non-rahasia untuk gateway MonoHarness. Rahasia sebaris (*inline secrets*) di dalam `monoharness.toml` dilarang keras dan ditolak saat pemuatan; kunci API serta kunci kriptografis harus disimpan di [`secrets.toml`](/id/docs/user/07-configuration-and-ops/secrets-toml) atau variabel lingkungan.
@@ -125,6 +125,8 @@ Seluruh pengaturan `[embed]` memerlukan restart (`[Restart required]`).
 | `embed.program` | kosong | Path biner untuk sidecar `embeddinggemma2_stdio` |
 | `embed.args` | `[]` | Argumen CLI untuk embedder stdio |
 | `embed.remote_model` | kosong | ID model yang dikirim ke API embedding jarak jauh |
+
+Untuk berbagi satu proses EmbeddingGemma 2 (sekitar 330 MB RAM) di beberapa pemasangan pada komputer yang sama, jalankan `monoharness embed-server --port 3850` lalu atur `embed.backend = "embeddinggemma2_remote"` dengan `embed.endpoint_url = "http://127.0.0.1:3850/v1/embeddings"`.
 
 ## `[plugins.<id>]` (dan `[[bodies]]` Lama)
 

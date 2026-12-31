@@ -2,7 +2,7 @@
 title: "Multi-Soul Architecture"
 description: "How MonoHarness hosts multiple isolated souls inside a single tenant process with per-soul model pins, full config/RBAC/Valve/plugin isolation, R-37 hard_forget across all souls and UserMemoryStore, Admin Socket/TUI parity, and CLI management."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
 last_verified: "2026-12-21"
 status: "stable"
 source_files:
@@ -17,7 +17,7 @@ source_files:
   - crates/cli/src/commands/souls.rs
   - web/src/kit/settings/Settings.tsx
   - openspec/specs/multi-soul-complete-and-privacy/spec.md
-content_hash: "f0912fd5b92da762a2cf7c2785ef6d312acf106b6932e6af8aea3cba2af6f0de"
+content_hash: "54c8c45d603e3becf58764b71057e455f7a878e676985053a5b8aa9102480349"
 ---
 
 MonoHarness supports running **multiple isolated assistants (souls) inside one single-tenant Gateway process**. Rather than spawning separate queues or amending `ARCHITECTURE.md`'s one-queue-one-consumer invariant, the Gateway preserves **one bounded `IngressQueue` and one serial dispatcher consumer** (`run_core_owner_task` in `crates/gateway/src/runtime.rs`), routing each envelope to its owning `struct Soul` (`Core<SegmentedStore>`, `doors`, `language`, `budget`, and `epoch`). The default assistant is simply the entry keyed by `DEFAULT_SOUL_ID` (`"soul"`).
@@ -69,7 +69,7 @@ flowchart TD
 ### Preserving One-Queue-One-Consumer
 
 `GatewayRuntime::start` spawns one owner task consuming `IngressQueue` (`ThreeClassQueue`). Why a single serial dispatcher instead of per-soul queues/threads?
-1. It preserves [`ARCHITECTURE.md`](https://github.com/AMQStudio/MonoHarness/blob/main/ARCHITECTURE.md) Invariant 12 (*"there is one queue and one consumer"*) without requiring an architecture amendment.
+1. It preserves [`ARCHITECTURE.md`](https://github.com/ergatiks/MonoHarness/blob/main/ARCHITECTURE.md) Invariant 12 (*"there is one queue and one consumer"*) without requiring an architecture amendment.
 2. `Core::step` is sans-IO and synchronous, while LLM calls (`GatewayModelExecutor`) and plugin I/O execute asynchronously in spawned Tokio tasks and post results back to `IngressQueue`. Serial dispatch therefore does not serialize LLM inference.
 3. Per-soul `WakeCoordinator` maps (`wake_by_soul`) and per-soul `DailyBudgetTracker` entries (`ctx.soul_budgets`) isolate wake debouncing and daily token budgets across souls.
 

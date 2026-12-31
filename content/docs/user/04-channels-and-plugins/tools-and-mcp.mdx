@@ -2,13 +2,13 @@
 title: "Tools & MCP Servers"
 description: "Configure host-managed MCP servers under [mcp_servers.*], capability plugins over Waist-2, and how Mono sees its tools."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-24"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/extension-api.md
   - crates/reason/src/disclosure.rs
-content_hash: "42ab05573e04282d4cd1d5017c09fd1ce5f8f8f1774b28df87169e4e2c9ef50f"
+content_hash: "c2930043bdd0b691d09ccd0636871b5fe506628443436dfa4979de309e9249b4"
 ---
 
 MonoHarness strictly separates **MCP servers** from **Waist-2 plugins**:
@@ -48,7 +48,7 @@ enabled = true
 
 Capability plugins run out of process over Waist-2 and are installed from GitHub releases (`mono plugin install --repo <owner/repo>`) or local binary paths.
 
-- **`web-search`** (`AMQStudio/mono-web-search`, external plugin): provides web search (`searxng`, `tavily`, `brave`, `duckduckgo`) and page fetching with fail-closed SSRF protection.
+- **`web-search`** (`ergatiks/mono-web-search`, external plugin): provides web search (`searxng`, `tavily`, `brave`, `duckduckgo`) and page fetching with fail-closed SSRF protection.
   - **Optional self-hosted SearXNG (no API key):** configure `[searxng]` in `web-search.toml` with `mode = "off" | "external" | "sidecar"` (default `"off"`). In `"sidecar"` mode, the plugin writes `settings.yml` (enabling JSON output and disabling loopback rate-limiting) under `MONOHARNESS_PLUGIN_STATE_DIR/searxng/`, lazily starts a Podman or Docker container bound only to `127.0.0.1:<port>` on the first `web.search` call, and stops and removes it on shutdown. An explicit `searxng_url` or `SEARXNG_URL` keeps working without starting a container.
   - **Without Podman or Docker:** if neither runtime is installed or the container fails to become ready, the `searxng` step records a reason (`sidecar_runtime_unavailable` or `sidecar_start_failed`) and falls through to the next configured provider (`tavily`, `brave`, `duckduckgo`). `web.fetch` continues blocking loopback and private addresses (including `http://127.0.0.1:<port>/`) with `ERR_SSRF_BLOCKED`.
 - **`workspace`** (built in): files, commands, and reading documents people send. Choose a folder in the **Files** tab of the side panel; only the person who chose it works there. Changes can be undone per turn.

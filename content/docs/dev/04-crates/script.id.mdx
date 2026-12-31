@@ -1,0 +1,45 @@
+---
+title: "monoharness-script"
+description: "Runner QuickJS tersandbox untuk plugin JavaScript buatan asisten (plugin.js) yang dijalankan melalui Waist-2 stdio."
+version: "0.1.0"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
+status: "stable"
+source_files:
+  - crates/script/Cargo.toml
+  - crates/script/src/lib.rs
+  - crates/script/src/engine.rs
+  - crates/script/src/prelude.js
+  - crates/script/src/look.rs
+  - crates/script/src/login.rs
+  - crates/script/src/serve.rs
+content_hash: "242a76d0390455a1ea1c5eba7f7ca5da789c2bc39bed0d10cba704d785a54095"
+---
+
+`monoharness-script` (`crates/script`, `#![forbid(unsafe_code)]`) memeriksa dan menjalankan plugin JavaScript satu berkas (`plugin.js`) buatan asisten sebagai body Waist-2 terisolasi melalui `stdio` (lewat subperintah tersembunyi `__builtin-script`).
+
+## Titik Masuk (`crates/script/src/lib.rs`)
+
+`monoharness_script::run` menerima `<folder> --id ID [--describe | --login]`:
+
+- `--describe`: memeriksa `plugin.js` (`look::look`) dan mencetak ringkasan JSON (`ok`, `problems`, host, alat, serta nama rahasia) tanpa menjalankan kode plugin.
+- `--login`: menjalankan alur OAuth 2.0 device flow opsional (`login::run`) dan menyimpan token di direktori state plugin bermode `0600`.
+- *(bawaan)*: melayani plugin melalui Waist-2 `stdio` (`serve::run`).
+
+## Sandbox & Batas QuickJS (`crates/script/src/engine.rs`)
+
+Setiap panggilan berjalan di konteks QuickJS (`rquickjs`) baru di dalam prosesnya sendiri tanpa akses ke berkas lokal, program eksternal, maupun plugin lain:
+
+| Batas | Nilai | Konstanta |
+| --- | --- | --- |
+| Memori per panggilan | `64 MiB` | `MEMORY` |
+| Waktu total per panggilan | `25 dtk` | `TIME` |
+| Batas isi respons HTTP | `2 MiB` | `MOST_BODY` |
+| Batas state persisten (`mono.set`) | `1 MiB` | `MOST_KEPT` |
+
+Skrip berinteraksi dengan host melalui `mono` di `prelude.js`: `mono.fetch`, `mono.secret`, `mono.hmacSha256`, `mono.base64`, `mono.get`, `mono.set`, dan `mono.now`.
+
+## Daftar Host & Tanda Rahasia
+
+- **Host tujuan:** `mono.fetch` hanya menghubungi host yang disetujui pada daftar `hosts` lewat `https://` (atau `http://` khusus `127.0.0.1` dan `*.localhost`), menolak userinfo di URL, dan tidak mengikuti redirect. Metode selain `GET` membutuhkan `may_change` (`kind = "write"`).
+- **Tanda sementara rahasia:** `mono.secret(name)` mengembalikan penanda unik per panggilan, bukan nilai asli. Host mengganti penanda tersebut dengan nilai asli hanya saat mengirim permintaan ke host yang disetujui, meng-escape nilai sesuai posisinya (`json:`, `form:`, `query:`), dan menyensor nilai yang bocor dalam bentuk polos, terenkode, maupun JSON-escaped melalui `monoharness_protocol::redact`.

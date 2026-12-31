@@ -2,8 +2,8 @@
 title: "Messaging Bodies & Integrasi Lintas Platform"
 description: "Konvensi PlaceId kanonik, prioritas resolusi ActorId (C_person -> E_link -> kappa(b,a)), aturan privasi VisibleScope, higienitas UX chat, kapabilitas mono-telegram/mono-whatsapp saudara, serta konfigurasi [plugins.<id>]."
 version: "0.1.0"
-verified_commit: "57489316a328c0e073226ba49ebd612ea2866865"
-last_verified: "2026-12-26"
+verified_commit: "4f5913321f222de40b40627140a606075f92f78d"
+last_verified: "2026-12-31"
 status: "stable"
 source_files:
   - docs/messaging-bodies.md
@@ -12,7 +12,7 @@ source_files:
   - crates/gateway/src/plugins.rs
   - docs/plugin-catalog.md
   - crates/gateway/src/waist2.rs
-content_hash: "54bed2454ec706320feeef5703a788db7edf11bcd95aa5f09086153758b0220a"
+content_hash: "f69b0699c781e3f47f5e73d22faa438bafed0f16e4a9520bb000dc3d5bf82b27"
 ---
 
 Adapter pesan eksternal (seperti bridge WhatsApp atau Telegram) terhubung ke `monoharness-gateway` melalui **Waist-2** (`monoharness.body.v1`). Plugin pesan dan kapabilitas berada di repositori mandiri dan dipasang dari rilis GitHub prabangun (terverifikasi `SHA256SUMS.txt`) atau path biner lokal; kernel tidak menyematkan preset plugin.
@@ -120,7 +120,7 @@ Saat Gateway menjalankan plugin (`crates/gateway/src/plugins.rs`, `build_plugin_
 
 Secret seperti `TELEGRAM_BOT_TOKEN` wajib disimpan hanya di `secrets.toml` atau variabel environment—tidak pernah di `monoharness.toml` atau `plugins/<id>.toml`. Plugin hanya menerima kunci `[env]` bila ia mendeklarasikannya di `config_schema` (`type = "secret"`), di argumen berakhiran `-env` (mis. `--token-env NAME`), atau di `status --json` (`needs: ["secret:NAME"]` atau langkah setup dengan `secret_env`). Kunci milik plugin lain atau yang memakai prefiks `{OTHER_ID}__{KEY}` milik plugin lain tidak pernah diberikan lewat `status --json`.
 
-> **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install --repo AMQStudio/mono-telegram` atau `mono plugin install --repo AMQStudio/mono-whatsapp` (atau `mono plugin install <id>` kalau `plugin_catalog_url` menunjuk ke katalog), selain jalur build manual repositori saudara (`command = "/path/to/..."`).
+> **Catatan CLI (alias `mono`):** `mono` adalah alias singkat kanonik untuk biner CLI `monoharness`. Plugin resmi dapat dipasang dan dikonfigurasi ke `monoharness.toml` melalui `mono plugin install --repo ergatiks/mono-telegram` atau `mono plugin install --repo ergatiks/mono-whatsapp` (atau `mono plugin install <id>` kalau `plugin_catalog_url` menunjuk ke katalog), selain jalur build manual repositori saudara (`command = "/path/to/..."`).
 
 ```toml
 version = 1
